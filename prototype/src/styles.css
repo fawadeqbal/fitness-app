@@ -1,0 +1,309 @@
+@import 'tailwindcss';
+
+/*
+ * Prototype theme. Values are copied from the design tokens in ADR-001
+ * (packages/ui/src/tokens): violet brand, coral Move, green Eat, sky Drink,
+ * amber XP, red only for danger. Each value is light-dark(), so one set of
+ * names serves both themes; the root's data-theme (or the OS) picks the theme.
+ * Layout feel borrowed from the Vibe app: layered surfaces, a glowing pill for
+ * the one primary action per screen, quiet translucent secondary pills.
+ */
+
+:root {
+  color-scheme: light dark;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Colour values live on :root and on .force-dark (the workout player is always dark), so each subtree resolves light-dark() for itself. */
+:root,
+.force-dark {
+  --c-canvas: light-dark(#f5f7fa, #0d0f15);
+  --c-surface: light-dark(#ffffff, #1d1f24);
+  --c-raised: light-dark(#ffffff, #303338);
+  --c-sunken: light-dark(#e9ebef, #0d0f15);
+  --c-inverse: light-dark(#1d1f24, #f5f7fa);
+  --c-scrim: light-dark(rgb(13 15 21 / 0.6), rgb(0 0 0 / 0.7));
+  --c-ink: light-dark(#1d1f24, #f5f7fa);
+  --c-ink-2: light-dark(#45484d, #babec4);
+  --c-ink-3: light-dark(#5b5e63, #a1a5ab);
+  --c-ink-inverse: light-dark(#f5f7fa, #1d1f24);
+  --c-disabled: light-dark(#a1a5ab, #72747b);
+  --c-line: light-dark(#d4d7de, #303338);
+  --c-line-soft: light-dark(#e9ebef, #25272d);
+  --c-line-strong: light-dark(#898c92, #72747b);
+  --c-focus: light-dark(#6e59e2, #9c95ff);
+  --c-brand: light-dark(#593ec7, #9c95ff);
+  --c-brand-pressed: light-dark(#4621ac, #b6b4ff);
+  --c-brand-soft: light-dark(#e8e9ff, #30246c);
+  --c-on-brand-soft: light-dark(#4621ac, #d3d3ff);
+  --c-on-brand: light-dark(#ffffff, #0d0f15);
+  --c-link: light-dark(#593ec7, #b6b4ff);
+  --c-move: light-dark(#e8542f, #ff7452);
+  --c-move-soft: light-dark(#ffe4de, #5f1200);
+  --c-on-move-soft: light-dark(#821d00, #ffc9bb);
+  --c-eat: light-dark(#008c3f, #3fc168);
+  --c-eat-soft: light-dark(#baffc7, #003f18);
+  --c-on-eat-soft: light-dark(#005724, #7af69a);
+  --c-drink: light-dark(#007eb0, #2eb1ef);
+  --c-drink-soft: light-dark(#d6efff, #003850);
+  --c-on-drink-soft: light-dark(#004e6f, #abe0ff);
+  --c-xp: #edb417;
+  --c-on-xp: light-dark(#1d1f24, #0d0f15);
+  --c-xp-soft: light-dark(#fff6e3, #2a1d00);
+  --c-on-xp-soft: light-dark(#5c4300, #ffd16b);
+  --c-ok: light-dark(#007131, #5edb81);
+  --c-ok-soft: light-dark(#baffc7, #003f18);
+  --c-on-ok-soft: light-dark(#005724, #7af69a);
+  --c-warn: light-dark(#775800, #ffd16b);
+  --c-warn-soft: light-dark(#ffe9bb, #423000);
+  --c-on-warn-soft: light-dark(#5c4300, #ffd16b);
+  --c-bad: light-dark(#b2001b, #ffa098);
+  --c-bad-soft: light-dark(#ffe4e1, #62090f);
+  --c-on-bad-soft: light-dark(#8b0012, #ffc8c3);
+  --c-on-bad: light-dark(#ffffff, #0d0f15);
+  --c-info: light-dark(#00658e, #69caff);
+  --c-info-soft: light-dark(#d6efff, #003850);
+  --c-on-info-soft: light-dark(#004e6f, #abe0ff);
+  --c-heat-0: light-dark(#d4d7de, #54575d);
+  --c-heat-1: light-dark(#ffe4de, #5f1200);
+  --c-heat-2: light-dark(#ffa28a, #a72800);
+  --c-heat-3: light-dark(#e8542f, #e8542f);
+  --c-heat-4: light-dark(#a72800, #ffa28a);
+  --grad-brand: linear-gradient(135deg, light-dark(#8472fe, #b6b4ff), light-dark(#593ec7, #8472fe));
+  --glow-brand: 0 10px 32px -6px light-dark(rgb(89 62 199 / 0.45), rgb(156 149 255 / 0.35));
+}
+.force-dark {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-current: currentColor;
+
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-raised: var(--c-raised);
+  --color-sunken: var(--c-sunken);
+  --color-inverse: var(--c-inverse);
+  --color-scrim: var(--c-scrim);
+
+  --color-ink: var(--c-ink);
+  --color-ink-2: var(--c-ink-2);
+  --color-ink-3: var(--c-ink-3);
+  --color-ink-inverse: var(--c-ink-inverse);
+  --color-disabled: var(--c-disabled);
+
+  --color-line: var(--c-line);
+  --color-line-soft: var(--c-line-soft);
+  --color-line-strong: var(--c-line-strong);
+  --color-focus: var(--c-focus);
+
+  --color-brand: var(--c-brand);
+  --color-brand-pressed: var(--c-brand-pressed);
+  --color-brand-soft: var(--c-brand-soft);
+  --color-on-brand-soft: var(--c-on-brand-soft);
+  --color-on-brand: var(--c-on-brand);
+  --color-link: var(--c-link);
+
+  --color-move: var(--c-move);
+  --color-move-soft: var(--c-move-soft);
+  --color-on-move-soft: var(--c-on-move-soft);
+  --color-eat: var(--c-eat);
+  --color-eat-soft: var(--c-eat-soft);
+  --color-on-eat-soft: var(--c-on-eat-soft);
+  --color-drink: var(--c-drink);
+  --color-drink-soft: var(--c-drink-soft);
+  --color-on-drink-soft: var(--c-on-drink-soft);
+  --color-xp: var(--c-xp);
+  --color-on-xp: var(--c-on-xp);
+  --color-xp-soft: var(--c-xp-soft);
+  --color-on-xp-soft: var(--c-on-xp-soft);
+
+  --color-ok: var(--c-ok);
+  --color-ok-soft: var(--c-ok-soft);
+  --color-on-ok-soft: var(--c-on-ok-soft);
+  --color-warn: var(--c-warn);
+  --color-warn-soft: var(--c-warn-soft);
+  --color-on-warn-soft: var(--c-on-warn-soft);
+  --color-bad: var(--c-bad);
+  --color-bad-soft: var(--c-bad-soft);
+  --color-on-bad-soft: var(--c-on-bad-soft);
+  --color-on-bad: var(--c-on-bad);
+  --color-info: var(--c-info);
+  --color-info-soft: var(--c-info-soft);
+  --color-on-info-soft: var(--c-on-info-soft);
+
+  /* Muscle heat, 0 = not trained this week. Always paired with a word. */
+  --color-heat-0: var(--c-heat-0);
+  --color-heat-1: var(--c-heat-1);
+  --color-heat-2: var(--c-heat-2);
+  --color-heat-3: var(--c-heat-3);
+  --color-heat-4: var(--c-heat-4);
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+
+  --shadow-card: 0 1px 2px rgb(13 15 21 / 0.06), 0 1px 1px rgb(13 15 21 / 0.04);
+  --shadow-pop: 0 16px 40px -8px rgb(13 15 21 / 0.28), 0 2px 8px rgb(13 15 21 / 0.1);
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0, 0, 0, 1);
+
+  --animate-fade: fade-in 250ms var(--ease-enter) both;
+  --animate-rise: rise-in 250ms var(--ease-enter) both;
+  --animate-sheet: sheet-in 250ms var(--ease-enter) both;
+  --animate-pop: pop-in 400ms cubic-bezier(0.3, 1.5, 0.6, 1) both;
+}
+
+/* The brand gradient is kept for the one primary action on a screen (from Vibe). */
+:root {
+  --grad-move: linear-gradient(135deg, #ff7452, #cb380d);
+  --grad-xp: linear-gradient(135deg, #ffd16b, #edb417);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes confetti {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--dx), 520px, 0) rotate(540deg);
+    opacity: 0;
+  }
+}
+@keyframes pulse-ring {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes demo-squat {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(18px) scaleY(0.9);
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--c-canvas);
+    color: var(--c-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overflow: hidden;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  :focus-visible {
+    outline: 3px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-wrap: balance;
+    margin: 0;
+  }
+  p {
+    margin: 0;
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .ms {
+    font-family: 'Material Symbols Rounded';
+    font-weight: normal;
+    font-style: normal;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    direction: ltr;
+    -webkit-font-feature-settings: 'liga';
+    font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Phone bezel for the desktop preview: near-black in light, a lifted grey in dark so it still reads. */
+.phone-frame {
+  border-color: light-dark(#0d0f15, #45484d);
+}
