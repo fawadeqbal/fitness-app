@@ -28,7 +28,10 @@ describe('PlayerScreen', () => {
       getToday: async () => FULL_BODY_B,
       getById: () => new Promise<WorkoutPlan | null>((resolve) => (finishLoading = resolve)),
     };
-    await renderWithApp(<PlayerScreen planId={FULL_BODY_B.id} />, createTestRepositories({ plans }));
+    await renderWithApp(
+      <PlayerScreen planId={FULL_BODY_B.id} />,
+      createTestRepositories({ plans }),
+    );
     expect(screen.getByRole('progressbar', { name: 'Loading' })).toBeOnTheScreen();
     await act(async () => finishLoading(FULL_BODY_B));
     expect(await screen.findByRole('header', { name: 'Full body B' })).toBeOnTheScreen();
