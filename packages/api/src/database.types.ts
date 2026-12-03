@@ -7,6 +7,33 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      challenge_joins: {
+        Row: {
+          challenge_id: string;
+          created_at: string;
+          id: string;
+          joined_at: string;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          challenge_id: string;
+          created_at?: string;
+          id: string;
+          joined_at: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          challenge_id?: string;
+          created_at?: string;
+          id?: string;
+          joined_at?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       coach_messages: {
         Row: {
           content: string | null;
@@ -49,6 +76,102 @@ export type Database = {
         };
         Relationships: [];
       };
+      meal_logs: {
+        Row: {
+          carbs_g: number;
+          created_at: string;
+          fat_g: number;
+          food_id: string | null;
+          grams: number;
+          id: string;
+          kcal: number;
+          logged_at: string;
+          meal_type: string;
+          name: string;
+          protein_g: number;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          carbs_g: number;
+          created_at?: string;
+          fat_g: number;
+          food_id?: string | null;
+          grams: number;
+          id: string;
+          kcal: number;
+          logged_at: string;
+          meal_type: string;
+          name: string;
+          protein_g: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          carbs_g?: number;
+          created_at?: string;
+          fat_g?: number;
+          food_id?: string | null;
+          grams?: number;
+          id?: string;
+          kcal?: number;
+          logged_at?: string;
+          meal_type?: string;
+          name?: string;
+          protein_g?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      nutrition_goals: {
+        Row: {
+          activity: string | null;
+          age_years: number | null;
+          carbs_g: number;
+          created_at: string;
+          fat_g: number;
+          goal: string | null;
+          height_cm: number | null;
+          id: string;
+          kcal: number;
+          protein_g: number;
+          sex: string | null;
+          updated_at: string;
+          water_ml: number;
+        };
+        Insert: {
+          activity?: string | null;
+          age_years?: number | null;
+          carbs_g: number;
+          created_at?: string;
+          fat_g: number;
+          goal?: string | null;
+          height_cm?: number | null;
+          id?: string;
+          kcal: number;
+          protein_g: number;
+          sex?: string | null;
+          updated_at?: string;
+          water_ml: number;
+        };
+        Update: {
+          activity?: string | null;
+          age_years?: number | null;
+          carbs_g?: number;
+          created_at?: string;
+          fat_g?: number;
+          goal?: string | null;
+          height_cm?: number | null;
+          id?: string;
+          kcal?: number;
+          protein_g?: number;
+          sex?: string | null;
+          updated_at?: string;
+          water_ml?: number;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           created_at: string;
@@ -73,6 +196,60 @@ export type Database = {
           locale?: string;
           updated_at?: string;
           weight_unit?: string;
+        };
+        Relationships: [];
+      };
+      water_logs: {
+        Row: {
+          amount_ml: number;
+          created_at: string;
+          id: string;
+          logged_at: string;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          amount_ml: number;
+          created_at?: string;
+          id: string;
+          logged_at: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          amount_ml?: number;
+          created_at?: string;
+          id?: string;
+          logged_at?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      weight_logs: {
+        Row: {
+          created_at: string;
+          id: string;
+          measured_at: string;
+          updated_at: string;
+          user_id: string;
+          weight_kg: number;
+        };
+        Insert: {
+          created_at?: string;
+          id: string;
+          measured_at: string;
+          updated_at?: string;
+          user_id?: string;
+          weight_kg: number;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          measured_at?: string;
+          updated_at?: string;
+          user_id?: string;
+          weight_kg?: number;
         };
         Relationships: [];
       };
