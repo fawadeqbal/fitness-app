@@ -1,6 +1,7 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import type { WorkoutPlan } from '@fitness/core';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 
-import { createMockPlanRepository, FULL_BODY_B } from '@/features/plan';
+import { FULL_BODY_B, type PlanRepository } from '@/features/plan';
 import { createTestRepositories, renderWithApp } from '@/test-utils/render';
 import { testUuid } from '@/test-utils/test-ids';
 
@@ -21,18 +22,18 @@ beforeEach(() => {
 
 describe('PlayerScreen', () => {
   it('loads the plan and shows the ready state', async () => {
-    // Hold the plan fetch so the loading state is observable, not a race with the mock.
-    let releasePlan = (): void => undefined;
-    const planReleased = new Promise<void>((resolve) => {
-      releasePlan = resolve;
-    });
-    const plans = createMockPlanRepository([FULL_BODY_B]);
-    const repositories = createTestRepositories({
-      plans: { ...plans, getById: (planId) => planReleased.then(() => plans.getById(planId)) },
-    });
-    await renderWithApp(<PlayerScreen planId={FULL_BODY_B.id} />, repositories);
+    // The load waits until the test releases it, so the loading state is checked deterministically.
+    let finishLoad: (plan: WorkoutPlan) => void = () => undefined;
+    const plans: PlanRepository = {
+      getToday: jest.fn(async () => FULL_BODY_B),
+      getById: jest.fn(() => new Promise<WorkoutPlan | null>((resolve) => (finishLoad = resolve))),
+    };
+    await renderWithApp(
+      <PlayerScreen planId={FULL_BODY_B.id} />,
+      createTestRepositories({ plans }),
+    );
     expect(screen.getByRole('progressbar', { name: 'Loading' })).toBeOnTheScreen();
-    releasePlan();
+    await act(async () => finishLoad(FULL_BODY_B));
     expect(await screen.findByRole('header', { name: 'Full body B' })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'End workout' }));
     expect(mockRouter.back).toHaveBeenCalled();
