@@ -1,6 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 
-import { FULL_BODY_B } from '@/features/plan';
+import { createMockPlanRepository, FULL_BODY_B } from '@/features/plan';
 import { createTestRepositories, renderWithApp } from '@/test-utils/render';
 import { testUuid } from '@/test-utils/test-ids';
 
@@ -21,8 +21,18 @@ beforeEach(() => {
 
 describe('PlayerScreen', () => {
   it('loads the plan and shows the ready state', async () => {
-    await renderWithApp(<PlayerScreen planId={FULL_BODY_B.id} />);
+    // Hold the plan fetch so the loading state is observable, not a race with the mock.
+    let releasePlan = (): void => undefined;
+    const planReleased = new Promise<void>((resolve) => {
+      releasePlan = resolve;
+    });
+    const plans = createMockPlanRepository([FULL_BODY_B]);
+    const repositories = createTestRepositories({
+      plans: { ...plans, getById: (planId) => planReleased.then(() => plans.getById(planId)) },
+    });
+    await renderWithApp(<PlayerScreen planId={FULL_BODY_B.id} />, repositories);
     expect(screen.getByRole('progressbar', { name: 'Loading' })).toBeOnTheScreen();
+    releasePlan();
     expect(await screen.findByRole('header', { name: 'Full body B' })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'End workout' }));
     expect(mockRouter.back).toHaveBeenCalled();
