@@ -21,3 +21,5 @@ export * from './progress/records';
 export * from './progress/weight';
 export * from './coach/apply-plan-change';
 export * from './coach/coach-rules';
+export * from './catalog/catalog';
+export * from './catalog/types';

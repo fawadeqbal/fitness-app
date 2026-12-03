@@ -1,4 +1,4 @@
-import { isRtl, resolveLocale, resources } from '../index';
+import { adminResources, isRtl, resolveLocale, resources } from '../index';
 
 const flatKeys = (value: object, prefix = ''): string[] =>
   Object.entries(value).flatMap(([key, child]) =>
@@ -7,9 +7,12 @@ const flatKeys = (value: object, prefix = ''): string[] =>
 
 const placeholders = (text: string) => [...text.matchAll(/{{(\w+)}}/g)].map((m) => m[1]).sort();
 
-describe('i18n resources', () => {
-  const en = resources.en.translation;
-  const ur = resources.ur.translation;
+describe.each([
+  ['app', resources],
+  ['admin', adminResources],
+] as const)('%s i18n resources', (_name, bundle) => {
+  const en = bundle.en.translation;
+  const ur = bundle.ur.translation;
 
   it('has the same keys in every locale', () => {
     expect(flatKeys(ur)).toEqual(flatKeys(en));

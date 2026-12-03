@@ -10,3 +10,5 @@ CLAUDE.md
 prototype/
 # Deno lockfiles for Edge Functions are generated.
 supabase/functions/**/deno.lock
+.next
+out

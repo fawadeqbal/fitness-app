@@ -27,3 +27,5 @@ export const resolveLocale = (preferred: readonly string[]): Locale => {
 
 /** The English resource, for i18next's typed `t()` (see apps/mobile/src/lib/i18n). */
 export { en as defaultResource };
+
+export { adminDefaultResource, adminResources, type AdminTranslationShape } from './admin';

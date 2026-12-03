@@ -1,0 +1,51 @@
+/* Base document styles. Values come from the token variables (ui/theme-css.ts). */
+:root {
+  --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-text: 'Inter', system-ui, sans-serif;
+}
+:root:lang(ur) {
+  --font-display: 'Noto Nastaliq Urdu', 'Inter', serif;
+  --font-text: 'Noto Nastaliq Urdu', 'Inter', serif;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--color-bg-canvas);
+  color: var(--color-text-primary);
+  font-family: var(--font-text);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
+}
+:lang(ur) body {
+  line-height: 2;
+}
+a {
+  color: var(--color-text-link);
+}
+:focus-visible {
+  outline: var(--size-focus-ring) solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+summary {
+  min-height: var(--size-touch-min);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--color-text-link);
+  font-size: var(--text-label-size);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

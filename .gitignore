@@ -12,3 +12,6 @@ apps/mobile/android/
 .env.*
 !.env.example
 .DS_Store
+.next/
+out/
+apps/admin/next-env.d.ts

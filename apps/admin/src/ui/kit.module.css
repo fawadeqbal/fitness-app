@@ -1,0 +1,222 @@
+/* Admin web kit. Every value comes from the token variables in theme-css.ts. */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: var(--size-touch-min);
+  padding-inline: var(--space-lg);
+  border: var(--space-none) solid transparent;
+  border-radius: var(--radius-full);
+  font: inherit;
+  font-weight: 600;
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-line);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform var(--duration-fast) var(--easing-standard),
+    opacity var(--duration-fast) var(--easing-standard);
+}
+.button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.button:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+.primary {
+  background: var(--color-brand-solid);
+  color: var(--color-text-on-brand);
+}
+.primary:hover:not(:disabled) {
+  background: var(--color-brand-solid-pressed);
+}
+.secondary {
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-strong);
+}
+.secondary:hover:not(:disabled),
+.ghost:hover:not(:disabled) {
+  background: var(--color-bg-sunken);
+}
+.ghost {
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+.danger {
+  background: var(--color-status-danger);
+  color: var(--color-status-on-danger);
+}
+.iconButton {
+  composes: button;
+  min-width: var(--size-touch-min);
+  padding-inline: var(--space-none);
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+.iconButton:hover {
+  background: var(--color-bg-sunken);
+}
+
+/* Surfaces */
+.panel {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-1);
+}
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: var(--size-touch-min);
+  padding-inline: var(--space-lg);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.panelTitle {
+  margin: 0;
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
+  font-weight: 600;
+}
+.panelBody {
+  padding: var(--space-lg);
+}
+.pageHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.pageTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-headline-size);
+  line-height: var(--text-headline-line);
+}
+.muted {
+  margin: var(--space-xs) 0 0;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-line);
+}
+
+/* Stat card */
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: var(--space-lg);
+}
+.stat {
+  composes: panel;
+  padding: var(--space-lg);
+}
+.statLabel {
+  margin: 0;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  font-weight: 500;
+}
+.statValue {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--text-numeric-m-size);
+  line-height: var(--text-numeric-m-line);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Badge */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xxs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.neutral {
+  background: var(--color-bg-sunken);
+  color: var(--color-text-secondary);
+}
+.brand {
+  background: var(--color-brand-soft);
+  color: var(--color-brand-on-soft);
+}
+.success {
+  background: var(--color-status-success-soft);
+  color: var(--color-status-on-success-soft);
+}
+.warning {
+  background: var(--color-status-warning-soft);
+  color: var(--color-status-on-warning-soft);
+}
+.dangerTone {
+  background: var(--color-status-danger-soft);
+  color: var(--color-status-on-danger-soft);
+}
+.info {
+  background: var(--color-status-info-soft);
+  color: var(--color-status-on-info-soft);
+}
+
+/* States */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-3xl) var(--space-xl);
+  text-align: center;
+}
+.stateIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-avatar-md);
+  height: var(--size-avatar-md);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-sunken);
+  color: var(--color-text-tertiary);
+}
+.stateTitle {
+  margin: 0;
+  font-weight: 600;
+}
+.skeleton {
+  height: var(--size-touch-min);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sunken);
+  animation: pulse var(--duration-celebrate) var(--easing-standard) infinite alternate;
+}
+@keyframes pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
