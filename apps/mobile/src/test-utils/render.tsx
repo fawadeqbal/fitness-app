@@ -8,6 +8,7 @@ import {
   useSessionStore,
   type AuthRepository,
 } from '@/features/auth';
+import { createLocalCoachRepository } from '@/features/coach';
 import { createMockPlanRepository, FULL_BODY_B } from '@/features/plan';
 import {
   createMockGateway,
@@ -22,6 +23,13 @@ export function createTestRepositories(
   overrides: Partial<Repositories> & { gateway?: RemoteWorkoutGateway } = {},
 ): Repositories {
   return {
+    coach:
+      overrides.coach ??
+      createLocalCoachRepository({
+        store: createMemoryStore(),
+        clock: Date.now,
+        newId: () => globalThis.crypto.randomUUID(),
+      }),
     plans: overrides.plans ?? createMockPlanRepository([FULL_BODY_B]),
     workoutLog:
       overrides.workoutLog ??

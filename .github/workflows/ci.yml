@@ -54,6 +54,21 @@ jobs:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
         run: supabase/tests/run.sh
 
+  edge-functions:
+    name: Edge Functions (Deno tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Typecheck and test the coach function
+        working-directory: supabase/functions
+        run: |
+          deno check --config coach/deno.json coach/index.ts coach/prompts/evals.ts
+          deno test --allow-env --config coach/deno.json coach/
+
   secrets:
     runs-on: ubuntu-latest
     steps:

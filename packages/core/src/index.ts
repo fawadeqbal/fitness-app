@@ -19,3 +19,5 @@ export * from './progress/levels';
 export * from './progress/muscle-load';
 export * from './progress/records';
 export * from './progress/weight';
+export * from './coach/apply-plan-change';
+export * from './coach/coach-rules';

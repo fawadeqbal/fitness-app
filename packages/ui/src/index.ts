@@ -44,3 +44,9 @@ export {
   type HeatLevel,
 } from './body/body-map';
 export { MUSCLE_SIDE, type BodyMuscle, type BodySide } from './body/body-shapes';
+export { CoachBubble, type CoachBubbleProps } from './patterns/coach-bubble';
+export {
+  PlanChangeCard,
+  type PlanChangeCardProps,
+  type PlanChangeStatus,
+} from './patterns/plan-change-card';

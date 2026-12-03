@@ -21,3 +21,8 @@ enable_signup = true
 enable_confirmations = false
 otp_length = 6
 otp_expiry = 600
+
+# AI coach. Secrets (ANTHROPIC_API_KEY, optional COACH_MODEL, COACH_DAILY_LIMIT) are set with
+# `supabase secrets set`; without ANTHROPIC_API_KEY the rule-based coach answers.
+[functions.coach]
+verify_jwt = true
