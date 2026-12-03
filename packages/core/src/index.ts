@@ -7,3 +7,5 @@ export * from './workout/session-summary';
 export * from './workout/streak';
 export * from './workout/types';
 export * from './workout/xp';
+export * from './coach/apply-plan-change';
+export * from './coach/coach-rules';

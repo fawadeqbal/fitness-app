@@ -48,4 +48,16 @@ Database security tests run against any empty Postgres 16:
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres supabase/tests/run.sh
 ```
 
+### AI coach
+
+The coach tab works without any AI key: it answers with built-in tips and can still suggest plan changes.
+To turn on Claude, deploy the function and set its secret (never put the key in the app):
+
+```sh
+supabase functions deploy coach
+supabase secrets set ANTHROPIC_API_KEY=sk-ant-...   # optional: COACH_MODEL, COACH_DAILY_LIMIT
+```
+
+Function tests: `cd supabase/functions && deno test --allow-env --config coach/deno.json coach/`. See [ADR-004](docs/adr/004-ai-coach.md).
+
 After a schema change, regenerate `packages/api/src/database.types.ts` with `pnpm --filter @fitness/api db:types`.

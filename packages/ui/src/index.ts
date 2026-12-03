@@ -22,3 +22,9 @@ export { Stepper, type StepperProps } from './patterns/stepper';
 export { Dialog, type DialogProps } from './components/dialog';
 export { useNavigationColors } from './navigation-colors';
 export { TextField, type TextFieldProps } from './components/text-field';
+export { CoachBubble, type CoachBubbleProps } from './patterns/coach-bubble';
+export {
+  PlanChangeCard,
+  type PlanChangeCardProps,
+  type PlanChangeStatus,
+} from './patterns/plan-change-card';

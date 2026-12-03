@@ -1,5 +1,6 @@
 import { createContext, use, type ReactNode } from 'react';
 
+import type { CoachRepository } from '@/features/coach';
 import type { PlanRepository } from '@/features/plan';
 import type { WorkoutLogRepository } from '@/features/workout-player';
 
@@ -8,6 +9,7 @@ import type { WorkoutLogRepository } from '@/features/workout-player';
  * tests inject fakes). Values are created once at startup and never change, so context is fine.
  */
 export interface Repositories {
+  coach: CoachRepository;
   plans: PlanRepository;
   workoutLog: WorkoutLogRepository;
 }

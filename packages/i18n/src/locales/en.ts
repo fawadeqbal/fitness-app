@@ -1,3 +1,4 @@
+import { coachEn } from './coach/en';
 /**
  * English copy. Tone: a friendly coach. Kind, never shaming (rulebook, UI/UX).
  * Interpolation uses i18next syntax: {{name}}. Plurals use the _one / _other suffixes.
@@ -128,6 +129,7 @@ export const en = {
     signOut: 'Sign out',
     signOutNote: 'Your workouts are saved to your account and come back when you sign in again.',
   },
+  coach: coachEn,
   errors: {
     network: 'No connection right now. We saved your work and will retry.',
     auth: 'Please sign in again to continue.',

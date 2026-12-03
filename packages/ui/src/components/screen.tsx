@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { useRef, type ReactNode } from 'react';
+import { ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
 export interface ScreenProps {
@@ -8,14 +8,27 @@ export interface ScreenProps {
   isScrollable?: boolean;
   /** Pinned to the bottom (thumb zone), outside the scroll area. */
   footer?: ReactNode;
+  /** Keep the newest content in view as it grows (chat). */
+  isPinnedToEnd?: boolean;
 }
 
 /** Screen container: canvas background, safe-area insets and the standard gutter. */
-export function Screen({ children, isScrollable = true, footer }: ScreenProps) {
+export function Screen({
+  children,
+  isScrollable = true,
+  footer,
+  isPinnedToEnd = false,
+}: ScreenProps) {
+  const scrollRef = useRef<ScrollViewInstance>(null);
   return (
     <View style={styles.root}>
       {isScrollable ? (
         <ScrollView
+          ref={scrollRef}
+          {...(isPinnedToEnd
+            ? { onContentSizeChange: () => scrollRef.current?.scrollToEnd({ animated: true }) }
+            : {})}
+          keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.content}
           contentInsetAdjustmentBehavior="automatic"
         >

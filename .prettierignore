@@ -8,3 +8,5 @@ docs/
 CLAUDE.md
 # Throwaway clickable prototype (PR 2) with its own tooling; not part of the app.
 prototype/
+# Deno lockfiles for Edge Functions are generated.
+supabase/functions/**/deno.lock
