@@ -4,12 +4,10 @@ import { useCallback } from 'react';
 
 import { useAcceptedPlanChanges } from '@/features/coach';
 import { now } from '@/lib/clock';
+import { localIsoDate } from '@/lib/day';
 import { useRepositories } from '@/providers/repositories';
 
 import { planKeys } from './plan-keys';
-
-const ISO_DATE_LENGTH = 10;
-const todayKey = (at: number) => new Date(at).toISOString().slice(0, ISO_DATE_LENGTH);
 
 /** The plan as the person will train it: base plan plus the coach changes they accepted. */
 function useAdaptPlan() {
@@ -25,7 +23,7 @@ export function useTodayPlan() {
   const adapt = useAdaptPlan();
   const at = now();
   return useQuery({
-    queryKey: planKeys.today(todayKey(at)),
+    queryKey: planKeys.today(localIsoDate(at)),
     queryFn: () => plans.getToday(at),
     select: adapt,
   });

@@ -11,6 +11,7 @@ import {
 import { createLocalCoachRepository } from '@/features/coach';
 import { createMockPlanRepository, FULL_BODY_B } from '@/features/plan';
 import { createMockGateway, type RemoteWorkoutGateway } from '@/features/workout-player';
+import { createLocalAccountRepository } from '@/lib/account';
 import { createMemoryStore } from '@/lib/key-value-store';
 import { createMemoryNotifier } from '@/lib/notifications';
 import { createMockTableGateway, type TableGateway } from '@/lib/table-gateway';
@@ -37,6 +38,7 @@ export function createTestRepositories(
         clock: Date.now,
         newId: () => globalThis.crypto.randomUUID(),
       }),
+    account: createLocalAccountRepository(),
     clock: Date.now,
   });
   const merged = { ...base, plans: createMockPlanRepository([FULL_BODY_B]), ...rest };

@@ -2,7 +2,7 @@ import type { Route } from 'next';
 
 import type { IconName } from '@/ui';
 
-export type NavLabel = 'overview' | 'users' | 'exercises' | 'challenges';
+export type NavLabel = 'overview' | 'analytics' | 'users' | 'exercises' | 'challenges';
 export type NavGroup = 'insights' | 'people' | 'content';
 
 export interface NavItem {
@@ -12,7 +12,13 @@ export interface NavItem {
 }
 
 export const NAV: ReadonlyArray<{ group: NavGroup; items: readonly NavItem[] }> = [
-  { group: 'insights', items: [{ href: '/', label: 'overview', icon: 'dashboard' }] },
+  {
+    group: 'insights',
+    items: [
+      { href: '/', label: 'overview', icon: 'dashboard' },
+      { href: '/analytics/', label: 'analytics', icon: 'progress' },
+    ],
+  },
   { group: 'people', items: [{ href: '/users/', label: 'users', icon: 'group' }] },
   {
     group: 'content',

@@ -1,6 +1,12 @@
 /** User-owned tables that sync through the generic offline collection. */
 export type SyncedTable =
-  'meal_logs' | 'water_logs' | 'weight_logs' | 'nutrition_goals' | 'challenge_joins';
+  | 'meal_logs'
+  | 'water_logs'
+  | 'weight_logs'
+  | 'nutrition_goals'
+  | 'challenge_joins'
+  | 'training_profiles'
+  | 'daily_checkins';
 
 /**
  * The server side of a synced table. Implementations throw an `AppError` so the queue can tell

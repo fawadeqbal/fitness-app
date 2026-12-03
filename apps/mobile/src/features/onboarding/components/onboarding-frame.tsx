@@ -1,0 +1,90 @@
+import { Button, IconButton, ProgressBar, Screen, Stack, Text } from '@fitness/ui';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+
+interface FrameProps {
+  /** 1-based; 0 hides the top bar (the welcome step). */
+  stepNumber: number;
+  totalSteps: number;
+  onBack?: (() => void) | undefined;
+  onSkip?: (() => void) | undefined;
+  title?: string | undefined;
+  hint?: string | undefined;
+  cta: { label: string; onPress: () => void; isDisabled?: boolean; isLoading?: boolean };
+  secondary?: { label: string; onPress: () => void } | undefined;
+  /** Shown above the button, e.g. why the button is disabled or a save error. */
+  footerNote?: ReactNode;
+  children: ReactNode;
+}
+
+/** One onboarding step: back, progress and skip on top; one primary action in the thumb zone. */
+export function OnboardingFrame({
+  stepNumber,
+  totalSteps,
+  onBack,
+  onSkip,
+  title,
+  hint,
+  cta,
+  secondary,
+  footerNote,
+  children,
+}: FrameProps) {
+  const { t } = useTranslation();
+  const stepLabel = t('onboarding.step', { current: stepNumber, total: totalSteps });
+  const topBar =
+    stepNumber > 0 ? (
+      <Stack direction="row" align="center" gap="sm" padding="md">
+        {onBack ? (
+          <IconButton icon="back" accessibilityLabel={t('common.back')} onPress={onBack} />
+        ) : null}
+        <Stack grow>
+          <ProgressBar progress={stepNumber / totalSteps} accessibilityLabel={stepLabel} />
+        </Stack>
+        {onSkip ? (
+          <Button label={t('onboarding.skip')} variant="ghost" size="sm" onPress={onSkip} />
+        ) : (
+          <Text variant="label" tone="tertiary">
+            {`${stepNumber}/${totalSteps}`}
+          </Text>
+        )}
+      </Stack>
+    ) : undefined;
+  return (
+    <Screen
+      {...(topBar ? { topBar } : {})}
+      footer={
+        <Stack gap="sm">
+          {footerNote}
+          <Button
+            label={cta.label}
+            size="lg"
+            onPress={cta.onPress}
+            isDisabled={cta.isDisabled ?? false}
+            isLoading={cta.isLoading ?? false}
+            testID="onboarding-cta"
+          />
+          {secondary ? (
+            <Button label={secondary.label} variant="ghost" onPress={secondary.onPress} />
+          ) : null}
+        </Stack>
+      }
+    >
+      <Stack gap="lg">
+        {title ? (
+          <Stack gap="xs">
+            <Text variant="display" accessibilityRole="header">
+              {title}
+            </Text>
+            {hint ? (
+              <Text variant="body" tone="tertiary">
+                {hint}
+              </Text>
+            ) : null}
+          </Stack>
+        ) : null}
+        {children}
+      </Stack>
+    </Screen>
+  );
+}

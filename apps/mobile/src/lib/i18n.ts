@@ -4,6 +4,7 @@ import { getLocales } from 'expo-localization';
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
+import { savedLocale } from './locale-preference';
 import { reportError } from './report-error';
 
 declare module 'i18next' {
@@ -16,7 +17,7 @@ declare module 'i18next' {
 export const deviceLocale = (): Locale =>
   resolveLocale(getLocales().map((locale) => locale.languageTag));
 
-export function initI18n(locale: Locale = deviceLocale()) {
+export function initI18n(locale: Locale = savedLocale() ?? deviceLocale()) {
   if (!i18next.isInitialized) {
     i18next
       .use(initReactI18next)

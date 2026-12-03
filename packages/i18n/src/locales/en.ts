@@ -1,3 +1,4 @@
+import { onboardingEn, checkInEn, todayExtrasEn, youEn, shareEn, previewEn } from './parity/en';
 import { coachEn } from './coach/en';
 /**
  * English copy. Tone: a friendly coach. Kind, never shaming (rulebook, UI/UX).
@@ -438,6 +439,12 @@ export const en = {
     goals: 'Calorie and water goals',
   },
   coach: coachEn,
+  onboarding: onboardingEn,
+  checkIn: checkInEn,
+  todayExtras: todayExtrasEn,
+  you: youEn,
+  share: shareEn,
+  preview: previewEn,
   errors: {
     network: 'No connection right now. We saved your work and will retry.',
     auth: 'Please sign in again to continue.',

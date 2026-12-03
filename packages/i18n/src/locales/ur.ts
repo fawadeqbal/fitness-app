@@ -1,3 +1,4 @@
+import { onboardingUr, checkInUr, todayExtrasUr, youUr, shareUr, previewUr } from './parity/ur';
 import type { TranslationShape } from '../types';
 import { coachUr } from './coach/ur';
 
@@ -439,6 +440,12 @@ export const ur: TranslationShape = {
     goals: 'کیلوری اور پانی کے اہداف',
   },
   coach: coachUr,
+  onboarding: onboardingUr,
+  checkIn: checkInUr,
+  todayExtras: todayExtrasUr,
+  you: youUr,
+  share: shareUr,
+  preview: previewUr,
   errors: {
     network: 'ابھی کنکشن نہیں ہے۔ ہم نے آپ کا کام محفوظ کر لیا ہے اور دوبارہ کوشش کریں گے۔',
     auth: 'جاری رکھنے کے لیے دوبارہ سائن ان کریں۔',

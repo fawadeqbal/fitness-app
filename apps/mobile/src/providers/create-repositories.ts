@@ -20,7 +20,11 @@ import {
   createMealCollection,
   createWaterCollection,
 } from '@/features/nutrition';
-import { createMockPlanRepository } from '@/features/plan';
+import {
+  createCheckInCollection,
+  createGeneratedPlanRepository,
+  createTrainingProfileCollection,
+} from '@/features/plan';
 import { createWeightCollection } from '@/features/progress';
 import {
   createMockGateway,
@@ -33,6 +37,11 @@ import { readBackendConfig } from '@/lib/config';
 import { newId } from '@/lib/ids';
 import { createDeviceStore, type KeyValueStore } from '@/lib/key-value-store';
 import { createDeviceNotifier, type Notifier } from '@/lib/notifications';
+import {
+  createLocalAccountRepository,
+  createSupabaseAccountRepository,
+  type AccountRepository,
+} from '@/lib/account';
 import { createSupabaseClient } from '@/lib/supabase';
 import { createSupabaseTableGateway } from '@/lib/supabase-table-gateway';
 import { createMockTableGateway, type TableGateway } from '@/lib/table-gateway';
@@ -55,6 +64,7 @@ export interface RepositoryDependencies {
   notifier: Notifier;
   /** Edge Function coach with a backend; the on-device rule coach without one. */
   createCoach: (store: KeyValueStore) => CoachRepository;
+  account: AccountRepository;
   clock: () => number;
 }
 
@@ -66,6 +76,7 @@ export function buildRepositories({
   tableGateway,
   notifier,
   createCoach,
+  account,
   clock,
 }: RepositoryDependencies): Repositories {
   const store = createStore(`user-data-${userId}`);
@@ -80,29 +91,50 @@ export function buildRepositories({
   const goals = createGoalCollection(deps);
   const weights = createWeightCollection(deps);
   const challengeJoins = createChallengeJoinCollection(deps);
+  const trainingProfiles = createTrainingProfileCollection(deps);
+  const checkIns = createCheckInCollection(deps);
+  const exercises = createBundledExerciseRepository();
   return {
     userId,
     coach: createCoach(createStore(`coach-${userId}`)),
-    plans: createMockPlanRepository(),
+    plans: createGeneratedPlanRepository({
+      profiles: trainingProfiles,
+      checkIns,
+      exercises: () => exercises.list(),
+      clock,
+    }),
+    trainingProfiles,
+    checkIns,
+    account,
     workoutLog,
     meals,
     water,
     goals,
     foods: createLocalFoodRepository(),
     weights,
-    exercises: createBundledExerciseRepository(),
+    exercises,
     challenges: createStarterChallengeRepository(clock),
     challengeJoins,
     reminders: createReminderRepository(store),
     notifier,
-    syncTargets: [workoutLog, meals, water, goals, weights, challengeJoins],
+    syncTargets: [
+      workoutLog,
+      meals,
+      water,
+      goals,
+      weights,
+      challengeJoins,
+      trainingProfiles,
+      checkIns,
+    ],
   };
 }
 
 /**
  * Production wiring. With EXPO_PUBLIC_SUPABASE_URL / _ANON_KEY set, sign-in and sync use
  * Supabase; without them the app runs in prototype mode (local user, mock gateways).
- * Plans and the exercise library stay bundled until their admin-managed tables land. The coach
+ * Plans are generated on the device from the person's training profile; the exercise library
+ * stays bundled until the admin-managed table is wired in. The coach
  * answers through the `coach` Edge Function when Supabase is set, and with the on-device rule
  * coach otherwise.
  */
@@ -123,6 +155,7 @@ export function createServices(): Services {
           client
             ? createSupabaseCoachRepository(client)
             : createLocalCoachRepository({ store, clock: now, newId }),
+        account: client ? createSupabaseAccountRepository(client) : createLocalAccountRepository(),
         clock: now,
       }),
   };

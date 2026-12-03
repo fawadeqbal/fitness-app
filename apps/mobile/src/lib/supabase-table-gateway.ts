@@ -14,6 +14,8 @@ const ORDER_COLUMN: Readonly<Record<SyncedTable, string>> = {
   weight_logs: 'measured_at',
   nutrition_goals: 'updated_at',
   challenge_joins: 'joined_at',
+  training_profiles: 'updated_at',
+  daily_checkins: 'day',
 };
 
 /**

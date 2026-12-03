@@ -1,4 +1,10 @@
-import type { AdminUser, AdminUserPage, AuditEntry, DashboardStats } from '@fitness/api';
+import type {
+  AdminAnalytics,
+  AdminUser,
+  AdminUserPage,
+  AuditEntry,
+  DashboardStats,
+} from '@fitness/api';
 import type { ChallengeEntry, ExerciseEntry } from '@fitness/core';
 
 import type { AuthUser } from '@/features/auth';
@@ -65,6 +71,19 @@ export const makeStats = (overrides: Partial<DashboardStats> = {}): DashboardSta
   ...overrides,
 });
 
+export const makeAnalytics = (overrides: Partial<AdminAnalytics> = {}): AdminAnalytics => ({
+  funnel: { signed_up: 200, onboarded: 160, first_workout: 120, three_workouts: 80 },
+  cohorts: [
+    { week: '2026-11-16', size: 50, retained: [40, 25, 20] },
+    { week: '2026-11-23', size: 40, retained: [30, 18] },
+    { week: '2026-11-30', size: 0, retained: [0] },
+  ],
+  features_7d: { workouts: 300, meals: 150, water: 120, weight: 60, coach: 90, check_ins: 200 },
+  coach_messages_7d: 640,
+  active_users_7d: 410,
+  ...overrides,
+});
+
 /** In-memory fakes for every repository, with jest spies so tests can assert calls. */
 export function createFakeServices(
   options: {
@@ -74,6 +93,7 @@ export function createFakeServices(
     exercises?: ExerciseEntry[];
     challenges?: ChallengeEntry[];
     stats?: DashboardStats;
+    analytics?: AdminAnalytics;
     activity?: AuditEntry[];
   } = {},
 ) {
@@ -98,6 +118,9 @@ export function createFakeServices(
     stats: {
       dashboard: jest.fn(async () => options.stats ?? makeStats()),
       recentActivity: jest.fn(async () => options.activity ?? []),
+    },
+    analytics: {
+      load: jest.fn(async () => options.analytics ?? makeAnalytics()),
     },
     users: {
       list: jest.fn(async ({ search }: { search: string }) => page(search)),

@@ -1,5 +1,6 @@
 import { createContext, use, type ReactNode } from 'react';
 
+import { createSupabaseAnalyticsRepository, type AnalyticsRepository } from '@/features/analytics';
 import { createSupabaseAuthRepository, type AuthRepository } from '@/features/auth';
 import {
   createSupabaseChallengesRepository,
@@ -19,6 +20,7 @@ import { createSupabaseClient } from '@/lib/supabase';
 export interface Services {
   auth: AuthRepository;
   stats: StatsRepository;
+  analytics: AnalyticsRepository;
   users: UsersRepository;
   exercises: ExercisesRepository;
   challenges: ChallengesRepository;
@@ -31,6 +33,7 @@ export function createServices(config: BackendConfig): Services {
   return {
     auth: createSupabaseAuthRepository(client),
     stats: createSupabaseStatsRepository(client),
+    analytics: createSupabaseAnalyticsRepository(client),
     users: createSupabaseUsersRepository(client),
     exercises: createSupabaseExercisesRepository(client),
     challenges: createSupabaseChallengesRepository(client),

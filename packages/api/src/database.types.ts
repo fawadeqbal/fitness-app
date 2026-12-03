@@ -148,6 +148,36 @@ export type Database = {
         };
         Relationships: [];
       };
+      daily_checkins: {
+        Row: {
+          created_at: string;
+          day: string;
+          id: string;
+          mood: number | null;
+          moved_workout: boolean;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          day: string;
+          id: string;
+          mood?: number | null;
+          moved_workout?: boolean;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          day?: string;
+          id?: string;
+          mood?: number | null;
+          moved_workout?: boolean;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       exercises: {
         Row: {
           created_at: string;
@@ -340,6 +370,75 @@ export type Database = {
         };
         Relationships: [];
       };
+      training_profiles: {
+        Row: {
+          avoid_muscles: string[];
+          birth_year: number;
+          coach_style: string;
+          created_at: string;
+          diet: string;
+          display_name: string | null;
+          equipment: string[];
+          experience: string;
+          focus_muscles: string[];
+          goal: string;
+          height_cm: number;
+          id: string;
+          is_fasting: boolean;
+          onboarded_at: string;
+          plan_started_on: string;
+          session_minutes: number;
+          sex: string | null;
+          training_days: number[];
+          training_place: string;
+          updated_at: string;
+        };
+        Insert: {
+          avoid_muscles?: string[];
+          birth_year: number;
+          coach_style?: string;
+          created_at?: string;
+          diet?: string;
+          display_name?: string | null;
+          equipment?: string[];
+          experience: string;
+          focus_muscles?: string[];
+          goal: string;
+          height_cm: number;
+          id?: string;
+          is_fasting?: boolean;
+          onboarded_at: string;
+          plan_started_on: string;
+          session_minutes: number;
+          sex?: string | null;
+          training_days: number[];
+          training_place: string;
+          updated_at?: string;
+        };
+        Update: {
+          avoid_muscles?: string[];
+          birth_year?: number;
+          coach_style?: string;
+          created_at?: string;
+          diet?: string;
+          display_name?: string | null;
+          equipment?: string[];
+          experience?: string;
+          focus_muscles?: string[];
+          goal?: string;
+          height_cm?: number;
+          id?: string;
+          is_fasting?: boolean;
+          onboarded_at?: string;
+          plan_started_on?: string;
+          session_minutes?: number;
+          sex?: string | null;
+          training_days?: number[];
+          training_place?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       user_suspensions: {
         Row: {
           reason: string;
@@ -498,6 +597,7 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      admin_analytics: { Args: { as_of: string; weeks?: number }; Returns: Json };
       admin_dashboard_stats: { Args: { as_of: string; days?: number }; Returns: Json };
       admin_delete_user: { Args: { target_user_id: string }; Returns: undefined };
       admin_list_users: {
@@ -523,6 +623,7 @@ export type Database = {
         Args: { reason?: string; suspended: boolean; target_user_id: string };
         Returns: undefined;
       };
+      delete_my_account: { Args: never; Returns: undefined };
       is_admin: { Args: never; Returns: boolean };
       is_suspended: { Args: never; Returns: boolean };
       owns_session: { Args: { target_session_id: string }; Returns: boolean };

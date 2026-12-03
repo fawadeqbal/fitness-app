@@ -7,3 +7,4 @@ export * from './challenge';
 export * from './exercise';
 export * from './meal-log';
 export * from './body-logs';
+export * from './onboarding';

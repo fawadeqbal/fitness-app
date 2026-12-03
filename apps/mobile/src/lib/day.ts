@@ -46,3 +46,11 @@ export const weekDayStarts = (at: number): number[] => {
     return date.getTime();
   });
 };
+
+const pad = (value: number) => String(value).padStart(2, '0');
+
+/** YYYY-MM-DD of the local day containing `at` (plans and check-ins are keyed by local day). */
+export const localIsoDate = (at: number): string => {
+  const date = new Date(at);
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+};

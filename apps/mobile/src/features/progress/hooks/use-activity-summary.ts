@@ -7,12 +7,14 @@ import {
   levelForXp,
   MS_PER_DAY,
   muscleHeat,
+  recentStreakWeeks,
   totalsByDay,
   weeklyStreak,
   type BadgeStats,
 } from '@fitness/core';
 
 import { useExercises } from '@/features/library';
+import { useCheckIns, useTrainingProfile } from '@/features/plan';
 import { useAllMeals, useAllWater, useNutritionGoals } from '@/features/nutrition';
 import { useSessionsSince, useSetsSince } from '@/features/workout-player';
 import { now } from '@/lib/clock';
@@ -20,8 +22,9 @@ import { localHour, startOfLocalDay, startOfLocalWeek, weekDayStarts } from '@/l
 
 import { useWeights } from './use-weights';
 
-/** Beginner programmes plan three sessions a week; the streak needs 3 of them (with mercy). */
+/** Before onboarding: beginner programmes plan three sessions a week. */
 export const PLANNED_SESSIONS_PER_WEEK = 3;
+const STREAK_STRIP_WEEKS = 4;
 /** Long enough for streaks, badges and records; older history stays on the server. */
 const HISTORY_DAYS = 400;
 
@@ -42,8 +45,11 @@ export function useActivitySummary() {
   const goals = useNutritionGoals();
   const weights = useWeights();
   const exercises = useExercises();
+  const profile = useTrainingProfile();
+  const checkIns = useCheckIns();
+  const plannedPerWeek = profile.data?.trainingDays.length ?? PLANNED_SESSIONS_PER_WEEK;
 
-  const queries = [sessions, sets, meals, water, goals, weights, exercises];
+  const queries = [sessions, sets, meals, water, goals, weights, exercises, checkIns];
   const isPending = queries.some((query) => query.isPending);
   const isError = queries.some((query) => query.isError);
   const refetch = () => queries.forEach((query) => void query.refetch());
@@ -68,11 +74,9 @@ export function useActivitySummary() {
   const waterDays = [...new Set(drinks.map((drink) => startOfLocalDay(drink.at)))];
   const waterGoalDays = daysMeetingGoal(totalsByDay(drinks, waterDays), waterGoal);
   const daysWithMeals = distinctDays((meals.data ?? []).map((meal) => meal.loggedAt));
-  const streak = weeklyStreak(
-    finished.map((s) => s.startedAt),
-    PLANNED_SESSIONS_PER_WEEK,
-    at,
-  );
+  const sessionStarts = finished.map((s) => s.startedAt);
+  const streak = weeklyStreak(sessionStarts, plannedPerWeek, at);
+  const streakWeeks = recentStreakWeeks(sessionStarts, plannedPerWeek, at, STREAK_STRIP_WEEKS);
   const records = bestSets(allSets);
   const setCount = (sessionId: string) =>
     allSets.filter((set) => set.sessionId === sessionId).length;
@@ -80,6 +84,7 @@ export function useActivitySummary() {
     sessionSetCounts: finished.map((s) => setCount(s.id)),
     daysWithMeals,
     waterGoalDays,
+    checkInDays: (checkIns.data ?? []).filter((checkIn) => checkIn.mood !== null).length,
   });
 
   const badgeStats: BadgeStats = {
@@ -104,6 +109,8 @@ export function useActivitySummary() {
     isError,
     refetch,
     streak,
+    streakWeeks,
+    plannedPerWeek,
     level: levelForXp(xp),
     workouts: finished.length,
     minutesByDay,

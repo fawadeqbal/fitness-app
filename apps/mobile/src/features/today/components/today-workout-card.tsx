@@ -6,14 +6,43 @@ import { useTranslation } from 'react-i18next';
 interface TodayWorkoutCardProps {
   plan: WorkoutPlan | null;
   isDone: boolean;
+  /** Today's workout was moved to tomorrow (undo brings it back). */
+  isMoved: boolean;
   onStart: (planId: string) => void;
+  onPreview: (planId: string) => void;
+  onMoveToTomorrow: () => void;
+  onUndoMove: () => void;
 }
 
-/** The screen's one primary action: start today's workout. Done and rest-day variants included. */
-export function TodayWorkoutCard({ plan, isDone, onStart }: TodayWorkoutCardProps) {
+/** The screen's one primary action: start today's workout. Done, moved and rest-day variants. */
+export function TodayWorkoutCard({
+  plan,
+  isDone,
+  isMoved,
+  onStart,
+  onPreview,
+  onMoveToTomorrow,
+  onUndoMove,
+}: TodayWorkoutCardProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language as Locale;
 
+  if (isMoved) {
+    return (
+      <Card>
+        <Stack direction="row" gap="lg" align="center">
+          <IconBadge icon="event" tone="neutral" size="lg" />
+          <Stack grow gap="xxs">
+            <Text variant="title">{t('todayExtras.movedTitle')}</Text>
+            <Text variant="label" tone="tertiary">
+              {t('todayExtras.movedBody')}
+            </Text>
+          </Stack>
+          <Button label={t('common.undo')} variant="ghost" size="sm" onPress={onUndoMove} />
+        </Stack>
+      </Card>
+    );
+  }
   if (!plan) {
     return (
       <Card>
@@ -42,12 +71,32 @@ export function TodayWorkoutCard({ plan, isDone, onStart }: TodayWorkoutCardProp
       title={plan.name[locale]}
       meta={t('today.workout.meta', { minutes: plan.estimatedMinutes, count: plan.items.length })}
     >
-      <Button
-        label={t('today.workout.start')}
-        leadingIcon="play"
-        onPress={() => onStart(plan.id)}
-        testID="start-workout"
-      />
+      <Stack gap="sm">
+        <Button
+          label={t('today.workout.start')}
+          leadingIcon="play"
+          onPress={() => onStart(plan.id)}
+          testID="start-workout"
+        />
+        <Stack direction="row" gap="sm">
+          <Stack grow>
+            <Button
+              label={t('todayExtras.preview')}
+              variant="secondary"
+              leadingIcon="visibility"
+              onPress={() => onPreview(plan.id)}
+            />
+          </Stack>
+          <Stack grow>
+            <Button
+              label={t('todayExtras.tomorrow')}
+              variant="secondary"
+              leadingIcon="event"
+              onPress={onMoveToTomorrow}
+            />
+          </Stack>
+        </Stack>
+      </Stack>
     </HeroCard>
   );
 }
