@@ -6,3 +6,5 @@ coverage
 # Docs are mirrored from Claude Docs; keep their formatting as authored.
 docs/
 CLAUDE.md
+# Throwaway clickable prototype (PR 2) with its own tooling; not part of the app.
+prototype/
