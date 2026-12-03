@@ -1,0 +1,22 @@
+{
+  "name": "fitness-app",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "mobile": "pnpm --filter @fitness/mobile start"
+  },
+  "devDependencies": {
+    "@fitness/config": "workspace:*",
+    "prettier": "^3.10.1",
+    "turbo": "^2.11.13",
+    "typescript": "~6.0.3"
+  }
+}
