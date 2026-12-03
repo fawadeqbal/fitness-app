@@ -22,3 +22,25 @@ export { Stepper, type StepperProps } from './patterns/stepper';
 export { Dialog, type DialogProps } from './components/dialog';
 export { useNavigationColors } from './navigation-colors';
 export { TextField, type TextFieldProps } from './components/text-field';
+export {
+  Chip,
+  ChipGroup,
+  type ChipGroupProps,
+  type ChipOption,
+  type ChipProps,
+} from './components/chip';
+export { ListRow, type ListRowProps } from './components/list-row';
+export { ProgressBar, type ProgressBarProps } from './components/progress-bar';
+export { SectionHeader, type SectionHeaderProps } from './components/section-header';
+export { BadgeTile, type BadgeTileProps } from './patterns/badge-tile';
+export { LineChart, type LineChartProps, type LinePoint } from './charts/line-chart';
+export { BarChart, type Bar, type BarChartProps } from './charts/bar-chart';
+export {
+  BodyMap,
+  HeatLegend,
+  type BodyMapMode,
+  type BodyMapProps,
+  type HeatLegendProps,
+  type HeatLevel,
+} from './body/body-map';
+export { MUSCLE_SIDE, type BodyMuscle, type BodySide } from './body/body-shapes';

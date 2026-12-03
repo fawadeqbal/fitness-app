@@ -31,6 +31,14 @@ export const size = {
   icon: { sm: 16, md: 20, lg: 24, xl: 32 },
   avatar: { sm: 32, md: 40, lg: 56, xl: 96 },
   border: { hairline: 1, thick: 2, focusRing: 3 },
+  /** Chart plot heights. */
+  chart: { sm: 120, md: 180 },
+  /** Body map heights: thumbnails side by side, or the full explorer. */
+  bodyMap: { sm: 200, lg: 360 },
+  /** Linear progress bar thickness. */
+  progressBar: 8,
+  /** Badge tile icon well. */
+  badge: 64,
 } as const;
 
 /** Layout breakpoints (dp, window width). Phones are the default; `md` and up is tablet and web. */
