@@ -7,6 +7,126 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      admin_audit_log: {
+        Row: {
+          action: string;
+          actor_id: string | null;
+          created_at: string;
+          id: number;
+          target_id: string;
+          target_type: string;
+        };
+        Insert: {
+          action: string;
+          actor_id?: string | null;
+          created_at?: string;
+          id?: never;
+          target_id: string;
+          target_type: string;
+        };
+        Update: {
+          action?: string;
+          actor_id?: string | null;
+          created_at?: string;
+          id?: never;
+          target_id?: string;
+          target_type?: string;
+        };
+        Relationships: [];
+      };
+      challenges: {
+        Row: {
+          created_at: string;
+          description_en: string;
+          description_ur: string;
+          ends_on: string;
+          id: string;
+          is_published: boolean;
+          metric: string;
+          starts_on: string;
+          target: number;
+          title_en: string;
+          title_ur: string;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          description_en?: string;
+          description_ur?: string;
+          ends_on: string;
+          id?: string;
+          is_published?: boolean;
+          metric: string;
+          starts_on: string;
+          target: number;
+          title_en: string;
+          title_ur?: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          description_en?: string;
+          description_ur?: string;
+          ends_on?: string;
+          id?: string;
+          is_published?: boolean;
+          metric?: string;
+          starts_on?: string;
+          target?: number;
+          title_en?: string;
+          title_ur?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      exercises: {
+        Row: {
+          created_at: string;
+          equipment: string;
+          id: string;
+          is_published: boolean;
+          level: string;
+          name_en: string;
+          name_ur: string;
+          primary_muscles: string[];
+          secondary_muscles: string[];
+          set_kind: string;
+          tip_en: string;
+          tip_ur: string;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          equipment?: string;
+          id: string;
+          is_published?: boolean;
+          level?: string;
+          name_en: string;
+          name_ur?: string;
+          primary_muscles: string[];
+          secondary_muscles?: string[];
+          set_kind?: string;
+          tip_en?: string;
+          tip_ur?: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          equipment?: string;
+          id?: string;
+          is_published?: boolean;
+          level?: string;
+          name_en?: string;
+          name_ur?: string;
+          primary_muscles?: string[];
+          secondary_muscles?: string[];
+          set_kind?: string;
+          tip_en?: string;
+          tip_ur?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           created_at: string;
@@ -114,9 +234,78 @@ export type Database = {
           },
         ];
       };
+      staff_members: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          role: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          role?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          role?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      user_suspensions: {
+        Row: {
+          reason: string;
+          suspended_at: string;
+          suspended_by: string | null;
+          user_id: string;
+        };
+        Insert: {
+          reason?: string;
+          suspended_at?: string;
+          suspended_by?: string | null;
+          user_id: string;
+        };
+        Update: {
+          reason?: string;
+          suspended_at?: string;
+          suspended_by?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
+      admin_dashboard_stats: { Args: { as_of: string; days?: number }; Returns: Json };
+      admin_delete_user: { Args: { target_user_id: string }; Returns: undefined };
+      admin_list_users: {
+        Args: { page_offset?: number; page_size?: number; search?: string };
+        Returns: {
+          created_at: string;
+          display_name: string | null;
+          email: string;
+          id: string;
+          is_admin: boolean;
+          last_workout_at: string | null;
+          locale: string;
+          suspended_at: string | null;
+          total_count: number;
+          workout_count: number;
+        }[];
+      };
+      admin_set_staff: {
+        Args: { make_admin: boolean; target_user_id: string };
+        Returns: undefined;
+      };
+      admin_set_suspended: {
+        Args: { reason?: string; suspended: boolean; target_user_id: string };
+        Returns: undefined;
+      };
+      is_admin: { Args: never; Returns: boolean };
+      is_suspended: { Args: never; Returns: boolean };
       owns_session: { Args: { target_session_id: string }; Returns: boolean };
     };
     Enums: { [_ in never]: never };
