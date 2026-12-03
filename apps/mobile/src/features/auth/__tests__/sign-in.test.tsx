@@ -5,7 +5,6 @@ import { renderWithApp } from '@/test-utils/render';
 import { testUuid } from '@/test-utils/test-ids';
 
 import type { AuthRepository, AuthUser } from '../api/auth-repository';
-import { AccountScreen } from '../screens/account-screen';
 import { SignInScreen } from '../screens/sign-in-screen';
 import { useSessionStore } from '../store/session-store';
 
@@ -86,33 +85,5 @@ describe('sign in with an email code', () => {
     expect(
       await screen.findByText('No connection right now. We saved your work and will retry.'),
     ).toBeOnTheScreen();
-  });
-
-  it('restores a stored session on start and follows sign-out', async () => {
-    let notify: (user: AuthUser | null) => void = () => undefined;
-    const auth = fakeAuth({
-      getUser: jest.fn(async () => USER),
-      onChange: jest.fn((listener: (user: AuthUser | null) => void) => {
-        notify = listener;
-        return () => undefined;
-      }),
-    });
-    await renderWithApp(<AccountScreen />, undefined, { auth });
-    expect(await screen.findByText('sara@example.com')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Sign out' }));
-    await waitFor(() =>
-      expect(useSessionStore.getState().session).toEqual({ status: 'signed_out' }),
-    );
-    expect(auth.signOut).toHaveBeenCalled();
-    await act(async () => notify(USER));
-    await waitFor(() => expect(useSessionStore.getState().session.status).toBe('signed_in'));
-  });
-});
-
-describe('account screen in prototype mode', () => {
-  it('says the data is device-only and offers no sign-out', async () => {
-    await renderWithApp(<AccountScreen />);
-    expect(screen.getByText('This device only (no account yet)')).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
   });
 });

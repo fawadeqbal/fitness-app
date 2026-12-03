@@ -1,0 +1,120 @@
+import { appError } from '@fitness/core';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+
+import { useSession, useSessionStore, type AuthRepository, type AuthUser } from '@/features/auth';
+import { createTestRepositories, renderWithApp } from '@/test-utils/render';
+import { testUuid } from '@/test-utils/test-ids';
+
+import { AccountSection } from '../components/account-section';
+import { YouScreen } from '../screens/you-screen';
+
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: jest.fn() }) }));
+const mockShare = jest.fn(async (_title: string, _message: string) => undefined);
+jest.mock('@/lib/share', () => ({
+  shareText: (title: string, message: string) => mockShare(title, message),
+}));
+
+const USER: AuthUser = { id: testUuid(7), email: 'sara@example.com' };
+
+function fakeAuth(overrides: Partial<AuthRepository> = {}): AuthRepository {
+  return {
+    requiresSignIn: true,
+    getUser: jest.fn(async () => USER),
+    onChange: jest.fn(() => () => undefined),
+    sendCode: jest.fn(async () => undefined),
+    verifyCode: jest.fn(async () => USER),
+    signOut: jest.fn(async () => undefined),
+    ...overrides,
+  };
+}
+
+/** Signed-in screens only render once the session is restored, as behind the navigator. */
+function SignedInYou() {
+  return useSession().status === 'signed_in' ? <YouScreen /> : null;
+}
+
+beforeEach(() => {
+  mockPush.mockClear();
+  mockShare.mockClear();
+});
+
+describe('You', () => {
+  it('shows level, streak weeks and settings in prototype mode, with no sign-out or delete', async () => {
+    await renderWithApp(<YouScreen />);
+    expect(await screen.findByRole('header', { name: /Level 1/ })).toBeOnTheScreen();
+    expect(screen.getByText('0-week streak')).toBeOnTheScreen();
+    expect(screen.getByLabelText(/This week: 0 of 3 sessions, not kept/)).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Delete account' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: /Edit your plan/ }));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/onboarding', params: { mode: 'edit' } });
+  });
+
+  it('exports everything logged as one JSON document', async () => {
+    const repositories = createTestRepositories();
+    await repositories.weights.save({ id: testUuid(1), measuredAt: Date.now(), weightKg: 72.5 });
+    await renderWithApp(<YouScreen />, repositories);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Export my data' }));
+    await waitFor(() => expect(mockShare).toHaveBeenCalledTimes(1));
+    const [title, message] = mockShare.mock.calls[0] ?? [];
+    expect(title).toBe('My fitness data');
+    expect(JSON.parse(message ?? '{}')).toMatchObject({
+      weights: [{ weightKg: 72.5 }],
+      workouts: [],
+      units: { weight: 'kg' },
+    });
+  });
+
+  it('deletes the account only after confirming, then signs out', async () => {
+    const auth = fakeAuth();
+    const deleteAccount = jest.fn(async () => undefined);
+    const repositories = createTestRepositories({ account: { deleteAccount } });
+    await renderWithApp(<SignedInYou />, repositories, { auth });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Delete account' }));
+    expect(screen.getByText('Delete your account?')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Keep my account' }));
+    expect(deleteAccount).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete account' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete everything' }));
+    await waitFor(() => expect(auth.signOut).toHaveBeenCalled());
+    expect(deleteAccount).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the person signed in and says so when deleting fails', async () => {
+    const auth = fakeAuth();
+    const repositories = createTestRepositories({
+      account: { deleteAccount: jest.fn(async () => Promise.reject(appError('network'))) },
+    });
+    await renderWithApp(<SignedInYou />, repositories, { auth });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Delete account' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete everything' }));
+    expect(
+      await screen.findByText(
+        "We couldn't delete your account. Check your connection and try again.",
+      ),
+    ).toBeOnTheScreen();
+    expect(auth.signOut).not.toHaveBeenCalled();
+  });
+});
+
+describe('account section', () => {
+  it('restores a stored session on start and follows sign-out', async () => {
+    let notify: (user: AuthUser | null) => void = () => undefined;
+    const auth = fakeAuth({
+      onChange: jest.fn((listener: (user: AuthUser | null) => void) => {
+        notify = listener;
+        return () => undefined;
+      }),
+    });
+    await renderWithApp(<AccountSection email="sara@example.com" />, undefined, { auth });
+    expect(await screen.findByText('sara@example.com')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Sign out' }));
+    await waitFor(() =>
+      expect(useSessionStore.getState().session).toEqual({ status: 'signed_out' }),
+    );
+    expect(auth.signOut).toHaveBeenCalled();
+    await act(async () => notify(USER));
+    await waitFor(() => expect(useSessionStore.getState().session.status).toBe('signed_in'));
+  });
+});

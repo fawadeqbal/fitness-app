@@ -1,3 +1,3 @@
-import { AccountScreen } from '@/features/auth';
+import { YouScreen } from '@/features/you';
 
-export default AccountScreen;
+export default YouScreen;

@@ -42,3 +42,23 @@ export const estimateTotalXp = (activity: XpActivity): number =>
   activity.daysWithMeals * XP_PER_MEAL_DAY +
   activity.waterGoalDays * XP_PER_WATER_GOAL_DAY +
   (activity.checkInDays ?? 0) * XP_PER_CHECK_IN_DAY;
+
+export type AvatarStage = 'starter' | 'mover' | 'athlete' | 'legend';
+
+/** The avatar evolves at these levels (the You screen shows the next one as a goal). */
+export const AVATAR_STAGES: readonly { readonly stage: AvatarStage; readonly fromLevel: number }[] =
+  [
+    { stage: 'starter', fromLevel: 1 },
+    { stage: 'mover', fromLevel: 5 },
+    { stage: 'athlete', fromLevel: 10 },
+    { stage: 'legend', fromLevel: 20 },
+  ];
+
+export const avatarStage = (
+  level: number,
+): { stage: AvatarStage; next: { stage: AvatarStage; fromLevel: number } | null } => {
+  const reached = AVATAR_STAGES.filter((entry) => level >= entry.fromLevel);
+  const current = reached[reached.length - 1] ?? AVATAR_STAGES[0];
+  const next = AVATAR_STAGES.find((entry) => entry.fromLevel > level) ?? null;
+  return { stage: current?.stage ?? 'starter', next };
+};

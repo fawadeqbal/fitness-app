@@ -117,3 +117,12 @@ describe('recent streak weeks', () => {
     ]);
   });
 });
+
+describe('avatar stages', () => {
+  it('evolves at levels 5, 10 and 20', async () => {
+    const { avatarStage } = await import('../progress/levels');
+    expect(avatarStage(1)).toEqual({ stage: 'starter', next: { stage: 'mover', fromLevel: 5 } });
+    expect(avatarStage(12).stage).toBe('athlete');
+    expect(avatarStage(25)).toEqual({ stage: 'legend', next: null });
+  });
+});
