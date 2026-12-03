@@ -1,0 +1,18 @@
+import type { Locale } from '@fitness/i18n';
+
+/** Display formatting only. Numbers stay Western digits in both locales (product decision). */
+const tag = (locale: Locale) => (locale === 'ur' ? 'ur-PK-u-nu-latn' : 'en-GB');
+
+export const formatNumber = (value: number, locale: Locale): string =>
+  new Intl.NumberFormat(tag(locale)).format(value);
+
+export const formatDate = (epochMs: number, locale: Locale): string =>
+  new Intl.DateTimeFormat(tag(locale), { day: 'numeric', month: 'short', year: 'numeric' }).format(
+    epochMs,
+  );
+
+/** `YYYY-MM-DD` as a short day, e.g. 3 Dec. */
+export const formatIsoDay = (isoDay: string, locale: Locale): string =>
+  new Intl.DateTimeFormat(tag(locale), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
+    Date.parse(isoDay),
+  );
