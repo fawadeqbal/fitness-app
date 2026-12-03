@@ -36,6 +36,8 @@ pnpm start              # then open the dev client
 
 `pnpm --filter @fitness/mobile web` runs the web build for quick UI checks.
 
+Release APKs are built by GitHub Actions on every `v*` tag or manual run and attached to a GitHub Release; see [docs/RELEASING.md](docs/RELEASING.md).
+
 ### Backend (optional)
 
 Without settings the app runs in prototype mode: a local user, mock plans, and sync to a stand-in server.
