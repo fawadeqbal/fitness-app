@@ -50,3 +50,4 @@ export {
   type PlanChangeCardProps,
   type PlanChangeStatus,
 } from './patterns/plan-change-card';
+export { SwitchRow, type SwitchRowProps } from './components/switch-row';

@@ -18,7 +18,7 @@ describe('Today', () => {
     expect(await screen.findByRole('header', { name: 'Full body B' })).toBeOnTheScreen();
     expect(screen.getByText('28 min · 5 moves')).toBeOnTheScreen();
     expect(screen.getByLabelText(/Move 0 of 30 minutes/)).toBeOnTheScreen();
-    expect(screen.getByLabelText('All sets saved')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Everything saved')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Start workout' }));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/workout/[planId]',

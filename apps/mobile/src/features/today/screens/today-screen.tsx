@@ -2,6 +2,7 @@ import { ErrorState, IconButton, Screen, Skeleton, Stack, Text } from '@fitness/
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { ChallengesCard } from '@/features/motivation';
 import { useTodayPlan } from '@/features/plan';
 import { SyncBadge } from '@/features/workout-player';
 import { now } from '@/lib/clock';
@@ -61,6 +62,7 @@ export function TodayScreen() {
         drinkMl={progress.drinkMl}
         goals={progress.goals}
       />
+      <ChallengesCard />
     </Screen>
   );
 }

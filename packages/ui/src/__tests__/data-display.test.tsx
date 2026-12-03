@@ -7,6 +7,7 @@ import { Chip, ChipGroup } from '../components/chip';
 import { ListRow } from '../components/list-row';
 import { ProgressBar } from '../components/progress-bar';
 import { SectionHeader } from '../components/section-header';
+import { SwitchRow } from '../components/switch-row';
 import { Text } from '../primitives/text';
 import { BadgeTile } from '../patterns/badge-tile';
 
@@ -213,5 +214,19 @@ describe('BodyMap', () => {
   it('legend names every level in words', async () => {
     await render(<HeatLegend labels={['Not yet', 'Light', 'Solid', 'Hard', 'Max']} />);
     expect(screen.getByText('Max')).toBeOnTheScreen();
+  });
+});
+
+describe('SwitchRow', () => {
+  it('is a labelled switch that reports changes', async () => {
+    const onChange = jest.fn();
+    await render(
+      <SwitchRow label="Water reminder" description="11:00" value={false} onChange={onChange} />,
+    );
+    const toggle = screen.getByRole('switch', { name: 'Water reminder' });
+    await fireEvent(toggle, 'valueChange', true);
+    expect(onChange).toHaveBeenCalledWith(true);
+    await render(<SwitchRow label="Off row" value isDisabled onChange={onChange} />);
+    expect(screen.getByRole('switch', { name: 'Off row' })).toBeDisabled();
   });
 });

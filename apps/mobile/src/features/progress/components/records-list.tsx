@@ -1,0 +1,48 @@
+import type { BestSet, LocalizedText, Locale } from '@fitness/core';
+import { ListRow, SectionHeader, Stack, Text } from '@fitness/ui';
+import { useTranslation } from 'react-i18next';
+
+const SHOWN = 5;
+
+interface RecordsListProps {
+  records: readonly BestSet[];
+  nameOf: (exerciseId: string) => LocalizedText | undefined;
+}
+
+export function RecordsList({ records, nameOf }: RecordsListProps) {
+  const { t, i18n } = useTranslation();
+  const locale: Locale = i18n.language === 'ur' ? 'ur' : 'en';
+  const describe = (record: BestSet) => {
+    if (record.kind === 'timed') return t('progress.records.seconds', { value: record.value });
+    if (record.weightKg === null) return t('progress.records.reps', { value: record.value });
+    return t('progress.records.repsWeight', {
+      weight: record.weightKg.toLocaleString(i18n.language),
+      unit: t('units.kg'),
+      value: record.value,
+    });
+  };
+  return (
+    <Stack gap="sm">
+      <SectionHeader title={t('progress.records.title')} />
+      {records.length === 0 ? (
+        <Text variant="body" tone="secondary">
+          {t('progress.records.empty')}
+        </Text>
+      ) : (
+        records.slice(0, SHOWN).map((record) => (
+          <ListRow
+            key={record.exerciseId}
+            icon="trophy"
+            iconTone="xp"
+            title={nameOf(record.exerciseId)?.[locale] ?? record.exerciseId}
+            subtitle={new Date(record.achievedAt).toLocaleDateString(i18n.language, {
+              day: 'numeric',
+              month: 'short',
+            })}
+            value={describe(record)}
+          />
+        ))
+      )}
+    </Stack>
+  );
+}
