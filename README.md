@@ -35,3 +35,17 @@ pnpm start              # then open the dev client
 ```
 
 `pnpm --filter @fitness/mobile web` runs the web build for quick UI checks.
+
+### Backend (optional)
+
+Without settings the app runs in prototype mode: a local user, mock plans, and sync to a stand-in server.
+To use a real Supabase project, copy `apps/mobile/.env.example` to `apps/mobile/.env.local` and fill in the
+project URL and anon key, then apply the migrations with `supabase db push`.
+
+Database security tests run against any empty Postgres 16:
+
+```sh
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres supabase/tests/run.sh
+```
+
+After a schema change, regenerate `packages/api/src/database.types.ts` with `pnpm --filter @fitness/api db:types`.
