@@ -1,0 +1,149 @@
+name: Android release
+
+# Builds a release APK with a local Gradle build (expo prebuild, no EAS account needed).
+# - Tag push (v*) or manual run: builds and publishes the APK as a GitHub Release asset.
+# - Pull request touching this file: builds only and uploads a workflow artifact.
+# See docs/RELEASING.md for secrets and signing.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: Mark the release as a pre-release
+        type: boolean
+        default: true
+  pull_request:
+    paths:
+      - .github/workflows/android-release.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Real phones only: keeps the build fast and the APK small. Add x86_64 for emulators.
+  ABIS: arm64-v8a,armeabi-v7a
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Work out version
+        id: version
+        run: |
+          APP_VERSION=$(node -p "require('./apps/mobile/app.json').expo.version")
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG="v${APP_VERSION}-build.${GITHUB_RUN_NUMBER}"
+          fi
+          echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "apk=fitness-${TAG}.apk" >> "$GITHUB_OUTPUT"
+
+      - name: Generate native Android project
+        working-directory: apps/mobile
+        env:
+          CI: 1
+        run: |
+          npx expo prebuild --platform android --no-install --clean
+          # Every CI build gets a higher versionCode so phones accept it as an update.
+          sed -i -E "s/versionCode [0-9]+/versionCode ${GITHUB_RUN_NUMBER}/" android/app/build.gradle
+
+      - name: Build release APK
+        working-directory: apps/mobile/android
+        env:
+          # Public by design (RLS protects data). Empty values = offline demo mode.
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          NODE_ENV: production
+        run: |
+          if [[ -z "$EXPO_PUBLIC_SUPABASE_URL" ]]; then
+            echo "::notice::No Supabase secrets set: this APK runs in offline demo mode."
+          fi
+          ./gradlew assembleRelease --no-daemon \
+            -PreactNativeArchitectures="$ABIS" \
+            -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g"
+
+      - name: Sign APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          APK_NAME: ${{ steps.version.outputs.apk }}
+        run: |
+          SRC=apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+          mkdir -p dist
+          if [[ -n "$KEYSTORE_BASE64" ]]; then
+            echo "Signing with the release keystore from secrets."
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+            BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+            "$BUILD_TOOLS/apksigner" sign \
+              --ks "$RUNNER_TEMP/release.keystore" \
+              --ks-pass env:KEYSTORE_PASSWORD \
+              --ks-key-alias "$KEY_ALIAS" \
+              --key-pass env:KEY_PASSWORD \
+              --out "dist/$APK_NAME" "$SRC"
+            rm -f "$RUNNER_TEMP/release.keystore"
+            "$BUILD_TOOLS/apksigner" verify "dist/$APK_NAME"
+          else
+            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret: APK is signed with the debug key (fine for testing, not for Play Store)."
+            cp "$SRC" "dist/$APK_NAME"
+          fi
+          ls -lh dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.version.outputs.apk }}
+          path: dist/*.apk
+          retention-days: 14
+
+      - name: Publish GitHub Release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          IS_PRERELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.prerelease }}
+          HAS_BACKEND: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL != '' }}
+        run: |
+          if [[ "$HAS_BACKEND" == "true" ]]; then
+            MODE="Connected to Supabase (sign-in and sync on)."
+          else
+            MODE="Offline demo mode (no Supabase keys yet): local profile, data stays on the phone."
+          fi
+          cat > "$RUNNER_TEMP/notes.md" <<EOF
+          Android APK built from ${GITHUB_SHA::7}.
+
+          ${MODE}
+
+          Install: download the .apk on your phone, open it, and allow installs from this source when Android asks.
+          EOF
+          FLAGS=(--title "Fitness $TAG" --notes-file "$RUNNER_TEMP/notes.md" --target "$GITHUB_SHA")
+          [[ "$IS_PRERELEASE" == "true" ]] && FLAGS+=(--prerelease)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.apk --clobber
+          else
+            gh release create "$TAG" dist/*.apk "${FLAGS[@]}"
+          fi
