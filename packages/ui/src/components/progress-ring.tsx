@@ -65,7 +65,7 @@ export function ProgressRing({
                 cx={centre}
                 cy={centre}
                 r={radius}
-                stroke={theme.color.bg.sunken}
+                stroke={theme.color.border.subtle}
                 strokeWidth={strokeWidth}
                 fill="none"
               />

@@ -7,6 +7,7 @@ export const en = {
     retry: 'Try again',
     undo: 'Undo',
     close: 'Close',
+    loading: 'Loading',
     comingSoon: 'Coming soon',
   },
   tabs: {

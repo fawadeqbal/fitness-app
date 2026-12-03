@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Text as NativeText, type TextProps as NativeTextProps } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
-import { textStyles, type AppTheme, type TextVariant } from '../tokens';
+import { fontFamily, textStyles, type AppTheme, type TextVariant } from '../tokens';
 
 export type TextTone = keyof AppTheme['color']['text'] | 'brand' | 'danger' | 'success' | 'move';
 
@@ -54,11 +54,13 @@ const styles = StyleSheet.create((theme, rt) => ({
     const isBold = token.fontFamily !== 'textRegular';
     const family = useUrdu ? (isBold ? urdu.bold : urdu.regular) : token.fontFamily;
     return {
-      fontFamily: theme.font.family[family],
+      // Read from the token module, not the theme: fonts do not change with the theme, and Unistyles'
+      // web CSS-variable output drops theme-sourced font families.
+      fontFamily: fontFamily[family],
       fontSize: token.fontSize,
       lineHeight: useUrdu ? token.lineHeight * urdu.lineHeightScale : token.lineHeight,
       letterSpacing: useUrdu ? urdu.letterSpacing : token.letterSpacing,
-      fontVariant: token.isTabular ? (['tabular-nums'] as const) : [],
+      ...(token.isTabular ? { fontVariant: ['tabular-nums'] as const } : {}),
       color: toneColor(theme, tone),
       textAlign: ALIGN[align],
     };

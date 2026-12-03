@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { Button } from '../components/button';
+import { Dialog } from '../components/dialog';
 import { IconButton } from '../components/icon-button';
 import { Stepper } from '../patterns/stepper';
 
@@ -81,5 +82,26 @@ describe('Stepper', () => {
     expect(screen.getByLabelText('Weight: 0')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Less weight' }));
     expect(onDecrease).not.toHaveBeenCalled();
+  });
+});
+
+describe('Dialog', () => {
+  it('shows title and body and offers a safe and a confirm choice', async () => {
+    const cancel = jest.fn();
+    const confirm = jest.fn();
+    await render(
+      <Dialog
+        isOpen
+        title="End this workout?"
+        body="We'll save your sets."
+        cancel={{ label: 'Keep going', onPress: cancel }}
+        confirm={{ label: 'Save and end', onPress: confirm }}
+      />,
+    );
+    expect(screen.getByRole('header', { name: 'End this workout?' })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Keep going' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save and end' }));
+    expect(cancel).toHaveBeenCalled();
+    expect(confirm).toHaveBeenCalled();
   });
 });

@@ -35,6 +35,6 @@ const styles = StyleSheet.create((theme) => ({
     flex: 1,
     height: theme.space.xs + theme.space.xxs,
     borderRadius: theme.radius.full,
-    backgroundColor: isDone ? theme.color.accent.move : theme.color.bg.sunken,
+    backgroundColor: isDone ? theme.color.accent.move : theme.color.border.subtle,
   }),
 }));

@@ -1,3 +1,4 @@
+import { activeMinutes } from '../workout/daily-goals';
 import { durationMin, findPersonalRecords, totalVolumeKg } from '../workout/session-summary';
 import type { LoggedSet } from '../workout/types';
 import { predictSessionXp, XP_SESSION_CAP } from '../workout/xp';
@@ -50,5 +51,20 @@ describe('session summary', () => {
     expect(predictSessionXp(0)).toBe(0);
     expect(predictSessionXp(1)).toBe(55);
     expect(predictSessionXp(100)).toBe(XP_SESSION_CAP);
+  });
+});
+
+describe('daily goals', () => {
+  it('adds up active minutes, counting an open session up to now', () => {
+    expect(
+      activeMinutes(
+        [
+          { startedAt: 0, finishedAt: 20 * 60_000 },
+          { startedAt: 0, finishedAt: null },
+        ],
+        10 * 60_000,
+      ),
+    ).toBe(30);
+    expect(activeMinutes([], 0)).toBe(0);
   });
 });

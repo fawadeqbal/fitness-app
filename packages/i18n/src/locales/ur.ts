@@ -6,6 +6,7 @@ export const ur: TranslationShape = {
     retry: 'دوبارہ کوشش کریں',
     undo: 'واپس کریں',
     close: 'بند کریں',
+    loading: 'لوڈ ہو رہا ہے',
     comingSoon: 'جلد آ رہا ہے',
   },
   tabs: {

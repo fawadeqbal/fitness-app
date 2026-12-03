@@ -23,6 +23,18 @@ describe('offline queue', () => {
     ]);
   });
 
+  it('keeps the replaced op in its original place', () => {
+    const queue = [
+      { id: 'session', kind: 'upsert' as const, payload: { reps: 0 } },
+      { id: 'set', kind: 'upsert' as const, payload: { reps: 8 } },
+      { id: 'session', kind: 'upsert' as const, payload: { reps: 1 } },
+    ].reduce<OfflineQueue<Payload>>((q, op) => enqueue(q, op, 0), empty);
+    expect(queue.map((op) => [op.id, op.payload.reps])).toEqual([
+      ['session', 1],
+      ['set', 8],
+    ]);
+  });
+
   it('backs off on retryable failures and drops permanent ones', () => {
     const queue = enqueue(
       enqueue(empty, { id: 'a', kind: 'upsert', payload: { reps: 8 } }, 0),
