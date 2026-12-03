@@ -1,0 +1,9 @@
+{
+  "imports": {
+    "@anthropic-ai/sdk": "npm:@anthropic-ai/sdk@^1.16.0",
+    "@fitness/core": "../../../packages/core/src/coach/coach-rules.ts",
+    "@std/assert": "jsr:@std/assert@^1.0.0",
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@^2.120.0",
+    "zod": "npm:zod@^4.6.7"
+  }
+}
