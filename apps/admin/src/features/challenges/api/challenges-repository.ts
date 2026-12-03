@@ -1,5 +1,5 @@
 import { parseChallengeRow, toChallengeRow } from '@fitness/api';
-import type { Challenge } from '@fitness/core';
+import type { ChallengeEntry } from '@fitness/core';
 
 import type { AdminSupabaseClient } from '@/lib/supabase';
 import { toAppError } from '@/lib/supabase-errors';
@@ -8,10 +8,10 @@ const COLUMNS =
   'id, title_en, title_ur, description_en, description_ur, metric, target, starts_on, ends_on, is_published';
 
 export interface ChallengesRepository {
-  list(): Promise<readonly Challenge[]>;
+  list(): Promise<readonly ChallengeEntry[]>;
   /** Ids are client UUIDs, so an undone delete restores the same row. */
-  create(challenge: Challenge): Promise<Challenge>;
-  update(challenge: Challenge): Promise<Challenge>;
+  create(challenge: ChallengeEntry): Promise<ChallengeEntry>;
+  update(challenge: ChallengeEntry): Promise<ChallengeEntry>;
   remove(id: string): Promise<void>;
 }
 

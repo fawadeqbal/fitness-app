@@ -1,6 +1,6 @@
 import {
   challengeLengthDays,
-  challengeStatus,
+  challengeEntryStatus,
   isSlug,
   slugify,
   toIsoDay,
@@ -37,11 +37,11 @@ describe('challenges', () => {
   const december = { isPublished: true, startsOn: '2026-12-01', endsOn: '2026-12-31' };
 
   it('reports draft, scheduled, live and ended', () => {
-    expect(challengeStatus({ ...december, isPublished: false }, '2026-12-10')).toBe('draft');
-    expect(challengeStatus(december, '2026-11-30')).toBe('scheduled');
-    expect(challengeStatus(december, '2026-12-01')).toBe('live');
-    expect(challengeStatus(december, '2026-12-31')).toBe('live');
-    expect(challengeStatus(december, '2027-01-01')).toBe('ended');
+    expect(challengeEntryStatus({ ...december, isPublished: false }, '2026-12-10')).toBe('draft');
+    expect(challengeEntryStatus(december, '2026-11-30')).toBe('scheduled');
+    expect(challengeEntryStatus(december, '2026-12-01')).toBe('live');
+    expect(challengeEntryStatus(december, '2026-12-31')).toBe('live');
+    expect(challengeEntryStatus(december, '2027-01-01')).toBe('ended');
   });
 
   it('counts both the first and last day', () => {

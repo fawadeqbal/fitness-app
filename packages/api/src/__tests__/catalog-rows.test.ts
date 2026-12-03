@@ -1,4 +1,4 @@
-import type { Challenge, ExerciseEntry } from '@fitness/core';
+import type { ChallengeEntry, ExerciseEntry } from '@fitness/core';
 
 import {
   parseAdminUserPage,
@@ -22,7 +22,7 @@ const exercise: ExerciseEntry = {
   isPublished: true,
 };
 
-const challenge: Challenge = {
+const challenge: ChallengeEntry = {
   id: '30000000-0000-4000-8000-000000000001',
   title: { en: 'December 12', ur: 'دسمبر ۱۲' },
   description: { en: 'Twelve workouts this month.', ur: '' },

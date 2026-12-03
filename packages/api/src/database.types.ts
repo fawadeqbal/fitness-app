@@ -34,6 +34,33 @@ export type Database = {
         };
         Relationships: [];
       };
+      challenge_joins: {
+        Row: {
+          challenge_id: string;
+          created_at: string;
+          id: string;
+          joined_at: string;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          challenge_id: string;
+          created_at?: string;
+          id: string;
+          joined_at: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          challenge_id?: string;
+          created_at?: string;
+          id?: string;
+          joined_at?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       challenges: {
         Row: {
           created_at: string;
@@ -76,6 +103,48 @@ export type Database = {
           title_en?: string;
           title_ur?: string;
           updated_at?: string;
+        };
+        Relationships: [];
+      };
+      coach_messages: {
+        Row: {
+          content: string | null;
+          created_at: string;
+          id: string;
+          proposal: Json | null;
+          proposal_status: string | null;
+          role: string;
+          safety_flags: string[];
+          source: string;
+          topic: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          content?: string | null;
+          created_at?: string;
+          id: string;
+          proposal?: Json | null;
+          proposal_status?: string | null;
+          role: string;
+          safety_flags?: string[];
+          source: string;
+          topic?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          content?: string | null;
+          created_at?: string;
+          id?: string;
+          proposal?: Json | null;
+          proposal_status?: string | null;
+          role?: string;
+          safety_flags?: string[];
+          source?: string;
+          topic?: string | null;
+          updated_at?: string;
+          user_id?: string;
         };
         Relationships: [];
       };
@@ -127,45 +196,99 @@ export type Database = {
         };
         Relationships: [];
       };
-      coach_messages: {
+      meal_logs: {
         Row: {
-          content: string | null;
+          carbs_g: number;
           created_at: string;
+          fat_g: number;
+          food_id: string | null;
+          grams: number;
           id: string;
-          proposal: Json | null;
-          proposal_status: string | null;
-          role: string;
-          safety_flags: string[];
-          source: string;
-          topic: string | null;
+          kcal: number;
+          logged_at: string;
+          meal_type: string;
+          name: string;
+          protein_g: number;
           updated_at: string;
           user_id: string;
         };
         Insert: {
-          content?: string | null;
+          carbs_g: number;
           created_at?: string;
+          fat_g: number;
+          food_id?: string | null;
+          grams: number;
           id: string;
-          proposal?: Json | null;
-          proposal_status?: string | null;
-          role: string;
-          safety_flags?: string[];
-          source: string;
-          topic?: string | null;
+          kcal: number;
+          logged_at: string;
+          meal_type: string;
+          name: string;
+          protein_g: number;
           updated_at?: string;
           user_id?: string;
         };
         Update: {
-          content?: string | null;
+          carbs_g?: number;
           created_at?: string;
+          fat_g?: number;
+          food_id?: string | null;
+          grams?: number;
           id?: string;
-          proposal?: Json | null;
-          proposal_status?: string | null;
-          role?: string;
-          safety_flags?: string[];
-          source?: string;
-          topic?: string | null;
+          kcal?: number;
+          logged_at?: string;
+          meal_type?: string;
+          name?: string;
+          protein_g?: number;
           updated_at?: string;
           user_id?: string;
+        };
+        Relationships: [];
+      };
+      nutrition_goals: {
+        Row: {
+          activity: string | null;
+          age_years: number | null;
+          carbs_g: number;
+          created_at: string;
+          fat_g: number;
+          goal: string | null;
+          height_cm: number | null;
+          id: string;
+          kcal: number;
+          protein_g: number;
+          sex: string | null;
+          updated_at: string;
+          water_ml: number;
+        };
+        Insert: {
+          activity?: string | null;
+          age_years?: number | null;
+          carbs_g: number;
+          created_at?: string;
+          fat_g: number;
+          goal?: string | null;
+          height_cm?: number | null;
+          id?: string;
+          kcal: number;
+          protein_g: number;
+          sex?: string | null;
+          updated_at?: string;
+          water_ml: number;
+        };
+        Update: {
+          activity?: string | null;
+          age_years?: number | null;
+          carbs_g?: number;
+          created_at?: string;
+          fat_g?: number;
+          goal?: string | null;
+          height_cm?: number | null;
+          id?: string;
+          kcal?: number;
+          protein_g?: number;
+          sex?: string | null;
+          updated_at?: string;
+          water_ml?: number;
         };
         Relationships: [];
       };
@@ -193,6 +316,102 @@ export type Database = {
           locale?: string;
           updated_at?: string;
           weight_unit?: string;
+        };
+        Relationships: [];
+      };
+      staff_members: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          role: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          role?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          role?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      user_suspensions: {
+        Row: {
+          reason: string;
+          suspended_at: string;
+          suspended_by: string | null;
+          user_id: string;
+        };
+        Insert: {
+          reason?: string;
+          suspended_at?: string;
+          suspended_by?: string | null;
+          user_id: string;
+        };
+        Update: {
+          reason?: string;
+          suspended_at?: string;
+          suspended_by?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      water_logs: {
+        Row: {
+          amount_ml: number;
+          created_at: string;
+          id: string;
+          logged_at: string;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          amount_ml: number;
+          created_at?: string;
+          id: string;
+          logged_at: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          amount_ml?: number;
+          created_at?: string;
+          id?: string;
+          logged_at?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      weight_logs: {
+        Row: {
+          created_at: string;
+          id: string;
+          measured_at: string;
+          updated_at: string;
+          user_id: string;
+          weight_kg: number;
+        };
+        Insert: {
+          created_at?: string;
+          id: string;
+          measured_at: string;
+          updated_at?: string;
+          user_id?: string;
+          weight_kg: number;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          measured_at?: string;
+          updated_at?: string;
+          user_id?: string;
+          weight_kg?: number;
         };
         Relationships: [];
       };
@@ -275,48 +494,6 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
-      };
-      staff_members: {
-        Row: {
-          created_at: string;
-          created_by: string | null;
-          role: string;
-          user_id: string;
-        };
-        Insert: {
-          created_at?: string;
-          created_by?: string | null;
-          role?: string;
-          user_id: string;
-        };
-        Update: {
-          created_at?: string;
-          created_by?: string | null;
-          role?: string;
-          user_id?: string;
-        };
-        Relationships: [];
-      };
-      user_suspensions: {
-        Row: {
-          reason: string;
-          suspended_at: string;
-          suspended_by: string | null;
-          user_id: string;
-        };
-        Insert: {
-          reason?: string;
-          suspended_at?: string;
-          suspended_by?: string | null;
-          user_id: string;
-        };
-        Update: {
-          reason?: string;
-          suspended_at?: string;
-          suspended_by?: string | null;
-          user_id?: string;
-        };
-        Relationships: [];
       };
     };
     Views: { [_ in never]: never };

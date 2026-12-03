@@ -1,4 +1,4 @@
-import type { Challenge, ChallengeStatus, IsoDay } from './types';
+import type { ChallengeEntry, ChallengeEntryStatus, IsoDay } from './types';
 import { CATALOG_LIMITS } from './types';
 
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -22,10 +22,10 @@ export const isSlug = (value: string): boolean =>
 export const toIsoDay = (epochMs: number): IsoDay => new Date(epochMs).toISOString().slice(0, 10);
 
 /** Where a challenge is in its life, on `today` (ISO days compare as strings). */
-export const challengeStatus = (
-  challenge: Pick<Challenge, 'isPublished' | 'startsOn' | 'endsOn'>,
+export const challengeEntryStatus = (
+  challenge: Pick<ChallengeEntry, 'isPublished' | 'startsOn' | 'endsOn'>,
   today: IsoDay,
-): ChallengeStatus => {
+): ChallengeEntryStatus => {
   if (!challenge.isPublished) return 'draft';
   if (today < challenge.startsOn) return 'scheduled';
   if (today > challenge.endsOn) return 'ended';
@@ -33,7 +33,9 @@ export const challengeStatus = (
 };
 
 /** Whole days a challenge runs, counting both ends. */
-export const challengeLengthDays = (challenge: Pick<Challenge, 'startsOn' | 'endsOn'>): number => {
+export const challengeLengthDays = (
+  challenge: Pick<ChallengeEntry, 'startsOn' | 'endsOn'>,
+): number => {
   const msPerDay = 86_400_000;
   return Math.round((Date.parse(challenge.endsOn) - Date.parse(challenge.startsOn)) / msPerDay) + 1;
 };

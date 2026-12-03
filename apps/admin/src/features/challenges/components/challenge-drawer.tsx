@@ -1,4 +1,4 @@
-import { toIsoDay, type Challenge } from '@fitness/core';
+import { toIsoDay, type ChallengeEntry } from '@fitness/core';
 import { useTranslation } from 'react-i18next';
 
 import { asMessageKey } from '@/lib/i18n';
@@ -17,7 +17,7 @@ export function ChallengeDrawer({
   isOpen,
   onClose,
 }: {
-  challenge: Challenge | null;
+  challenge: ChallengeEntry | null;
   isOpen: boolean;
   onClose: () => void;
 }) {
@@ -28,7 +28,7 @@ export function ChallengeDrawer({
   const remove = useDeleteChallenge();
   const failure = save.error ?? remove.error;
 
-  const handleDelete = (target: Challenge) =>
+  const handleDelete = (target: ChallengeEntry) =>
     remove.mutate(target, {
       onSuccess: () => {
         onClose();

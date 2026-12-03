@@ -1,9 +1,9 @@
 import {
   challengeLengthDays,
-  challengeStatus,
+  challengeEntryStatus,
   toIsoDay,
-  type Challenge,
-  type ChallengeStatus,
+  type ChallengeEntry,
+  type ChallengeEntryStatus,
 } from '@fitness/core';
 import type { Locale } from '@fitness/i18n';
 import { Plus } from 'lucide-react';
@@ -31,7 +31,7 @@ import {
 import { ChallengeDrawer } from '../components/challenge-drawer';
 import { useChallenges } from '../hooks/use-challenges';
 
-const STATUS_TONE: Record<ChallengeStatus, Tone> = {
+const STATUS_TONE: Record<ChallengeEntryStatus, Tone> = {
   draft: 'neutral',
   scheduled: 'info',
   live: 'success',
@@ -51,7 +51,7 @@ export function ChallengesScreen() {
   const editingChallenge =
     editing.mode === 'edit' ? (all.find((c) => c.id === editing.id) ?? null) : null;
 
-  const columns: ReadonlyArray<Column<Challenge>> = [
+  const columns: ReadonlyArray<Column<ChallengeEntry>> = [
     {
       key: 'title',
       header: t('challenges.columns.title'),
@@ -83,7 +83,7 @@ export function ChallengesScreen() {
       key: 'status',
       header: t('challenges.columns.status'),
       cell: (c) => {
-        const status = challengeStatus(c, today);
+        const status = challengeEntryStatus(c, today);
         return <Badge tone={STATUS_TONE[status]}>{t(`challenges.status.${status}`)}</Badge>;
       },
     },

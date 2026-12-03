@@ -1,3 +1,5 @@
+import type { ExerciseLevel } from '../library/exercises';
+import type { ChallengeMetric } from '../motivation/challenges';
 import type { Equipment, LocalizedText, MuscleId, SetKind } from '../workout/types';
 
 export const MUSCLE_IDS = [
@@ -17,15 +19,18 @@ export const MUSCLE_IDS = [
   'calves',
 ] as const satisfies readonly MuscleId[];
 
-export const EQUIPMENT = [
+export const EQUIPMENT_IDS = [
   'none',
   'dumbbells',
   'gym',
   'bands',
 ] as const satisfies readonly Equipment[];
 export const SET_KINDS = ['reps', 'timed'] as const satisfies readonly SetKind[];
-export const EXERCISE_LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
-export type ExerciseLevel = (typeof EXERCISE_LEVELS)[number];
+export const EXERCISE_LEVEL_IDS = [
+  'beginner',
+  'intermediate',
+  'advanced',
+] as const satisfies readonly ExerciseLevel[];
 
 /** Limits shared by forms, schemas and the database checks (supabase/migrations). */
 export const CATALOG_LIMITS = {
@@ -52,14 +57,17 @@ export interface ExerciseEntry {
   readonly isPublished: boolean;
 }
 
-/** workouts = finished sessions, active_minutes = session time, sets = logged sets. */
-export const CHALLENGE_METRICS = ['workouts', 'active_minutes', 'sets'] as const;
-export type ChallengeMetric = (typeof CHALLENGE_METRICS)[number];
+export const CHALLENGE_METRIC_IDS = [
+  'workouts',
+  'active_minutes',
+  'sets',
+] as const satisfies readonly ChallengeMetric[];
 
 /** Calendar day, `YYYY-MM-DD` (challenges run on whole days, in UTC). */
 export type IsoDay = string;
 
-export interface Challenge {
+/** A challenge as staff edit it (whole UTC days, publishing state). The app uses `Challenge`. */
+export interface ChallengeEntry {
   readonly id: string;
   readonly title: LocalizedText;
   readonly description: LocalizedText;
@@ -70,4 +78,4 @@ export interface Challenge {
   readonly isPublished: boolean;
 }
 
-export type ChallengeStatus = 'draft' | 'scheduled' | 'live' | 'ended';
+export type ChallengeEntryStatus = 'draft' | 'scheduled' | 'live' | 'ended';

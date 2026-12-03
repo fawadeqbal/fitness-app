@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   CATALOG_LIMITS,
-  EQUIPMENT,
-  EXERCISE_LEVELS,
+  EQUIPMENT_IDS,
+  EXERCISE_LEVEL_IDS,
   MUSCLE_IDS,
   SET_KINDS,
   slugify,
@@ -112,12 +112,15 @@ export function ExerciseForm({ formId, initial, isNew, onSubmit }: ExerciseFormP
         <FormRow>
           <SelectField
             label={t('exercises.fields.equipment')}
-            options={EQUIPMENT.map((e) => ({ value: e, label: t(`exercises.equipment.${e}`) }))}
+            options={EQUIPMENT_IDS.map((e) => ({ value: e, label: t(`exercises.equipment.${e}`) }))}
             {...register('equipment')}
           />
           <SelectField
             label={t('exercises.fields.level')}
-            options={EXERCISE_LEVELS.map((l) => ({ value: l, label: t(`exercises.level.${l}`) }))}
+            options={EXERCISE_LEVEL_IDS.map((l) => ({
+              value: l,
+              label: t(`exercises.level.${l}`),
+            }))}
             {...register('level')}
           />
           <SelectField

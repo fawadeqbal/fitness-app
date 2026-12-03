@@ -1,7 +1,7 @@
 import {
   CATALOG_LIMITS,
-  EQUIPMENT,
-  EXERCISE_LEVELS,
+  EQUIPMENT_IDS,
+  EXERCISE_LEVEL_IDS,
   MUSCLE_IDS,
   SET_KINDS,
   isSlug,
@@ -20,8 +20,8 @@ export const exerciseRowSchema = z.object({
   tip_ur: z.string().max(CATALOG_LIMITS.tipMaxLength),
   primary_muscles: muscles.min(1).max(CATALOG_LIMITS.primaryMusclesMax),
   secondary_muscles: muscles.max(CATALOG_LIMITS.secondaryMusclesMax),
-  equipment: z.enum(EQUIPMENT),
-  level: z.enum(EXERCISE_LEVELS),
+  equipment: z.enum(EQUIPMENT_IDS),
+  level: z.enum(EXERCISE_LEVEL_IDS),
   set_kind: z.enum(SET_KINDS),
   is_published: z.boolean(),
 });

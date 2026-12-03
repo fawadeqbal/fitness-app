@@ -1,4 +1,4 @@
-import type { AppError, Challenge } from '@fitness/core';
+import type { AppError, ChallengeEntry } from '@fitness/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { attempt } from '@/lib/app-errors';
@@ -11,7 +11,7 @@ export const challengesKeys = {
 
 export function useChallenges() {
   const { challenges } = useServices();
-  return useQuery<readonly Challenge[], AppError>({
+  return useQuery<readonly ChallengeEntry[], AppError>({
     queryKey: challengesKeys.list(),
     queryFn: () => attempt(() => challenges.list()),
   });
@@ -28,7 +28,7 @@ function useInvalidate() {
 export function useSaveChallenge() {
   const { challenges } = useServices();
   const invalidate = useInvalidate();
-  return useMutation<Challenge, AppError, { challenge: Challenge; isNew: boolean }>({
+  return useMutation<ChallengeEntry, AppError, { challenge: ChallengeEntry; isNew: boolean }>({
     mutationFn: ({ challenge, isNew }) =>
       attempt(() => (isNew ? challenges.create(challenge) : challenges.update(challenge))),
     onSettled: invalidate,
@@ -43,8 +43,8 @@ export function useDeleteChallenge() {
   return useMutation<
     undefined,
     AppError,
-    Challenge,
-    { previous: readonly Challenge[] | undefined }
+    ChallengeEntry,
+    { previous: readonly ChallengeEntry[] | undefined }
   >({
     mutationFn: (challenge) =>
       attempt(async () => {
@@ -53,8 +53,8 @@ export function useDeleteChallenge() {
       }),
     onMutate: async (challenge) => {
       await queryClient.cancelQueries({ queryKey: challengesKeys.list() });
-      const previous = queryClient.getQueryData<readonly Challenge[]>(challengesKeys.list());
-      queryClient.setQueryData<readonly Challenge[]>(challengesKeys.list(), (rows) =>
+      const previous = queryClient.getQueryData<readonly ChallengeEntry[]>(challengesKeys.list());
+      queryClient.setQueryData<readonly ChallengeEntry[]>(challengesKeys.list(), (rows) =>
         rows?.filter((row) => row.id !== challenge.id),
       );
       return { previous };

@@ -1,9 +1,9 @@
-import { CATALOG_LIMITS, CHALLENGE_METRICS, type Challenge } from '@fitness/core';
+import { CATALOG_LIMITS, CHALLENGE_METRIC_IDS, type ChallengeEntry } from '@fitness/core';
 import { z } from 'zod';
 
 const isoDay = z.iso.date({ error: 'common.required' });
 
-/** Challenge form. Messages are i18n keys. */
+/** ChallengeEntry form. Messages are i18n keys. */
 export const challengeFormSchema = z
   .object({
     titleEn: z
@@ -23,7 +23,7 @@ export const challengeFormSchema = z
       .string()
       .trim()
       .max(CATALOG_LIMITS.challengeDescriptionMaxLength, { error: 'common.tooLong' }),
-    metric: z.enum(CHALLENGE_METRICS),
+    metric: z.enum(CHALLENGE_METRIC_IDS),
     target: z.coerce
       .number<string | number>({ error: 'challenges.fields.targetInvalid' })
       .int({ error: 'challenges.fields.targetInvalid' })
@@ -55,7 +55,7 @@ export const emptyChallengeForm = (today: string): ChallengeFormInput => ({
   isPublished: false,
 });
 
-export const toChallengeForm = (challenge: Challenge): ChallengeFormInput => ({
+export const toChallengeForm = (challenge: ChallengeEntry): ChallengeFormInput => ({
   titleEn: challenge.title.en,
   titleUr: challenge.title.ur,
   descriptionEn: challenge.description.en,
@@ -67,7 +67,7 @@ export const toChallengeForm = (challenge: Challenge): ChallengeFormInput => ({
   isPublished: challenge.isPublished,
 });
 
-export const fromChallengeForm = (id: string, form: ChallengeForm): Challenge => ({
+export const fromChallengeForm = (id: string, form: ChallengeForm): ChallengeEntry => ({
   id,
   title: { en: form.titleEn, ur: form.titleUr },
   description: { en: form.descriptionEn, ur: form.descriptionUr },

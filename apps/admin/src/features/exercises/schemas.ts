@@ -1,7 +1,7 @@
 import {
   CATALOG_LIMITS,
-  EQUIPMENT,
-  EXERCISE_LEVELS,
+  EQUIPMENT_IDS,
+  EXERCISE_LEVEL_IDS,
   MUSCLE_IDS,
   SET_KINDS,
   isSlug,
@@ -27,8 +27,8 @@ export const exerciseFormSchema = z.object({
   secondaryMuscles: z
     .array(z.enum(MUSCLE_IDS))
     .max(CATALOG_LIMITS.secondaryMusclesMax, { error: 'exercises.fields.secondaryInvalid' }),
-  equipment: z.enum(EQUIPMENT),
-  level: z.enum(EXERCISE_LEVELS),
+  equipment: z.enum(EQUIPMENT_IDS),
+  level: z.enum(EXERCISE_LEVEL_IDS),
   setKind: z.enum(SET_KINDS),
   isPublished: z.boolean(),
 });

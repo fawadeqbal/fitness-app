@@ -1,5 +1,3 @@
-import { ComingSoonScreen } from '@/features/shell';
+import { TrainScreen } from '@/features/library';
 
-export default function TrainTab() {
-  return <ComingSoonScreen area="train" />;
-}
+export default TrainScreen;

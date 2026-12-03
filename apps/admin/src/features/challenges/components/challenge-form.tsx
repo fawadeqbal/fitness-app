@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CATALOG_LIMITS, CHALLENGE_METRICS } from '@fitness/core';
+import { CATALOG_LIMITS, CHALLENGE_METRIC_IDS } from '@fitness/core';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -69,7 +69,7 @@ export function ChallengeForm({ formId, initial, onSubmit }: ChallengeFormProps)
         <FormRow>
           <SelectField
             label={t('challenges.fields.metric')}
-            options={CHALLENGE_METRICS.map((m) => ({
+            options={CHALLENGE_METRIC_IDS.map((m) => ({
               value: m,
               label: t(`challenges.metric.${m}`),
             }))}

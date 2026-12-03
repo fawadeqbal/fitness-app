@@ -1,4 +1,4 @@
-import { CATALOG_LIMITS, CHALLENGE_METRICS, type Challenge } from '@fitness/core';
+import { CATALOG_LIMITS, CHALLENGE_METRIC_IDS, type ChallengeEntry } from '@fitness/core';
 import { z } from 'zod';
 
 /** `challenges` row. Dates are whole days (`YYYY-MM-DD`). */
@@ -9,7 +9,7 @@ export const challengeRowSchema = z
     title_ur: z.string().max(CATALOG_LIMITS.challengeTitleMaxLength),
     description_en: z.string().max(CATALOG_LIMITS.challengeDescriptionMaxLength),
     description_ur: z.string().max(CATALOG_LIMITS.challengeDescriptionMaxLength),
-    metric: z.enum(CHALLENGE_METRICS),
+    metric: z.enum(CHALLENGE_METRIC_IDS),
     target: z.number().int().min(1).max(CATALOG_LIMITS.challengeTargetMax),
     starts_on: z.iso.date(),
     ends_on: z.iso.date(),
@@ -22,7 +22,7 @@ export const challengeRowSchema = z
 
 export type ChallengeRow = z.infer<typeof challengeRowSchema>;
 
-export const parseChallengeRow = (input: unknown): Challenge => {
+export const parseChallengeRow = (input: unknown): ChallengeEntry => {
   const row = challengeRowSchema.parse(input);
   return {
     id: row.id,
@@ -36,7 +36,7 @@ export const parseChallengeRow = (input: unknown): Challenge => {
   };
 };
 
-export const toChallengeRow = (challenge: Challenge): ChallengeRow => ({
+export const toChallengeRow = (challenge: ChallengeEntry): ChallengeRow => ({
   id: challenge.id,
   title_en: challenge.title.en,
   title_ur: challenge.title.ur,

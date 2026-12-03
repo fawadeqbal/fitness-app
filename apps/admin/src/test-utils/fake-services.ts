@@ -1,5 +1,5 @@
 import type { AdminUser, AdminUserPage, AuditEntry, DashboardStats } from '@fitness/api';
-import type { Challenge, ExerciseEntry } from '@fitness/core';
+import type { ChallengeEntry, ExerciseEntry } from '@fitness/core';
 
 import type { AuthUser } from '@/features/auth';
 import type { Services } from '@/providers/services';
@@ -36,7 +36,7 @@ export const makeExercise = (overrides: Partial<ExerciseEntry> = {}): ExerciseEn
   ...overrides,
 });
 
-export const makeChallenge = (overrides: Partial<Challenge> = {}): Challenge => ({
+export const makeChallenge = (overrides: Partial<ChallengeEntry> = {}): ChallengeEntry => ({
   id: '30000000-0000-4000-8000-000000000001',
   title: { en: 'December 12', ur: '' },
   description: { en: 'Twelve workouts this month.', ur: '' },
@@ -72,7 +72,7 @@ export function createFakeServices(
     isAdmin?: boolean;
     users?: AdminUser[];
     exercises?: ExerciseEntry[];
-    challenges?: Challenge[];
+    challenges?: ChallengeEntry[];
     stats?: DashboardStats;
     activity?: AuditEntry[];
   } = {},
@@ -129,11 +129,11 @@ export function createFakeServices(
     },
     challenges: {
       list: jest.fn(async () => challenges),
-      create: jest.fn(async (challenge: Challenge) => {
+      create: jest.fn(async (challenge: ChallengeEntry) => {
         challenges = [...challenges, challenge];
         return challenge;
       }),
-      update: jest.fn(async (challenge: Challenge) => {
+      update: jest.fn(async (challenge: ChallengeEntry) => {
         challenges = challenges.map((c) => (c.id === challenge.id ? challenge : c));
         return challenge;
       }),

@@ -16,7 +16,7 @@ jest.mock('@/lib/network', () => ({
 const T0 = Date.parse('2026-12-03T06:00:00.000Z');
 
 describe('SyncBadge', () => {
-  it('tells the user, kindly, that sets are safe while offline', async () => {
+  it('tells the user, kindly, that logs are safe while offline', async () => {
     mockIsOnline = false;
     const repositories = createTestRepositories();
     await repositories.workoutLog.saveSession({
@@ -27,7 +27,7 @@ describe('SyncBadge', () => {
     });
     await renderWithApp(<SyncBadge />, repositories);
     expect(
-      await screen.findByLabelText('No signal. Your sets are saved and will sync later.'),
+      await screen.findByLabelText('No signal. Your logs are saved and will sync later.'),
     ).toBeOnTheScreen();
     expect(repositories.workoutLog.pendingCount()).toBe(1);
   });
@@ -42,7 +42,7 @@ describe('SyncBadge', () => {
       finishedAt: null,
     });
     await renderWithApp(<SyncBadge />, repositories);
-    expect(await screen.findByLabelText('All sets saved')).toBeOnTheScreen();
+    expect(await screen.findByLabelText('Everything saved')).toBeOnTheScreen();
     expect(repositories.workoutLog.pendingCount()).toBe(0);
   });
 });
