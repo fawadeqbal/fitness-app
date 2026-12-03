@@ -1,0 +1,11 @@
+.error {
+  margin: 0 0 var(--space-lg);
+  color: var(--color-status-danger);
+  font-weight: 600;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-md);
+}
