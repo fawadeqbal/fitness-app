@@ -1,0 +1,105 @@
+import { fireEvent, screen } from '@testing-library/react-native';
+
+import { FULL_BODY_B } from '@/features/plan';
+import { createTestRepositories, renderWithApp } from '@/test-utils/render';
+import { testUuid } from '@/test-utils/test-ids';
+
+import { LogWeightScreen } from '../screens/log-weight-screen';
+import { ProgressScreen } from '../screens/progress-screen';
+
+const mockPush = jest.fn();
+const mockBack = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: mockBack }) }));
+jest.mock('@/lib/ids', () => {
+  let n = 500;
+  return { newId: () => `00000000-0000-4000-8000-${String((n += 1)).padStart(12, '0')}` };
+});
+
+const DAY = 86_400_000;
+const NOW = Date.now();
+
+async function withHistory() {
+  const repositories = createTestRepositories();
+  const session = testUuid(1);
+  await repositories.workoutLog.saveSession({
+    id: session,
+    planId: FULL_BODY_B.id,
+    startedAt: NOW - 40 * 60_000,
+    finishedAt: NOW - 10 * 60_000,
+  });
+  for (const n of [1, 2, 3]) {
+    await repositories.workoutLog.saveSet({
+      id: testUuid(10 + n),
+      sessionId: session,
+      exerciseId: 'goblet-squat',
+      setNumber: n,
+      kind: 'reps',
+      value: 10,
+      weightKg: 10 + n,
+      completedAt: NOW - (40 - n) * 60_000,
+    });
+  }
+  for (const [n, kg] of [
+    [20, 82],
+    [10, 81],
+    [1, 80],
+  ] as const) {
+    await repositories.weights.save({
+      id: testUuid(100 + n),
+      measuredAt: NOW - n * DAY,
+      weightKg: kg,
+    });
+  }
+  return repositories;
+}
+
+describe('Progress', () => {
+  it('shows level, workouts, weight trend, muscles, bests and badges from the logs', async () => {
+    await renderWithApp(<ProgressScreen />, await withHistory());
+    expect(await screen.findByLabelText('1 Workouts')).toBeOnTheScreen();
+    expect(screen.getByText('81.7 kg')).toBeOnTheScreen();
+    expect(screen.getByText(/-0.3 kg over 3 months/)).toBeOnTheScreen();
+    expect(screen.getByLabelText(/Front view. Trained this week: Quads, Abs/)).toBeOnTheScreen();
+    expect(screen.getByLabelText(/Goblet squat, .*, 13 kg × 10/)).toBeOnTheScreen();
+    expect(screen.getByLabelText('First step, Earned')).toBeOnTheScreen();
+    expect(screen.getByLabelText('New record, Earned')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Hydrated, Locked, 0 of 3')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: '1M' }));
+    expect(screen.getByText(/over 30 days/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Log weight' }));
+    expect(mockPush).toHaveBeenCalledWith('/progress/weight');
+  });
+
+  it('is kind and useful with no history', async () => {
+    await renderWithApp(<ProgressScreen />);
+    expect(await screen.findByText('Log a few weigh-ins to see your trend.')).toBeOnTheScreen();
+    expect(screen.getByText('Finish a workout to set your first personal best.')).toBeOnTheScreen();
+    expect(screen.getByLabelText(/Front view. Trained this week: nothing yet/)).toBeOnTheScreen();
+  });
+
+  it('offers retry when the logs cannot load', async () => {
+    const repositories = createTestRepositories();
+    jest.spyOn(repositories.weights, 'list').mockRejectedValueOnce(new Error('disk'));
+    await renderWithApp(<ProgressScreen />, repositories);
+    expect(await screen.findByText("We couldn't load your progress.")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('Log a few weigh-ins to see your trend.')).toBeOnTheScreen();
+  });
+});
+
+describe('Log weight', () => {
+  it('starts from the last weigh-in, steps by 0.1 and 1 kg, and saves', async () => {
+    const repositories = await withHistory();
+    await renderWithApp(<LogWeightScreen />, repositories);
+    expect(await screen.findByLabelText('Weight trend: 80.0 kg')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Less weight' }));
+    await fireEvent.press(screen.getByRole('button', { name: '−1 kg' }));
+    expect(screen.getByLabelText('Weight trend: 78.9 kg')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: '+1 kg' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'More weight' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save weight' }));
+    await screen.findByRole('button', { name: 'Save weight' });
+    expect(mockBack).toHaveBeenCalled();
+    expect(await repositories.weights.list()).toHaveLength(4);
+  });
+});

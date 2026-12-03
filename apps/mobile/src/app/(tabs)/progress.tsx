@@ -1,5 +1,3 @@
-import { ComingSoonScreen } from '@/features/shell';
+import { ProgressScreen } from '@/features/progress';
 
-export default function ProgressTab() {
-  return <ComingSoonScreen area="progress" />;
-}
+export default ProgressScreen;

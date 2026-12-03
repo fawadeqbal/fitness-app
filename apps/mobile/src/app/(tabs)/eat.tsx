@@ -1,5 +1,3 @@
-import { ComingSoonScreen } from '@/features/shell';
+import { EatScreen } from '@/features/nutrition';
 
-export default function EatTab() {
-  return <ComingSoonScreen area="eat" />;
-}
+export default EatScreen;

@@ -9,24 +9,31 @@ import { useRepositories } from '@/providers/repositories';
 import { useConnectivityStore } from './connectivity-store';
 import { workoutLogKeys } from './workout-log-keys';
 
-/** Pushes the offline queue now and refreshes the pending count. Safe to call any time. */
+/** Pushes every offline queue (workouts, meals, water, weight...) and refreshes the count. */
 export function useSyncNow() {
-  const { workoutLog } = useRepositories();
+  const { syncTargets } = useRepositories();
   const queryClient = useQueryClient();
   return useCallback(() => {
-    if (!useConnectivityStore.getState().isOnline) {
+    const refreshCount = () =>
       queryClient.invalidateQueries({ queryKey: workoutLogKeys.pending() }).catch(reportError);
+    if (!useConnectivityStore.getState().isOnline) {
+      refreshCount();
       return;
     }
-    workoutLog
-      .sync(now())
-      .then(() => queryClient.invalidateQueries({ queryKey: workoutLogKeys.pending() }))
+    const at = now();
+    Promise.all(syncTargets.map((target) => target.sync(at)))
+      .then(refreshCount)
       .catch(reportError);
-  }, [workoutLog, queryClient]);
+  }, [syncTargets, queryClient]);
 }
 
-/** Mounted once at the root: syncs whenever the device comes back online. */
+/**
+ * Mounted once at the root: downloads rows a new device has not seen, then syncs whenever the
+ * device comes back online.
+ */
 export function useSyncEngine() {
+  const { syncTargets } = useRepositories();
+  const queryClient = useQueryClient();
   const syncNow = useSyncNow();
   const setOnline = useConnectivityStore((state) => state.setOnline);
   // Subscribing to an external system is what effects are for (not derived data or fetching).
@@ -34,9 +41,13 @@ export function useSyncEngine() {
     () =>
       subscribeToConnectivity((isOnline) => {
         setOnline(isOnline);
-        if (isOnline) syncNow();
+        if (!isOnline) return;
+        syncNow();
+        Promise.all(syncTargets.map((target) => target.pull?.()))
+          .then(() => queryClient.invalidateQueries())
+          .catch(reportError);
       }),
-    [setOnline, syncNow],
+    [setOnline, syncNow, syncTargets, queryClient],
   );
 }
 
@@ -45,11 +56,11 @@ export type SyncStatus =
 
 /** Quiet sync indicator state (rulebook: never a blocking error). */
 export function useSyncStatus(): SyncStatus {
-  const { workoutLog } = useRepositories();
+  const { syncTargets } = useRepositories();
   const isOnline = useConnectivityStore((state) => state.isOnline);
   const { data: count = 0 } = useQuery({
     queryKey: workoutLogKeys.pending(),
-    queryFn: () => workoutLog.pendingCount(),
+    queryFn: () => syncTargets.reduce((sum, target) => sum + target.pendingCount(), 0),
     networkMode: 'always',
   });
   if (!isOnline) return { kind: 'offline', count };

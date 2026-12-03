@@ -1,4 +1,5 @@
-import { Button, Card, Screen, Stack, Text } from '@fitness/ui';
+import { Button, Card, ListRow, Screen, Stack, Text } from '@fitness/ui';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { useAuthRepository } from '../hooks/auth-context';
@@ -6,6 +7,7 @@ import { useSession, useSignOut } from '../hooks/use-auth';
 
 export function AccountScreen() {
   const { t } = useTranslation();
+  const router = useRouter();
   const session = useSession();
   const signOut = useSignOut();
   const { requiresSignIn } = useAuthRepository();
@@ -24,6 +26,14 @@ export function AccountScreen() {
           <Text variant="bodyStrong">{email ?? t('account.deviceOnly')}</Text>
         </Stack>
       </Card>
+      <Stack gap="sm">
+        <ListRow
+          icon="reminder"
+          title={t('account.reminders')}
+          onPress={() => router.push('/reminders')}
+        />
+        <ListRow icon="goal" title={t('account.goals')} onPress={() => router.push('/eat/goals')} />
+      </Stack>
       {requiresSignIn ? (
         <>
           <Text variant="body" tone="secondary">

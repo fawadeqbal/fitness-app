@@ -1,0 +1,57 @@
+import type { Food, Locale } from '@fitness/core';
+import { ErrorState, ListRow, Skeleton, Stack, Text, TextField } from '@fitness/ui';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { useFoodSearch } from '../hooks/use-nutrition';
+
+interface FoodPickerProps {
+  locale: Locale;
+  onPick: (food: Food) => void;
+}
+
+/** Search the food list; tapping a food picks it. */
+export function FoodPicker({ locale, onPick }: FoodPickerProps) {
+  const { t, i18n } = useTranslation();
+  const [query, setQuery] = useState('');
+  const results = useFoodSearch(query, locale);
+  const format = (value: number) => Math.round(value).toLocaleString(i18n.language);
+  return (
+    <Stack gap="sm">
+      <TextField
+        label={t('eat.log.search')}
+        value={query}
+        onChangeText={setQuery}
+        helper={t('eat.log.searchHelper')}
+        autoCapitalize="none"
+        returnKeyType="search"
+      />
+      {results.isPending ? <Skeleton accessibilityLabel={t('common.loading')} lines={3} /> : null}
+      {results.data?.length === 0 ? (
+        <Text variant="body" tone="secondary">
+          {t('eat.log.noResults', { query })}
+        </Text>
+      ) : null}
+      {results.data?.map((food) => (
+        <ListRow
+          key={food.id}
+          title={food.name[locale]}
+          subtitle={t('eat.log.perServing', {
+            kcal: format((food.per100g.kcal * food.servingG) / 100),
+            grams: format(food.servingG),
+          })}
+          icon="eat"
+          iconTone="eat"
+          onPress={() => onPick(food)}
+        />
+      ))}
+      {results.isError ? (
+        <ErrorState
+          message={t('errors.unknown')}
+          retryLabel={t('common.retry')}
+          onRetry={() => void results.refetch()}
+        />
+      ) : null}
+    </Stack>
+  );
+}

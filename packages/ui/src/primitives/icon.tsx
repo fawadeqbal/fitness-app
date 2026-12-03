@@ -1,21 +1,35 @@
 import {
+  Bell,
+  BookOpen,
+  CalendarDays,
   ChartLine,
+  ChevronRight,
   CircleUser,
   Check,
   CloudCheck,
   CloudOff,
   Droplet,
   Dumbbell,
+  Flag,
   Flame,
   Footprints,
   House,
+  Lock,
+  Medal,
   MessageCircle,
   Minus,
+  Pencil,
+  PersonStanding,
   Play,
   Plus,
   RotateCcw,
+  Scale,
+  Search,
   Sparkles,
+  Sunrise,
+  Target,
   Timer,
+  Trash2,
   TriangleAlert,
   Trophy,
   Utensils,
@@ -31,17 +45,31 @@ import type { AppTheme } from '../tokens';
 const ICONS = {
   account: CircleUser,
   add: Plus,
+  body: PersonStanding,
+  calendar: CalendarDays,
+  challenge: Flag,
   check: Check,
   close: X,
   coach: MessageCircle,
+  delete: Trash2,
   drink: Droplet,
+  earlyBird: Sunrise,
   eat: Utensils,
+  edit: Pencil,
+  forward: ChevronRight,
+  goal: Target,
+  library: BookOpen,
+  lock: Lock,
+  medal: Medal,
   move: Footprints,
   offline: CloudOff,
   play: Play,
+  reminder: Bell,
   progress: ChartLine,
   remove: Minus,
   retry: RotateCcw,
+  scale: Scale,
+  search: Search,
   sparkles: Sparkles,
   streak: Flame,
   synced: CloudCheck,
@@ -63,6 +91,7 @@ export type IconTone =
   | 'eat'
   | 'drink'
   | 'xp'
+  | 'onXp'
   | 'success'
   | 'danger'
   | 'warning';
@@ -89,6 +118,8 @@ const toneColor = (theme: AppTheme, tone: IconTone): string => {
     case 'drink':
     case 'xp':
       return theme.color.accent[tone];
+    case 'onXp':
+      return theme.color.accent.onXp;
     case 'success':
     case 'danger':
     case 'warning':
