@@ -1,0 +1,65 @@
+import { fireEvent, screen } from '@testing-library/react-native';
+
+import { createTestRepositories, renderWithApp } from '@/test-utils/render';
+
+import { OnboardingScreen } from '../index';
+
+const mockRouter = { back: jest.fn(), replace: jest.fn() };
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
+jest.mock('@/lib/ids', () => ({ newId: () => globalThis.crypto.randomUUID() }));
+
+beforeEach(() => {
+  mockRouter.back.mockClear();
+  mockRouter.replace.mockClear();
+});
+
+const press = (name: string | RegExp) => fireEvent.press(screen.getByRole('button', { name }));
+
+describe('Onboarding', () => {
+  it('asks one question per step, saves the plan and offers a first win', async () => {
+    const repositories = createTestRepositories();
+    await renderWithApp(<OnboardingScreen mode="create" />, repositories);
+
+    await press("Let's go");
+    expect(await screen.findByRole('header', { name: 'What brings you here?' })).toBeOnTheScreen();
+    // A goal is needed before Continue does anything.
+    await press('Continue');
+    expect(screen.getByRole('header', { name: 'What brings you here?' })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText('Build muscle'));
+    await press('Continue');
+
+    expect(await screen.findByRole('header', { name: 'A bit about you' })).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText('What should I call you?'), 'Ayesha');
+    await press('Continue');
+    await press('Continue'); // experience
+    await press('Continue'); // schedule
+    await press('Skip'); // limits
+    await press('Skip'); // food
+
+    expect(
+      await screen.findByRole('header', { name: 'Your 4-week plan is ready' }),
+    ).toBeOnTheScreen();
+    await press('Looks good');
+
+    expect(
+      await screen.findByRole('header', { name: "Let's get your first win" }),
+    ).toBeOnTheScreen();
+    const [profile] = await repositories.trainingProfiles.list();
+    expect(profile).toMatchObject({ displayName: 'Ayesha', goal: 'buildMuscle' });
+    expect(profile?.trainingDays).toEqual([0, 2, 4]);
+
+    await press('Start 5-minute starter');
+    expect(mockRouter.replace).toHaveBeenCalledWith({
+      pathname: '/workout/[planId]',
+      params: { planId: 'starter' },
+    });
+  });
+
+  it('goes back a step, and leaves from the first step', async () => {
+    await renderWithApp(<OnboardingScreen mode="create" />);
+    await press("Let's go");
+    await screen.findByRole('header', { name: 'What brings you here?' });
+    await press('Back');
+    expect(await screen.findByText("Hi, I'm Max.")).toBeOnTheScreen();
+  });
+});

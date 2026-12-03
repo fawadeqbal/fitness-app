@@ -10,7 +10,7 @@ import { YouScreen } from '../screens/you-screen';
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: jest.fn() }) }));
-const mockShare = jest.fn(async (_title: string, _message: string) => undefined);
+const mockShare = jest.fn<Promise<void>, [string, string]>(async () => undefined);
 jest.mock('@/lib/share', () => ({
   shareText: (title: string, message: string) => mockShare(title, message),
 }));

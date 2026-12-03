@@ -1,5 +1,5 @@
 import { appError } from '@fitness/core';
-import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { renderWithApp } from '@/test-utils/render';
 import { testUuid } from '@/test-utils/test-ids';

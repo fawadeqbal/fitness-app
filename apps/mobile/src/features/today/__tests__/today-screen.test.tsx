@@ -9,6 +9,7 @@ import { TodayScreen } from '../screens/today-screen';
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+jest.mock('@/lib/ids', () => ({ newId: () => globalThis.crypto.randomUUID() }));
 
 beforeEach(() => mockPush.mockClear());
 
@@ -64,6 +65,27 @@ describe('Today', () => {
     await act(async () => failFirstLoad(new Error('offline')));
     expect(await screen.findByText("We couldn't load today's plan.")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('header', { name: 'Full body B' })).toBeOnTheScreen();
+  });
+
+  it('checks in a mood, replies kindly and shows readiness', async () => {
+    await renderWithApp(<TodayScreen />);
+    expect(await screen.findByText('Check in to see your readiness')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('mood-1'));
+    expect(
+      await screen.findByText("Let's keep it light today. I lowered the weights by 10%."),
+    ).toBeOnTheScreen();
+    expect(screen.getByText('Readiness: take it steady')).toBeOnTheScreen();
+  });
+
+  it('moves the workout to tomorrow, and can undo it', async () => {
+    await renderWithApp(<TodayScreen />);
+    await screen.findByRole('header', { name: 'Full body B' });
+    await fireEvent.press(screen.getByRole('button', { name: 'Tomorrow' }));
+    expect(await screen.findByText('Moved to tomorrow. Your streak is safe.')).toBeOnTheScreen();
+    expect(await screen.findByText('Rest day today')).toBeOnTheScreen();
+    const [undo] = screen.getAllByRole('button', { name: 'Undo' });
+    if (undo) await fireEvent.press(undo);
     expect(await screen.findByRole('header', { name: 'Full body B' })).toBeOnTheScreen();
   });
 });
