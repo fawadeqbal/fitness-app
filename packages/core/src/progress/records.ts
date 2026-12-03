@@ -10,7 +10,9 @@ export interface BestSet {
 }
 
 /** Heavier wins; at equal weight (or bodyweight), more reps or seconds win; ties keep the first. */
-const isBetter = (candidate: LoggedSet, best: BestSet): boolean => {
+type Effort = Pick<BestSet, 'value' | 'weightKg'>;
+
+const isBetter = (candidate: Effort, best: Effort): boolean => {
   const candidateKg = candidate.weightKg ?? 0;
   const bestKg = best.weightKg ?? 0;
   if (candidateKg !== bestKg) return candidateKg > bestKg;
@@ -33,4 +35,20 @@ export const bestSets = (sets: readonly LoggedSet[]): BestSet[] => {
     });
   }
   return [...best.values()].sort((a, b) => b.achievedAt - a.achievedAt);
+};
+
+/**
+ * Exercises where this session beat every earlier set: the "New PR" moments on the finish screen.
+ * An exercise done for the first time is not a record (nothing to beat yet).
+ */
+export const sessionRecords = (
+  sessionSets: readonly LoggedSet[],
+  earlierSets: readonly LoggedSet[],
+): BestSet[] => {
+  const before = new Map(bestSets(earlierSets).map((best) => [best.exerciseId, best]));
+  return bestSets(sessionSets).filter((best) => {
+    const previous = before.get(best.exerciseId);
+    if (!previous) return false;
+    return isBetter(best, previous);
+  });
 };

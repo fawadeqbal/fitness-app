@@ -7,7 +7,7 @@ import { Text } from '../primitives/text';
 export interface ShareCardProps {
   eyebrow: string;
   title: string;
-  subtitle?: string;
+  subtitle?: string | undefined;
   facts: readonly { icon: IconName; label: string }[];
 }
 

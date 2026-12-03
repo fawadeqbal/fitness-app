@@ -13,11 +13,16 @@ import {
   Text,
 } from '@fitness/ui';
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useActivitySummary } from '@/features/progress';
 import { now } from '@/lib/clock';
 
+import { MusclesCard, RecordCard } from '../components/finish-highlights';
+import { SharePanel } from '../components/share-panel';
+import type { SessionWithSets } from '../api/workout-log-repository';
+import { useSessionHighlights } from '../hooks/use-session-highlights';
 import { useSession } from '../hooks/use-workout-log';
 
 const SHORT_SESSION_SETS = 3;
@@ -60,10 +65,43 @@ export function FinishScreen({ sessionId }: { sessionId: string }) {
     );
   }
 
+  return <FinishSummary sessionId={sessionId} data={data} onDone={goToday} />;
+}
+
+interface FinishSummaryProps {
+  sessionId: string;
+  data: SessionWithSets;
+  onDone: () => void;
+}
+
+/** Time, sets, volume, records, muscles worked and XP, plus a card to share. */
+function FinishSummary({ sessionId, data, onDone }: FinishSummaryProps) {
+  const { t, i18n } = useTranslation();
+  const { streak } = useActivitySummary();
+  const [isSharing, setIsSharing] = useState(false);
   const { session, sets } = data;
+  const locale = i18n.language === 'ur' ? 'ur' : 'en';
+  const highlights = useSessionHighlights(sessionId, sets, locale);
+  const record = highlights.records[0];
+  const minutes = durationMin(session.startedAt, session.finishedAt ?? now());
+  const volume = totalVolumeKg(sets);
   const xp = predictSessionXp(sets.length);
   return (
-    <Screen footer={<Button label={t('finish.done')} size="lg" onPress={goToday} />}>
+    <Screen
+      footer={
+        <Stack gap="sm">
+          {isSharing ? null : (
+            <Button
+              label={t('share.make')}
+              variant="secondary"
+              leadingIcon="send"
+              onPress={() => setIsSharing(true)}
+            />
+          )}
+          <Button label={t('finish.done')} size="lg" onPress={onDone} />
+        </Stack>
+      }
+    >
       <Stack gap="xs" align="center">
         <IconBadge icon="trophy" tone="xpSolid" size="xl" isFilled />
         <Text variant="display" align="center" accessibilityRole="header">
@@ -73,15 +111,26 @@ export function FinishScreen({ sessionId }: { sessionId: string }) {
           {sets.length < SHORT_SESSION_SETS ? t('finish.shortSession') : t('finish.body')}
         </Text>
       </Stack>
-      <Stack direction="row" gap="sm">
-        <StatTile
-          value={String(durationMin(session.startedAt, session.finishedAt ?? now()))}
-          label={t('finish.duration')}
+      {isSharing ? (
+        <SharePanel
+          week={highlights.programWeek}
+          title={record ? t('share.prTitle') : t('share.doneTitle')}
+          subtitle={record ? highlights.nameOf(record.exerciseId) : undefined}
+          facts={[
+            { icon: 'timer', label: t('share.summary', { minutes, volume }) },
+            { icon: 'streak', label: t('share.streak', { count: Math.max(1, streak) }) },
+          ]}
+          onClose={() => setIsSharing(false)}
         />
+      ) : null}
+      <Stack direction="row" gap="sm">
+        <StatTile value={String(minutes)} label={t('finish.duration')} />
         <StatTile value={String(sets.length)} label={t('finish.sets')} />
-        <StatTile value={String(totalVolumeKg(sets))} label={t('finish.volume')} />
+        <StatTile value={String(volume)} label={t('finish.volume')} />
       </Stack>
+      {record ? <RecordCard record={record} name={highlights.nameOf(record.exerciseId)} /> : null}
       <XpCard xp={xp} />
+      <MusclesCard primary={highlights.primary} secondary={highlights.secondary} />
     </Screen>
   );
 }

@@ -1,7 +1,7 @@
 import { daysMeetingGoal, MS_PER_DAY, totalsByDay } from '../progress/daily';
 import { estimateTotalXp, levelForXp } from '../progress/levels';
 import { heatLevel, muscleHeat, muscleSetCounts } from '../progress/muscle-load';
-import { bestSets } from '../progress/records';
+import { bestSets, sessionRecords } from '../progress/records';
 import { latestWeightKg, pointsSince, trendChangeKg, weightTrend } from '../progress/weight';
 import type { LoggedSet } from '../workout/types';
 
@@ -92,6 +92,16 @@ describe('personal bests', () => {
       { exerciseId: 'plank', kind: 'timed', value: 45, weightKg: null, achievedAt: 6 },
       { exerciseId: 'squat', kind: 'reps', value: 10, weightKg: 12, achievedAt: 3 },
     ]);
+  });
+
+  it('flags a session record only when an earlier best was beaten', () => {
+    const earlier = [set({ id: 'e1', weightKg: 10, value: 10, completedAt: 1 })];
+    const session = [
+      set({ id: 's1', weightKg: 12, value: 8, completedAt: 5 }),
+      set({ id: 's2', exerciseId: 'plank', kind: 'timed', value: 30, completedAt: 6 }),
+    ];
+    expect(sessionRecords(session, earlier).map((r) => r.exerciseId)).toEqual(['squat']);
+    expect(sessionRecords([set({ id: 's3', weightKg: 10, value: 9 })], earlier)).toEqual([]);
   });
 });
 
