@@ -42,3 +42,29 @@ export const weeklyStreak = (
   for (let week = thisWeek - 1; qualifies(week); week -= 1) streak += 1;
   return streak;
 };
+
+export interface StreakWeek {
+  /** Weeks since the epoch (Monday-based). */
+  readonly week: number;
+  readonly sessions: number;
+  readonly needed: number;
+  readonly isKept: boolean;
+}
+
+/** The last `count` weeks, oldest first, for the streak strip on the You screen. */
+export const recentStreakWeeks = (
+  sessionDaysMs: readonly number[],
+  plannedPerWeek: number,
+  now: number,
+  count: number,
+): StreakWeek[] => {
+  const needed = sessionsNeededPerWeek(plannedPerWeek);
+  const thisWeek = weekIndex(now);
+  return Array.from({ length: count }, (_, index) => {
+    const week = thisWeek - (count - 1 - index);
+    const days = new Set(
+      sessionDaysMs.filter((at) => weekIndex(at) === week).map((at) => Math.floor(at / MS_PER_DAY)),
+    );
+    return { week, sessions: days.size, needed, isKept: days.size >= needed };
+  });
+};

@@ -4,6 +4,7 @@ import { predictSessionXp } from '../workout/xp';
 export const XP_LEVEL_STEP = 250;
 export const XP_PER_MEAL_DAY = 10;
 export const XP_PER_WATER_GOAL_DAY = 10;
+export const XP_PER_CHECK_IN_DAY = 10;
 
 export interface LevelProgress {
   readonly level: number;
@@ -28,6 +29,8 @@ export interface XpActivity {
   readonly sessionSetCounts: readonly number[];
   readonly daysWithMeals: number;
   readonly waterGoalDays: number;
+  /** Days with a mood check-in. Optional so older callers keep working. */
+  readonly checkInDays?: number;
 }
 
 /**
@@ -37,4 +40,5 @@ export interface XpActivity {
 export const estimateTotalXp = (activity: XpActivity): number =>
   activity.sessionSetCounts.reduce((sum, sets) => sum + predictSessionXp(sets), 0) +
   activity.daysWithMeals * XP_PER_MEAL_DAY +
-  activity.waterGoalDays * XP_PER_WATER_GOAL_DAY;
+  activity.waterGoalDays * XP_PER_WATER_GOAL_DAY +
+  (activity.checkInDays ?? 0) * XP_PER_CHECK_IN_DAY;

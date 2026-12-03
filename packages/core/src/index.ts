@@ -23,3 +23,7 @@ export * from './coach/apply-plan-change';
 export * from './coach/coach-rules';
 export * from './catalog/catalog';
 export * from './catalog/types';
+export * from './onboarding/profile';
+export * from './onboarding/plan-generator';
+export * from './checkin/check-in';
+export * from './motivation/quests';
