@@ -1,5 +1,6 @@
 import {
   ChartLine,
+  CircleUser,
   Check,
   CloudCheck,
   CloudOff,
@@ -28,6 +29,7 @@ import type { AppTheme } from '../tokens';
 
 /** The app's icon set. Add a name here to make an icon available; features never import lucide. */
 const ICONS = {
+  account: CircleUser,
   add: Plus,
   check: Check,
   close: X,

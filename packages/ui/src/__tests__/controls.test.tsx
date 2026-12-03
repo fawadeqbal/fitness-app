@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { Button } from '../components/button';
 import { Dialog } from '../components/dialog';
+import { TextField } from '../components/text-field';
 import { IconButton } from '../components/icon-button';
 import { Stepper } from '../patterns/stepper';
 
@@ -103,5 +104,31 @@ describe('Dialog', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Save and end' }));
     expect(cancel).toHaveBeenCalled();
     expect(confirm).toHaveBeenCalled();
+  });
+});
+
+describe('TextField', () => {
+  it('is labelled, reports typing and shows helper text', async () => {
+    const onChangeText = jest.fn();
+    await render(
+      <TextField label="Email" value="" onChangeText={onChangeText} helper="We'll send a code." />,
+    );
+    await fireEvent.changeText(screen.getByLabelText('Email'), 'a@b.co');
+    expect(onChangeText).toHaveBeenCalledWith('a@b.co');
+    expect(screen.getByText("We'll send a code.")).toBeOnTheScreen();
+  });
+
+  it('shows an error in words, not colour alone', async () => {
+    await render(
+      <TextField
+        label="Code"
+        value="12"
+        onChangeText={jest.fn()}
+        onBlur={jest.fn()}
+        isCode
+        error="Enter all 6 digits."
+      />,
+    );
+    expect(screen.getByText('⚠ Enter all 6 digits.')).toBeOnTheScreen();
   });
 });

@@ -21,3 +21,4 @@ export { StatTile } from './patterns/stat-tile';
 export { Stepper, type StepperProps } from './patterns/stepper';
 export { Dialog, type DialogProps } from './components/dialog';
 export { useNavigationColors } from './navigation-colors';
+export { TextField, type TextFieldProps } from './components/text-field';
