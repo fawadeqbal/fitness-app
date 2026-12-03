@@ -61,3 +61,22 @@ supabase secrets set ANTHROPIC_API_KEY=sk-ant-...   # optional: COACH_MODEL, COA
 Function tests: `cd supabase/functions && deno test --allow-env --config coach/deno.json coach/`. See [ADR-004](docs/adr/004-ai-coach.md).
 
 After a schema change, regenerate `packages/api/src/database.types.ts` with `pnpm --filter @fitness/api db:types`.
+
+## Admin panel (`apps/admin`)
+
+A Next.js web app for staff: overview stats, users (search, admin access, suspend, delete), the exercise library and challenges. It builds to static files (`apps/admin/out`), so any static host works. Screens: [docs/screenshots/admin](docs/screenshots/admin).
+
+```sh
+cp apps/admin/.env.example apps/admin/.env.local   # Supabase URL + anon key
+pnpm --filter @fitness/admin dev                     # http://localhost:3001
+pnpm --filter @fitness/admin build                   # static export in apps/admin/out
+```
+
+Admin rights live only in the database. After applying the migrations, make the first admin once in the Supabase SQL editor (the account must already exist, e.g. by signing in to the app):
+
+```sql
+insert into public.staff_members (user_id)
+select id from auth.users where email = 'you@example.com';
+```
+
+From then on, admins grant or remove admin access from the Users screen. Sign-in uses an email code, so enable the Email provider in Supabase Auth. See [ADR-004](docs/adr/004-admin-panel.md).
