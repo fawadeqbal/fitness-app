@@ -1,4 +1,5 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import type { WorkoutPlan } from '@fitness/core';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import { FULL_BODY_B } from '@/features/plan';
 import { createTestRepositories, renderWithApp } from '@/test-utils/render';
@@ -21,8 +22,15 @@ beforeEach(() => {
 
 describe('PlayerScreen', () => {
   it('loads the plan and shows the ready state', async () => {
-    await renderWithApp(<PlayerScreen planId={FULL_BODY_B.id} />);
+    // The plan loads only when the test says so, so the loading state is checked deterministically.
+    let finishLoading: (plan: WorkoutPlan) => void = () => undefined;
+    const plans = {
+      getToday: async () => FULL_BODY_B,
+      getById: () => new Promise<WorkoutPlan | null>((resolve) => (finishLoading = resolve)),
+    };
+    await renderWithApp(<PlayerScreen planId={FULL_BODY_B.id} />, createTestRepositories({ plans }));
     expect(screen.getByRole('progressbar', { name: 'Loading' })).toBeOnTheScreen();
+    await act(async () => finishLoading(FULL_BODY_B));
     expect(await screen.findByRole('header', { name: 'Full body B' })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'End workout' }));
     expect(mockRouter.back).toHaveBeenCalled();
