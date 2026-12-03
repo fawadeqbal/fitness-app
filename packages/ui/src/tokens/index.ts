@@ -8,6 +8,8 @@ export type { ColorTokens } from './color-themes';
 export type { ElevationLevel, ElevationTokens } from './elevation';
 export type { FontFamilyToken, TextStyleToken, TextVariant } from './typography';
 export { breakpoints };
+export { fontFamily, textStyles } from './typography';
+export { duration } from './motion';
 
 const shared = {
   space,

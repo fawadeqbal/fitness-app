@@ -1,0 +1,88 @@
+import { fireEvent, screen } from '@testing-library/react-native';
+
+import { FULL_BODY_B } from '@/features/plan';
+import { createTestRepositories, renderWithApp } from '@/test-utils/render';
+import { testUuid } from '@/test-utils/test-ids';
+
+import { FinishScreen } from '../screens/finish-screen';
+import { PlayerScreen } from '../screens/player-screen';
+
+const mockRouter = { back: jest.fn(), replace: jest.fn() };
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
+jest.mock('@/lib/keep-awake', () => ({ useKeepScreenAwake: jest.fn() }));
+
+const SESSION = testUuid(1);
+const T0 = Date.parse('2026-12-03T06:00:00.000Z');
+
+beforeEach(() => {
+  mockRouter.back.mockClear();
+  mockRouter.replace.mockClear();
+});
+
+describe('PlayerScreen', () => {
+  it('loads the plan and shows the ready state', async () => {
+    await renderWithApp(<PlayerScreen planId={FULL_BODY_B.id} />);
+    expect(screen.getByRole('progressbar', { name: 'Loading' })).toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: 'Full body B' })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'End workout' }));
+    expect(mockRouter.back).toHaveBeenCalled();
+  });
+
+  it('explains when the plan no longer exists and offers a way back', async () => {
+    await renderWithApp(<PlayerScreen planId="missing" />);
+    expect(await screen.findByRole('header', { name: "We couldn't find that." })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Back to Today' }));
+    expect(mockRouter.back).toHaveBeenCalled();
+  });
+});
+
+describe('FinishScreen', () => {
+  it('celebrates the session with time, sets, volume and XP', async () => {
+    const repositories = createTestRepositories();
+    await repositories.workoutLog.saveSession({
+      id: SESSION,
+      planId: FULL_BODY_B.id,
+      startedAt: T0,
+      finishedAt: T0 + 31 * 60_000,
+    });
+    for (const n of [1, 2, 3]) {
+      await repositories.workoutLog.saveSet({
+        id: testUuid(10 + n),
+        sessionId: SESSION,
+        exerciseId: 'goblet-squat',
+        setNumber: n,
+        kind: 'reps',
+        value: 10,
+        weightKg: 12,
+        completedAt: T0 + n,
+      });
+    }
+    await renderWithApp(<FinishScreen sessionId={SESSION} />, repositories);
+    expect(await screen.findByRole('header', { name: 'Workout complete!' })).toBeOnTheScreen();
+    expect(screen.getByLabelText('31 Minutes')).toBeOnTheScreen();
+    expect(screen.getByLabelText('3 Sets')).toBeOnTheScreen();
+    expect(screen.getByLabelText('360 kg lifted')).toBeOnTheScreen();
+    expect(screen.getByLabelText('You earned 65 experience points')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Back to Today' }));
+    expect(mockRouter.replace).toHaveBeenCalledWith('/');
+  });
+
+  it('is kind about short sessions', async () => {
+    const repositories = createTestRepositories();
+    await repositories.workoutLog.saveSession({
+      id: SESSION,
+      planId: FULL_BODY_B.id,
+      startedAt: T0,
+      finishedAt: null,
+    });
+    await renderWithApp(<FinishScreen sessionId={SESSION} />, repositories);
+    expect(
+      await screen.findByText('Short sessions count too. See you next time!'),
+    ).toBeOnTheScreen();
+  });
+
+  it('handles a missing session', async () => {
+    await renderWithApp(<FinishScreen sessionId={testUuid(99)} />);
+    expect(await screen.findByRole('header', { name: "We couldn't find that." })).toBeOnTheScreen();
+  });
+});
