@@ -6,7 +6,7 @@ import {
   type MealEntry,
   type MealType,
 } from '@fitness/core';
-import { Screen, Text, Toast } from '@fitness/ui';
+import { Screen, Toast } from '@fitness/ui';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';

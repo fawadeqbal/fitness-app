@@ -5,7 +5,7 @@ import { Icon, type IconName, type IconTone } from '../primitives/icon';
 import type { AppTheme } from '../tokens';
 
 export type IconBadgeTone =
-  'neutral' | 'brand' | 'move' | 'eat' | 'drink' | 'xp' | 'success' | 'danger';
+  'neutral' | 'brand' | 'move' | 'eat' | 'drink' | 'xp' | 'xpSolid' | 'success' | 'danger';
 
 export interface IconBadgeProps {
   icon: IconName;
@@ -22,11 +22,12 @@ const FOREGROUND: Readonly<Record<IconBadgeTone, IconTone>> = {
   eat: 'onEatSoft',
   drink: 'onDrinkSoft',
   xp: 'onXpSoft',
+  xpSolid: 'onXp',
   success: 'onEatSoft',
   danger: 'danger',
 };
 
-const ICON_SIZE = { sm: 'sm', md: 'md', lg: 'lg', xl: 'xl' } as const;
+const ICON_SIZE = { sm: 'sm', md: 'md', lg: 'lg', xl: 'hero' } as const;
 
 /** A soft-tinted circle holding one icon, beside a title (meal, badge, done state). Decorative. */
 export function IconBadge({ icon, tone = 'brand', size = 'md', isFilled = false }: IconBadgeProps) {
@@ -51,8 +52,10 @@ const styles = StyleSheet.create((theme) => ({
       eat: theme.color.accent.eatSoft,
       drink: theme.color.accent.drinkSoft,
       xp: theme.color.accent.xpSoft,
+      xpSolid: theme.color.accent.xp,
       success: theme.color.status.successSoft,
       danger: theme.color.status.dangerSoft,
     }[tone],
+    backgroundImage: tone === 'xpSolid' ? theme.color.gradient.xp : undefined,
   }),
 }));

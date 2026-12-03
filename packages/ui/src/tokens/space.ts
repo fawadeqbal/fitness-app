@@ -29,7 +29,7 @@ export const size = {
   /** Primary actions in the workout player (thumb zone). */
   touchPlayer: 64,
   /** `button` is the glyph inside a primary pill. */
-  icon: { sm: 16, md: 20, button: 22, lg: 24, xl: 32 },
+  icon: { sm: 16, md: 20, button: 22, lg: 24, xl: 32, hero: 52 },
   avatar: { sm: 32, md: 40, lg: 56, xl: 96 },
   border: { hairline: 1, thick: 2, focusRing: 3 },
   /** Chart plot heights. */

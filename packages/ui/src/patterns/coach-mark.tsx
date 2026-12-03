@@ -9,7 +9,7 @@ export interface CoachMarkProps {
   size?: keyof AppTheme['size']['avatar'];
 }
 
-const ICON_SIZE = { sm: 'sm', md: 'md', lg: 'lg', xl: 'xl' } as const;
+const ICON_SIZE = { sm: 'sm', md: 'md', lg: 'lg', xl: 'hero' } as const;
 
 /** Max, the coach: a bolt on the brand gradient. Decorative. */
 export function CoachMark({ size = 'md' }: CoachMarkProps) {

@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Stack, Text, TextField } from '@fitness/ui';
+import { Button, CoachMark, Stack, Text, TextField } from '@fitness/ui';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -19,11 +19,12 @@ export function EmailStep({ onSent }: { onSent: (email: string) => void }) {
 
   return (
     <Stack gap="lg">
-      <Stack gap="xs">
-        <Text variant="display" accessibilityRole="header">
+      <Stack gap="sm" align="center">
+        <CoachMark size="xl" />
+        <Text variant="display" align="center" accessibilityRole="header">
           {t('auth.title')}
         </Text>
-        <Text variant="bodyLarge" tone="secondary">
+        <Text variant="bodyLarge" tone="secondary" align="center">
           {t('auth.emailBody')}
         </Text>
       </Stack>

@@ -1,4 +1,6 @@
 require('react-native-unistyles/mocks');
+// The library mock renders ScopedTheme as nothing; render its children so the dark player is testable.
+require('react-native-unistyles').ScopedTheme = ({ children }) => children;
 jest.mock('@react-native-community/netinfo', () =>
   require('@react-native-community/netinfo/jest/netinfo-mock.js'),
 );

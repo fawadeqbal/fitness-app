@@ -121,21 +121,22 @@ describe('charts', () => {
       { x: 1, y: 80 },
       { x: 2, y: 79 },
     ];
+    const formatY = jest.fn((v: number) => `${v} kg`);
     await render(
       <LineChart
         points={points}
         trend={points}
         tone="drink"
-        formatY={(v) => `${v} kg`}
+        formatY={formatY}
         accessibilityLabel="Weight, down 1 kg"
       />,
     );
     expect(screen.getByRole('image', { name: 'Weight, down 1 kg' })).toBeOnTheScreen();
     const hidden = { includeHiddenElements: true };
-    expect(screen.getByText('80 kg', hidden)).toBeTruthy();
-    expect(screen.getByText('79 kg', hidden)).toBeTruthy();
     await fireEvent(screen.getByTestId('line-chart-plot', hidden), 'layout', layout);
-    expect(screen.toJSON()).toBeTruthy();
+    // Tick labels are drawn in SVG (hidden from screen readers): the range is in the label above.
+    expect(formatY).toHaveBeenCalledWith(80);
+    expect(formatY).toHaveBeenCalledWith(79);
   });
 
   it.each(['brand', 'success'] as const)(
@@ -224,7 +225,7 @@ describe('SwitchRow', () => {
       <SwitchRow label="Water reminder" description="11:00" value={false} onChange={onChange} />,
     );
     const toggle = screen.getByRole('switch', { name: 'Water reminder' });
-    await fireEvent(toggle, 'valueChange', true);
+    await fireEvent.press(toggle);
     expect(onChange).toHaveBeenCalledWith(true);
     await render(<SwitchRow label="Off row" value isDisabled onChange={onChange} />);
     expect(screen.getByRole('switch', { name: 'Off row' })).toBeDisabled();

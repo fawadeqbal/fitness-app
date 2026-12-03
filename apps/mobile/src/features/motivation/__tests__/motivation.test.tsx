@@ -59,8 +59,8 @@ describe('Reminders', () => {
   it('asks permission in context, schedules at most two a day, and moves times', async () => {
     const notifier = createMemoryNotifier();
     await renderWithApp(<RemindersScreen />, createTestRepositories({ notifier }));
-    await fireEvent(await screen.findByRole('switch', { name: 'Workout' }), 'valueChange', true);
-    await fireEvent(screen.getByRole('switch', { name: 'Water' }), 'valueChange', true);
+    await fireEvent.press(await screen.findByRole('switch', { name: 'Workout' }));
+    await fireEvent.press(screen.getByRole('switch', { name: 'Water' }));
     expect(await screen.findByText(/two reminders a day/)).toBeOnTheScreen();
     expect(screen.getByRole('switch', { name: 'Log meals' })).toBeDisabled();
     await waitFor(() =>
@@ -72,7 +72,7 @@ describe('Reminders', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Later (Water)' }));
     await waitFor(() => expect(notifier.scheduled[0]).toMatchObject({ hour: 11, minute: 15 }));
     await fireEvent.press(screen.getByRole('button', { name: 'Earlier (Workout)' }));
-    await fireEvent(screen.getByRole('switch', { name: 'Water' }), 'valueChange', false);
+    await fireEvent.press(screen.getByRole('switch', { name: 'Water' }));
     await waitFor(() =>
       expect(notifier.scheduled).toEqual([expect.objectContaining({ hour: 17, minute: 45 })]),
     );
@@ -81,7 +81,7 @@ describe('Reminders', () => {
   it('explains kindly when notifications are blocked', async () => {
     const notifier = createMemoryNotifier(false);
     await renderWithApp(<RemindersScreen />, createTestRepositories({ notifier }));
-    await fireEvent(await screen.findByRole('switch', { name: 'Workout' }), 'valueChange', true);
+    await fireEvent.press(await screen.findByRole('switch', { name: 'Workout' }));
     expect(await screen.findByText(/Notifications are off for this app/)).toBeOnTheScreen();
     expect(notifier.scheduled).toEqual([]);
   });

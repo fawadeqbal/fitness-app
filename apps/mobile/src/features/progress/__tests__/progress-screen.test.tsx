@@ -64,7 +64,7 @@ describe('Progress', () => {
     expect(screen.getByLabelText('First step, Earned')).toBeOnTheScreen();
     expect(screen.getByLabelText('New record, Earned')).toBeOnTheScreen();
     expect(screen.getByLabelText('Hydrated, Locked, 0 of 3')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: '1M' }));
+    await fireEvent.press(screen.getByRole('radio', { name: '1M' }));
     expect(screen.getByText(/over 30 days/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Log weight' }));
     expect(mockPush).toHaveBeenCalledWith('/progress/weight');

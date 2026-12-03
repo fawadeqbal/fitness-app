@@ -5,7 +5,7 @@ import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import type { AppTheme } from '../tokens';
 
-export type RingTone = 'move' | 'eat' | 'drink' | 'brand' | 'success';
+export type RingTone = 'move' | 'eat' | 'drink' | 'xp' | 'brand' | 'success';
 
 export interface RingSpec {
   /** 0 to 1; values above 1 show a full ring. */

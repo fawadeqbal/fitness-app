@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Stack, Text, TextField } from '@fitness/ui';
+import { Button, IconBadge, Stack, Text, TextField } from '@fitness/ui';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -24,11 +24,12 @@ export function CodeStep({ email, onChangeEmail }: CodeStepProps) {
 
   return (
     <Stack gap="lg">
-      <Stack gap="xs">
-        <Text variant="display" accessibilityRole="header">
+      <Stack gap="sm" align="center">
+        <IconBadge icon="mail" tone="brand" size="xl" isFilled />
+        <Text variant="display" align="center" accessibilityRole="header">
           {t('auth.codeTitle')}
         </Text>
-        <Text variant="bodyLarge" tone="secondary">
+        <Text variant="bodyLarge" tone="secondary" align="center">
           {t('auth.codeBody', { email })}
         </Text>
       </Stack>
