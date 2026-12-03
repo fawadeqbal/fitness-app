@@ -127,6 +127,48 @@ export type Database = {
         };
         Relationships: [];
       };
+      coach_messages: {
+        Row: {
+          content: string | null;
+          created_at: string;
+          id: string;
+          proposal: Json | null;
+          proposal_status: string | null;
+          role: string;
+          safety_flags: string[];
+          source: string;
+          topic: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          content?: string | null;
+          created_at?: string;
+          id: string;
+          proposal?: Json | null;
+          proposal_status?: string | null;
+          role: string;
+          safety_flags?: string[];
+          source: string;
+          topic?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          content?: string | null;
+          created_at?: string;
+          id?: string;
+          proposal?: Json | null;
+          proposal_status?: string | null;
+          role?: string;
+          safety_flags?: string[];
+          source?: string;
+          topic?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           created_at: string;

@@ -14,6 +14,7 @@ export interface TextFieldProps extends Pick<
   | 'onSubmitEditing'
   | 'autoFocus'
   | 'maxLength'
+  | 'multiline'
   | 'testID'
 > {
   label: string;

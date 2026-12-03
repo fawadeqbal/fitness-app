@@ -1,5 +1,5 @@
-import { ComingSoonScreen } from '@/features/shell';
+import { CoachScreen } from '@/features/coach';
 
 export default function CoachTab() {
-  return <ComingSoonScreen area="coach" />;
+  return <CoachScreen />;
 }
