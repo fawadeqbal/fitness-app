@@ -17,7 +17,12 @@ export const MUSCLE_IDS = [
   'calves',
 ] as const satisfies readonly MuscleId[];
 
-export const EQUIPMENT = ['none', 'dumbbells', 'gym', 'bands'] as const satisfies readonly Equipment[];
+export const EQUIPMENT = [
+  'none',
+  'dumbbells',
+  'gym',
+  'bands',
+] as const satisfies readonly Equipment[];
 export const SET_KINDS = ['reps', 'timed'] as const satisfies readonly SetKind[];
 export const EXERCISE_LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
 export type ExerciseLevel = (typeof EXERCISE_LEVELS)[number];

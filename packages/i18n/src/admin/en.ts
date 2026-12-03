@@ -77,6 +77,7 @@ export const adminEn = {
     signedInAs: 'Signed in as',
     signOut: 'Sign out',
     theme: 'Theme follows your system',
+    skipToContent: 'Skip to content',
   },
   overview: {
     title: 'Overview',
@@ -92,12 +93,14 @@ export const adminEn = {
     chartTitle: 'Workouts per day',
     chartSummary: '{{total}} workouts in the last {{days}} days, busiest on {{day}}',
     chartEmpty: 'No workouts in the last {{days}} days yet.',
+    chartAsTable: 'Show the numbers as a table',
     chartDay: 'Day',
     chartWorkouts: 'Workouts',
     chartActive: 'Active users',
     chartNew: 'New users',
     activityTitle: 'Recent admin activity',
     activityEmpty: 'No admin changes yet.',
+    activityWhen: 'When',
     action: {
       insert: 'created',
       update: 'edited',

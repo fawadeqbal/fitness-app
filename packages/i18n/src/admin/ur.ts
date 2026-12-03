@@ -76,6 +76,7 @@ export const adminUr: AdminTranslationShape = {
     signedInAs: 'سائن ان بطور',
     signOut: 'سائن آؤٹ',
     theme: 'تھیم آپ کے سسٹم کے مطابق ہے',
+    skipToContent: 'مواد پر جائیں',
   },
   overview: {
     title: 'خلاصہ',
@@ -91,12 +92,14 @@ export const adminUr: AdminTranslationShape = {
     chartTitle: 'روزانہ ورزشیں',
     chartSummary: 'پچھلے {{days}} دنوں میں {{total}} ورزشیں، سب سے زیادہ {{day}} کو',
     chartEmpty: 'پچھلے {{days}} دنوں میں ابھی کوئی ورزش نہیں ہوئی۔',
+    chartAsTable: 'اعداد جدول کی شکل میں دکھائیں',
     chartDay: 'دن',
     chartWorkouts: 'ورزشیں',
     chartActive: 'فعال صارفین',
     chartNew: 'نئے صارفین',
     activityTitle: 'حالیہ ایڈمن سرگرمی',
     activityEmpty: 'ابھی تک کوئی ایڈمن تبدیلی نہیں۔',
+    activityWhen: 'کب',
     action: {
       insert: 'نے بنایا',
       update: 'نے ترمیم کی',
