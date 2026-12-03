@@ -16,6 +16,7 @@ export interface TextFieldProps extends Pick<
   | 'autoFocus'
   | 'maxLength'
   | 'multiline'
+  | 'numberOfLines'
   | 'testID'
 > {
   label: string;

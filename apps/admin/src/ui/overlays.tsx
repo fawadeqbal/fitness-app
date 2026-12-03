@@ -1,4 +1,3 @@
-import { X } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -48,7 +47,7 @@ export function Drawer({ isOpen, title, onClose, children, footer }: DrawerProps
         <>
           <div className={styles.header}>
             <h2 className={styles.title}>{title}</h2>
-            <IconButton icon={X} label={t('common.close')} onClick={onClose} />
+            <IconButton icon="close" label={t('common.close')} onClick={onClose} />
           </div>
           <div className={styles.body}>{children}</div>
           {footer ? <div className={styles.footer}>{footer}</div> : null}

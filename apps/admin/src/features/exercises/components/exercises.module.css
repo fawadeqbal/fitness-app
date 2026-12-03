@@ -4,8 +4,17 @@
   font-weight: 600;
 }
 .filters {
+  flex: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--space-md);
+}
+.filters > label:first-child {
+  width: min(100%, 20rem);
+}
+.filters select {
+  min-height: var(--size-control-sm);
+  padding-block: 0;
+  border-radius: var(--radius-full);
 }

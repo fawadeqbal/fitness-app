@@ -68,6 +68,13 @@ const ICON_SOURCES = {
   visibility: 'visibility',
   walk: 'directions_walk',
   warning: 'warning',
+  block: 'block',
+  chevronBack: 'chevron_left',
+  error: 'error',
+  inbox: 'inbox',
+  personAdd: 'person_add',
+  repeat: 'repeat',
+  tune: 'tune',
 };
 
 const pathOf = async (source, style) => {

@@ -41,7 +41,7 @@
   justify-content: space-between;
   gap: var(--space-md);
   padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-xl);
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--color-border-soft);
 }
 .title {
   margin: 0;
@@ -63,7 +63,7 @@
   justify-content: flex-end;
   gap: var(--space-sm);
   padding: var(--space-md) var(--space-xl);
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--color-border-soft);
 }
 .dialog {
   width: min(92vw, 28rem);

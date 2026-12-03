@@ -1,6 +1,5 @@
 'use client';
 
-import { Menu } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -29,7 +28,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       <div className={styles.main}>
         <header className={styles.topbar}>
           <span className={styles.menuButton}>
-            <IconButton icon={Menu} label={t('nav.openMenu')} onClick={() => setMenuOpen(true)} />
+            <IconButton icon="menu" label={t('nav.openMenu')} onClick={() => setMenuOpen(true)} />
           </span>
         </header>
         <main id="admin-main" className={styles.content} tabIndex={-1}>

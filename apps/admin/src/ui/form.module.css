@@ -29,6 +29,10 @@
   background: var(--color-bg-surface);
   color: var(--color-text-primary);
   font: inherit;
+  transition: border-color var(--duration-fast) var(--easing-standard);
+}
+.input:focus {
+  border-color: var(--color-brand-solid);
 }
 .input:focus-visible {
   outline: var(--size-focus-ring) solid var(--color-border-focus);
@@ -147,9 +151,15 @@
   align-items: center;
   gap: var(--space-sm);
   width: 100%;
-  max-width: 22rem;
+  max-width: 20rem;
+  min-height: var(--size-control-sm);
   border-radius: var(--radius-full);
   padding-block: 0;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-label-size);
+}
+.search:focus-within {
+  border-color: var(--color-brand-solid);
 }
 .search:focus-within {
   outline: var(--size-focus-ring) solid var(--color-border-focus);
@@ -159,7 +169,7 @@
   min-width: 0;
   border: 0;
   background: transparent;
-  color: inherit;
+  color: var(--color-text-primary);
   font: inherit;
   outline: none;
 }

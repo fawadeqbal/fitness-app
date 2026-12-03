@@ -30,6 +30,7 @@ export function CoachComposer({ onSend, isSending, error }: CoachComposerProps) 
           onChangeText={setDraft}
           error={error}
           multiline
+          numberOfLines={1}
           maxLength={COACH_MESSAGE_MAX_CHARS}
           returnKeyType="send"
           onSubmitEditing={send}

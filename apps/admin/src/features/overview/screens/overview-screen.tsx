@@ -1,5 +1,4 @@
 import type { Locale } from '@fitness/i18n';
-import { Activity, Ban, Dumbbell, Repeat, Trophy, UserPlus, Users, Zap } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { asMessageKey } from '@/lib/i18n';
@@ -35,34 +34,50 @@ export function OverviewScreen() {
         <Stack>
           <StatGrid>
             <StatCard
-              icon={Users}
+              icon="group"
+              tone="brand"
               label={t('overview.totalUsers')}
               value={n(stats.data.totalUsers)}
             />
             <StatCard
-              icon={UserPlus}
+              icon="personAdd"
+              tone="success"
               label={t('overview.newUsers')}
               value={n(stats.data.newUsers7d)}
             />
             <StatCard
-              icon={Activity}
+              icon="progress"
+              tone="info"
               label={t('overview.activeUsers')}
               value={n(stats.data.activeUsers7d)}
             />
-            <StatCard icon={Zap} label={t('overview.workouts')} value={n(stats.data.workouts7d)} />
-            <StatCard icon={Repeat} label={t('overview.sets')} value={n(stats.data.sets7d)} />
             <StatCard
-              icon={Trophy}
+              icon="bolt"
+              tone="warning"
+              label={t('overview.workouts')}
+              value={n(stats.data.workouts7d)}
+            />
+            <StatCard
+              icon="repeat"
+              tone="brand"
+              label={t('overview.sets')}
+              value={n(stats.data.sets7d)}
+            />
+            <StatCard
+              icon="trophy"
+              tone="success"
               label={t('overview.liveChallenges')}
               value={n(stats.data.liveChallenges)}
             />
             <StatCard
-              icon={Dumbbell}
+              icon="train"
+              tone="info"
               label={t('overview.publishedExercises')}
               value={n(stats.data.publishedExercises)}
             />
             <StatCard
-              icon={Ban}
+              icon="block"
+              tone="danger"
               label={t('overview.suspendedUsers')}
               value={n(stats.data.suspendedUsers)}
             />

@@ -42,6 +42,9 @@ export function sharedVariables(theme: AppTheme): Vars {
   for (const [key, value] of Object.entries(theme.size.avatar)) {
     vars[`--size-avatar-${key}`] = px(value);
   }
+  for (const [key, value] of Object.entries(theme.size.control)) {
+    vars[`--size-control-${key}`] = px(value);
+  }
   vars['--size-focus-ring'] = px(theme.size.border.focusRing);
   for (const [name, style] of Object.entries(theme.font.text)) {
     vars[`--text-${kebab(name)}-size`] = remFromPx(style.fontSize);
