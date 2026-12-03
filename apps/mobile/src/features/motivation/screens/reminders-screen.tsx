@@ -1,4 +1,4 @@
-import { canEnable, shiftTime, type ReminderKind, type ReminderSetting } from '@fitness/core';
+import { canEnable, shiftTime, type ReminderSetting } from '@fitness/core';
 import { Card, IconButton, Screen, Skeleton, Stack, SwitchRow, Text } from '@fitness/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import {
   useReminderSettings,
   useRequestNotificationPermission,
-  useSaveReminders,
+  useUpdateReminder,
 } from '../hooks/use-reminders';
 
 const STEP_MINUTES = 15;
@@ -15,13 +15,11 @@ const STEP_MINUTES = 15;
 export function RemindersScreen() {
   const { t, i18n } = useTranslation();
   const settings = useReminderSettings();
-  const save = useSaveReminders();
+  const update = useUpdateReminder();
   const permission = useRequestNotificationPermission();
   const [isDenied, setDenied] = useState(false);
 
   const list = settings.data ?? [];
-  const update = (kind: ReminderKind, change: (setting: ReminderSetting) => ReminderSetting) =>
-    save.mutate(list.map((setting) => (setting.kind === kind ? change(setting) : setting)));
   const formatTime = ({ hour, minute }: ReminderSetting) =>
     new Date(2000, 0, 1, hour, minute).toLocaleTimeString(i18n.language, {
       hour: 'numeric',

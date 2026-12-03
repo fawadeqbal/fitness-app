@@ -52,6 +52,22 @@ select tests.assert_fails($$insert into public.weight_logs (id, measured_at, wei
   values ('50000000-0000-4000-8000-000000000001', now(), 99) on conflict (id) do update set weight_kg = excluded.weight_kg$$,
   'B cannot overwrite A''s weigh-in by upserting its id');
 
+-- Suspended user B can still read their own rows but cannot add or change them
+reset role;
+insert into public.user_suspensions (user_id, reason) values ('00000000-0000-4000-8000-00000000000b', 'test');
+select tests.authenticate_as('00000000-0000-4000-8000-00000000000b');
+select tests.assert_fails($$insert into public.meal_logs (id, logged_at, meal_type, name, grams, kcal, protein_g, carbs_g, fat_g)
+  values ('30000000-0000-4000-8000-0000000000b1', now(), 'snack', 'x', 1, 1, 0, 0, 0)$$, 'a suspended user cannot log meals');
+select tests.assert_fails($$insert into public.water_logs (id, logged_at, amount_ml)
+  values ('40000000-0000-4000-8000-0000000000b1', now(), 250)$$, 'a suspended user cannot log water');
+select tests.assert_fails($$insert into public.weight_logs (id, measured_at, weight_kg)
+  values ('50000000-0000-4000-8000-0000000000b1', now(), 70)$$, 'a suspended user cannot log weight');
+select tests.assert_fails($$insert into public.nutrition_goals (kcal, protein_g, carbs_g, fat_g, water_ml)
+  values (2000, 100, 200, 60, 2000)$$, 'a suspended user cannot set goals');
+select tests.assert_fails($$insert into public.challenge_joins (id, challenge_id, joined_at)
+  values ('60000000-0000-4000-8000-0000000000b1', '70000000-0000-4000-8000-000000000001', now())$$,
+  'a suspended user cannot join challenges');
+
 -- Anonymous: nothing
 select tests.as_anon();
 select tests.assert_fails('select count(*) from public.meal_logs', 'anon cannot read meals');

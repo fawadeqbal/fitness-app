@@ -46,11 +46,28 @@ export function useSaveReminders() {
       }));
       await notifier.replaceDaily(daily, t('motivation.reminders.notifications.channel'));
     },
-    onMutate: (settings) => queryClient.setQueryData(motivationKeys.reminders(), settings),
     onError: reportError,
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: motivationKeys.reminders() }).catch(reportError),
   });
+}
+
+/**
+ * Changes one reminder, starting from the latest settings in the cache (not a render's
+ * snapshot), so quick taps in a row never undo each other.
+ */
+export function useUpdateReminder() {
+  const save = useSaveReminders();
+  const queryClient = useQueryClient();
+  return (kind: ReminderKind, change: (setting: ReminderSetting) => ReminderSetting) => {
+    const current = queryClient.getQueryData<readonly ReminderSetting[]>(
+      motivationKeys.reminders(),
+    );
+    if (current === undefined) return;
+    const next = current.map((setting) => (setting.kind === kind ? change(setting) : setting));
+    queryClient.setQueryData(motivationKeys.reminders(), next);
+    save.mutate(next);
+  };
 }
 
 /** Asks for notification permission only when the person turns a reminder on. */
