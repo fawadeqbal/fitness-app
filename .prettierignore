@@ -3,3 +3,6 @@ node_modules
 coverage
 .expo
 .turbo
+# Docs are mirrored from Claude Docs; keep their formatting as authored.
+docs/
+CLAUDE.md
