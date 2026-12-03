@@ -1,4 +1,5 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import type { WorkoutPlan } from '@fitness/core';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import { createMockPlanRepository, FULL_BODY_B, type PlanRepository } from '@/features/plan';
 import { createTestRepositories, renderWithApp } from '@/test-utils/render';
@@ -48,21 +49,20 @@ describe('Today', () => {
     expect(await screen.findByRole('header', { name: 'Rest day' })).toBeOnTheScreen();
   });
 
-  it('shows an error with retry, and recovers', async () => {
-    let shouldFail = true;
+  it('shows loading, then an error with retry, and recovers', async () => {
+    // The first load waits until the test fails it, so the loading state is checked deterministically.
+    let failFirstLoad: (error: Error) => void = () => undefined;
     const plans: PlanRepository = {
-      getToday: jest.fn(async () => {
-        if (shouldFail) throw new Error('offline');
-        return FULL_BODY_B;
-      }),
+      getToday: jest
+        .fn<Promise<WorkoutPlan | null>, [number]>()
+        .mockImplementationOnce(() => new Promise((_resolve, reject) => (failFirstLoad = reject)))
+        .mockResolvedValue(FULL_BODY_B),
       getById: jest.fn(async () => null),
     };
     await renderWithApp(<TodayScreen />, createTestRepositories({ plans }));
     expect(screen.getByRole('progressbar', { name: 'Loading' })).toBeOnTheScreen();
-    expect(
-      await screen.findByText("We couldn't load today's plan.", {}, { timeout: 10_000 }),
-    ).toBeOnTheScreen();
-    shouldFail = false;
+    await act(async () => failFirstLoad(new Error('offline')));
+    expect(await screen.findByText("We couldn't load today's plan.")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('header', { name: 'Full body B' })).toBeOnTheScreen();
   });
