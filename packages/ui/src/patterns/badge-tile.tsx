@@ -24,14 +24,18 @@ export function BadgeTile({ icon, name, isEarned, detail, lockedLabel }: BadgeTi
       accessibilityLabel={[name, isEarned ? null : lockedLabel, detail].filter(Boolean).join(', ')}
     >
       <View style={styles.well(isEarned)}>
-        <Icon name={icon} size="xl" tone={isEarned ? 'onXp' : 'tertiary'} />
+        <Icon name={icon} size="xl" tone={isEarned ? 'onXpSoft' : 'disabled'} isFilled={isEarned} />
         {isEarned ? null : (
           <View style={styles.lock}>
-            <Icon name="lock" size="sm" tone="tertiary" />
+            <Icon name="lock" size="sm" tone="disabled" />
           </View>
         )}
       </View>
-      <Text variant="caption" align="center" tone={isEarned ? 'primary' : 'secondary'}>
+      <Text
+        variant={isEarned ? 'captionStrong' : 'caption'}
+        align="center"
+        tone={isEarned ? 'primary' : 'tertiary'}
+      >
         {name}
       </Text>
     </View>
@@ -40,7 +44,7 @@ export function BadgeTile({ icon, name, isEarned, detail, lockedLabel }: BadgeTi
 
 const styles = StyleSheet.create((theme) => ({
   tile: {
-    width: theme.size.badge + theme.space.lg,
+    width: '22%',
     alignItems: 'center',
     gap: theme.space.xs,
   },
@@ -50,7 +54,7 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: isEarned ? theme.color.accent.xp : theme.color.bg.sunken,
+    backgroundColor: isEarned ? theme.color.accent.xpSoft : theme.color.bg.sunken,
   }),
   lock: {
     position: 'absolute',

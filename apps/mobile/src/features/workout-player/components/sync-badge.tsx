@@ -1,4 +1,5 @@
-import { Icon, Stack, Text } from '@fitness/ui';
+import { Pill } from '@fitness/ui';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useSyncStatus } from '../hooks/use-sync';
@@ -14,22 +15,13 @@ export function SyncBadge() {
         ? t('sync.offline')
         : t('sync.pending', { count: status.count });
   return (
-    <Stack
-      direction="row"
-      gap="xs"
-      align="center"
-      accessibilityRole="text"
-      accessibilityLabel={label}
-      accessible
-    >
-      <Icon
-        name={status.kind === 'offline' ? 'offline' : 'synced'}
-        size="sm"
-        tone={status.kind === 'synced' ? 'success' : 'tertiary'}
-      />
-      <Text variant="caption" tone="secondary">
+    <View accessible accessibilityRole="text" accessibilityLabel={label}>
+      <Pill
+        tone={status.kind === 'synced' ? 'eat' : 'neutral'}
+        icon={status.kind === 'offline' ? 'offline' : 'synced'}
+      >
         {label}
-      </Text>
-    </Stack>
+      </Pill>
+    </View>
   );
 }

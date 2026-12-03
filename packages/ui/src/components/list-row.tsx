@@ -12,10 +12,15 @@ export interface ListRowProps {
   value?: string;
   icon?: IconName;
   iconTone?: IconTone;
+  isIconFilled?: boolean;
   /** Makes the row a button with a chevron. */
   onPress?: () => void;
   /** Extra control at the end, such as a delete button. */
   trailing?: ReactNode;
+  /** Inside a `ListGroup`: no card of its own. */
+  isFlat?: boolean;
+  /** A destructive action (delete account): danger colour, words still say what it does. */
+  isDestructive?: boolean;
   accessibilityHint?: string;
   testID?: string;
 }
@@ -27,29 +32,39 @@ export function ListRow({
   value,
   icon,
   iconTone = 'secondary',
+  isIconFilled = false,
   onPress,
   trailing,
+  isFlat = false,
+  isDestructive = false,
   accessibilityHint,
   testID,
 }: ListRowProps) {
   const label = [title, subtitle, value].filter(Boolean).join(', ');
   const content = (
     <>
-      {icon ? <Icon name={icon} tone={iconTone} /> : null}
+      {icon ? (
+        <Icon name={icon} tone={isDestructive ? 'danger' : iconTone} isFilled={isIconFilled} />
+      ) : null}
       <View style={styles.text}>
-        <Text variant="bodyStrong">{title}</Text>
+        <Text
+          variant={isFlat ? 'bodyMedium' : 'bodyStrong'}
+          tone={isDestructive ? 'danger' : 'primary'}
+        >
+          {title}
+        </Text>
         {subtitle ? (
-          <Text variant="caption" tone="secondary">
+          <Text variant="label" tone="tertiary">
             {subtitle}
           </Text>
         ) : null}
       </View>
-      {value ? <Text variant="bodyStrong">{value}</Text> : null}
+      {value ? <Text variant="numericS">{value}</Text> : null}
     </>
   );
   if (!onPress) {
     return (
-      <View style={styles.row} testID={testID}>
+      <View style={styles.row(isFlat)} testID={testID}>
         <View style={styles.main} accessible accessibilityLabel={label}>
           {content}
         </View>
@@ -58,7 +73,7 @@ export function ListRow({
     );
   }
   return (
-    <View style={styles.row} testID={testID}>
+    <View style={styles.row(isFlat)} testID={testID}>
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
@@ -79,15 +94,16 @@ export function ListRow({
 const ROW_MIN_HEIGHT = 56;
 
 const styles = StyleSheet.create((theme, rt) => ({
-  row: {
+  row: (isFlat: boolean) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.space.xs,
     minHeight: ROW_MIN_HEIGHT,
-    borderRadius: theme.radius.md,
+    borderRadius: isFlat ? 0 : theme.radius.lg,
     backgroundColor: theme.color.bg.surface,
+    boxShadow: isFlat ? theme.elevation[0] : theme.elevation[1],
     paddingEnd: theme.space.xs,
-  },
+  }),
   main: {
     flex: 1,
     flexDirection: 'row',
@@ -97,7 +113,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingVertical: theme.space.sm,
     paddingStart: theme.space.lg,
     paddingEnd: theme.space.sm,
-    borderRadius: theme.radius.md,
+    borderRadius: theme.radius.lg,
   },
   pressable: (isPressed: boolean) => ({
     backgroundColor: isPressed ? theme.color.bg.sunken : 'transparent',

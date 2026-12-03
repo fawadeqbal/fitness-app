@@ -1,4 +1,14 @@
-import { Button, Card, ListRow, Screen, Stack, Text } from '@fitness/ui';
+import {
+  Avatar,
+  Button,
+  Card,
+  ListGroup,
+  ListRow,
+  Screen,
+  SectionHeader,
+  Stack,
+  Text,
+} from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -14,29 +24,40 @@ export function AccountScreen() {
   const email = session.status === 'signed_in' ? session.user.email : null;
 
   return (
-    <Screen>
-      <Text variant="headline" accessibilityRole="header">
-        {t('account.title')}
-      </Text>
+    <Screen title={t('account.title')} onBack={router.back} backLabel={t('common.back')}>
       <Card>
-        <Stack gap="xs">
-          <Text variant="label" tone="secondary">
-            {t('account.signedInAs')}
-          </Text>
-          <Text variant="bodyStrong">{email ?? t('account.deviceOnly')}</Text>
+        <Stack direction="row" gap="md" align="center">
+          <Avatar name={email ?? t('account.deviceOnly')} size="lg" hasRing />
+          <Stack gap="xxs" grow>
+            <Text variant="label" tone="tertiary">
+              {t('account.signedInAs')}
+            </Text>
+            <Text variant="bodyStrong" numberOfLines={1}>
+              {email ?? t('account.deviceOnly')}
+            </Text>
+          </Stack>
         </Stack>
       </Card>
-      <Stack gap="sm">
-        <ListRow
-          icon="reminder"
-          title={t('account.reminders')}
-          onPress={() => router.push('/reminders')}
-        />
-        <ListRow icon="goal" title={t('account.goals')} onPress={() => router.push('/eat/goals')} />
+      <Stack gap="xs">
+        <SectionHeader title={t('account.settings')} />
+        <ListGroup>
+          <ListRow
+            isFlat
+            icon="reminder"
+            title={t('account.reminders')}
+            onPress={() => router.push('/reminders')}
+          />
+          <ListRow
+            isFlat
+            icon="goal"
+            title={t('account.goals')}
+            onPress={() => router.push('/eat/goals')}
+          />
+        </ListGroup>
       </Stack>
       {requiresSignIn ? (
         <>
-          <Text variant="body" tone="secondary">
+          <Text variant="label" tone="tertiary">
             {t('account.signOutNote')}
           </Text>
           {signOut.error ? (
@@ -47,7 +68,7 @@ export function AccountScreen() {
           <Button
             label={t('account.signOut')}
             variant="secondary"
-            size="lg"
+            leadingIcon="logout"
             isLoading={signOut.isPending}
             onPress={() => signOut.mutate()}
           />

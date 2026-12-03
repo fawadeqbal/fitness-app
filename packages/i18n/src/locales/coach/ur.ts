@@ -4,6 +4,10 @@ import type { TranslationShape } from '../../types';
 export const coachUr: TranslationShape['coach'] = {
   title: 'کوچ',
   subtitle: 'میکس، آپ کا کوچ',
+  name: 'میکس',
+  status: 'آپ کا کوچ · پچھلے 30 دن جانتا ہے',
+  placeholder: 'میکس سے کچھ بھی پوچھیں',
+  safetyTitle: 'آپ کی حفاظت',
   emptyTitle: 'میکس سے کچھ بھی پوچھیں',
   emptyBody:
     'ورزش، کھانا، نیند یا کوئی ایسی ورزش جو آپ نہیں کر پاتے۔ اگر پلان میں تبدیلی چاہیے تو میکس تجویز دے گا اور فیصلہ آپ کریں گے۔',

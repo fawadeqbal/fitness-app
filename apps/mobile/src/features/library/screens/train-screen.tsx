@@ -4,12 +4,13 @@ import {
   ChipGroup,
   EmptyState,
   ErrorState,
-  ListRow,
+  ExerciseRow,
   Screen,
+  ScreenHeader,
+  SearchField,
   Skeleton,
   Stack,
   Text,
-  TextField,
 } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -28,20 +29,18 @@ export function TrainScreen() {
   const results = filterExercises(exercises.data ?? [], filter, locale);
 
   return (
-    <Screen>
-      <Text variant="headline" accessibilityRole="header">
-        {t('library.title')}
-      </Text>
+    <Screen header={<ScreenHeader title={t('library.title')} />}>
       <MuscleExplorer selected={filter.muscle} onSelect={filter.setMuscle} />
-      <TextField
+      <SearchField
         label={t('library.search')}
+        placeholder={t('library.searchPlaceholder')}
         value={filter.query}
         onChangeText={filter.setQuery}
-        autoCapitalize="none"
-        returnKeyType="search"
       />
-      <Stack gap="xs">
-        <Text variant="label">{t('library.equipment')}</Text>
+      <Stack gap="sm">
+        <Text variant="labelStrong" tone="secondary">
+          {t('library.equipment')}
+        </Text>
         <ChipGroup
           label={t('library.equipment')}
           options={EQUIPMENT.map((value) => ({
@@ -54,8 +53,10 @@ export function TrainScreen() {
           isScrollable
         />
       </Stack>
-      <Stack gap="xs">
-        <Text variant="label">{t('library.level')}</Text>
+      <Stack gap="sm">
+        <Text variant="labelStrong" tone="secondary">
+          {t('library.level')}
+        </Text>
         <ChipGroup
           label={t('library.level')}
           options={EXERCISE_LEVELS.map((value) => ({ value, label: t(`library.levels.${value}`) }))}
@@ -74,7 +75,7 @@ export function TrainScreen() {
       ) : null}
       {exercises.isSuccess ? (
         <Stack gap="sm">
-          <Text variant="label" tone="secondary" accessibilityLiveRegion="polite">
+          <Text variant="label" tone="tertiary" accessibilityLiveRegion="polite">
             {t('library.results', { count: results.length })}
           </Text>
           {results.length === 0 ? (
@@ -86,10 +87,10 @@ export function TrainScreen() {
             />
           ) : (
             results.map((exercise) => (
-              <ListRow
+              <ExerciseRow
                 key={exercise.id}
-                icon="train"
-                iconTone="move"
+                primary={exercise.primaryMuscles}
+                secondary={exercise.secondaryMuscles}
                 title={exercise.name[locale]}
                 subtitle={t('library.detail.meta', {
                   equipment: t(`library.equipmentNames.${exercise.equipment}`),

@@ -31,7 +31,7 @@ describe('Eat', () => {
     expect(
       await screen.findByRole('header', { name: 'Nothing logged yet today' }),
     ).toBeOnTheScreen();
-    expect(screen.getByText('2,000 kcal left')).toBeOnTheScreen();
+    expect(screen.getByLabelText('2,000 kcal left')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Log food' }));
     expect(mockPush).toHaveBeenCalledWith('/eat/log');
     await fireEvent.press(screen.getByRole('button', { name: 'Calorie and water goals' }));
@@ -43,7 +43,8 @@ describe('Eat', () => {
     await repositories.meals.save(biryani);
     await renderWithApp(<EatScreen />, repositories);
     expect(await screen.findByText('Chicken biryani')).toBeOnTheScreen();
-    expect(screen.getByText('462 / 2,000 kcal')).toBeOnTheScreen();
+    expect(screen.getByText('462 eaten')).toBeOnTheScreen();
+    expect(screen.getByLabelText('1,538 kcal left')).toBeOnTheScreen();
     expect(screen.getByLabelText('Protein 25 of 100 grams')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Remove Chicken biryani' }));
     expect(await screen.findByText('Removed Chicken biryani')).toBeOnTheScreen();

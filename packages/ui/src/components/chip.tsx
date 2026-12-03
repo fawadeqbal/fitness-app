@@ -12,7 +12,10 @@ export interface ChipProps {
   testID?: string;
 }
 
-/** A filter or choice chip. 48 dp tall; selection is shown by fill and a check, never colour alone. */
+/**
+ * A filter or choice chip: a 40 dp pill with hit slop to the 48 dp target. Selection is shown
+ * by a soft brand fill and a check, never colour alone.
+ */
 export function Chip({ label, isSelected, onPress, icon, testID }: ChipProps) {
   return (
     <Pressable
@@ -21,14 +24,15 @@ export function Chip({ label, isSelected, onPress, icon, testID }: ChipProps) {
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: isSelected }}
+      hitSlop={CHIP_HIT_SLOP}
       style={({ pressed }) => styles.chip(isSelected, pressed)}
     >
       {isSelected ? (
-        <Icon name="check" size="sm" tone="onBrand" />
+        <Icon name="check" size="md" tone="onBrandSoft" />
       ) : icon ? (
-        <Icon name={icon} size="sm" tone="secondary" />
+        <Icon name={icon} size="md" tone="secondary" />
       ) : null}
-      <Text variant="label" tone={isSelected ? 'onBrand' : 'primary'}>
+      <Text variant="labelStrong" tone={isSelected ? 'onBrandSoft' : 'secondary'}>
         {label}
       </Text>
     </Pressable>
@@ -88,21 +92,24 @@ export function ChipGroup<T extends string>({
   );
 }
 
+/** 40 + 4 + 4 = the 48 dp minimum target. */
+const CHIP_HIT_SLOP = 4;
+
 const styles = StyleSheet.create((theme) => ({
   chip: (isSelected: boolean, isPressed: boolean) => ({
-    minHeight: theme.size.touchMin,
+    height: theme.size.control.sm,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.space.xs,
+    gap: theme.space.xs + theme.space.xxs,
     paddingHorizontal: theme.space.lg,
     borderRadius: theme.radius.full,
     borderWidth: theme.size.border.hairline,
-    borderColor: isSelected ? theme.color.brand.solid : theme.color.border.strong,
-    backgroundColor: isSelected
+    borderColor: isSelected
       ? theme.color.brand.solid
       : isPressed
-        ? theme.color.bg.sunken
-        : theme.color.bg.surface,
+        ? theme.color.border.strong
+        : theme.color.border.subtle,
+    backgroundColor: isSelected ? theme.color.brand.soft : theme.color.bg.surface,
   }),
   row: { flexDirection: 'row', gap: theme.space.sm },
   wrap: { flexWrap: 'wrap' },

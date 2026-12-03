@@ -32,7 +32,7 @@ export function Stepper({
 }: StepperProps) {
   return (
     <View style={styles.stepper}>
-      <Text variant="label" tone="secondary" align="center">
+      <Text variant="label" tone="tertiary" align="center">
         {label}
       </Text>
       <View
@@ -45,7 +45,7 @@ export function Stepper({
           {value}
         </Text>
         {unit ? (
-          <Text variant="bodyStrong" tone="secondary">
+          <Text variant="bodyStrong" tone="tertiary">
             {unit}
           </Text>
         ) : null}

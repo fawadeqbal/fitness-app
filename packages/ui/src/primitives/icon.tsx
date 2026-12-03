@@ -1,91 +1,29 @@
-import {
-  Bell,
-  BookOpen,
-  CalendarDays,
-  ChartLine,
-  ChevronRight,
-  CircleUser,
-  Check,
-  CloudCheck,
-  CloudOff,
-  Droplet,
-  Dumbbell,
-  Flag,
-  Flame,
-  Footprints,
-  House,
-  Lock,
-  Medal,
-  MessageCircle,
-  Minus,
-  Pencil,
-  PersonStanding,
-  Play,
-  Plus,
-  RotateCcw,
-  Scale,
-  Search,
-  Sparkles,
-  Sunrise,
-  Target,
-  Timer,
-  Trash2,
-  TriangleAlert,
-  Trophy,
-  Utensils,
-  X,
-  type LucideIcon,
-} from 'lucide-react-native';
 import { View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
+import Svg, { Path } from 'react-native-svg';
 
 import type { AppTheme } from '../tokens';
+import { ICON_PATHS } from './icon-paths';
 
-/** The app's icon set. Add a name here to make an icon available; features never import lucide. */
-const ICONS = {
-  account: CircleUser,
-  add: Plus,
-  body: PersonStanding,
-  calendar: CalendarDays,
-  challenge: Flag,
-  check: Check,
-  close: X,
-  coach: MessageCircle,
-  delete: Trash2,
-  drink: Droplet,
-  earlyBird: Sunrise,
-  eat: Utensils,
-  edit: Pencil,
-  forward: ChevronRight,
-  goal: Target,
-  library: BookOpen,
-  lock: Lock,
-  medal: Medal,
-  move: Footprints,
-  offline: CloudOff,
-  play: Play,
-  reminder: Bell,
-  progress: ChartLine,
-  remove: Minus,
-  retry: RotateCcw,
-  scale: Scale,
-  search: Search,
-  sparkles: Sparkles,
-  streak: Flame,
-  synced: CloudCheck,
-  timer: Timer,
-  today: House,
-  train: Dumbbell,
-  trophy: Trophy,
-  warning: TriangleAlert,
-} as const satisfies Record<string, LucideIcon>;
+/** Material Symbols draw in a 960-unit box whose top edge sits at y = -960. */
+const VIEW_BOX = '0 -960 960 960';
 
-export type IconName = keyof typeof ICONS;
+/** The app's icon set (Material Symbols Rounded). Add a name in scripts/generate-icons.mjs. */
+export type IconName = keyof typeof ICON_PATHS;
 export type IconTone =
   | 'primary'
   | 'secondary'
   | 'tertiary'
+  | 'disabled'
   | 'onBrand'
+  | 'inverse'
+  | 'onAccent'
+  | 'onDanger'
+  | 'onBrandSoft'
+  | 'onMoveSoft'
+  | 'onEatSoft'
+  | 'onDrinkSoft'
+  | 'onXpSoft'
   | 'brand'
   | 'move'
   | 'eat'
@@ -100,6 +38,8 @@ export interface IconProps {
   name: IconName;
   size?: keyof AppTheme['size']['icon'];
   tone?: IconTone;
+  /** Filled glyph, for an active tab or a pillar icon beside its number. */
+  isFilled?: boolean;
   /** Give a label only when the icon carries meaning on its own; otherwise it is hidden from screen readers. */
   accessibilityLabel?: string;
 }
@@ -109,8 +49,20 @@ const toneColor = (theme: AppTheme, tone: IconTone): string => {
     case 'primary':
     case 'secondary':
     case 'tertiary':
+    case 'disabled':
     case 'onBrand':
+    case 'inverse':
+    case 'onAccent':
       return theme.color.text[tone];
+    case 'onDanger':
+      return theme.color.status.onDanger;
+    case 'onBrandSoft':
+      return theme.color.brand.onSoft;
+    case 'onMoveSoft':
+    case 'onEatSoft':
+    case 'onDrinkSoft':
+    case 'onXpSoft':
+      return theme.color.accent[tone];
     case 'brand':
       return theme.color.brand.solid;
     case 'move':
@@ -127,16 +79,22 @@ const toneColor = (theme: AppTheme, tone: IconTone): string => {
   }
 };
 
-export function Icon({ name, size = 'lg', tone = 'primary', accessibilityLabel }: IconProps) {
+export function Icon({
+  name,
+  size = 'lg',
+  tone = 'primary',
+  isFilled = false,
+  accessibilityLabel,
+}: IconProps) {
   const { theme } = useUnistyles();
-  const Glyph = ICONS[name];
+  const side = theme.size.icon[size];
+  const paths = ICON_PATHS[name];
   const glyph = (
-    <Glyph
-      size={theme.size.icon[size]}
-      color={toneColor(theme, tone)}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    />
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Svg width={side} height={side} viewBox={VIEW_BOX}>
+        <Path d={isFilled ? paths.filled : paths.outline} fill={toneColor(theme, tone)} />
+      </Svg>
+    </View>
   );
   if (accessibilityLabel === undefined) return glyph;
   return (

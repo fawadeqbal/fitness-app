@@ -1,7 +1,17 @@
-import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import { Icon, type IconName } from './icon';
 import styles from './kit.module.css';
+
+export type Tone = 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info';
+const TONE_CLASS: Record<Tone, string | undefined> = {
+  neutral: styles.neutral,
+  brand: styles.brand,
+  success: styles.success,
+  warning: styles.warning,
+  danger: styles.dangerTone,
+  info: styles.info,
+};
 
 /** Title row of every admin screen: title, one-line description, actions. */
 export function PageHeader({
@@ -55,31 +65,27 @@ export function StatGrid({ children }: { children: ReactNode }) {
 export function StatCard({
   label,
   value,
-  icon: Icon,
+  icon,
+  tone = 'brand',
 }: {
   label: string;
   value: string;
-  icon: LucideIcon;
+  icon: IconName;
+  /** Tints the icon tile; the label always says what the number is. */
+  tone?: Tone;
 }) {
   return (
     <div className={styles.stat}>
-      <p className={styles.statLabel}>
-        <Icon size={16} aria-hidden /> {label}
-      </p>
+      <div className={styles.statTop}>
+        <p className={styles.statLabel}>{label}</p>
+        <span className={`${styles.statIcon} ${TONE_CLASS[tone] ?? ''}`}>
+          <Icon name={icon} />
+        </span>
+      </div>
       <p className={styles.statValue}>{value}</p>
     </div>
   );
 }
-
-export type Tone = 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info';
-const TONE_CLASS: Record<Tone, string | undefined> = {
-  neutral: styles.neutral,
-  brand: styles.brand,
-  success: styles.success,
-  warning: styles.warning,
-  danger: styles.dangerTone,
-  info: styles.info,
-};
 
 /** Status label. Tone is never the only signal: the text always says the status. */
 export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {

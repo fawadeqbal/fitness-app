@@ -1,4 +1,4 @@
-import { Icon, useNavigationColors, type IconName } from '@fitness/ui';
+import { TabBar, type IconName } from '@fitness/ui';
 import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -12,27 +12,27 @@ const TABS = [
 
 export default function TabsLayout() {
   const { t } = useTranslation();
-  const colors = useNavigationColors();
   return (
     <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.active,
-        tabBarInactiveTintColor: colors.inactive,
-        tabBarStyle: { backgroundColor: colors.background, borderTopColor: colors.border },
-      }}
+      screenOptions={{ headerShown: false }}
+      tabBar={({ state, navigateToTab }) => (
+        <TabBar
+          accessibilityLabel={t('tabs.label')}
+          items={state.routes.map((route, index) => {
+            const tab = TABS.find((candidate) => candidate.name === route.name) ?? TABS[0];
+            return {
+              key: route.key,
+              label: t(tab.label),
+              icon: tab.icon,
+              isActive: state.index === index,
+              onPress: () => navigateToTab(route.key),
+            };
+          })}
+        />
+      )}
     >
       {TABS.map((tab) => (
-        <Tabs.Screen
-          key={tab.name}
-          name={tab.name}
-          options={{
-            title: t(tab.label),
-            tabBarIcon: ({ focused }) => (
-              <Icon name={tab.icon} tone={focused ? 'brand' : 'tertiary'} />
-            ),
-          }}
-        />
+        <Tabs.Screen key={tab.name} name={tab.name} options={{ title: t(tab.label) }} />
       ))}
     </Tabs>
   );

@@ -1,4 +1,4 @@
-import { Button, Card, Stack, Text } from '@fitness/ui';
+import { Card, SectionHeader, Stack, Text } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -14,24 +14,22 @@ export function ChallengesCard() {
   const joined = views.filter((view) => view.joinId !== null && view.progress.status !== 'ended');
   return (
     <Stack gap="sm">
-      <Text variant="title" accessibilityRole="header">
-        {t('motivation.challenges.cardTitle')}
-      </Text>
+      <SectionHeader
+        title={t('motivation.challenges.cardTitle')}
+        action={{
+          label: t('motivation.challenges.browse'),
+          onPress: () => router.push('/challenges'),
+        }}
+      />
       {joined.length === 0 ? (
-        <Card variant="outlined">
-          <Text variant="body" tone="secondary">
+        <Card>
+          <Text variant="callout" tone="tertiary">
             {t('motivation.challenges.noneJoined')}
           </Text>
         </Card>
       ) : (
         joined.map((view) => <ChallengeRow key={view.challenge.id} view={view} />)
       )}
-      <Button
-        label={t('motivation.challenges.browse')}
-        variant="ghost"
-        leadingIcon="challenge"
-        onPress={() => router.push('/challenges')}
-      />
     </Stack>
   );
 }

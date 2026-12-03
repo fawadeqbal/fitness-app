@@ -77,20 +77,19 @@ function GoalsForm({
 
   return (
     <Screen
+      title={t('eat.goals.title')}
+      onBack={router.back}
+      backLabel={t('common.back')}
       footer={
         <Button
           label={t('eat.goals.save')}
-          size="lg"
           isDisabled={!preview}
           isLoading={saveGoals.isPending}
           onPress={() => void save()}
         />
       }
     >
-      <Text variant="headline" accessibilityRole="header">
-        {t('eat.goals.title')}
-      </Text>
-      <Text variant="body" tone="secondary">
+      <Text variant="callout" tone="tertiary">
         {t('eat.goals.intro')}
       </Text>
       <Controller

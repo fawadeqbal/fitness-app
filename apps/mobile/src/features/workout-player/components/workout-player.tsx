@@ -1,6 +1,6 @@
 import { currentItem, isLastSet, loggedCount, totalSets, type WorkoutPlan } from '@fitness/core';
 import type { Locale } from '@fitness/i18n';
-import { Button, Dialog, Screen, Toast } from '@fitness/ui';
+import { Button, DarkScope, Dialog, Screen, Toast } from '@fitness/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -46,7 +46,13 @@ export function WorkoutPlayer({ plan, onExit, onFinished }: WorkoutPlayerProps) 
 
   const footer =
     state.status === 'ready' ? (
-      <Button label={t('player.start')} leadingIcon="play" size="player" onPress={player.start} />
+      <Button
+        label={t('player.start')}
+        leadingIcon="play"
+        variant="move"
+        size="player"
+        onPress={player.start}
+      />
     ) : state.status === 'working' ? (
       <>
         {toast ? (
@@ -59,6 +65,7 @@ export function WorkoutPlayer({ plan, onExit, onFinished }: WorkoutPlayerProps) 
         <Button
           label={isLastSet(plan, state) ? t('player.logLastSet') : t('player.logSet')}
           leadingIcon="check"
+          variant="move"
           size="player"
           onPress={player.logSet}
         />
@@ -74,43 +81,49 @@ export function WorkoutPlayer({ plan, onExit, onFinished }: WorkoutPlayerProps) 
   const nextItem = state.status === 'resting' ? plan.items[state.cursor.exerciseIndex] : undefined;
 
   return (
-    <Screen isScrollable={false} footer={footer}>
-      <PlayerHeader done={done} total={total} onEnd={requestEnd} />
-      {state.status === 'ready' ? (
-        <ReadyPanel planName={plan.name[locale]} minutes={plan.estimatedMinutes} setCount={total} />
-      ) : null}
-      {state.status === 'working' && item ? (
-        <SetPanel
-          item={item}
-          setNumber={state.cursor.setNumber}
-          draft={state.draft}
-          onAdjustValue={player.adjustValue}
-          onAdjustWeight={player.adjustWeight}
+    <DarkScope>
+      <Screen isScrollable={false} footer={footer}>
+        <PlayerHeader done={done} total={total} onEnd={requestEnd} />
+        {state.status === 'ready' ? (
+          <ReadyPanel
+            planName={plan.name[locale]}
+            minutes={plan.estimatedMinutes}
+            setCount={total}
+          />
+        ) : null}
+        {state.status === 'working' && item ? (
+          <SetPanel
+            item={item}
+            setNumber={state.cursor.setNumber}
+            draft={state.draft}
+            onAdjustValue={player.adjustValue}
+            onAdjustWeight={player.adjustWeight}
+          />
+        ) : null}
+        {state.status === 'resting' && item && nextItem ? (
+          <RestPanel
+            secondsLeft={player.restLeftSec}
+            restSec={item.restSec}
+            nextName={nextItem.exercise.name[locale]}
+            onExtend={player.extendRest}
+            onSkip={player.skipRest}
+          />
+        ) : null}
+        <Dialog
+          isOpen={isConfirmingEnd}
+          title={t('player.endTitle')}
+          body={done > 0 ? t('player.endBodyWithSets', { count: done }) : t('player.endBodyNoSets')}
+          cancel={{ label: t('player.keepGoing'), onPress: () => setConfirmingEnd(false) }}
+          confirm={{
+            label: t('player.saveAndEnd'),
+            onPress: () => {
+              setConfirmingEnd(false);
+              if (done > 0) player.end();
+              else onExit();
+            },
+          }}
         />
-      ) : null}
-      {state.status === 'resting' && item && nextItem ? (
-        <RestPanel
-          secondsLeft={player.restLeftSec}
-          restSec={item.restSec}
-          nextName={nextItem.exercise.name[locale]}
-          onExtend={player.extendRest}
-          onSkip={player.skipRest}
-        />
-      ) : null}
-      <Dialog
-        isOpen={isConfirmingEnd}
-        title={t('player.endTitle')}
-        body={done > 0 ? t('player.endBodyWithSets', { count: done }) : t('player.endBodyNoSets')}
-        cancel={{ label: t('player.keepGoing'), onPress: () => setConfirmingEnd(false) }}
-        confirm={{
-          label: t('player.saveAndEnd'),
-          onPress: () => {
-            setConfirmingEnd(false);
-            if (done > 0) player.end();
-            else onExit();
-          },
-        }}
-      />
-    </Screen>
+      </Screen>
+    </DarkScope>
   );
 }

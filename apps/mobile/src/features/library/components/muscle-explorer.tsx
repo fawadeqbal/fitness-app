@@ -1,5 +1,14 @@
 import type { MuscleId } from '@fitness/core';
-import { BodyMap, Card, ChipGroup, MUSCLE_SIDE, Stack, Text, type BodySide } from '@fitness/ui';
+import {
+  BodyMap,
+  Card,
+  ChipGroup,
+  MUSCLE_SIDE,
+  Segmented,
+  Stack,
+  Text,
+  type BodySide,
+} from '@fitness/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -37,25 +46,9 @@ export function MuscleExplorer({ selected, onSelect }: MuscleExplorerProps) {
   const muscleName = (muscle: MuscleId) => t(`library.muscles.${muscle}`);
   return (
     <Card>
-      <Text variant="title" accessibilityRole="header">
-        {t('library.explore')}
-      </Text>
-      <Text variant="caption" tone="secondary">
+      <Text variant="label" tone="tertiary" accessibilityRole="header">
         {t('library.exploreHint')}
       </Text>
-      <ChipGroup
-        label={t('library.side')}
-        options={(['front', 'back'] as const).map((value) => ({
-          value,
-          label: t(`library.${value}`),
-        }))}
-        value={side}
-        onChange={(value) => {
-          if (!value) return;
-          setSide(value);
-          if (selected && MUSCLE_SIDE[selected] !== value) onSelect(undefined);
-        }}
-      />
       <BodyMap
         side={side}
         mode={{ kind: 'select', selected }}
@@ -65,8 +58,25 @@ export function MuscleExplorer({ selected, onSelect }: MuscleExplorerProps) {
           muscle: selected ? muscleName(selected) : t('library.noMuscle'),
         })}
       />
-      <Stack gap="xs">
-        <Text variant="label">{t('library.muscle')}</Text>
+      <Stack align="center">
+        <Segmented
+          label={t('library.side')}
+          isCompact
+          options={(['front', 'back'] as const).map((value) => ({
+            value,
+            label: t(`library.${value}`),
+          }))}
+          value={side}
+          onChange={(value) => {
+            setSide(value);
+            if (selected && MUSCLE_SIDE[selected] !== value) onSelect(undefined);
+          }}
+        />
+      </Stack>
+      <Stack gap="sm">
+        <Text variant="labelStrong" tone="secondary">
+          {t('library.muscle')}
+        </Text>
         <ChipGroup
           label={t('library.muscle')}
           options={MUSCLES.map((muscle) => ({ value: muscle, label: muscleName(muscle) }))}

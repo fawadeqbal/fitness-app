@@ -1,5 +1,6 @@
 import { canEnable, shiftTime, type ReminderSetting } from '@fitness/core';
 import { Card, IconButton, Screen, Skeleton, Stack, SwitchRow, Text } from '@fitness/ui';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -18,6 +19,7 @@ export function RemindersScreen() {
   const update = useUpdateReminder();
   const permission = useRequestNotificationPermission();
   const [isDenied, setDenied] = useState(false);
+  const router = useRouter();
 
   const list = settings.data ?? [];
   const formatTime = ({ hour, minute }: ReminderSetting) =>
@@ -37,11 +39,12 @@ export function RemindersScreen() {
   const isAtLimit = list.some((setting) => !canEnable(list, setting.kind));
 
   return (
-    <Screen>
-      <Text variant="headline" accessibilityRole="header">
-        {t('motivation.reminders.title')}
-      </Text>
-      <Text variant="body" tone="secondary">
+    <Screen
+      title={t('motivation.reminders.title')}
+      onBack={router.back}
+      backLabel={t('common.back')}
+    >
+      <Text variant="callout" tone="tertiary">
         {t('motivation.reminders.intro')}
       </Text>
       {settings.isPending ? <Skeleton accessibilityLabel={t('common.loading')} lines={3} /> : null}
@@ -53,7 +56,7 @@ export function RemindersScreen() {
             ...shiftTime(current.hour, current.minute, delta),
           }));
         return (
-          <Card key={setting.kind} variant="outlined">
+          <Card key={setting.kind}>
             <SwitchRow
               label={kind}
               description={formatTime(setting)}
@@ -64,12 +67,14 @@ export function RemindersScreen() {
             <Stack direction="row" gap="sm" align="center" justify="end">
               <IconButton
                 icon="remove"
+                size="sm"
                 accessibilityLabel={t('motivation.reminders.earlier', { kind })}
                 onPress={() => shift(-STEP_MINUTES)}
               />
-              <Text variant="bodyStrong">{formatTime(setting)}</Text>
+              <Text variant="numericS">{formatTime(setting)}</Text>
               <IconButton
                 icon="add"
+                size="sm"
                 accessibilityLabel={t('motivation.reminders.later', { kind })}
                 onPress={() => shift(STEP_MINUTES)}
               />
@@ -78,7 +83,7 @@ export function RemindersScreen() {
         );
       })}
       {isAtLimit ? (
-        <Text variant="body" tone="secondary">
+        <Text variant="label" tone="tertiary">
           {t('motivation.reminders.limit')}
         </Text>
       ) : null}

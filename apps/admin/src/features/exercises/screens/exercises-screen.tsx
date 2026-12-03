@@ -1,5 +1,4 @@
 import type { ExerciseEntry } from '@fitness/core';
-import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -86,7 +85,7 @@ export function ExercisesScreen() {
   ];
 
   const addButton = (
-    <Button variant="primary" icon={Plus} onClick={() => setEditing({ mode: 'new' })}>
+    <Button variant="primary" icon="add" onClick={() => setEditing({ mode: 'new' })}>
       {t('exercises.add')}
     </Button>
   );

@@ -13,7 +13,7 @@ export function MuscleHeatCard({ heat }: { heat: Partial<Record<MuscleId, HeatLe
       .map((muscle) => t(`library.muscles.${muscle}`));
   return (
     <Card>
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="bodyStrong" accessibilityRole="header">
         {t('progress.muscles.title')}
       </Text>
       <Stack direction="row" justify="center" gap="lg">
@@ -30,7 +30,7 @@ export function MuscleHeatCard({ heat }: { heat: Partial<Record<MuscleId, HeatLe
                   list: list.length > 0 ? list.join(', ') : t('progress.muscles.none'),
                 })}
               />
-              <Text variant="caption" tone="secondary">
+              <Text variant="caption" tone="tertiary">
                 {t(`progress.muscles.${side}`)}
               </Text>
             </Stack>

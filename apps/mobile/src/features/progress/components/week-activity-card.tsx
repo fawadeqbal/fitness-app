@@ -1,5 +1,5 @@
 import type { DayTotal } from '@fitness/core';
-import { BarChart, Card, Text } from '@fitness/ui';
+import { BarChart, Card, Stack, Text } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
 import { now } from '@/lib/clock';
@@ -19,12 +19,14 @@ export function WeekActivityCard({ minutesByDay, goalMin }: WeekActivityCardProp
   const total = minutesByDay.reduce((sum, day) => sum + day.total, 0);
   return (
     <Card>
-      <Text variant="title" accessibilityRole="header">
-        {t('progress.activity.title')}
-      </Text>
-      <Text variant="label" tone="secondary">
-        {t('progress.activity.summary', { total, goal: goalMin })}
-      </Text>
+      <Stack direction="row" justify="between" align="center" gap="sm" wrap>
+        <Text variant="bodyStrong" accessibilityRole="header">
+          {t('progress.activity.title')}
+        </Text>
+        <Text variant="label" tone="tertiary">
+          {t('progress.activity.summary', { total, goal: goalMin })}
+        </Text>
+      </Stack>
       <BarChart
         tone="move"
         goal={goalMin}

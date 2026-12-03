@@ -1,5 +1,6 @@
 import type { Locale } from '@fitness/core';
-import { EmptyState, ErrorState, Screen, Skeleton, Text, Toast } from '@fitness/ui';
+import { EmptyState, ErrorState, Screen, Skeleton, Toast } from '@fitness/ui';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { useUndoable } from '@/hooks/use-undoable';
@@ -21,6 +22,7 @@ export function ChallengesScreen() {
   const join = useJoinChallenge();
   const leave = useLeaveChallenge();
   const { toast, run } = useUndoable();
+  const router = useRouter();
 
   const toggle = ({ challenge, joinId }: ChallengeView) => {
     const name = challenge.title[locale];
@@ -43,7 +45,10 @@ export function ChallengesScreen() {
 
   return (
     <Screen
-      footer={
+      title={t('motivation.challenges.title')}
+      onBack={router.back}
+      backLabel={t('common.back')}
+      toast={
         toast ? (
           <Toast
             message={toast.message}
@@ -53,9 +58,6 @@ export function ChallengesScreen() {
         ) : undefined
       }
     >
-      <Text variant="headline" accessibilityRole="header">
-        {t('motivation.challenges.title')}
-      </Text>
       {isPending ? <Skeleton accessibilityLabel={t('common.loading')} lines={4} /> : null}
       {isError ? (
         <ErrorState

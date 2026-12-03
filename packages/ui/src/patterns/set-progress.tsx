@@ -29,12 +29,12 @@ const styles = StyleSheet.create((theme) => ({
   bar: {
     flex: 1,
     flexDirection: 'row',
-    gap: theme.space.xxs,
+    gap: theme.space.xs,
   },
   segment: (isDone: boolean) => ({
     flex: 1,
     height: theme.space.xs + theme.space.xxs,
     borderRadius: theme.radius.full,
-    backgroundColor: isDone ? theme.color.accent.move : theme.color.border.subtle,
+    backgroundColor: isDone ? theme.color.accent.move : theme.color.bg.raised,
   }),
 }));

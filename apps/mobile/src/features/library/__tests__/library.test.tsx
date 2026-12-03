@@ -42,7 +42,7 @@ describe('Train library', () => {
     expect(screen.getByText('18 exercises')).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText('Search exercises'), 'plank');
     expect(screen.getByText('1 exercise')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Back' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Advanced' }));
     expect(screen.getByText('0 exercises')).toBeOnTheScreen();
   });

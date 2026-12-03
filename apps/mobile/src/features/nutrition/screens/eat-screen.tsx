@@ -5,9 +5,10 @@ import {
   ErrorState,
   ListRow,
   Screen,
+  ScreenHeader,
+  SectionHeader,
   Skeleton,
   Stack,
-  Text,
   Toast,
 } from '@fitness/ui';
 import { useRouter } from 'expo-router';
@@ -66,26 +67,17 @@ export function EatScreen() {
 
   return (
     <Screen
-      footer={
+      header={<ScreenHeader title={t('eat.title')} />}
+      toast={
         toast ? (
           <Toast
             message={toast.message}
             icon="check"
             action={{ label: t('common.undo'), onPress: toast.onUndo }}
           />
-        ) : (
-          <Button
-            label={t('eat.logFood')}
-            leadingIcon="add"
-            size="lg"
-            onPress={() => router.push('/eat/log')}
-          />
-        )
+        ) : undefined
       }
     >
-      <Text variant="headline" accessibilityRole="header">
-        {t('eat.dayTitle')}
-      </Text>
       {meals.isPending || goals.isPending ? (
         <Skeleton accessibilityLabel={t('common.loading')} lines={4} />
       ) : null}
@@ -99,6 +91,11 @@ export function EatScreen() {
       {meals.isSuccess && dailyGoals ? (
         <>
           <CaloriesCard eaten={totalForEntries(meals.data)} goals={dailyGoals} />
+          <Button
+            label={t('eat.logFood')}
+            leadingIcon="add"
+            onPress={() => router.push('/eat/log')}
+          />
           <WaterCard
             drunkMl={totalWaterMl(drinks)}
             goalMl={dailyGoals.waterMl}
@@ -114,18 +111,19 @@ export function EatScreen() {
                 : undefined
             }
           />
-          {meals.data.length === 0 ? (
-            <EmptyState icon="eat" title={t('eat.emptyTitle')} body={t('eat.emptyBody')} />
-          ) : (
-            <MealList entries={meals.data} onRemove={removeEntry} />
-          )}
-          <Stack>
-            <ListRow
-              icon="goal"
-              title={t('eat.goalsLink')}
-              onPress={() => router.push('/eat/goals')}
-            />
+          <Stack gap="xs">
+            <SectionHeader title={t('eat.dayTitle')} />
+            {meals.data.length === 0 ? (
+              <EmptyState icon="eat" title={t('eat.emptyTitle')} body={t('eat.emptyBody')} />
+            ) : (
+              <MealList entries={meals.data} onRemove={removeEntry} />
+            )}
           </Stack>
+          <ListRow
+            icon="goal"
+            title={t('eat.goalsLink')}
+            onPress={() => router.push('/eat/goals')}
+          />
         </>
       ) : null}
     </Screen>

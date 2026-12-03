@@ -6,7 +6,6 @@ import {
   type ChallengeEntryStatus,
 } from '@fitness/core';
 import type { Locale } from '@fitness/i18n';
-import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -95,7 +94,7 @@ export function ChallengesScreen() {
         title={t('challenges.title')}
         description={t('challenges.description')}
         actions={
-          <Button variant="primary" icon={Plus} onClick={() => setEditing({ mode: 'new' })}>
+          <Button variant="primary" icon="add" onClick={() => setEditing({ mode: 'new' })}>
             {t('challenges.add')}
           </Button>
         }

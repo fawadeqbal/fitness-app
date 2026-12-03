@@ -1,5 +1,5 @@
 import { pointsSince, trendChangeKg, weightTrend, type WeightEntry } from '@fitness/core';
-import { Button, Card, ChipGroup, LineChart, Stack, Text } from '@fitness/ui';
+import { Button, Card, ChartLegend, Icon, LineChart, Segmented, Stack, Text } from '@fitness/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -30,36 +30,57 @@ export function WeightCard({ entries, onLog }: WeightCardProps) {
   return (
     <Card>
       <Stack direction="row" gap="md" align="start">
-        <Stack gap="xxs" grow>
-          <Text variant="label" tone="secondary">
+        <Stack grow>
+          <Text variant="label" tone="tertiary">
             {t('progress.weight.title')}
           </Text>
-          <Text variant="numericM">
-            {latest ? t('progress.weight.current', { value: kg(latest.trendKg), unit }) : '–'}
+          <Text variant="display">
+            {latest ? kg(latest.trendKg) : '–'}
+            {latest ? (
+              <Text variant="bodyStrong" tone="tertiary">
+                {` ${unit}`}
+              </Text>
+            ) : null}
           </Text>
-          <Text variant="label" tone={change !== null && change <= 0 ? 'success' : 'secondary'}>
-            {change === null
-              ? t('progress.weight.noChange')
-              : t('progress.weight.change', {
-                  value: `${change > 0 ? '+' : ''}${kg(change)}`,
-                  unit,
-                  range: rangeName,
-                })}
-          </Text>
+          <Stack direction="row" gap="xs" align="center">
+            {change !== null ? (
+              <Icon
+                name={change <= 0 ? 'trendingDown' : 'trendingUp'}
+                size="sm"
+                tone={change <= 0 ? 'success' : 'tertiary'}
+              />
+            ) : null}
+            <Text
+              variant="labelStrong"
+              tone={change !== null && change <= 0 ? 'success' : 'tertiary'}
+            >
+              {change === null
+                ? t('progress.weight.noChange')
+                : t('progress.weight.change', {
+                    value: `${change > 0 ? '+' : ''}${kg(change)}`,
+                    unit,
+                    range: rangeName,
+                  })}
+            </Text>
+          </Stack>
         </Stack>
+        <Segmented
+          label={t('progress.weight.rangeLabel')}
+          isCompact
+          options={RANGES.map((value) => ({ value, label: t(`progress.weight.ranges.${value}`) }))}
+          value={range}
+          onChange={setRange}
+        />
       </Stack>
-      <ChipGroup
-        label={t('progress.weight.rangeLabel')}
-        options={RANGES.map((value) => ({ value, label: t(`progress.weight.ranges.${value}`) }))}
-        value={range}
-        onChange={(value) => value && setRange(value)}
-      />
       {points.length > 0 ? (
         <>
           <LineChart
             points={points.map((p) => ({ x: p.at, y: p.weightKg }))}
             trend={points.map((p) => ({ x: p.at, y: p.trendKg }))}
-            formatY={(value) => `${kg(value)} ${unit}`}
+            formatY={(value) => kg(value)}
+            formatX={(at) =>
+              new Date(at).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' })
+            }
             accessibilityLabel={t('progress.weight.chartA11y', {
               range: rangeName,
               from: kg(points[0]?.trendKg ?? 0),
@@ -67,12 +88,15 @@ export function WeightCard({ entries, onLog }: WeightCardProps) {
               unit,
             })}
           />
-          <Text variant="caption" tone="secondary">
-            {`● ${t('progress.weight.legendDots')}   — ${t('progress.weight.legendLine')}`}
-          </Text>
+          <ChartLegend
+            items={[
+              { label: t('progress.weight.legendDots'), mark: 'dot' },
+              { label: t('progress.weight.legendLine'), mark: 'line' },
+            ]}
+          />
         </>
       ) : (
-        <Text variant="body" tone="secondary">
+        <Text variant="callout" tone="tertiary">
           {t('progress.weight.emptyBody')}
         </Text>
       )}

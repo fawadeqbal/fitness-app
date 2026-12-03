@@ -30,6 +30,7 @@ export function CoachMessageView({ message, onDecide }: CoachMessageViewProps) {
               authorLabel={author}
               text={safetyText(t, flag)}
               isAlert
+              alertTitle={t('coach.safetyTitle')}
             />
           ))
         : null}

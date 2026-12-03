@@ -1,10 +1,11 @@
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
-import { Icon, type IconName } from '../primitives/icon';
+import { type IconName } from '../primitives/icon';
 import { Stack } from '../primitives/stack';
 import { Text } from '../primitives/text';
 import { Button } from './button';
+import { IconBadge } from './icon-badge';
 
 export interface EmptyStateProps {
   icon: IconName;
@@ -18,9 +19,7 @@ export interface EmptyStateProps {
 export function EmptyState({ icon, title, body, action }: EmptyStateProps) {
   return (
     <Stack gap="md" align="center" padding="xl">
-      <View style={styles.badge}>
-        <Icon name={icon} size="xl" tone="brand" />
-      </View>
+      <IconBadge icon={icon} tone="brand" size="lg" isFilled />
       <Text variant="title" align="center" accessibilityRole="header">
         {title}
       </Text>
@@ -42,7 +41,7 @@ export interface ErrorStateProps {
 export function ErrorState({ message, retryLabel, onRetry }: ErrorStateProps) {
   return (
     <Stack gap="md" align="center" padding="xl" accessibilityRole="alert">
-      <Icon name="warning" size="xl" tone="warning" />
+      <IconBadge icon="warning" tone="xp" size="lg" isFilled />
       <Text variant="body" align="center">
         {message}
       </Text>
@@ -77,19 +76,14 @@ export function Skeleton({ lines = 3, accessibilityLabel }: SkeletonProps) {
 const LAST_LINE_WIDTH = '60%';
 
 const styles = StyleSheet.create((theme) => ({
-  badge: {
-    width: theme.size.avatar.lg,
-    height: theme.size.avatar.lg,
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.color.brand.soft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   skeleton: {
     gap: theme.space.sm,
     padding: theme.space.lg,
     borderRadius: theme.radius.lg,
     backgroundColor: theme.color.bg.surface,
+    borderWidth: theme.size.border.hairline,
+    borderColor: theme.color.border.soft,
+    boxShadow: theme.elevation[1],
   },
   line: (isLast: boolean) => ({
     height: theme.space.lg,

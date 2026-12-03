@@ -16,7 +16,7 @@ interface DayRingsCardProps {
   goals: { moveMin: number; eatKcal: number; drinkMl: number };
 }
 
-const RINGS_DIAMETER = 120;
+const RINGS_DIAMETER = 128;
 const RINGS_STROKE = 12;
 
 /** Move, Eat, Drink. Each ring is paired with its icon and numbers (never colour alone). */
@@ -30,9 +30,6 @@ export function DayRingsCard({ moveMin, eatKcal, drinkMl, goals }: DayRingsCardP
   ];
   return (
     <Card>
-      <Text variant="title" accessibilityRole="header">
-        {t('today.rings.title')}
-      </Text>
       <Stack direction="row" gap="lg" align="center">
         <ProgressRing
           diameter={RINGS_DIAMETER}
@@ -53,17 +50,16 @@ export function DayRingsCard({ moveMin, eatKcal, drinkMl, goals }: DayRingsCardP
         <Stack gap="sm" grow>
           {rings.map((ring) => (
             <Stack key={ring.key} direction="row" gap="sm" align="center">
-              <Icon name={ring.icon} tone={ring.key} size="md" />
+              <Icon name={ring.icon} tone={ring.key} size="md" isFilled />
               <Stack grow>
-                <Text variant="caption" tone="secondary">
+                <Text variant="caption" tone="tertiary">
                   {t(`today.rings.${ring.key}`)}
                 </Text>
-                <Text variant="bodyStrong">
-                  {t('today.rings.value', {
-                    value: format(ring.value),
-                    goal: format(ring.goal),
-                    unit: ring.unit,
-                  })}
+                <Text variant="numericS">
+                  {format(ring.value)}
+                  <Text variant="label" tone="tertiary">
+                    {t('today.rings.ofGoal', { goal: format(ring.goal), unit: ring.unit })}
+                  </Text>
                 </Text>
               </Stack>
             </Stack>

@@ -22,7 +22,7 @@ export type BodyMapMode =
 export interface BodyMapProps {
   side: BodySide;
   mode: BodyMapMode;
-  size?: 'sm' | 'lg';
+  size?: 'xs' | 'sm' | 'lg';
   /** Tapping a muscle. Callers must also offer a list of muscles: the screen-reader path. */
   onSelect?: (muscle: BodyMuscle) => void;
   /** Describes what the figure shows, e.g. "Front view. Trained this week: chest, quads". */

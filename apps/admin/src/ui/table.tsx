@@ -1,4 +1,3 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -101,7 +100,7 @@ export function Pager({ page, pageSize, total, onPage }: PagerProps) {
       <span className={styles.pagerButtons}>
         <Button
           variant="ghost"
-          icon={ChevronLeft}
+          icon="chevronBack"
           onClick={() => onPage(page - 1)}
           disabled={page === 0}
         >
@@ -109,7 +108,7 @@ export function Pager({ page, pageSize, total, onPage }: PagerProps) {
         </Button>
         <Button
           variant="ghost"
-          icon={ChevronRight}
+          icon="forward"
           onClick={() => onPage(page + 1)}
           disabled={page + 1 >= pages}
         >

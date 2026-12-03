@@ -1,4 +1,3 @@
-import { Search } from 'lucide-react';
 import {
   useId,
   type InputHTMLAttributes,
@@ -9,6 +8,7 @@ import {
 } from 'react';
 
 import styles from './form.module.css';
+import { Icon } from './icon';
 
 interface FieldShellProps {
   id: string;
@@ -210,7 +210,7 @@ export function SearchBox({
 }) {
   return (
     <label className={styles.search}>
-      <Search size={18} aria-hidden />
+      <Icon name="search" />
       <input
         type="search"
         className={styles.searchInput}

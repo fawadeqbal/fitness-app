@@ -10,6 +10,7 @@ export const en = {
     close: 'Close',
     loading: 'Loading',
     comingSoon: 'Coming soon',
+    back: 'Back',
   },
   tabs: {
     today: 'Today',
@@ -17,11 +18,15 @@ export const en = {
     eat: 'Eat',
     progress: 'Progress',
     coach: 'Coach',
+    label: 'Main',
   },
   today: {
     greeting: 'Hi {{name}}',
     greetingAnonymous: 'Hi there',
     dateLabel: '{{date}}',
+    streak_one: '{{count}}-week streak',
+    streak_other: '{{count}}-week streak',
+    level: 'Level {{level}}',
     rings: {
       title: 'Your day so far',
       move: 'Move',
@@ -30,6 +35,7 @@ export const en = {
       a11ySummary:
         'Move {{move}} of {{moveGoal}} minutes, eat {{eat}} of {{eatGoal}} kcal, drink {{drink}} of {{drinkGoal}} millilitres',
       value: '{{value}} / {{goal}} {{unit}}',
+      ofGoal: ' / {{goal}} {{unit}}',
     },
     units: { min: 'min', kcal: 'kcal', ml: 'ml' },
     workout: {
@@ -111,11 +117,17 @@ export const en = {
     caloriesOver: '{{value}} kcal over your target',
     caloriesA11y: '{{eaten}} of {{goal}} kilocalories eaten',
     eaten: '{{eaten}} / {{goal}} kcal',
+    leftToday: 'Left today',
+    overToday: 'Over today',
+    kcalUnit: 'kcal',
+    eatenShort: '{{value}} eaten',
+    goalShort: 'goal {{value}}',
     macros: {
       protein: 'Protein',
       carbs: 'Carbs',
       fat: 'Fat',
       value: '{{value}} / {{goal}} g',
+      ofGoal: ' / {{goal}} g',
       a11y: '{{name}} {{value}} of {{goal}} grams',
     },
     logFood: 'Log food',
@@ -143,6 +155,11 @@ export const en = {
       removeLast: 'Remove last drink',
       added: 'Added {{ml}} ml of water',
       goalReached: 'Water goal reached. Nicely done!',
+      glass: 'Glass',
+      bottle: 'Bottle',
+      toGo_one: '{{count}} glass to go',
+      toGo_other: '{{count}} glasses to go',
+      ofGoal: ' / {{goal}} ml',
     },
     log: {
       title: 'Log food',
@@ -338,6 +355,7 @@ export const en = {
     equipment: 'Equipment',
     level: 'Level',
     search: 'Search exercises',
+    searchPlaceholder: 'Search moves',
     allMuscles: 'All',
     results_one: '{{count}} exercise',
     results_other: '{{count}} exercises',
@@ -411,6 +429,7 @@ export const en = {
   account: {
     title: 'Account',
     open: 'Account',
+    settings: 'Settings',
     signedInAs: 'Signed in as',
     deviceOnly: 'This device only (no account yet)',
     signOut: 'Sign out',

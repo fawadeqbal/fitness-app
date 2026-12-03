@@ -1,5 +1,5 @@
 import { COACH_MESSAGE_MAX_CHARS } from '@fitness/api';
-import { Button, Stack, TextField } from '@fitness/ui';
+import { IconButton, Stack, TextField } from '@fitness/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -20,24 +20,29 @@ export function CoachComposer({ onSend, isSending, error }: CoachComposerProps) 
     setDraft('');
   };
   return (
-    <Stack gap="sm">
-      <TextField
-        label={t('coach.inputLabel')}
-        value={draft}
-        onChangeText={setDraft}
-        error={error}
-        multiline
-        maxLength={COACH_MESSAGE_MAX_CHARS}
-        returnKeyType="send"
-        onSubmitEditing={send}
-        testID="coach-input"
-      />
-      <Button
-        label={t('coach.send')}
+    <Stack direction="row" gap="sm" align="end">
+      <Stack grow>
+        <TextField
+          label={t('coach.inputLabel')}
+          isLabelHidden
+          placeholder={t('coach.placeholder')}
+          value={draft}
+          onChangeText={setDraft}
+          error={error}
+          multiline
+          numberOfLines={1}
+          maxLength={COACH_MESSAGE_MAX_CHARS}
+          returnKeyType="send"
+          onSubmitEditing={send}
+          testID="coach-input"
+        />
+      </Stack>
+      <IconButton
+        icon="send"
+        accessibilityLabel={t('coach.send')}
         onPress={send}
         isDisabled={!canSend}
-        isLoading={isSending}
-        size="lg"
+        isPrimary
       />
     </Stack>
   );

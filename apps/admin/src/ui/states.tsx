@@ -1,8 +1,8 @@
-import { CircleAlert, Inbox, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from './button';
+import { Icon, type IconName } from './icon';
 import styles from './kit.module.css';
 
 const SKELETON_ROWS = 4;
@@ -23,17 +23,17 @@ export function EmptyState({
   title,
   note,
   action,
-  icon: Icon = Inbox,
+  icon = 'inbox',
 }: {
   title: string;
   note?: string;
   action?: ReactNode;
-  icon?: LucideIcon;
+  icon?: IconName;
 }) {
   return (
     <div className={styles.state}>
       <span className={styles.stateIcon}>
-        <Icon size={24} aria-hidden />
+        <Icon name={icon} size="lg" isFilled />
       </span>
       <p className={styles.stateTitle}>{title}</p>
       {note ? <p className={styles.muted}>{note}</p> : null}
@@ -48,7 +48,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry: () 
   return (
     <div role="alert" className={styles.state}>
       <span className={styles.stateIcon}>
-        <CircleAlert size={24} aria-hidden />
+        <Icon name="error" size="lg" isFilled />
       </span>
       <p className={styles.stateTitle}>{t('common.errorTitle')}</p>
       <p className={styles.muted}>{message}</p>

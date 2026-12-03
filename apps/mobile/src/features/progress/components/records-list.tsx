@@ -25,7 +25,7 @@ export function RecordsList({ records, nameOf }: RecordsListProps) {
     <Stack gap="sm">
       <SectionHeader title={t('progress.records.title')} />
       {records.length === 0 ? (
-        <Text variant="body" tone="secondary">
+        <Text variant="callout" tone="tertiary">
           {t('progress.records.empty')}
         </Text>
       ) : (
@@ -34,6 +34,7 @@ export function RecordsList({ records, nameOf }: RecordsListProps) {
             key={record.exerciseId}
             icon="trophy"
             iconTone="xp"
+            isIconFilled
             title={nameOf(record.exerciseId)?.[locale] ?? record.exerciseId}
             subtitle={new Date(record.achievedAt).toLocaleDateString(i18n.language, {
               day: 'numeric',

@@ -2,26 +2,62 @@ import { useRef, type ReactNode } from 'react';
 import { ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
+import { Text } from '../primitives/text';
+import { IconButton } from './icon-button';
+
 export interface ScreenProps {
   children: ReactNode;
+  /** Pushed screens: a back button and a title in a fixed top bar. */
+  title?: string;
+  onBack?: () => void;
+  backLabel?: string;
+  /** Extra control at the end of the top bar. */
+  trailing?: ReactNode;
+  /** A custom fixed bar at the top, such as the coach's header. */
+  topBar?: ReactNode;
+  /** Tab screens: a large title that scrolls with the content (`ScreenHeader`). */
+  header?: ReactNode;
   /** Scroll for content screens; fixed for the workout player. */
   isScrollable?: boolean;
   /** Pinned to the bottom (thumb zone), outside the scroll area. */
   footer?: ReactNode;
   /** Keep the newest content in view as it grows (chat). */
   isPinnedToEnd?: boolean;
+  /** A floating toast (undo), centred above the footer or the tab bar. */
+  toast?: ReactNode;
 }
 
-/** Screen container: canvas background, safe-area insets and the standard gutter. */
+/** Screen container: canvas background, safe-area insets, the 20 dp gutter and 16 dp rhythm. */
 export function Screen({
   children,
+  title,
+  onBack,
+  backLabel = 'Back',
+  trailing,
+  topBar: customTopBar,
+  header,
   isScrollable = true,
   footer,
   isPinnedToEnd = false,
+  toast,
 }: ScreenProps) {
   const scrollRef = useRef<ScrollViewInstance>(null);
+  const topBar =
+    customTopBar ??
+    (title !== undefined ? (
+      <View style={styles.topBar}>
+        {onBack ? <IconButton icon="back" accessibilityLabel={backLabel} onPress={onBack} /> : null}
+        <View style={styles.topTitle}>
+          <Text variant="title" accessibilityRole="header" numberOfLines={1}>
+            {title}
+          </Text>
+        </View>
+        {trailing}
+      </View>
+    ) : null);
   return (
     <View style={styles.root}>
+      {topBar}
       {isScrollable ? (
         <ScrollView
           ref={scrollRef}
@@ -29,15 +65,48 @@ export function Screen({
             ? { onContentSizeChange: () => scrollRef.current?.scrollToEnd({ animated: true }) }
             : {})}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
           contentInsetAdjustmentBehavior="automatic"
         >
-          {children}
+          {header}
+          <View style={styles.content(header !== undefined || topBar !== null)}>{children}</View>
         </ScrollView>
       ) : (
-        <View style={[styles.content, styles.fill]}>{children}</View>
+        <View style={[styles.content(topBar !== null), styles.fill]}>{children}</View>
       )}
+      {toast ? (
+        <View style={styles.toastLayer} pointerEvents="box-none">
+          {toast}
+        </View>
+      ) : null}
       {footer ? <View style={styles.footer}>{footer}</View> : null}
+    </View>
+  );
+}
+
+export interface ScreenHeaderProps {
+  title: string;
+  /** Small line above the title, such as the date. */
+  subtitle?: string;
+  /** Trailing actions, such as the profile avatar. */
+  actions?: ReactNode;
+}
+
+/** A tab's big title, with an optional subtitle above and actions at the end. */
+export function ScreenHeader({ title, subtitle, actions }: ScreenHeaderProps) {
+  return (
+    <View style={styles.header}>
+      <View style={styles.headerText}>
+        {subtitle ? (
+          <Text variant="label" tone="tertiary">
+            {subtitle}
+          </Text>
+        ) : null}
+        <Text variant="headline" accessibilityRole="header">
+          {title}
+        </Text>
+      </View>
+      {actions ? <View style={styles.actions}>{actions}</View> : null}
     </View>
   );
 }
@@ -48,15 +117,46 @@ const styles = StyleSheet.create((theme, rt) => ({
     backgroundColor: theme.color.bg.canvas,
     paddingTop: rt.insets.top,
   },
-  content: {
-    padding: theme.space.lg,
-    gap: theme.space.md,
-  },
-  fill: { flex: 1 },
-  footer: {
-    paddingHorizontal: theme.space.lg,
-    paddingTop: theme.space.sm,
-    paddingBottom: rt.insets.bottom + theme.space.lg,
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: theme.space.sm,
+    paddingHorizontal: theme.space.md,
+    paddingTop: theme.space.xs,
+    paddingBottom: theme.space.sm,
+  },
+  topTitle: { flex: 1 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: theme.space.md,
+    paddingHorizontal: theme.size.gutter,
+    paddingVertical: theme.space.md,
+  },
+  headerText: { flex: 1 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: theme.space.sm },
+  content: (hasHeader: boolean) => ({
+    paddingHorizontal: theme.size.gutter,
+    paddingTop: hasHeader ? 0 : theme.space.lg,
+    paddingBottom: theme.space['2xl'],
+    gap: theme.space.lg,
+  }),
+  fill: { flex: 1 },
+  toastLayer: {
+    alignItems: 'center',
+    paddingHorizontal: theme.space.lg,
+    paddingBottom: theme.space.lg,
+    marginTop: -theme.space['4xl'],
+    zIndex: theme.zIndex.toast,
+  },
+  footer: {
+    paddingHorizontal: theme.size.gutter,
+    paddingTop: theme.space.md,
+    paddingBottom: rt.insets.bottom + theme.space.lg + theme.space.xs,
+    gap: theme.space.sm,
+    backgroundColor: theme.color.bg.surface,
+    borderTopWidth: theme.size.border.hairline,
+    borderTopColor: theme.color.border.soft,
   },
 }));

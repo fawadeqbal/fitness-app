@@ -25,15 +25,15 @@ export function ChallengeRow({ view, onToggleJoin }: ChallengeRowProps) {
         ? t('motivation.challenges.ended')
         : t('motivation.challenges.daysLeft', { count: progress.daysLeft });
   return (
-    <Card variant={joinId ? 'move' : 'outlined'}>
+    <Card>
       <Stack direction="row" gap="sm" align="start">
         <Stack gap="xxs" grow>
           <Text variant="bodyStrong">{name}</Text>
-          <Text variant="caption" tone="secondary">
+          <Text variant="label" tone="tertiary">
             {challenge.description[locale]}
           </Text>
         </Stack>
-        <Text variant="label" tone={progress.isComplete ? 'success' : 'secondary'}>
+        <Text variant="label" tone={progress.isComplete ? 'success' : 'tertiary'}>
           {status}
         </Text>
       </Stack>
@@ -49,7 +49,7 @@ export function ChallengeRow({ view, onToggleJoin }: ChallengeRowProps) {
               unit,
             })}
           />
-          <Text variant="caption" tone="secondary">
+          <Text variant="label" tone="tertiary">
             {t('motivation.challenges.progress', {
               value: format(progress.value),
               target: format(progress.target),

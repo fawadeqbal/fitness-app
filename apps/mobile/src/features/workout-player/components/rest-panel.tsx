@@ -17,7 +17,7 @@ export function RestPanel({ secondsLeft, restSec, nextName, onExtend, onSkip }: 
   const { t } = useTranslation();
   return (
     <Stack gap="xl" align="center" justify="center" grow>
-      <Text variant="title" tone="secondary">
+      <Text variant="bodyLargeStrong" tone="secondary">
         {t('player.rest')}
       </Text>
       <ProgressRing
@@ -27,7 +27,7 @@ export function RestPanel({ secondsLeft, restSec, nextName, onExtend, onSkip }: 
         accessibilityLabel={t('player.restA11y', { seconds: secondsLeft })}
       >
         <Text variant="numericXL">{String(secondsLeft)}</Text>
-        <Text variant="caption" tone="secondary">
+        <Text variant="label" tone="tertiary">
           {t('player.secondsUnit')}
         </Text>
       </ProgressRing>
@@ -35,13 +35,17 @@ export function RestPanel({ secondsLeft, restSec, nextName, onExtend, onSkip }: 
         {t('player.upNext', { name: nextName })}
       </Text>
       <Stack direction="row" gap="md">
-        <Button
-          label={t('player.addRest', { seconds: REST_EXTEND_SEC })}
-          variant="secondary"
-          size="player"
-          onPress={() => onExtend(REST_EXTEND_SEC)}
-        />
-        <Button label={t('player.skipRest')} variant="secondary" size="player" onPress={onSkip} />
+        <Stack grow>
+          <Button
+            label={t('player.addRest', { seconds: REST_EXTEND_SEC })}
+            variant="secondary"
+            size="lg"
+            onPress={() => onExtend(REST_EXTEND_SEC)}
+          />
+        </Stack>
+        <Stack grow>
+          <Button label={t('player.skipRest')} variant="secondary" size="lg" onPress={onSkip} />
+        </Stack>
       </Stack>
     </Stack>
   );

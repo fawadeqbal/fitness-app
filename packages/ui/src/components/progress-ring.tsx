@@ -5,7 +5,7 @@ import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import type { AppTheme } from '../tokens';
 
-export type RingTone = 'move' | 'eat' | 'drink' | 'brand' | 'success';
+export type RingTone = 'move' | 'eat' | 'drink' | 'xp' | 'brand' | 'success';
 
 export interface RingSpec {
   /** 0 to 1; values above 1 show a full ring. */
@@ -33,6 +33,9 @@ const ringColor = (theme: AppTheme, tone: RingTone): string =>
 
 const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
 const QUARTER_TURN = '-90';
+/** Space between nested rings, and the track's strength (the ring's own colour, faint). */
+const RING_GAP = 3;
+const TRACK_OPACITY = 0.16;
 
 /**
  * One or more concentric rings (Move, Eat, Drink). Never colour alone: callers always show
@@ -47,7 +50,6 @@ export function ProgressRing({
 }: ProgressRingProps) {
   const { theme } = useUnistyles();
   const centre = diameter / 2;
-  const ringGap = theme.space.xxs;
   return (
     <View
       accessible
@@ -57,7 +59,7 @@ export function ProgressRing({
     >
       <Svg width={diameter} height={diameter}>
         {rings.map((ring, index) => {
-          const radius = centre - strokeWidth / 2 - index * (strokeWidth + ringGap);
+          const radius = centre - strokeWidth / 2 - index * (strokeWidth + RING_GAP);
           const circumference = 2 * Math.PI * radius;
           return (
             <G key={`${ring.tone}-${index}`}>
@@ -65,7 +67,8 @@ export function ProgressRing({
                 cx={centre}
                 cy={centre}
                 r={radius}
-                stroke={theme.color.border.subtle}
+                stroke={ringColor(theme, ring.tone)}
+                strokeOpacity={TRACK_OPACITY}
                 strokeWidth={strokeWidth}
                 fill="none"
               />

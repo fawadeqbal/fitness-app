@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { TextInput, View, type TextInputProps } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
@@ -15,6 +16,7 @@ export interface TextFieldProps extends Pick<
   | 'autoFocus'
   | 'maxLength'
   | 'multiline'
+  | 'numberOfLines'
   | 'testID'
 > {
   label: string;
@@ -27,6 +29,9 @@ export interface TextFieldProps extends Pick<
   error?: string | undefined;
   /** Large tabular digits, for one-time codes. */
   isCode?: boolean;
+  /** Screen readers still get the label; for fields whose purpose is plain (chat). */
+  isLabelHidden?: boolean;
+  placeholder?: string;
 }
 
 /** Labelled text input. The label is visible (not a placeholder) and read by screen readers. */
@@ -38,25 +43,35 @@ export function TextField({
   helper,
   error,
   isCode = false,
+  isLabelHidden = false,
   ...inputProps
 }: TextFieldProps) {
   const { theme } = useUnistyles();
+  const [isFocused, setIsFocused] = useState(false);
   const hasError = error !== undefined;
   const message = hasError ? error : helper;
   return (
     <View style={styles.field}>
-      <Text variant="label">{label}</Text>
+      {isLabelHidden ? null : (
+        <Text variant="labelStrong" tone="secondary">
+          {label}
+        </Text>
+      )}
       <TextInput
         {...inputProps}
         value={value}
         onChangeText={onChangeText}
-        {...(onBlur ? { onBlur } : {})}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => {
+          setIsFocused(false);
+          onBlur?.();
+        }}
         accessibilityLabel={label}
         {...(message ? { accessibilityHint: message } : {})}
         aria-invalid={hasError}
         placeholderTextColor={theme.color.text.tertiary}
         selectionColor={theme.color.brand.solid}
-        style={styles.input(hasError, isCode)}
+        style={styles.input(hasError, isFocused, isCode, inputProps.multiline === true)}
       />
       {message ? (
         <Text
@@ -72,13 +87,18 @@ export function TextField({
 }
 
 const styles = StyleSheet.create((theme) => ({
-  field: { gap: theme.space.xs },
-  input: (hasError: boolean, isCode: boolean) => ({
-    minHeight: theme.size.touchMin + theme.space.sm,
+  field: { gap: theme.space.sm - theme.space.xxs },
+  input: (hasError: boolean, isFocused: boolean, isCode: boolean, isMultiline: boolean) => ({
+    minHeight: theme.size.touchMin,
     paddingHorizontal: theme.space.lg,
-    borderRadius: theme.radius.md,
+    paddingVertical: isMultiline ? theme.space.sm + theme.space.xxs : 0,
+    borderRadius: isMultiline ? theme.radius.xl : theme.radius.full,
     borderWidth: hasError ? theme.size.border.thick : theme.size.border.hairline,
-    borderColor: hasError ? theme.color.status.danger : theme.color.border.strong,
+    borderColor: hasError
+      ? theme.color.status.danger
+      : isFocused
+        ? theme.color.brand.solid
+        : theme.color.border.subtle,
     backgroundColor: theme.color.bg.surface,
     color: theme.color.text.primary,
     fontFamily: fontFamily[isCode ? 'textBold' : 'textRegular'],

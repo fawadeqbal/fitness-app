@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
-import Svg, { Circle, Polyline } from 'react-native-svg';
-import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
+import { useUnistyles } from 'react-native-unistyles';
 
-import { Text } from '../primitives/text';
 import type { RingTone } from '../components/progress-ring';
+import { fontFamily } from '../tokens';
 
 export interface LinePoint {
   /** Any increasing x, such as epoch ms. */
@@ -18,23 +18,47 @@ export interface LineChartProps {
   /** The smoothed line people should read (same x values). */
   trend?: readonly LinePoint[];
   tone?: RingTone;
-  /** Formats the min and max labels, e.g. (v) => `${v} kg`. */
+  /** Formats the y-axis ticks, e.g. (v) => v.toFixed(1). */
   formatY: (value: number) => string;
+  /** Formats the x-axis labels, e.g. a short date. Without it the x axis has no labels. */
+  formatX?: (value: number) => string;
   /** The chart in words: range, latest value and change. */
   accessibilityLabel: string;
   size?: 'sm' | 'md';
 }
 
-const DOT_RADIUS = 3;
-const DOT_OPACITY = 0.35;
-const LINE_WIDTH = 3;
+const CHART = {
+  dotRadius: 2.5,
+  dotOpacity: 0.3,
+  lineWidth: 2.5,
+  tickFont: 11,
+  tickCharWidth: 7,
+  /** Room above, beside and below the plot for ticks and labels. */
+  pad: { top: 12, end: 8, bottom: 24, start: 14 },
+  /** Air above and below the data, as a share of its span. */
+  headroom: 0.15,
+  xLabels: 4,
+  tickOffset: 4,
+  baseline: 6,
+} as const;
 
-/** Line chart for trends. A graphic: the label carries the numbers for screen readers. */
+/** Three round tick values inside [min, max]. */
+function niceTicks(min: number, max: number): number[] {
+  const raw = (max - min) / 3;
+  const magnitude = 10 ** Math.floor(Math.log10(raw || 1));
+  const step =
+    [1, 2, 2.5, 5, 10].map((m) => m * magnitude).find((candidate) => candidate >= raw) ?? raw;
+  const first = Math.ceil(min / step) * step;
+  return [first, first + step, first + step * 2].filter((tick) => tick <= max);
+}
+
+/** Trend chart: faint daily dots, a smoothed line, soft gridlines. The label carries the numbers. */
 export function LineChart({
   points,
   trend = [],
   tone = 'brand',
   formatY,
+  formatX,
   accessibilityLabel,
   size = 'md',
 }: LineChartProps) {
@@ -45,70 +69,103 @@ export function LineChart({
   const xs = all.map((p) => p.x);
   const ys = all.map((p) => p.y);
   const [minX, maxX] = [Math.min(...xs), Math.max(...xs)];
-  const [minY, maxY] = [Math.min(...ys), Math.max(...ys)];
-  const pad = DOT_RADIUS + LINE_WIDTH;
+  const span = Math.max(...ys) - Math.min(...ys) || 1;
+  const minY = Math.min(...ys) - span * CHART.headroom;
+  const maxY = Math.max(...ys) + span * CHART.headroom;
+  const ticks = all.length > 0 ? niceTicks(minY, maxY) : [];
+  const start =
+    Math.max(0, ...ticks.map((tick) => formatY(tick).length)) * CHART.tickCharWidth +
+    CHART.pad.start;
+  const plotWidth = Math.max(0, width - start - CHART.pad.end);
+  const bottom = formatX ? CHART.pad.bottom : CHART.pad.top;
+  const plotHeight = height - CHART.pad.top - bottom;
   const scaleX = (x: number) =>
-    pad + (maxX === minX ? 0.5 : (x - minX) / (maxX - minX)) * (width - 2 * pad);
+    start + (maxX === minX ? 0.5 : (x - minX) / (maxX - minX)) * plotWidth;
   const scaleY = (y: number) =>
-    pad + (maxY === minY ? 0.5 : 1 - (y - minY) / (maxY - minY)) * (height - 2 * pad);
+    CHART.pad.top + plotHeight - ((y - minY) / (maxY - minY)) * plotHeight;
   const color =
     tone === 'brand'
       ? theme.color.brand.solid
       : tone === 'success'
         ? theme.color.status.success
         : theme.color.accent[tone];
+  const xLabelAt = points.filter(
+    (_, index) => index % Math.max(1, Math.ceil(points.length / CHART.xLabels)) === 0,
+  );
 
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
-      <View style={styles.labels} importantForAccessibility="no-hide-descendants">
-        <Text variant="caption" tone="secondary">
-          {all.length > 0 ? formatY(maxY) : ''}
-        </Text>
-      </View>
-      <View
-        testID="line-chart-plot"
-        style={styles.plot(height)}
-        onLayout={(event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width)}
-      >
-        {width > 0 && all.length > 0 ? (
-          <Svg width={width} height={height}>
-            {points.map((point) => (
-              <Circle
-                key={`p-${point.x}`}
-                cx={scaleX(point.x)}
-                cy={scaleY(point.y)}
-                r={DOT_RADIUS}
-                fill={color}
-                opacity={DOT_OPACITY}
-              />
-            ))}
-            {trend.length > 1 ? (
-              <Polyline
-                points={trend.map((p) => `${scaleX(p.x)},${scaleY(p.y)}`).join(' ')}
-                fill="none"
-                stroke={color}
-                strokeWidth={LINE_WIDTH}
-                strokeLinejoin="round"
-                strokeLinecap="round"
-              />
-            ) : null}
-          </Svg>
-        ) : null}
-      </View>
-      <View style={styles.labels} importantForAccessibility="no-hide-descendants">
-        <Text variant="caption" tone="secondary">
-          {all.length > 0 ? formatY(minY) : ''}
-        </Text>
-      </View>
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={accessibilityLabel}
+      testID="line-chart-plot"
+      style={{ height }}
+      onLayout={(event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width)}
+    >
+      {width > 0 && all.length > 0 ? (
+        <Svg width={width} height={height}>
+          {ticks.map((tick) => (
+            <Line
+              key={`g-${tick}`}
+              x1={start}
+              x2={width - CHART.pad.end}
+              y1={scaleY(tick)}
+              y2={scaleY(tick)}
+              stroke={theme.color.border.soft}
+            />
+          ))}
+          {ticks.map((tick) => (
+            <SvgText
+              key={`t-${tick}`}
+              x={start - CHART.baseline - 2}
+              y={scaleY(tick) + CHART.tickOffset}
+              textAnchor="end"
+              fontSize={CHART.tickFont}
+              fontFamily={fontFamily.textRegular}
+              fill={theme.color.text.tertiary}
+            >
+              {formatY(tick)}
+            </SvgText>
+          ))}
+          {formatX
+            ? xLabelAt.map((point) => (
+                <SvgText
+                  key={`x-${point.x}`}
+                  x={scaleX(point.x)}
+                  y={height - CHART.baseline}
+                  textAnchor="middle"
+                  fontSize={CHART.tickFont}
+                  fontFamily={fontFamily.textRegular}
+                  fill={theme.color.text.tertiary}
+                >
+                  {formatX(point.x)}
+                </SvgText>
+              ))
+            : null}
+          {points.map((point) => (
+            <Circle
+              key={`p-${point.x}`}
+              cx={scaleX(point.x)}
+              cy={scaleY(point.y)}
+              r={CHART.dotRadius}
+              fill={color}
+              opacity={CHART.dotOpacity}
+            />
+          ))}
+          {trend.length > 1 ? (
+            <Path
+              d={trend
+                .map((p, index) => `${index ? 'L' : 'M'}${scaleX(p.x)},${scaleY(p.y)}`)
+                .join('')}
+              fill="none"
+              stroke={color}
+              strokeWidth={CHART.lineWidth}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+          ) : null}
+        </Svg>
+      ) : null}
     </View>
   );
 }
-
-const styles = StyleSheet.create((theme) => ({
-  plot: (height: number) => ({
-    height,
-    borderRadius: theme.radius.sm,
-    backgroundColor: theme.color.bg.sunken,
-  }),
-  labels: { paddingVertical: theme.space.xxs },
-}));

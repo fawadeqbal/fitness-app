@@ -1,5 +1,5 @@
 import { isAppError } from '@fitness/core';
-import { EmptyState, ErrorState, Screen, Skeleton, Stack, Text } from '@fitness/ui';
+import { CoachHeader, EmptyState, ErrorState, Screen, Skeleton, Stack } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
 import { CoachComposer } from '../components/coach-composer';
@@ -28,16 +28,19 @@ export function CoachScreen() {
   return (
     <Screen
       isPinnedToEnd
-      footer={<CoachComposer onSend={sendText} isSending={send.isPending} error={sendError} />}
+      topBar={
+        <CoachHeader
+          name={t('coach.name')}
+          status={send.isPending ? t('coach.typing') : t('coach.status')}
+        />
+      }
+      footer={
+        <Stack gap="sm">
+          {messages.isSuccess && !send.isPending ? <QuickReplies onPick={sendText} /> : null}
+          <CoachComposer onSend={sendText} isSending={send.isPending} error={sendError} />
+        </Stack>
+      }
     >
-      <Stack gap="xs">
-        <Text variant="headline" accessibilityRole="header">
-          {t('coach.title')}
-        </Text>
-        <Text variant="body" tone="secondary">
-          {t('coach.subtitle')}
-        </Text>
-      </Stack>
       {messages.isPending ? <Skeleton accessibilityLabel={t('common.loading')} lines={4} /> : null}
       {messages.isError ? (
         <ErrorState
@@ -56,12 +59,6 @@ export function CoachScreen() {
           onDecide={(messageId, status) => decide.mutate({ messageId, status })}
         />
       ))}
-      {send.isPending ? (
-        <Text variant="caption" tone="secondary" accessibilityLiveRegion="polite">
-          {t('coach.typing')}
-        </Text>
-      ) : null}
-      {messages.isSuccess && !send.isPending ? <QuickReplies onPick={sendText} /> : null}
     </Screen>
   );
 }

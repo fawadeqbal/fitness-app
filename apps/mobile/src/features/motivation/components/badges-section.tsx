@@ -35,7 +35,7 @@ export function BadgesSection({ stats }: { stats: BadgeStats }) {
           total: format(statuses.length),
         })}
       />
-      <Stack direction="row" wrap gap="sm" justify="center">
+      <Stack direction="row" wrap gap="sm">
         {statuses.map((status) => (
           <BadgeTile
             key={status.id}
