@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { createMemoryNotifier } from '@/lib/notifications';
 import { createTestRepositories, renderWithApp } from '@/test-utils/render';
@@ -63,17 +63,19 @@ describe('Reminders', () => {
     await fireEvent(screen.getByRole('switch', { name: 'Water' }), 'valueChange', true);
     expect(await screen.findByText(/two reminders a day/)).toBeOnTheScreen();
     expect(screen.getByRole('switch', { name: 'Log meals' })).toBeDisabled();
-    expect(notifier.scheduled.map((n) => [n.title, n.hour])).toEqual([
-      ['Water break', 11],
-      ['Time to move', 18],
-    ]);
+    await waitFor(() =>
+      expect(notifier.scheduled.map((n) => [n.title, n.hour])).toEqual([
+        ['Water break', 11],
+        ['Time to move', 18],
+      ]),
+    );
     await fireEvent.press(screen.getByRole('button', { name: 'Later (Water)' }));
-    await screen.findByRole('switch', { name: 'Water' });
-    expect(notifier.scheduled[0]).toMatchObject({ hour: 11, minute: 15 });
+    await waitFor(() => expect(notifier.scheduled[0]).toMatchObject({ hour: 11, minute: 15 }));
     await fireEvent.press(screen.getByRole('button', { name: 'Earlier (Workout)' }));
     await fireEvent(screen.getByRole('switch', { name: 'Water' }), 'valueChange', false);
-    await screen.findByRole('switch', { name: 'Water' });
-    expect(notifier.scheduled).toEqual([expect.objectContaining({ hour: 17, minute: 45 })]);
+    await waitFor(() =>
+      expect(notifier.scheduled).toEqual([expect.objectContaining({ hour: 17, minute: 45 })]),
+    );
   });
 
   it('explains kindly when notifications are blocked', async () => {

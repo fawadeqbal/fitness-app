@@ -33,6 +33,8 @@ export function useSaveReminders() {
       `motivation.reminders.notifications.${COPY[kind][part]}` as 'motivation.reminders.notifications.waterTitle',
     );
   return useMutation({
+    // Saves run one at a time so a quick second change never schedules stale times.
+    scope: { id: 'reminders' },
     mutationFn: async (settings: readonly ReminderSetting[]) => {
       await reminders.save(settings);
       const daily: DailyNotification[] = remindersToSchedule(settings).map((setting) => ({
