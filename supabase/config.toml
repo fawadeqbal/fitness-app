@@ -8,7 +8,7 @@ max_rows = 1000
 
 [db]
 port = 54322
-major_version = 16
+major_version = 17
 
 [auth]
 site_url = "fitness://"
@@ -17,7 +17,7 @@ additional_redirect_urls = ["fitness://auth-callback"]
 enable_signup = true
 
 [auth.email]
-enable_signup = true
+enabled = true
 enable_confirmations = false
 otp_length = 6
 otp_expiry = 600
