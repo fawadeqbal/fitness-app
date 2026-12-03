@@ -1,0 +1,224 @@
+# Design tokens and visual language
+
+Source of truth: [`packages/ui/src/tokens`](../packages/ui/src/tokens). This doc explains the values; if the two disagree, the code wins and this doc gets fixed. Styling library: Unistyles 3 ([ADR-001](adr/001-styling-and-design-system.md)).
+
+## Visual language
+
+The app should feel like a friendly coach, not a spreadsheet or a drill sergeant. Four ideas drive every token:
+
+- **Warm and encouraging.** A violet brand ("Pulse") that reads as calm energy and is distinct from the three activity colours. Red is kept for danger and destructive actions only, never for a missed goal.
+- **Colour means a pillar.** Coral is Move, green is Eat, sky blue is Drink, amber is XP and streaks. The same hue is used for a pillar everywhere: ring, chip, chart and icon.
+- **Big, glanceable numbers.** Tabular figures in large sizes so timers and reps can be read mid-set at arm's length.
+- **Soft, round shapes.** Pill buttons and chips, 16 dp card corners, generous spacing. Nothing sharp or crowded.
+
+## How to use tokens
+
+Components read tokens from the theme; feature code uses components and passes variants.
+
+```ts
+// packages/ui only
+const styles = StyleSheet.create((theme) => ({
+  card: {
+    backgroundColor: theme.color.bg.surface,
+    borderRadius: theme.radius.lg,
+    padding: theme.space.lg,
+    boxShadow: theme.elevation[1],
+  },
+}));
+```
+
+```tsx
+// feature code
+<Card>
+  <Text variant="title">{t('today.workout.title')}</Text>
+  <Button variant="primary" onPress={onStart}>{t('today.workout.start')}</Button>
+</Card>
+```
+
+- Don't: `color: '#593EC7'`, `padding: 13`, `fontSize: 17`, `palette.violet[700]` in a component.
+- Do: `theme.color.brand.solid`, `theme.space.md`, `<Text variant="body">`.
+- Only `color-themes.ts` reads the primitive `palette`. Everything else uses semantic tokens.
+- New token? Add it to both themes (the `ColorTokens` type forces this) and add its contrast pair to `__tests__/contrast.test.ts`.
+
+## Colour
+
+### Primitive palette
+
+Seven ramps generated in OKLCH so each step has the same perceived lightness across hues, then clipped to sRGB. Steps run 50 (lightest) to 950 (darkest); `slate` also has 0 (white) and 1000.
+
+| Ramp | Role | 100 | 300 | 500 | 700 | 900 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `slate` | Neutrals: text, surfaces, borders | `#E9EBEF` | `#BABEC4` | `#898C92` | `#5B5E63` | `#303338` |
+| `violet` | Brand: primary actions, focus, links, coach | `#E8E9FF` | `#B6B4FF` | `#8472FE` | `#593EC7` | `#30246C` |
+| `coral` | Move ring, workouts, muscle heat | `#FFE4DE` | `#FFA28A` | `#E8542F` | `#A72800` | `#5F1200` |
+| `green` | Eat ring, nutrition, success | `#BAFFC7` | `#5EDB81` | `#17A750` | `#007131` | `#003F18` |
+| `sky` | Drink ring, water, info | `#D6EFFF` | `#69CAFF` | `#0097D2` | `#00658E` | `#003850` |
+| `amber` | XP, streaks, badges, warning | `#FFE9BB` | `#EDB417` | `#B08400` | `#775800` | `#423000` |
+| `red` | Danger and destructive only | `#FFE4E1` | `#FFA098` | `#ED4A49` | `#B2001B` | `#62090F` |
+
+### Semantic tokens
+
+| Group | Tokens | Light | Dark |
+| --- | --- | --- | --- |
+| `bg` | `canvas`, `surface`, `raised`, `sunken`, `inverse`, `scrim` | slate 50, white, white + shadow, slate 100 | slate 1000, 950, 900 (depth by lightness) |
+| `text` | `primary`, `secondary`, `tertiary`, `inverse`, `onBrand`, `link`, `disabled` | slate 950 / 800 / 700, violet 700 link | slate 50 / 300 / 400, violet 300 link |
+| `border` | `subtle`, `strong`, `focus` | slate 200, slate 500, violet 600 | slate 800, slate 600, violet 400 |
+| `brand` | `solid`, `solidPressed`, `soft`, `onSoft` | violet 700 with white text | violet 400 with near-black text |
+| `accent` | `move`, `eat`, `drink`, `xp` and each `…Soft` / `on…Soft` | coral 500, green 600, sky 600, amber 300 | coral 400, green 400, sky 400, amber 300 |
+| `status` | `success`, `warning`, `danger`, `info`, each with `…Soft` / `on…Soft`; `onDanger` | 700 steps on white | 200 to 300 steps on dark |
+| `heat` | 5 steps, 0 = not trained this week | slate 200, then coral 100 → 700 | slate 800, then coral 900 → 300 |
+
+Dark mode is not inverted light mode: surfaces get lighter as they rise, and accents move up the ramp so they stay vivid without glowing.
+
+### Contrast (checked in CI)
+
+`packages/ui/src/tokens/__tests__/contrast.test.ts` checks 30 pairs in each theme (60 in total, all passing). Text needs 4.5:1; rings, icons, focus rings and control borders need 3:1. A sample:
+
+| Pair | Light | Dark |
+| --- | --- | --- |
+| `text.primary` on `bg.surface` | 16.5:1 | 15.4:1 |
+| `text.secondary` on `bg.surface` | 9.2:1 | 8.8:1 |
+| `text.tertiary` on `bg.canvas` | 6.1:1 | 7.7:1 |
+| `text.onBrand` on `brand.solid` | 7.1:1 | 7.4:1 |
+| `accent.move` ring on `bg.surface` | 3.7:1 | 6.2:1 |
+| `accent.eat` ring on `bg.surface` | 4.4:1 | 7.1:1 |
+| `accent.drink` ring on `bg.surface` | 4.6:1 | 6.8:1 |
+| `accent.onXp` on `accent.xp` | 8.7:1 | 10.2:1 |
+| `status.danger` on `bg.surface` | 7.2:1 | 8.4:1 |
+
+Accent colours are for graphics (rings, bars, icons). Text in a pillar colour uses the `on…Soft` token on its `…Soft` background, or a `status` token.
+
+### Never colour alone
+
+- Rings carry an icon and a numeric label ("1,240 / 2,000 kcal").
+- The muscle heat map pairs colour with a label on tap, a legend with words ("Not yet", "Light", "Solid", "Hard", "Max"), and a hatch pattern on untrained muscles. The searchable muscle list is the accessible alternative.
+- Status messages always have an icon and text.
+
+## Typography
+
+Three open-source families (SIL Open Font License), loaded with `expo-font`:
+
+- **Plus Jakarta Sans** (Bold, ExtraBold) for `display`, `headline`, `title`. Rounded and friendly.
+- **Inter** (Regular, Medium, SemiBold, Bold) for body, labels and every number, using tabular figures so a ticking timer does not shift.
+- **Noto Nastaliq Urdu** (Regular, Bold) when the locale is Urdu.
+
+| Variant | Font | Size / line (dp) | Max scale | Use |
+| --- | --- | --- | --- | --- |
+| `display` | Jakarta ExtraBold | 32 / 40 | 1.5x | Plan reveal, finish screen headline |
+| `headline` | Jakarta Bold | 24 / 32 | 1.75x | Screen titles |
+| `title` | Jakarta Bold | 20 / 28 | 2x | Card and section titles |
+| `bodyLarge` | Inter Regular | 18 / 26 | 2x | Coach messages, onboarding copy |
+| `body` | Inter Regular | 16 / 24 | 2x | Default text |
+| `bodyStrong` | Inter SemiBold | 16 / 24 | 2x | Emphasis, list item titles |
+| `label` | Inter Medium | 14 / 20 | 2x | Buttons, chips, form labels |
+| `caption` | Inter Regular | 13 / 18 | 2x | Meta text, timestamps (never the only place key info appears) |
+| `numericM` | Inter Bold, tabular | 24 / 28 | 2x | Inline stats: reps, kg, kcal |
+| `numericL` | Inter Bold, tabular | 40 / 44 | 1.5x | Weight and reps in the workout player |
+| `numericXL` | Inter Bold, tabular | 64 / 68 | 1.25x | Rest timer and countdown |
+
+- **Font scaling:** body styles reach 200% (WCAG 1.4.4). Display and numeric styles are already large, so they scale less to avoid clipping; layouts must still wrap at the largest system size.
+- **Urdu:** the `Text` primitive swaps to Nastaliq and multiplies line height by 1.6 (`scriptOverrides.ur`), because Nastaliq clips at Latin line heights. Numbers stay in Inter. Layouts use `start` / `end`, never `left` / `right`.
+
+## Spacing, radius and size
+
+4-pt grid, named by size so the scale can stretch without renaming.
+
+| Token | `none` | `xxs` | `xs` | `sm` | `md` | `lg` | `xl` | `2xl` | `3xl` | `4xl` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `space` (dp) | 0 | 2 | 4 | 8 | 12 | 16 | 24 | 32 | 48 | 64 |
+
+- Screen gutter: `lg` (16). Gap between cards: `md` (12). Card padding: `lg`. Section gap: `xl` (24).
+- `xxs` is for hairline gaps (icon and badge) only.
+
+| Token | `none` | `sm` | `md` | `lg` | `xl` | `full` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `radius` (dp) | 0 | 8 | 12 | 16 | 24 | 9999 |
+
+Inputs and small tiles `md`; cards `lg`; sheets and modals `xl` on the top edge; buttons, chips and avatars `full`.
+
+| `size` token | Value (dp) | Rule |
+| --- | --- | --- |
+| `touchMin` | 48 | Every control, including icon buttons (use hit slop if the visual is smaller) |
+| `touchPlayer` | 64 | Primary actions in the workout player, in the bottom third of the screen |
+| `icon` | sm 16, md 20, lg 24, xl 32 | 24 is the default |
+| `avatar` | sm 32, md 40, lg 56, xl 96 | xl is the profile and evolving avatar |
+| `border` | hairline 1, thick 2, focusRing 3 | Focus ring uses `border.focus` with a 2 dp offset |
+
+Breakpoints (window width): `xs` 0, `sm` 360, `md` 600 (tablet), `lg` 1024, `xl` 1280 (web). Phones are the default.
+
+## Motion
+
+Motion explains or celebrates; it never delays a task. Animate only `transform` and `opacity`, with Reanimated on the UI thread.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `duration.fast` | 150 ms | Press feedback, toggles, checkmarks |
+| `duration.base` | 250 ms | Screen and sheet transitions, a set sliding to done |
+| `duration.slow` | 400 ms | Ring fills, plan reveal steps. Ceiling for anything that blocks input |
+| `duration.celebrate` | 1200 ms | Confetti, level-up. Never blocks input |
+| `easing.standard` | `cubic-bezier(0.2, 0, 0, 1)` | Most movement |
+| `easing.enter` | `cubic-bezier(0, 0, 0, 1)` | Things arriving |
+| `easing.exit` | `cubic-bezier(0.3, 0, 1, 1)` | Things leaving |
+| `spring.gentle` | damping 26, stiffness 220 | Sheets, cards, drag release (no overshoot) |
+| `spring.snappy` | damping 18, stiffness 320, mass 0.8 | Set completion tick, chips popping in |
+| `spring.bouncy` | damping 10, stiffness 180 | XP burst and badge reveal only |
+| `pressScale` | 0.97 | Pressed controls |
+
+**Reduce Motion:** movement becomes a `duration.fast` cross-fade, springs are skipped, the 3D body stops auto-rotating and confetti becomes a static badge. Haptics stay.
+
+## Elevation and layering
+
+| Level | Use | Light | Dark |
+| --- | --- | --- | --- |
+| 0 | Flat content on canvas | none | none |
+| 1 | Cards | soft 1 to 3 dp shadow | `bg.raised` surface, faint shadow |
+| 2 | Sticky bars, floating buttons | 4 to 8 dp shadow | lighter surface + shadow |
+| 3 | Sheets, menus, toasts | 12 to 24 dp shadow | lighter surface + shadow |
+
+Shadows are React Native `boxShadow` strings (New Architecture). `zIndex`: `base` 0, `sticky` 10, `overlay` 100, `sheet` 200, `toast` 300, `celebration` 400 (celebrations never take touches). `opacity.disabled` is 0.4.
+
+## Core components
+
+Built in `packages/ui`, each with a story (all variants, light and dark, large text, RTL) and an RNTL test. "Base" names the headless primitive or library underneath.
+
+### Primitives (the only code that touches raw styles)
+
+| Component | Base | Notes |
+| --- | --- | --- |
+| `Box`, `Stack` (`HStack`, `VStack`) | `View` | Spacing and surface props take tokens only (`gap="md"`, `bg="surface"`) |
+| `Text` | `Text` | `variant` from the type scale, `tone` from text tokens; handles Urdu font and line height |
+| `Icon` | `lucide-react-native` | Sizes from `size.icon`; decorative icons hidden from screen readers |
+| `Pressable` | `Pressable` + Reanimated | Press scale, haptics hook, 48 dp minimum hit area, focus ring |
+
+### Components
+
+| Component | Base | Variants and notes |
+| --- | --- | --- |
+| `Button` | `Pressable` | `primary`, `secondary`, `ghost`, `danger`; sizes `md`, `lg`, `player` (64 dp); loading state |
+| `IconButton` | `Pressable` | Required `accessibilityLabel` |
+| `Card` | `Box` | `elevated`, `outlined`, `tinted` (pillar colour soft bg) |
+| `Chip` | `@rn-primitives/toggle` | Filter and choice chips, with selected state announced |
+| `TextField`, `NumberField` | `TextInput` | Label, helper, error; numeric keyboard; unit suffix (kg / lb from user settings) |
+| `Stepper` | `Pressable` | Plus / minus for reps and weight; long-press repeat |
+| `Slider` | `@rn-primitives/slider` | Portion size, check-in sliders; announces value |
+| `Switch`, `Checkbox`, `RadioGroup` | `@rn-primitives/*` | |
+| `SegmentedControl`, `Tabs` | `@rn-primitives/tabs` | |
+| `Sheet` | `@gorhom/bottom-sheet` | Default container for secondary flows |
+| `Dialog` | `@rn-primitives/alert-dialog` | Destructive confirmations only |
+| `Toast` | Reanimated | Undo for 5 s on every log and delete |
+| `ProgressRing` | `react-native-svg` + Reanimated | Move, Eat, Drink rings; value label always visible |
+| `ProgressBar` | `@rn-primitives/progress` | Macros, plan progress |
+| `Avatar`, `Badge` | `@rn-primitives/avatar` | |
+| `Skeleton` | Reanimated | Loading state; shimmer off under Reduce Motion |
+| `EmptyState`, `ErrorState` | `Box` | Illustration, kind copy, one action; error has Retry |
+| `Tooltip` | `@rn-primitives/tooltip` | Tap-to-learn jargon (RPE, 1RM) |
+
+### Fitness patterns (data-agnostic, plain props)
+
+`ExerciseCard`, `SetRow`, `RestTimer`, `WorkoutPlayerControls`, `MacroBar`, `WaterGlass`, `StreakBadge`, `XpBurst`, `LevelProgress`, `CoachBubble`, `QuickReplyChips`, `PlanChangeCard`, `CheckInSlider`, `MuscleHeatLegend`.
+
+## Open items
+
+- Validate Noto Nastaliq Urdu sizes and the 1.6 line-height multiplier with Urdu readers in the prototype; fall back to a Naskh face for dense UI only if testing shows clipping.
+- Export tokens to Figma variables (light and dark modes) when design work starts.
+- Pick the illustration and Lottie/Rive style for empty states and celebrations once the coach character is designed.

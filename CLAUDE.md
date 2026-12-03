@@ -3,6 +3,7 @@ Full rulebook: docs/ENGINEERING_RULES.md · Product plan: docs/PRODUCT_PLAN.md
 
 ## Stack
 - TypeScript strict monorepo (pnpm + Turborepo): apps/mobile (Expo + Expo Router), apps/web (Next.js, later), packages/{ui,core,api,body3d,i18n,config}, supabase/{migrations,functions,tests}.
+- Styling: Unistyles 3 + @rn-primitives (ADR-001); tokens in packages/ui/src/tokens, documented in docs/DESIGN_TOKENS.md.
 - Supabase (Postgres + RLS, Auth, Storage, Edge Functions), TanStack Query, Zustand, React Hook Form + Zod, Reanimated, react-three-fiber, RevenueCat, PostHog, Sentry, Claude API.
 
 ## Architecture

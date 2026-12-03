@@ -24,7 +24,7 @@ The stack is fixed by the product plan: a TypeScript monorepo with an Expo mobil
 | Server state | TanStack Query | MUST: all remote data goes through query hooks |
 | Client state | Zustand (small stores) | AVOID Redux, React Context for frequently changing values |
 | Forms and validation | React Hook Form + Zod | MUST: one Zod schema per form and API boundary |
-| Styling | Design tokens + a single styling layer (Tamagui or NativeWind, decided in ADR-001) | MUST: no raw colours, sizes or fonts in feature code |
+| Styling | Unistyles 3 + `@rn-primitives` headless primitives, tokens in `packages/ui/src/tokens` ([ADR-001](adr/001-styling-and-design-system.md), [design tokens](DESIGN_TOKENS.md)) | MUST: no raw colours, sizes or fonts in feature code; only `packages/ui` imports Unistyles or `@rn-primitives` |
 | 3D | react-three-fiber + glTF models | MUST: lives only in `packages/body3d` |
 | Motion | Reanimated, Lottie/Rive | MUST: durations and easings from tokens |
 | Backend | Supabase: Postgres + RLS, Auth, Storage, Edge Functions (Deno) | MUST: migrations in git, no dashboard-only changes |
@@ -185,16 +185,16 @@ Every pixel on screen comes from `packages/ui`, which is built in three layers: 
 
 ### Tokens (MUST)
 
-- Defined once in `packages/ui/tokens` and exported for mobile, web and Figma (Tokens Studio or Figma variables), so design and code use the same names.
-- Categories: `color` (semantic: `bg.surface`, `text.primary`, `accent.move`, `accent.eat`, `accent.drink`, `status.success`), `space` (4-pt scale: 4, 8, 12, 16, 24, 32, 48), `radius`, `typography` (named styles: `display`, `title`, `body`, `caption`, `numeric`), `motion` (`duration.fast 150ms`, `base 250ms`, `slow 400ms`, named easings), `elevation`, `zIndex`.
-- Light and dark themes from day one; components read semantic tokens only, so a theme is a token swap.
-- Don't: `color: '#22C55E'`, `padding: 13`. Do: `color: theme.accent.move`, `padding: '$4'`. Lint rule bans hex literals and raw numbers in style props outside `packages/ui`.
+- Defined once in `packages/ui/src/tokens` (values and usage in [DESIGN_TOKENS.md](DESIGN_TOKENS.md)), registered as Unistyles themes, and exported for mobile, web and Figma (Tokens Studio or Figma variables), so design and code use the same names.
+- Categories: `color` (semantic: `bg.surface`, `text.primary`, `accent.move`, `accent.eat`, `accent.drink`, `status.success`), `space` (4-pt scale named `xs` 4 to `4xl` 64), `radius`, `size` (touch targets, icons), `font` (named styles: `display`, `headline`, `title`, `body`, `label`, `caption`, `numericM/L/XL`), `motion` (`duration.fast 150ms`, `base 250ms`, `slow 400ms`, named easings and springs), `elevation`, `zIndex`.
+- Light and dark themes from day one; components read semantic tokens only, so a theme is a token swap. Every semantic colour pair is contrast-tested in CI (`packages/ui/src/tokens/__tests__/contrast.test.ts`).
+- Don't: `color: '#22C55E'`, `padding: 13`. Do: `color: theme.color.accent.move`, `padding: theme.space.lg`. Lint rule bans hex literals and raw numbers in style props outside `packages/ui`.
 
 ### Component layers
 
 | Layer | Examples | Rules |
 | --- | --- | --- |
-| Primitives | `Box`, `Stack`, `Text`, `Icon`, `Pressable` | Only place that touches raw styling. |
+| Primitives | `Box`, `Stack`, `Text`, `Icon`, `Pressable` | Only place that touches raw styling. Complex widgets wrap `@rn-primitives` for roles and focus. |
 | Components | `Button`, `Card`, `Chip`, `Sheet`, `ProgressRing`, `Stepper`, `Slider`, `EmptyState`, `Toast`, `Skeleton` | Variants via a typed `variant`/`size` prop; accessible by default; story + test each. |
 | Fitness patterns | `ExerciseCard`, `SetRow`, `RestTimer`, `MacroBar`, `WaterGlass`, `StreakBadge`, `XpBurst`, `CoachBubble`, `PlanChangeCard` | Domain-shaped but data-agnostic: take plain props, never fetch. |
 | Feature components | `TodayWorkoutCard`, `MealTimeline` | Live in the feature; promote to `packages/ui` when a second feature needs them. |
