@@ -2,6 +2,12 @@ import { QueryClient } from '@tanstack/react-query';
 import { render } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 
+import {
+  createLocalAuthRepository,
+  LOCAL_USER,
+  useSessionStore,
+  type AuthRepository,
+} from '@/features/auth';
 import { createMockPlanRepository, FULL_BODY_B } from '@/features/plan';
 import {
   createMockGateway,
@@ -27,17 +33,32 @@ export function createTestRepositories(
   };
 }
 
-/** Renders with the real providers (i18n, TanStack Query, sync engine) and injected fake repositories. */
+interface RenderOptions {
+  /** Defaults to the local (prototype) auth, already signed in. */
+  auth?: AuthRepository;
+  createRepositories?: (userId: string) => Repositories;
+}
+
+/** Renders with the real providers (i18n, TanStack Query, auth, sync engine) and injected fakes. */
 export function renderWithApp(
   ui: ReactElement,
   repositories: Repositories = createTestRepositories(),
+  { auth, createRepositories = () => repositories }: RenderOptions = {},
 ) {
+  // With the default local auth, screens start signed in, as they do in the app once they mount.
+  useSessionStore.getState().setUser(auth ? null : LOCAL_USER);
   // No garbage-collection timers, so Jest exits cleanly; no retries, so error states show at once.
   const queryClient = new QueryClient({
-    defaultOptions: { queries: { gcTime: Infinity, retry: false } },
+    defaultOptions: {
+      queries: { gcTime: Infinity, retry: false },
+      mutations: { gcTime: Infinity, retry: false },
+    },
   });
   return render(
-    <AppProviders repositories={repositories} queryClient={queryClient}>
+    <AppProviders
+      services={{ auth: auth ?? createLocalAuthRepository(), createRepositories }}
+      queryClient={queryClient}
+    >
       {ui}
     </AppProviders>,
   );

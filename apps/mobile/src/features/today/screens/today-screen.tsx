@@ -1,4 +1,4 @@
-import { ErrorState, Screen, Skeleton, Stack, Text } from '@fitness/ui';
+import { ErrorState, IconButton, Screen, Skeleton, Stack, Text } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -24,14 +24,21 @@ export function TodayScreen() {
 
   return (
     <Screen>
-      <Stack gap="xs">
-        <Text variant="label" tone="secondary">
-          {date}
-        </Text>
-        <Text variant="headline" accessibilityRole="header">
-          {t('today.greetingAnonymous')}
-        </Text>
-        <SyncBadge />
+      <Stack direction="row" gap="md" align="start">
+        <Stack gap="xs" grow>
+          <Text variant="label" tone="secondary">
+            {date}
+          </Text>
+          <Text variant="headline" accessibilityRole="header">
+            {t('today.greetingAnonymous')}
+          </Text>
+          <SyncBadge />
+        </Stack>
+        <IconButton
+          icon="account"
+          accessibilityLabel={t('account.open')}
+          onPress={() => router.push('/account')}
+        />
       </Stack>
       {plan.isPending ? <Skeleton accessibilityLabel={t('common.loading')} lines={4} /> : null}
       {plan.isError ? (

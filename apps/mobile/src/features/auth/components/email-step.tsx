@@ -1,0 +1,66 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Button, Stack, Text, TextField } from '@fitness/ui';
+import { Controller, useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+
+import { useSendCode } from '../hooks/use-auth';
+import { emailFormSchema, type EmailForm } from '../schemas';
+
+export function EmailStep({ onSent }: { onSent: (email: string) => void }) {
+  const { t } = useTranslation();
+  const sendCode = useSendCode();
+  const { control, handleSubmit } = useForm<EmailForm>({
+    resolver: zodResolver(emailFormSchema),
+    defaultValues: { email: '' },
+  });
+  const submit = handleSubmit(({ email }) =>
+    sendCode.mutate(email, { onSuccess: () => onSent(email) }),
+  );
+
+  return (
+    <Stack gap="lg">
+      <Stack gap="xs">
+        <Text variant="display" accessibilityRole="header">
+          {t('auth.title')}
+        </Text>
+        <Text variant="bodyLarge" tone="secondary">
+          {t('auth.emailBody')}
+        </Text>
+      </Stack>
+      <Controller
+        control={control}
+        name="email"
+        render={({ field, fieldState }) => (
+          <TextField
+            label={t('auth.emailLabel')}
+            value={field.value}
+            onChangeText={field.onChange}
+            onBlur={field.onBlur}
+            error={
+              fieldState.error?.message
+                ? t(fieldState.error.message as 'auth.errors.invalidEmail')
+                : undefined
+            }
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            textContentType="emailAddress"
+            returnKeyType="send"
+            onSubmitEditing={() => void submit()}
+          />
+        )}
+      />
+      {sendCode.error ? (
+        <Text variant="body" tone="danger" accessibilityRole="alert">
+          {t(sendCode.error.messageKey as 'errors.unknown')}
+        </Text>
+      ) : null}
+      <Button
+        label={t('auth.sendCode')}
+        size="lg"
+        isLoading={sendCode.isPending}
+        onPress={() => void submit()}
+      />
+    </Stack>
+  );
+}

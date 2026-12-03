@@ -1,4 +1,5 @@
 export { createMockGateway, type RemoteWorkoutGateway } from './api/remote-gateway';
+export { createSupabaseWorkoutGateway } from './api/supabase-gateway';
 export {
   createWorkoutLogRepository,
   type SessionWithSets,
