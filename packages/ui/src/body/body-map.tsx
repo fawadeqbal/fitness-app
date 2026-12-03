@@ -17,7 +17,9 @@ export type HeatLevel = 0 | 1 | 2 | 3 | 4;
 export type BodyMapMode =
   | { kind: 'heat'; levels: Partial<Record<BodyMuscle, HeatLevel>> }
   | { kind: 'highlight'; primary: readonly BodyMuscle[]; secondary: readonly BodyMuscle[] }
-  | { kind: 'select'; selected: BodyMuscle | undefined };
+  | { kind: 'select'; selected: BodyMuscle | undefined }
+  /** Onboarding: muscles to focus on (brand) and sore or injured ones (warning). */
+  | { kind: 'mark'; focus: readonly BodyMuscle[]; avoid: readonly BodyMuscle[] };
 
 export interface BodyMapProps {
   side: BodySide;
@@ -42,6 +44,9 @@ const fillFor = (theme: AppTheme, muscle: BodyMuscle, mode: BodyMapMode): string
       return mode.secondary.includes(muscle) ? theme.color.heat[2] : theme.color.heat[0];
     case 'select':
       return mode.selected === muscle ? theme.color.brand.solid : theme.color.heat[0];
+    case 'mark':
+      if (mode.focus.includes(muscle)) return theme.color.brand.solid;
+      return mode.avoid.includes(muscle) ? theme.color.status.warning : theme.color.heat[0];
   }
 };
 

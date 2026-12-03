@@ -70,3 +70,5 @@ export {
   type PlanChangeStatus,
 } from './patterns/plan-change-card';
 export { SwitchRow, type SwitchRowProps } from './components/switch-row';
+export { ChoiceTile, type ChoiceTileProps } from './patterns/choice-tile';
+export { ShareCard, type ShareCardProps } from './patterns/share-card';

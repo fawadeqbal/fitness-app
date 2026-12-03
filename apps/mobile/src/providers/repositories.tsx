@@ -13,9 +13,10 @@ import type {
   MealCollection,
   WaterCollection,
 } from '@/features/nutrition';
-import type { PlanRepository } from '@/features/plan';
+import type { CheckInCollection, PlanRepository, TrainingProfileCollection } from '@/features/plan';
 import type { WeightCollection } from '@/features/progress';
 import type { WorkoutLogRepository } from '@/features/workout-player';
+import type { AccountRepository } from '@/lib/account';
 import type { Notifier } from '@/lib/notifications';
 import type { SyncTarget } from '@/lib/sync-target';
 
@@ -28,6 +29,10 @@ export interface Repositories {
   userId: string;
   coach: CoachRepository;
   plans: PlanRepository;
+  trainingProfiles: TrainingProfileCollection;
+  checkIns: CheckInCollection;
+  /** Deletes the signed-in account and everything in it (server side). */
+  account: AccountRepository;
   workoutLog: WorkoutLogRepository;
   meals: MealCollection;
   water: WaterCollection;
