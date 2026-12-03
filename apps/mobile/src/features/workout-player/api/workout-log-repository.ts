@@ -41,6 +41,8 @@ export interface WorkoutLogRepository {
   removeSet(set: LoggedSet): Promise<void>;
   getSession(sessionId: string): Promise<SessionWithSets | null>;
   listSessionsSince(since: number): Promise<readonly WorkoutSession[]>;
+  /** Every set logged in sessions started at or after `since` (progress charts, heat map). */
+  listSetsSince(since: number): Promise<readonly LoggedSet[]>;
   pendingCount(): number;
   /** Sends everything due. Never throws: failures stay queued with backoff. */
   sync(now: number): Promise<void>;
@@ -128,6 +130,12 @@ export function createWorkoutLogRepository({
 
     async listSessionsSince(since) {
       return readSessions().filter((session) => session.startedAt >= since);
+    },
+
+    async listSetsSince(since) {
+      return readSessions()
+        .filter((session) => session.startedAt >= since)
+        .flatMap((session) => readSets(session.id));
     },
 
     pendingCount: () => readQueue().length,

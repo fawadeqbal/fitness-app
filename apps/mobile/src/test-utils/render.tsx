@@ -10,34 +10,40 @@ import {
 } from '@/features/auth';
 import { createLocalCoachRepository } from '@/features/coach';
 import { createMockPlanRepository, FULL_BODY_B } from '@/features/plan';
-import {
-  createMockGateway,
-  createWorkoutLogRepository,
-  type RemoteWorkoutGateway,
-} from '@/features/workout-player';
+import { createMockGateway, type RemoteWorkoutGateway } from '@/features/workout-player';
 import { createMemoryStore } from '@/lib/key-value-store';
+import { createMemoryNotifier } from '@/lib/notifications';
+import { createMockTableGateway, type TableGateway } from '@/lib/table-gateway';
 import { AppProviders } from '@/providers/app-providers';
+import { buildRepositories } from '@/providers/create-repositories';
 import type { Repositories } from '@/providers/repositories';
 
 export function createTestRepositories(
-  overrides: Partial<Repositories> & { gateway?: RemoteWorkoutGateway } = {},
+  overrides: Partial<Repositories> & {
+    gateway?: RemoteWorkoutGateway;
+    tableGateway?: TableGateway;
+  } = {},
 ): Repositories {
-  return {
-    coach:
-      overrides.coach ??
+  const { gateway, tableGateway, ...rest } = overrides;
+  const base = buildRepositories({
+    userId: LOCAL_USER.id,
+    createStore: () => createMemoryStore(),
+    workoutGateway: gateway ?? createMockGateway(),
+    tableGateway: tableGateway ?? createMockTableGateway(),
+    notifier: createMemoryNotifier(),
+    createCoach: (store) =>
       createLocalCoachRepository({
-        store: createMemoryStore(),
+        store,
         clock: Date.now,
         newId: () => globalThis.crypto.randomUUID(),
       }),
-    plans: overrides.plans ?? createMockPlanRepository([FULL_BODY_B]),
-    workoutLog:
-      overrides.workoutLog ??
-      createWorkoutLogRepository({
-        store: createMemoryStore(),
-        gateway: overrides.gateway ?? createMockGateway(),
-        clock: Date.now,
-      }),
+    clock: Date.now,
+  });
+  const merged = { ...base, plans: createMockPlanRepository([FULL_BODY_B]), ...rest };
+  // Keep sync in step with an injected workout log.
+  return {
+    ...merged,
+    syncTargets: [merged.workoutLog, ...base.syncTargets.filter((t) => t !== base.workoutLog)],
   };
 }
 

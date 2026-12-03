@@ -1,17 +1,46 @@
 import { createContext, use, type ReactNode } from 'react';
 
 import type { CoachRepository } from '@/features/coach';
+import type { ExerciseRepository } from '@/features/library';
+import type {
+  ChallengeJoinCollection,
+  ChallengeRepository,
+  ReminderRepository,
+} from '@/features/motivation';
+import type {
+  FoodRepository,
+  GoalCollection,
+  MealCollection,
+  WaterCollection,
+} from '@/features/nutrition';
 import type { PlanRepository } from '@/features/plan';
+import type { WeightCollection } from '@/features/progress';
 import type { WorkoutLogRepository } from '@/features/workout-player';
+import type { Notifier } from '@/lib/notifications';
+import type { SyncTarget } from '@/lib/sync-target';
 
 /**
  * Dependency injection for the data layer (rulebook: hooks depend on repository interfaces,
- * tests inject fakes). Values are created once at startup and never change, so context is fine.
+ * tests inject fakes). Values are created once per signed-in user and never change.
  */
 export interface Repositories {
+  /** The signed-in user's id (owner of single-row settings such as nutrition goals). */
+  userId: string;
   coach: CoachRepository;
   plans: PlanRepository;
   workoutLog: WorkoutLogRepository;
+  meals: MealCollection;
+  water: WaterCollection;
+  goals: GoalCollection;
+  foods: FoodRepository;
+  weights: WeightCollection;
+  exercises: ExerciseRepository;
+  challenges: ChallengeRepository;
+  challengeJoins: ChallengeJoinCollection;
+  reminders: ReminderRepository;
+  notifier: Notifier;
+  /** Everything with an offline queue, synced together. */
+  syncTargets: readonly SyncTarget[];
 }
 
 const RepositoriesContext = createContext<Repositories | null>(null);

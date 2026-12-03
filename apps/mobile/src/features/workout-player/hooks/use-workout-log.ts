@@ -26,6 +26,15 @@ export function useSessionsSince(since: number) {
   });
 }
 
+export function useSetsSince(since: number) {
+  const { workoutLog } = useRepositories();
+  return useQuery({
+    queryKey: workoutLogKeys.setsSince(since),
+    queryFn: () => workoutLog.listSetsSince(since),
+    networkMode: 'always',
+  });
+}
+
 /** Optimistic: the cache updates before storage does, so a tap feels instant, with rollback on error. */
 function useOptimisticSetMutation(
   apply: (sets: readonly LoggedSet[], set: LoggedSet) => readonly LoggedSet[],
