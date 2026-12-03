@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "Fitness",
+    "slug": "fitness-app",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "fitness",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.fitnessapp.mobile"
+    },
+    "android": {
+      "package": "com.fitnessapp.mobile",
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-localization",
+      [
+        "expo-splash-screen",
+        { "backgroundColor": "#F7F8FA", "dark": { "backgroundColor": "#0D0F15" } }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
