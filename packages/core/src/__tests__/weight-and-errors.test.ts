@@ -25,6 +25,9 @@ describe('AppError', () => {
     expect(isAppError(null)).toBe(false);
     expect(isRetryable(error)).toBe(true);
     expect(isRetryable(appError('validation', undefined, 'errors.custom'))).toBe(false);
+    expect(isRetryable(appError('not_found'))).toBe(false);
+    expect(isRetryable(appError('auth'))).toBe(true);
+    expect(isRetryable(appError('quota'))).toBe(true);
     expect(appError('auth')).not.toHaveProperty('cause');
   });
 });

@@ -28,6 +28,11 @@ export const appError = (code: AppErrorCode, cause?: unknown, messageKey?: strin
 export const isAppError = (value: unknown): value is AppError =>
   typeof value === 'object' && value !== null && (value as { kind?: unknown }).kind === 'app_error';
 
-/** Offline and server hiccups are worth retrying; bad input and auth problems are not. */
+/**
+ * Whether a failed write should stay queued. Anything that can succeed later stays: no signal,
+ * a server hiccup, an expired sign-in (fixed by signing in again) or a quota that resets.
+ * Only rows the server rejects as invalid or unknown are dropped, so a user's sets are never
+ * thrown away just because a token expired.
+ */
 export const isRetryable = (error: AppError): boolean =>
-  error.code === 'network' || error.code === 'unknown';
+  error.code !== 'validation' && error.code !== 'not_found';
