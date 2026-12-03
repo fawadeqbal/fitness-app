@@ -11,6 +11,10 @@ export const formatDate = (epochMs: number, locale: Locale): string =>
     epochMs,
   );
 
+/** A 0..1 ratio as a whole percent, e.g. 0.42 -> 42%. */
+export const formatPercent = (ratio: number, locale: Locale): string =>
+  new Intl.NumberFormat(tag(locale), { style: 'percent', maximumFractionDigits: 0 }).format(ratio);
+
 /** `YYYY-MM-DD` as a short day, e.g. 3 Dec. */
 export const formatIsoDay = (isoDay: string, locale: Locale): string =>
   new Intl.DateTimeFormat(tag(locale), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
