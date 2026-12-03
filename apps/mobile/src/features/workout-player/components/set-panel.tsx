@@ -6,7 +6,7 @@ import {
   type SetDraft,
 } from '@fitness/core';
 import type { Locale } from '@fitness/i18n';
-import { Stack, Stepper, Text } from '@fitness/ui';
+import { BodyMap, Card, MUSCLE_SIDE, Stack, Stepper, Text } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
 interface SetPanelProps {
@@ -35,14 +35,30 @@ export function SetPanel({ item, setNumber, draft, onAdjustValue, onAdjustWeight
 
   return (
     <Stack gap="lg">
+      <Card padding="md">
+        <BodyMap
+          side={
+            item.exercise.primaryMuscles.some((muscle) => MUSCLE_SIDE[muscle] === 'back')
+              ? 'back'
+              : 'front'
+          }
+          size="sm"
+          mode={{
+            kind: 'highlight',
+            primary: item.exercise.primaryMuscles,
+            secondary: item.exercise.secondaryMuscles,
+          }}
+          accessibilityLabel={item.exercise.name[locale]}
+        />
+      </Card>
       <Stack gap="xs">
-        <Text variant="label" tone="move">
+        <Text variant="labelStrong" tone="move">
           {t('player.setOf', { current: setNumber, total: item.sets })}
         </Text>
         <Text variant="headline" accessibilityRole="header">
           {item.exercise.name[locale]}
         </Text>
-        <Text variant="body" tone="secondary">
+        <Text variant="label" tone="tertiary">
           {`${plannedLine} · ${item.exercise.tip[locale]}`}
         </Text>
       </Stack>

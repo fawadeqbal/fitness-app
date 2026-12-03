@@ -1,10 +1,25 @@
 import type { ReactNode } from 'react';
 import { Text as NativeText, type TextProps as NativeTextProps } from 'react-native';
-import { StyleSheet } from 'react-native-unistyles';
+import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { fontFamily, textStyles, type AppTheme, type TextVariant } from '../tokens';
+import { scriptOverrides } from '../tokens/typography';
 
-export type TextTone = keyof AppTheme['color']['text'] | 'brand' | 'danger' | 'success' | 'move';
+export type TextTone =
+  | keyof AppTheme['color']['text']
+  | 'brand'
+  | 'danger'
+  | 'onDanger'
+  | 'success'
+  | 'warning'
+  | 'move'
+  | 'eat'
+  | 'drink'
+  | 'onBrandSoft'
+  | 'onMoveSoft'
+  | 'onEatSoft'
+  | 'onDrinkSoft'
+  | 'onXpSoft';
 
 export interface TextProps extends Pick<
   NativeTextProps,
@@ -35,11 +50,13 @@ export function Text({
   children,
   ...rest
 }: TextProps) {
+  const { rt } = useUnistyles();
   return (
     <NativeText
       {...rest}
       maxFontSizeMultiplier={textStyles[variant].maxScale}
-      style={styles.text(variant, tone, align)}
+      // The font family goes inline: Unistyles' web output drops fontFamily from its classes.
+      style={[styles.text(variant, tone, align), { fontFamily: familyFor(variant, rt.rtl) }]}
     >
       {children}
     </NativeText>
@@ -51,12 +68,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     const token = theme.font.text[variant];
     const urdu = theme.font.scripts.ur;
     const useUrdu = rt.rtl && !token.isTabular;
-    const isBold = token.fontFamily !== 'textRegular';
-    const family = useUrdu ? (isBold ? urdu.bold : urdu.regular) : token.fontFamily;
     return {
-      // Read from the token module, not the theme: fonts do not change with the theme, and Unistyles'
-      // web CSS-variable output drops theme-sourced font families.
-      fontFamily: fontFamily[family],
       fontSize: token.fontSize,
       lineHeight: useUrdu ? token.lineHeight * urdu.lineHeightScale : token.lineHeight,
       letterSpacing: useUrdu ? urdu.letterSpacing : token.letterSpacing,
@@ -67,6 +79,14 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
 }));
 
+/** Read from the token module, not the theme: fonts do not change with the theme. */
+function familyFor(variant: TextVariant, isRtl: boolean): string {
+  const token = textStyles[variant];
+  if (!isRtl || token.isTabular) return fontFamily[token.fontFamily];
+  const urdu = scriptOverrides.ur;
+  return fontFamily[token.fontFamily === 'textRegular' ? urdu.regular : urdu.bold];
+}
+
 function toneColor(theme: AppTheme, tone: TextTone): string {
   switch (tone) {
     case 'brand':
@@ -75,8 +95,26 @@ function toneColor(theme: AppTheme, tone: TextTone): string {
       return theme.color.status.danger;
     case 'success':
       return theme.color.status.success;
+    case 'onDanger':
+      return theme.color.status.onDanger;
+    case 'warning':
+      return theme.color.status.warning;
     case 'move':
+      return theme.color.accent.move;
+    case 'onMoveSoft':
       return theme.color.accent.onMoveSoft;
+    case 'eat':
+      return theme.color.accent.eat;
+    case 'drink':
+      return theme.color.accent.drink;
+    case 'onBrandSoft':
+      return theme.color.brand.onSoft;
+    case 'onEatSoft':
+      return theme.color.accent.onEatSoft;
+    case 'onDrinkSoft':
+      return theme.color.accent.onDrinkSoft;
+    case 'onXpSoft':
+      return theme.color.accent.onXpSoft;
     default:
       return theme.color.text[tone];
   }

@@ -7,16 +7,25 @@ export type CardVariant = 'elevated' | 'outlined' | 'move' | 'eat' | 'drink' | '
 export interface CardProps {
   /** `move`, `eat`, `drink` and `brand` tint the card with that pillar's soft colour. */
   variant?: CardVariant;
+  /** `none` for cards whose content runs to the edges (a tinted header, a list). */
+  padding?: 'none' | 'md' | 'lg';
   children: ReactNode;
   accessibilityLabel?: string;
   testID?: string;
 }
 
-export function Card({ variant = 'elevated', children, accessibilityLabel, testID }: CardProps) {
+/** Surface card: 16 dp corners, a soft hairline and a soft shadow (light). */
+export function Card({
+  variant = 'elevated',
+  padding = 'lg',
+  children,
+  accessibilityLabel,
+  testID,
+}: CardProps) {
   return (
     <View
       testID={testID}
-      style={styles.card(variant)}
+      style={styles.card(variant, padding)}
       accessible={accessibilityLabel !== undefined}
       accessibilityLabel={accessibilityLabel}
     >
@@ -26,7 +35,7 @@ export function Card({ variant = 'elevated', children, accessibilityLabel, testI
 }
 
 const styles = StyleSheet.create((theme) => ({
-  card: (variant: CardVariant) => {
+  card: (variant: CardVariant, padding: NonNullable<CardProps['padding']>) => {
     const tint = {
       elevated: theme.color.bg.surface,
       outlined: theme.color.bg.surface,
@@ -35,13 +44,15 @@ const styles = StyleSheet.create((theme) => ({
       drink: theme.color.accent.drinkSoft,
       brand: theme.color.brand.soft,
     }[variant];
+    const isSurface = variant === 'elevated' || variant === 'outlined';
     return {
       backgroundColor: tint,
       borderRadius: theme.radius.lg,
-      padding: theme.space.lg,
+      padding: padding === 'none' ? 0 : padding === 'md' ? theme.space.md : theme.space.lg,
       gap: theme.space.md,
-      borderWidth: variant === 'outlined' ? theme.size.border.hairline : 0,
-      borderColor: theme.color.border.subtle,
+      overflow: 'hidden',
+      borderWidth: isSurface ? theme.size.border.hairline : 0,
+      borderColor: theme.color.border.soft,
       boxShadow: variant === 'elevated' ? theme.elevation[1] : theme.elevation[0],
     };
   },

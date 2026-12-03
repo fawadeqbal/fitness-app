@@ -1,5 +1,7 @@
+import { View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
+
 import { Button } from '../components/button';
-import { Card } from '../components/card';
 import { Icon } from '../primitives/icon';
 import { Stack } from '../primitives/stack';
 import { Text } from '../primitives/text';
@@ -35,50 +37,79 @@ export function PlanChangeCard({
   testID,
 }: PlanChangeCardProps) {
   return (
-    <Card variant="outlined" {...(testID ? { testID } : {})}>
-      <Stack gap="sm">
-        <Stack direction="row" gap="xs" align="center">
-          <Icon name="sparkles" size="sm" tone="brand" />
-          <Text variant="label" tone="brand">
-            {eyebrow}
-          </Text>
-        </Stack>
-        <Text variant="bodyStrong">{title}</Text>
-        {reason ? (
-          <Text variant="body" tone="secondary">
-            {reason}
-          </Text>
-        ) : null}
-        {status === 'pending' ? (
-          <Stack direction="row" gap="sm" wrap>
+    <View style={styles.card} {...(testID ? { testID } : {})}>
+      <Stack direction="row" gap="sm" align="center">
+        <Icon name="event" size="sm" tone="onBrandSoft" />
+        <Text variant="labelStrong" tone="onBrandSoft">
+          {eyebrow}
+        </Text>
+      </Stack>
+      <Text variant="calloutStrong">{title}</Text>
+      {reason ? (
+        <Text variant="label" tone="tertiary">
+          {reason}
+        </Text>
+      ) : null}
+      {status === 'pending' ? (
+        <Stack direction="row" gap="sm">
+          <Stack grow>
             <Button
               label={labels.accept}
               onPress={onAccept}
               isLoading={isBusy}
               leadingIcon="check"
+              size="md"
             />
-            <Button label={labels.reject} onPress={onReject} variant="ghost" isDisabled={isBusy} />
           </Stack>
-        ) : (
-          <Stack direction="row" gap="sm" align="center" justify="between" wrap>
-            <Stack direction="row" gap="xs" align="center">
-              <Icon
-                name={status === 'accepted' ? 'check' : 'close'}
-                size="sm"
-                tone={status === 'accepted' ? 'success' : 'tertiary'}
-              />
-              <Text
-                variant="label"
-                tone={status === 'accepted' ? 'success' : 'secondary'}
-                accessibilityLiveRegion="polite"
-              >
-                {status === 'accepted' ? labels.accepted : labels.rejected}
-              </Text>
-            </Stack>
-            <Button label={labels.undo} onPress={onUndo} variant="ghost" isLoading={isBusy} />
+          <Stack grow>
+            <Button
+              label={labels.reject}
+              onPress={onReject}
+              variant="secondary"
+              isDisabled={isBusy}
+            />
           </Stack>
-        )}
-      </Stack>
-    </Card>
+        </Stack>
+      ) : (
+        <View style={styles.decided}>
+          <Stack direction="row" gap="xs" align="center" grow>
+            <Icon
+              name={status === 'accepted' ? 'checkCircle' : 'close'}
+              size="sm"
+              tone={status === 'accepted' ? 'success' : 'tertiary'}
+              isFilled
+            />
+            <Text
+              variant="labelStrong"
+              tone={status === 'accepted' ? 'success' : 'tertiary'}
+              accessibilityLiveRegion="polite"
+            >
+              {status === 'accepted' ? labels.accepted : labels.rejected}
+            </Text>
+          </Stack>
+          <Button label={labels.undo} onPress={onUndo} variant="ghost" isLoading={isBusy} />
+        </View>
+      )}
+    </View>
   );
 }
+
+const styles = StyleSheet.create((theme) => ({
+  card: {
+    gap: theme.space.md,
+    padding: theme.space.lg,
+    borderRadius: theme.radius.lg,
+    backgroundColor: theme.color.bg.surface,
+    borderWidth: theme.size.border.hairline,
+    borderColor: theme.color.border.focus,
+    boxShadow: theme.elevation[1],
+  },
+  decided: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.space.sm,
+    paddingStart: theme.space.md,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.color.bg.sunken,
+  },
+}));

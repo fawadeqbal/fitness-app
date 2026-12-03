@@ -2,6 +2,10 @@
 export const coachEn = {
   title: 'Coach',
   subtitle: 'Max, your coach',
+  name: 'Max',
+  status: 'Your coach · knows your last 30 days',
+  placeholder: 'Ask Max anything',
+  safetyTitle: 'Keeping you safe',
   emptyTitle: 'Ask Max anything',
   emptyBody:
     "Training, food, sleep or a move you can't do. If your plan needs a tweak, Max suggests it and you decide.",

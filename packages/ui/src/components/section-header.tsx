@@ -20,7 +20,7 @@ export function SectionHeader({ title, meta, action }: SectionHeaderProps) {
         </Text>
       </View>
       {meta ? (
-        <Text variant="label" tone="secondary">
+        <Text variant="label" tone="tertiary">
           {meta}
         </Text>
       ) : null}
@@ -30,6 +30,11 @@ export function SectionHeader({ title, meta, action }: SectionHeaderProps) {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  row: { flexDirection: 'row', alignItems: 'center', gap: theme.space.sm },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.space.md,
+    minHeight: theme.size.touchMin,
+  },
   title: { flex: 1 },
 }));

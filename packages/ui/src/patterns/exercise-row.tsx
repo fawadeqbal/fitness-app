@@ -1,0 +1,85 @@
+import { Pressable, View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
+
+import { BodyMap } from '../body/body-map';
+import { MUSCLE_SIDE, type BodyMuscle } from '../body/body-shapes';
+import { Icon } from '../primitives/icon';
+import { Text } from '../primitives/text';
+
+export interface ExerciseRowProps {
+  title: string;
+  /** Equipment and level, e.g. "Dumbbells · Beginner". */
+  subtitle: string;
+  primary: readonly BodyMuscle[];
+  secondary: readonly BodyMuscle[];
+  onPress: () => void;
+  accessibilityHint?: string;
+}
+
+/** One exercise in a list: a body thumbnail with its muscles lit, the name and its details. */
+export function ExerciseRow({
+  title,
+  subtitle,
+  primary,
+  secondary,
+  onPress,
+  accessibilityHint,
+}: ExerciseRowProps) {
+  const side = primary.some((muscle) => MUSCLE_SIDE[muscle] === 'back') ? 'back' : 'front';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title}, ${subtitle}`}
+      accessibilityHint={accessibilityHint}
+      onPress={onPress}
+      style={({ pressed }) => styles.row(pressed)}
+    >
+      <View style={styles.thumb} importantForAccessibility="no-hide-descendants">
+        <BodyMap
+          side={side}
+          size="xs"
+          mode={{ kind: 'highlight', primary, secondary }}
+          accessibilityLabel=""
+        />
+      </View>
+      <View style={styles.text}>
+        <Text variant="bodyStrong" numberOfLines={1}>
+          {title}
+        </Text>
+        <Text variant="label" tone="tertiary" numberOfLines={1}>
+          {subtitle}
+        </Text>
+      </View>
+      <View style={styles.chevron}>
+        <Icon name="forward" tone="tertiary" />
+      </View>
+    </Pressable>
+  );
+}
+
+const ROW_MIN_HEIGHT = 64;
+
+const styles = StyleSheet.create((theme, rt) => ({
+  row: (isPressed: boolean) => ({
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.space.md,
+    minHeight: ROW_MIN_HEIGHT,
+    padding: theme.space.sm,
+    paddingEnd: theme.space.md,
+    borderRadius: theme.radius.lg,
+    backgroundColor: isPressed ? theme.color.bg.raised : theme.color.bg.surface,
+    boxShadow: theme.elevation[1],
+  }),
+  thumb: {
+    width: theme.size.thumb.width,
+    height: theme.size.thumb.height,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.color.bg.sunken,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  text: { flex: 1, gap: theme.space.xxs },
+  chevron: { transform: [{ scaleX: rt.rtl ? -1 : 1 }] },
+}));

@@ -6,14 +6,28 @@ export { Stack, type StackProps } from './primitives/stack';
 export { Text, type TextProps, type TextTone } from './primitives/text';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './components/button';
 export { Card, type CardProps, type CardVariant } from './components/card';
-export { IconButton, type IconButtonProps } from './components/icon-button';
+export { IconButton, type IconButtonProps, type IconButtonSize } from './components/icon-button';
 export {
   ProgressRing,
   type ProgressRingProps,
   type RingSpec,
   type RingTone,
 } from './components/progress-ring';
-export { Screen, type ScreenProps } from './components/screen';
+export {
+  Screen,
+  ScreenHeader,
+  type ScreenHeaderProps,
+  type ScreenProps,
+} from './components/screen';
+export { TabBar, type TabBarItem, type TabBarProps } from './components/tab-bar';
+export { Pill, type PillProps, type PillTone } from './components/pill';
+export { Segmented, type SegmentedOption, type SegmentedProps } from './components/segmented';
+export { Avatar, type AvatarProps } from './components/avatar';
+export { IconBadge, type IconBadgeProps, type IconBadgeTone } from './components/icon-badge';
+export { HeroCard, type HeroCardProps } from './patterns/hero-card';
+export { ExerciseRow, type ExerciseRowProps } from './patterns/exercise-row';
+export { SearchField, type SearchFieldProps } from './components/search-field';
+export { WaterGlass, type WaterGlassProps } from './patterns/water-glass';
 export { EmptyState, ErrorState, Skeleton } from './components/state-views';
 export { Toast, type ToastProps } from './components/toast';
 export { SetProgress } from './patterns/set-progress';
@@ -30,11 +44,14 @@ export {
   type ChipProps,
 } from './components/chip';
 export { ListRow, type ListRowProps } from './components/list-row';
+export { ListGroup } from './components/list-group';
+export { DarkScope } from './components/dark-scope';
 export { ProgressBar, type ProgressBarProps } from './components/progress-bar';
 export { SectionHeader, type SectionHeaderProps } from './components/section-header';
 export { BadgeTile, type BadgeTileProps } from './patterns/badge-tile';
 export { LineChart, type LineChartProps, type LinePoint } from './charts/line-chart';
 export { BarChart, type Bar, type BarChartProps } from './charts/bar-chart';
+export { ChartLegend, type ChartLegendItem } from './charts/chart-legend';
 export {
   BodyMap,
   HeatLegend,
@@ -45,6 +62,8 @@ export {
 } from './body/body-map';
 export { MUSCLE_SIDE, type BodyMuscle, type BodySide } from './body/body-shapes';
 export { CoachBubble, type CoachBubbleProps } from './patterns/coach-bubble';
+export { CoachHeader, type CoachHeaderProps } from './patterns/coach-header';
+export { CoachMark, type CoachMarkProps } from './patterns/coach-mark';
 export {
   PlanChangeCard,
   type PlanChangeCardProps,

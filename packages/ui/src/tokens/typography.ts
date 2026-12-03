@@ -47,13 +47,34 @@ const style = (
 
 export const textStyles = {
   display: style('displayExtraBold', 32, 40, { letterSpacing: -0.5, maxScale: 1.5 }),
-  headline: style('displayBold', 24, 32, { letterSpacing: -0.25, maxScale: 1.75 }),
-  title: style('displayBold', 20, 28),
+  /** Tab screen titles. */
+  headline: style('displayBold', 28, 35, { letterSpacing: -0.25, maxScale: 1.75 }),
+  /** Hero card titles (today's workout). */
+  titleLarge: style('displayBold', 24, 32, { letterSpacing: -0.25 }),
+  /** Card and section titles. */
+  title: style('displayBold', 18, 28),
   bodyLarge: style('textRegular', 18, 26),
+  bodyLargeStrong: style('textSemiBold', 18, 26),
   body: style('textRegular', 16, 24),
+  bodyMedium: style('textMedium', 16, 24),
   bodyStrong: style('textSemiBold', 16, 24),
-  label: style('textMedium', 14, 20, { letterSpacing: 0.1 }),
-  caption: style('textRegular', 13, 18, { letterSpacing: 0.1 }),
+  /** List rows and secondary copy. */
+  callout: style('textRegular', 15, 22),
+  calloutStrong: style('textSemiBold', 15, 22),
+  label: style('textMedium', 14, 20),
+  labelStrong: style('textSemiBold', 14, 20),
+  caption: style('textMedium', 12, 16),
+  captionStrong: style('textSemiBold', 12, 16),
+  /** Tone pills and tags. */
+  pill: style('textSemiBold', 13, 18),
+  /** The one hero number on a card (calories left). */
+  numericHero: style('displayExtraBold', 40, 44, {
+    letterSpacing: -0.5,
+    maxScale: 1.5,
+    isTabular: true,
+  }),
+  /** Inline stats beside a ring or in a list. */
+  numericS: style('textBold', 15, 22, { isTabular: true }),
   /** Inline stats: reps, kg, kcal. */
   numericM: style('textBold', 24, 28, { isTabular: true }),
   /** Workout player weight and reps (rulebook: 32 pt or more). */

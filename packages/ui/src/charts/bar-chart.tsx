@@ -8,20 +8,22 @@ export interface Bar {
   /** Short label under the bar, e.g. "Mon". */
   label: string;
   value: number;
-  /** Highlights today. */
+  /** Today: full strength and a bold label; other days are softer. */
   isCurrent?: boolean;
 }
 
 export interface BarChartProps {
   bars: readonly Bar[];
-  /** Draws a goal line; bars that reach it are full strength. */
+  /** Draws a dashed goal line. */
   goal?: number;
   tone?: RingTone;
   accessibilityLabel: string;
 }
 
 const PERCENT = 100;
-const MUTED_OPACITY = 0.45;
+const MUTED_OPACITY = 0.55;
+/** Bars never vanish: an empty day still shows a 4% stub. */
+const MIN_SHARE = 0.04;
 
 /** Daily bars (a week of minutes, water...). Labels are text; the summary is in the label. */
 export function BarChart({ bars, goal, tone = 'move', accessibilityLabel }: BarChartProps) {
@@ -32,16 +34,18 @@ export function BarChart({ bars, goal, tone = 'move', accessibilityLabel }: BarC
         {goal ? <View style={styles.goal(goal / max)} /> : null}
         {bars.map((bar, index) => (
           <View key={`${bar.label}-${index}`} style={styles.column}>
-            <View
-              style={styles.bar(tone, bar.value / max, goal === undefined || bar.value >= goal)}
-            />
+            <View style={styles.bar(tone, bar.value / max, bar.isCurrent === true)} />
           </View>
         ))}
       </View>
       <View style={styles.labels} importantForAccessibility="no-hide-descendants">
         {bars.map((bar, index) => (
           <View key={`${bar.label}-${index}`} style={styles.column}>
-            <Text variant="caption" align="center" tone={bar.isCurrent ? 'primary' : 'secondary'}>
+            <Text
+              variant={bar.isCurrent ? 'captionStrong' : 'caption'}
+              align="center"
+              tone={bar.isCurrent ? 'primary' : 'tertiary'}
+            >
               {bar.label}
             </Text>
           </View>
@@ -53,17 +57,19 @@ export function BarChart({ bars, goal, tone = 'move', accessibilityLabel }: BarC
 
 const styles = StyleSheet.create((theme) => ({
   plot: {
-    height: theme.size.chart.sm,
+    height: theme.size.chart.bars,
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: theme.space.sm,
   },
-  column: { flex: 1, alignItems: 'stretch', justifyContent: 'flex-end' },
-  bar: (tone: RingTone, share: number, isFull: boolean) => ({
-    height: `${Math.max(0, Math.min(1, share)) * PERCENT}%`,
-    minHeight: share > 0 ? theme.space.xs : 0,
-    borderRadius: theme.radius.sm,
-    opacity: isFull ? 1 : MUTED_OPACITY,
+  column: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' },
+  bar: (tone: RingTone, share: number, isCurrent: boolean) => ({
+    width: '100%',
+    maxWidth: theme.size.barMax,
+    height: `${Math.max(MIN_SHARE, Math.min(1, share)) * PERCENT}%`,
+    borderTopLeftRadius: theme.radius.sm / 2,
+    borderTopRightRadius: theme.radius.sm / 2,
+    opacity: isCurrent ? 1 : MUTED_OPACITY,
     backgroundColor:
       tone === 'brand'
         ? theme.color.brand.solid
@@ -80,5 +86,9 @@ const styles = StyleSheet.create((theme) => ({
     borderStyle: 'dashed',
     borderColor: theme.color.border.strong,
   }),
-  labels: { flexDirection: 'row', gap: theme.space.sm, paddingTop: theme.space.xs },
+  labels: {
+    flexDirection: 'row',
+    gap: theme.space.sm,
+    paddingTop: theme.space.xs + theme.space.xxs,
+  },
 }));

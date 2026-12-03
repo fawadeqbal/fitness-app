@@ -13,6 +13,12 @@ export interface ColorTokens {
     sunken: string;
     inverse: string;
     scrim: string;
+    /** Translucent ink washes for quiet buttons: rest, icon-button rest, pressed. */
+    tint: string;
+    tintStrong: string;
+    tintPressed: string;
+    /** The tab bar: the surface at 95% so content shows through faintly. */
+    bar: string;
   };
   text: {
     primary: string;
@@ -20,10 +26,13 @@ export interface ColorTokens {
     tertiary: string;
     inverse: string;
     onBrand: string;
+    /** On the Move gradient: white in both themes. */
+    onAccent: string;
     link: string;
     disabled: string;
   };
-  border: { subtle: string; strong: string; focus: string };
+  /** `soft` is the hairline on cards and bars; `subtle` outlines controls such as chips and fields. */
+  border: { soft: string; subtle: string; strong: string; focus: string };
   brand: { solid: string; solidPressed: string; soft: string; onSoft: string };
   accent: {
     move: string;
@@ -37,6 +46,8 @@ export interface ColorTokens {
     onDrinkSoft: string;
     xp: string;
     onXp: string;
+    xpSoft: string;
+    onXpSoft: string;
   };
   status: {
     success: string;
@@ -55,6 +66,14 @@ export interface ColorTokens {
   };
   /** Muscle heat map, 0 = not trained this week, 4 = most trained. Always paired with a label or pattern. */
   heat: readonly [string, string, string, string, string];
+  /**
+   * CSS linear-gradient strings (React Native `backgroundImage`). `brand` fills the one primary
+   * action on a screen; `move` and `xp` fill workout and reward actions; `moveWash` tints the top
+   * of the workout card.
+   */
+  gradient: { brand: string; move: string; xp: string; moveWash: string };
+  /** Coloured glow under a gradient button (a `boxShadow` string). */
+  glow: { brand: string; move: string };
 }
 
 export const lightColors: ColorTokens = {
@@ -65,6 +84,10 @@ export const lightColors: ColorTokens = {
     sunken: p.slate[100],
     inverse: p.slate[950],
     scrim: 'rgba(13, 15, 21, 0.6)',
+    tint: 'rgba(29, 31, 36, 0.04)',
+    tintStrong: 'rgba(29, 31, 36, 0.06)',
+    tintPressed: 'rgba(29, 31, 36, 0.12)',
+    bar: 'rgba(255, 255, 255, 0.95)',
   },
   text: {
     primary: p.slate[950],
@@ -72,10 +95,11 @@ export const lightColors: ColorTokens = {
     tertiary: p.slate[700],
     inverse: p.slate[50],
     onBrand: p.slate[0],
+    onAccent: p.slate[0],
     link: p.violet[700],
     disabled: p.slate[400],
   },
-  border: { subtle: p.slate[200], strong: p.slate[500], focus: p.violet[600] },
+  border: { soft: p.slate[100], subtle: p.slate[200], strong: p.slate[500], focus: p.violet[600] },
   brand: {
     solid: p.violet[700],
     solidPressed: p.violet[800],
@@ -94,6 +118,8 @@ export const lightColors: ColorTokens = {
     onDrinkSoft: p.sky[800],
     xp: p.amber[300],
     onXp: p.slate[950],
+    xpSoft: p.amber[50],
+    onXpSoft: p.amber[800],
   },
   status: {
     success: p.green[700],
@@ -111,6 +137,16 @@ export const lightColors: ColorTokens = {
     onInfoSoft: p.sky[800],
   },
   heat: [p.slate[200], p.coral[100], p.coral[300], p.coral[500], p.coral[700]],
+  gradient: {
+    brand: `linear-gradient(135deg, ${p.violet[500]}, ${p.violet[700]})`,
+    move: `linear-gradient(135deg, ${p.coral[400]}, ${p.coral[600]})`,
+    xp: `linear-gradient(135deg, ${p.amber[200]}, ${p.amber[300]})`,
+    moveWash: `linear-gradient(160deg, ${p.coral[100]}, transparent 70%)`,
+  },
+  glow: {
+    brand: '0px 10px 32px -6px rgba(89, 62, 199, 0.45)',
+    move: '0px 10px 28px -8px rgba(232, 84, 47, 0.45)',
+  },
 };
 
 export const darkColors: ColorTokens = {
@@ -121,6 +157,10 @@ export const darkColors: ColorTokens = {
     sunken: p.slate[1000],
     inverse: p.slate[50],
     scrim: 'rgba(0, 0, 0, 0.7)',
+    tint: 'rgba(245, 247, 250, 0.04)',
+    tintStrong: 'rgba(245, 247, 250, 0.06)',
+    tintPressed: 'rgba(245, 247, 250, 0.12)',
+    bar: 'rgba(29, 31, 36, 0.95)',
   },
   text: {
     primary: p.slate[50],
@@ -128,10 +168,11 @@ export const darkColors: ColorTokens = {
     tertiary: p.slate[400],
     inverse: p.slate[950],
     onBrand: p.slate[1000],
+    onAccent: p.slate[0],
     link: p.violet[300],
     disabled: p.slate[600],
   },
-  border: { subtle: p.slate[800], strong: p.slate[600], focus: p.violet[400] },
+  border: { soft: p.slate[925], subtle: p.slate[900], strong: p.slate[600], focus: p.violet[400] },
   brand: {
     solid: p.violet[400],
     solidPressed: p.violet[300],
@@ -150,6 +191,8 @@ export const darkColors: ColorTokens = {
     onDrinkSoft: p.sky[200],
     xp: p.amber[300],
     onXp: p.slate[1000],
+    xpSoft: p.amber[950],
+    onXpSoft: p.amber[200],
   },
   status: {
     success: p.green[300],
@@ -166,5 +209,15 @@ export const darkColors: ColorTokens = {
     infoSoft: p.sky[900],
     onInfoSoft: p.sky[200],
   },
-  heat: [p.slate[800], p.coral[900], p.coral[700], p.coral[500], p.coral[300]],
+  heat: [p.slate[750], p.coral[900], p.coral[700], p.coral[500], p.coral[300]],
+  gradient: {
+    brand: `linear-gradient(135deg, ${p.violet[300]}, ${p.violet[500]})`,
+    move: `linear-gradient(135deg, ${p.coral[400]}, ${p.coral[600]})`,
+    xp: `linear-gradient(135deg, ${p.amber[200]}, ${p.amber[300]})`,
+    moveWash: `linear-gradient(160deg, ${p.coral[900]}, transparent 70%)`,
+  },
+  glow: {
+    brand: '0px 10px 32px -6px rgba(156, 149, 255, 0.35)',
+    move: '0px 10px 28px -8px rgba(232, 84, 47, 0.45)',
+  },
 };

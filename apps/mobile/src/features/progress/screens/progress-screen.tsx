@@ -1,5 +1,5 @@
 import { DEFAULT_DAILY_GOALS } from '@fitness/core';
-import { ErrorState, Screen, Skeleton, Stack, StatTile, Text } from '@fitness/ui';
+import { ErrorState, Screen, ScreenHeader, Skeleton, Stack, StatTile, Text } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -21,10 +21,7 @@ export function ProgressScreen() {
   const format = (value: number) => value.toLocaleString(i18n.language);
 
   return (
-    <Screen>
-      <Text variant="headline" accessibilityRole="header">
-        {t('progress.title')}
-      </Text>
+    <Screen header={<ScreenHeader title={t('progress.title')} />}>
       {summary.isPending ? <Skeleton accessibilityLabel={t('common.loading')} lines={6} /> : null}
       {summary.isError ? (
         <ErrorState
@@ -40,7 +37,7 @@ export function ProgressScreen() {
             <StatTile value={format(summary.level.level)} label={t('progress.stats.level')} />
             <StatTile value={format(summary.workouts)} label={t('progress.stats.workouts')} />
           </Stack>
-          <Text variant="caption" tone="secondary" align="center">
+          <Text variant="caption" tone="tertiary" align="center">
             {t('progress.stats.xpToNext', {
               xp: format(summary.level.xpForNextLevel - summary.level.xpIntoLevel),
               level: format(summary.level.level + 1),

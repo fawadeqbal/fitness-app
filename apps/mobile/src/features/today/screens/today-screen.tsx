@@ -1,9 +1,10 @@
-import { ErrorState, IconButton, Screen, Skeleton, Stack, Text } from '@fitness/ui';
+import { ErrorState, IconButton, Pill, Screen, ScreenHeader, Skeleton, Stack } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { ChallengesCard } from '@/features/motivation';
 import { useTodayPlan } from '@/features/plan';
+import { useActivitySummary } from '@/features/progress';
 import { SyncBadge } from '@/features/workout-player';
 import { now } from '@/lib/clock';
 
@@ -17,6 +18,7 @@ export function TodayScreen() {
   const router = useRouter();
   const plan = useTodayPlan();
   const progress = useTodayProgress(plan.data?.id);
+  const summary = useActivitySummary();
   const date = new Date(now()).toLocaleDateString(i18n.language, {
     weekday: 'long',
     day: 'numeric',
@@ -24,23 +26,40 @@ export function TodayScreen() {
   });
 
   return (
-    <Screen>
-      <Stack direction="row" gap="md" align="start">
-        <Stack gap="xs" grow>
-          <Text variant="label" tone="secondary">
-            {date}
-          </Text>
-          <Text variant="headline" accessibilityRole="header">
-            {t('today.greetingAnonymous')}
-          </Text>
-          <SyncBadge />
-        </Stack>
-        <IconButton
-          icon="account"
-          accessibilityLabel={t('account.open')}
-          onPress={() => router.push('/account')}
+    <Screen
+      header={
+        <ScreenHeader
+          subtitle={date}
+          title={t('today.greetingAnonymous')}
+          actions={
+            <IconButton
+              icon="account"
+              accessibilityLabel={t('account.open')}
+              onPress={() => router.push('/account')}
+            />
+          }
         />
+      }
+    >
+      <Stack direction="row" gap="sm" wrap>
+        {!summary.isPending && !summary.isError ? (
+          <>
+            <Pill tone="move" icon="streak">
+              {t('today.streak', { count: summary.streak })}
+            </Pill>
+            <Pill tone="brand" icon="star">
+              {t('today.level', { level: summary.level.level })}
+            </Pill>
+          </>
+        ) : null}
+        <SyncBadge />
       </Stack>
+      <DayRingsCard
+        moveMin={progress.moveMin}
+        eatKcal={progress.eatKcal}
+        drinkMl={progress.drinkMl}
+        goals={progress.goals}
+      />
       {plan.isPending ? <Skeleton accessibilityLabel={t('common.loading')} lines={4} /> : null}
       {plan.isError ? (
         <ErrorState
@@ -56,12 +75,6 @@ export function TodayScreen() {
           onStart={(planId) => router.push({ pathname: '/workout/[planId]', params: { planId } })}
         />
       ) : null}
-      <DayRingsCard
-        moveMin={progress.moveMin}
-        eatKcal={progress.eatKcal}
-        drinkMl={progress.drinkMl}
-        goals={progress.goals}
-      />
       <ChallengesCard />
     </Screen>
   );

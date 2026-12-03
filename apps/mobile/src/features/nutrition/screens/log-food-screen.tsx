@@ -8,6 +8,7 @@ import {
 } from '@fitness/core';
 import { Screen, Text, Toast } from '@fitness/ui';
 import { useState } from 'react';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { useUndoable } from '@/hooks/use-undoable';
@@ -22,6 +23,7 @@ import { useRemoveMeal, useSaveMeal } from '../hooks/use-nutrition';
 /** Search, pick a portion, add. Stays open so a whole meal can be logged in a row. */
 export function LogFoodScreen() {
   const { t, i18n } = useTranslation();
+  const router = useRouter();
   const locale: Locale = i18n.language === 'ur' ? 'ur' : 'en';
   const [picked, setPicked] = useState<Food | null>(null);
   const saveMeal = useSaveMeal();
@@ -50,7 +52,10 @@ export function LogFoodScreen() {
 
   return (
     <Screen
-      footer={
+      title={t('eat.log.title')}
+      onBack={router.back}
+      backLabel={t('common.back')}
+      toast={
         toast ? (
           <Toast
             message={toast.message}
@@ -60,9 +65,6 @@ export function LogFoodScreen() {
         ) : undefined
       }
     >
-      <Text variant="headline" accessibilityRole="header">
-        {t('eat.log.title')}
-      </Text>
       {picked ? (
         <PortionForm
           food={picked}

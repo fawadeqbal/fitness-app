@@ -46,10 +46,12 @@ function LogWeightForm({ startKg }: { startKg: number }) {
   const unit = t('units.kg');
   return (
     <Screen
+      title={t('progress.weight.logTitle')}
+      onBack={router.back}
+      backLabel={t('common.back')}
       footer={
         <Button
           label={t('progress.weight.save')}
-          size="lg"
           isLoading={save.isPending}
           onPress={() =>
             save.mutate(
@@ -60,10 +62,7 @@ function LogWeightForm({ startKg }: { startKg: number }) {
         />
       }
     >
-      <Text variant="headline" accessibilityRole="header">
-        {t('progress.weight.logTitle')}
-      </Text>
-      <Text variant="body" tone="secondary">
+      <Text variant="callout" tone="tertiary">
         {t('progress.weight.logBody')}
       </Text>
       <Stepper

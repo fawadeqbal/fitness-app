@@ -3,24 +3,35 @@ import { StyleSheet } from 'react-native-unistyles';
 
 import { Icon, type IconName, type IconTone } from '../primitives/icon';
 
+export type IconButtonSize = 'sm' | 'md' | 'player';
+
 export interface IconButtonProps {
   icon: IconName;
   /** Required: an icon-only button must say what it does. */
   accessibilityLabel: string;
   onPress: () => void;
-  /** `player` is 64 dp for the workout player. */
-  size?: 'md' | 'player';
+  /** `sm` 40 dp (with hit slop to 48), `md` 48 dp, `player` 64 dp for the workout player. */
+  size?: IconButtonSize;
   tone?: IconTone;
+  isFilled?: boolean;
+  /** No fill at rest (inline row actions such as delete). */
+  isQuiet?: boolean;
+  /** The brand gradient, for a primary icon action such as Send. */
+  isPrimary?: boolean;
   isDisabled?: boolean;
   testID?: string;
 }
 
+/** Round icon button on a soft translucent fill (back, close, more). */
 export function IconButton({
   icon,
   accessibilityLabel,
   onPress,
   size = 'md',
   tone = 'primary',
+  isFilled = false,
+  isQuiet = false,
+  isPrimary = false,
   isDisabled = false,
   testID,
 }: IconButtonProps) {
@@ -32,27 +43,46 @@ export function IconButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: isDisabled }}
-      style={({ pressed }) => styles.button(size, pressed, isDisabled)}
+      hitSlop={size === 'sm' ? SM_HIT_SLOP : 0}
+      style={({ pressed }) => [
+        styles.button(size, pressed, isQuiet, isDisabled),
+        isPrimary ? styles.primary : undefined,
+      ]}
     >
-      <Icon name={icon} tone={tone} size={size === 'player' ? 'xl' : 'lg'} />
+      <Icon
+        name={icon}
+        tone={isPrimary ? 'onBrand' : tone}
+        size={size === 'player' ? 'xl' : size === 'sm' ? 'md' : 'lg'}
+        isFilled={isFilled}
+      />
     </Pressable>
   );
 }
 
+/** 40 + 4 + 4 = the 48 dp minimum target. */
+const SM_HIT_SLOP = 4;
+
 const styles = StyleSheet.create((theme) => ({
-  button: (size: 'md' | 'player', isPressed: boolean, isDisabled: boolean) => {
-    const side = size === 'player' ? theme.size.touchPlayer : theme.size.touchMin;
+  button: (size: IconButtonSize, isPressed: boolean, isQuiet: boolean, isDisabled: boolean) => {
+    const side = {
+      sm: theme.size.control.sm,
+      md: theme.size.touchMin,
+      player: theme.size.touchPlayer,
+    }[size];
     return {
       width: side,
       height: side,
       borderRadius: theme.radius.full,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: isPressed ? theme.color.bg.sunken : theme.color.bg.raised,
-      borderWidth: theme.size.border.hairline,
-      borderColor: theme.color.border.subtle,
+      backgroundColor: isPressed
+        ? theme.color.bg.tintPressed
+        : isQuiet
+          ? 'transparent'
+          : theme.color.bg.tintStrong,
       opacity: isDisabled ? theme.opacity.disabled : 1,
       transform: [{ scale: isPressed ? theme.motion.pressScale : 1 }],
     };
   },
+  primary: { backgroundImage: theme.color.gradient.brand },
 }));

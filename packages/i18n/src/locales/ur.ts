@@ -9,6 +9,7 @@ export const ur: TranslationShape = {
     close: 'بند کریں',
     loading: 'لوڈ ہو رہا ہے',
     comingSoon: 'جلد آ رہا ہے',
+    back: 'واپس',
   },
   tabs: {
     today: 'آج',
@@ -16,11 +17,15 @@ export const ur: TranslationShape = {
     eat: 'کھانا',
     progress: 'پیش رفت',
     coach: 'کوچ',
+    label: 'مرکزی',
   },
   today: {
     greeting: 'السلام علیکم {{name}}',
     greetingAnonymous: 'السلام علیکم',
     dateLabel: '{{date}}',
+    streak_one: '{{count}} ہفتے کا تسلسل',
+    streak_other: '{{count}} ہفتوں کا تسلسل',
+    level: 'لیول {{level}}',
     rings: {
       title: 'آج کا خلاصہ',
       move: 'حرکت',
@@ -29,6 +34,7 @@ export const ur: TranslationShape = {
       a11ySummary:
         'حرکت {{moveGoal}} میں سے {{move}} منٹ، کھانا {{eatGoal}} میں سے {{eat}} کیلوریز، پانی {{drinkGoal}} میں سے {{drink}} ملی لیٹر',
       value: '{{value}} / {{goal}} {{unit}}',
+      ofGoal: ' / {{goal}} {{unit}}',
     },
     units: { min: 'منٹ', kcal: 'کیلوریز', ml: 'ملی لیٹر' },
     workout: {
@@ -110,11 +116,17 @@ export const ur: TranslationShape = {
     caloriesOver: 'ہدف سے {{value}} کیلوری زیادہ',
     caloriesA11y: '{{goal}} میں سے {{eaten}} کیلوری کھائی گئیں',
     eaten: '{{eaten}} / {{goal}} کیلوری',
+    leftToday: 'آج باقی',
+    overToday: 'آج زیادہ',
+    kcalUnit: 'کیلوریز',
+    eatenShort: '{{value}} کھائیں',
+    goalShort: 'ہدف {{value}}',
     macros: {
       protein: 'پروٹین',
       carbs: 'کاربز',
       fat: 'چکنائی',
       value: '{{value}} / {{goal}} گرام',
+      ofGoal: ' / {{goal}} گرام',
       a11y: '{{name}}: {{goal}} میں سے {{value}} گرام',
     },
     logFood: 'کھانا درج کریں',
@@ -142,6 +154,11 @@ export const ur: TranslationShape = {
       removeLast: 'آخری مشروب ہٹائیں',
       added: '{{ml}} ملی لیٹر پانی شامل ہوا',
       goalReached: 'پانی کا ہدف پورا ہو گیا۔ بہت خوب!',
+      glass: 'گلاس',
+      bottle: 'بوتل',
+      toGo_one: '{{count}} گلاس باقی',
+      toGo_other: '{{count}} گلاس باقی',
+      ofGoal: ' / {{goal}} ملی لیٹر',
     },
     log: {
       title: 'کھانا درج کریں',
@@ -338,6 +355,7 @@ export const ur: TranslationShape = {
     equipment: 'سامان',
     level: 'لیول',
     search: 'ورزش تلاش کریں',
+    searchPlaceholder: 'حرکات تلاش کریں',
     allMuscles: 'سب',
     results_one: '{{count}} ورزش',
     results_other: '{{count}} ورزشیں',
@@ -411,6 +429,7 @@ export const ur: TranslationShape = {
   account: {
     title: 'اکاؤنٹ',
     open: 'اکاؤنٹ',
+    settings: 'ترتیبات',
     signedInAs: 'سائن ان بطور',
     deviceOnly: 'صرف یہ ڈیوائس (ابھی کوئی اکاؤنٹ نہیں)',
     signOut: 'سائن آؤٹ',

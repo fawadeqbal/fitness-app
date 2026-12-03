@@ -15,7 +15,7 @@ export function StatTile({ value, label }: StatTileProps) {
       <Text variant="numericM" align="center">
         {value}
       </Text>
-      <Text variant="caption" tone="secondary" align="center">
+      <Text variant="caption" tone="tertiary" align="center">
         {label}
       </Text>
     </View>
@@ -28,7 +28,10 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.space.xxs,
     paddingVertical: theme.space.md,
     paddingHorizontal: theme.space.sm,
-    borderRadius: theme.radius.md,
+    borderRadius: theme.radius.lg,
     backgroundColor: theme.color.bg.surface,
+    borderWidth: theme.size.border.hairline,
+    borderColor: theme.color.border.soft,
+    boxShadow: theme.elevation[1],
   },
 }));

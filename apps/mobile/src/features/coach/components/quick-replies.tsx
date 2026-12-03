@@ -1,4 +1,5 @@
-import { Button, Stack, Text } from '@fitness/ui';
+import { Button, Stack } from '@fitness/ui';
+import { ScrollView } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 const QUICK_REPLIES = ['tooHard', 'tooEasy', 'shortOnTime', 'sore', 'swap'] as const;
@@ -7,16 +8,26 @@ const QUICK_REPLIES = ['tooHard', 'tooEasy', 'shortOnTime', 'sore', 'swap'] as c
 export function QuickReplies({ onPick }: { onPick: (text: string) => void }) {
   const { t } = useTranslation();
   return (
-    <Stack gap="xs">
-      <Text variant="label" tone="secondary">
-        {t('coach.quickReplies.label')}
-      </Text>
-      <Stack direction="row" gap="sm" wrap>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      accessibilityLabel={t('coach.quickReplies.label')}
+      keyboardShouldPersistTaps="handled"
+    >
+      <Stack direction="row" gap="sm">
         {QUICK_REPLIES.map((key) => {
           const text = t(`coach.quickReplies.${key}`);
-          return <Button key={key} label={text} variant="secondary" onPress={() => onPick(text)} />;
+          return (
+            <Button
+              key={key}
+              label={text}
+              variant="brandSoft"
+              size="sm"
+              onPress={() => onPick(text)}
+            />
+          );
         })}
       </Stack>
-    </Stack>
+    </ScrollView>
   );
 }
