@@ -109,6 +109,9 @@ export function PlayerWebView({
         else onPick?.(message.muscle);
       }}
       onError={() => onState('error')}
+      // If the page's process dies (low memory), fall back to the 2D body instead of a blank stage.
+      onRenderProcessGone={() => onState('error')}
+      onContentProcessDidTerminate={() => onState('error')}
     />
   );
 }

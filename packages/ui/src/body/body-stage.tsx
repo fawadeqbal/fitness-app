@@ -25,7 +25,8 @@ export function BodyStage({ size, base, live, isLiveShown, footer }: BodyStagePr
       <View style={styles.fill}>{base}</View>
       {live ? (
         <View
-          style={[styles.fill, isLiveShown ? null : styles.hidden]}
+          testID="body-stage-live"
+          style={[styles.live, isLiveShown ? null : styles.hidden]}
           pointerEvents={isLiveShown ? 'auto' : 'none'}
         >
           {live}
@@ -50,6 +51,8 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // The live view fills the stage edge to edge: centring would shrink a web view to zero width.
+  live: { position: 'absolute', top: 0, bottom: 0, start: 0, end: 0 },
   hidden: { opacity: 0 },
   footer: { position: 'absolute', bottom: theme.space.xs, alignSelf: 'center' },
 }));

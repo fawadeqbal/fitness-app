@@ -62,5 +62,7 @@ window.body3d = {
     }
   },
 };
+// A lost GPU context leaves an empty canvas: report it so the app shows the 2D body and Retry.
+document.addEventListener('webglcontextlost', () => send({ type: 'status', state: 'error' }), true);
 document.addEventListener('visibilitychange', () => player?.setVisible(!document.hidden));
 send({ type: 'page-ready' });
