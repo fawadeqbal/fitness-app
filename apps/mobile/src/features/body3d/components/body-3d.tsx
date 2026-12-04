@@ -1,15 +1,16 @@
-import type { BodyScene, BodySide, PlayerState } from '@fitness/body3d';
+import type { BodyProgress, BodyScene, BodySide, BodyView, PlayerState } from '@fitness/body3d';
 import type { MuscleId } from '@fitness/core';
 import { BodyMap, BodyStage, Button, Pill, useBodyTones, type BodyMapMode } from '@fitness/ui';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useReduceMotionEnabled, useScreenReaderEnabled } from '@/lib/accessibility';
-import { PlayerWebView } from '@/lib/body3d/player-web-view';
+import { PlayerWebView, type PlayerController } from '@/lib/body3d/player-web-view';
 import { useScreenFocused } from '@/lib/navigation-focus';
 
 import { useBodyModel, usePlayerSlot, useRetryBodyModel } from '../hooks/body3d-context';
+import { BodyPlayerBar, SPEED_RATE, type BodySpeed } from './body-player-bar';
 
 export type Body3DSize = 'sm' | 'md' | 'lg';
 
@@ -21,6 +22,8 @@ export interface Body3DProps {
   onTap?: (muscle: MuscleId) => void;
   /** What the body shows, e.g. "Main muscles: quads, glutes". */
   accessibilityLabel: string;
+  /** Player controls under a moving body: play, pause, scrub, speed and angle. */
+  hasControls?: boolean;
 }
 
 const BYTES_PER_MB = 1e6;
@@ -43,7 +46,14 @@ export const fallbackMode = (scene: BodyScene): BodyMapMode => {
  * on the phone (downloaded once, then kept); until then, off screen, or with a screen reader
  * on, the 2D body map stands in. Only the screen in front runs the 3D player.
  */
-export function Body3D({ scene, side, size = 'lg', onTap, accessibilityLabel }: Body3DProps) {
+export function Body3D({
+  scene,
+  side,
+  size = 'lg',
+  onTap,
+  accessibilityLabel,
+  hasControls = false,
+}: Body3DProps) {
   const { t } = useTranslation();
   const model = useBodyModel();
   const retry = useRetryBodyModel();
@@ -56,6 +66,22 @@ export function Body3D({ scene, side, size = 'lg', onTap, accessibilityLabel }: 
   const isLive = isOwner && model.kind === 'ready' && playerState !== 'error';
   const isDrawn = isLive && playerState === 'ready';
   const sceneWithSide = { ...scene, side };
+  const controller = useRef<PlayerController>(null);
+  const [progress, setProgress] = useState<BodyProgress | null>(null);
+  const [speed, setSpeed] = useState<BodySpeed>('full');
+  const [view, setView] = useState<BodyView>('auto');
+  const isMoving = scene.kind === 'exercise' && scene.motionId !== null;
+  const bar =
+    hasControls && isMoving && isDrawn && progress ? (
+      <BodyPlayerBar
+        progress={progress}
+        controller={controller}
+        speed={speed}
+        onSpeed={setSpeed}
+        view={view}
+        onView={setView}
+      />
+    ) : null;
 
   const note =
     model.kind === 'idle'
@@ -83,36 +109,43 @@ export function Body3D({ scene, side, size = 'lg', onTap, accessibilityLabel }: 
     ) : null;
 
   return (
-    <BodyStage
-      size={size}
-      isLiveShown={isDrawn}
-      footer={footer}
-      base={
-        isDrawn ? (
-          <View accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel} />
-        ) : (
-          <BodyMap
-            side={side}
-            size={MAP_SIZE[size]}
-            mode={fallbackMode(scene)}
-            {...(onTap ? { onSelect: onTap } : {})}
-            accessibilityLabel={accessibilityLabel}
-          />
-        )
-      }
-      live={
-        isLive ? (
-          <PlayerWebView
-            modelUri={model.uri}
-            scene={sceneWithSide}
-            isDark={isDark}
-            tones={tones}
-            isReduceMotion={isReduceMotion}
-            onState={onState}
-            {...(onTap ? { onPick: onTap } : {})}
-          />
-        ) : null
-      }
-    />
+    <>
+      <BodyStage
+        size={size}
+        isLiveShown={isDrawn}
+        footer={footer}
+        base={
+          isDrawn ? (
+            <View accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel} />
+          ) : (
+            <BodyMap
+              side={side}
+              size={MAP_SIZE[size]}
+              mode={fallbackMode(scene)}
+              {...(onTap ? { onSelect: onTap } : {})}
+              accessibilityLabel={accessibilityLabel}
+            />
+          )
+        }
+        live={
+          isLive ? (
+            <PlayerWebView
+              modelUri={model.uri}
+              scene={sceneWithSide}
+              isDark={isDark}
+              tones={tones}
+              isReduceMotion={isReduceMotion}
+              onState={onState}
+              {...(onTap ? { onPick: onTap } : {})}
+              view={view}
+              speed={SPEED_RATE[speed]}
+              onProgress={setProgress}
+              controllerRef={controller}
+            />
+          ) : null
+        }
+      />
+      {bar}
+    </>
   );
 }

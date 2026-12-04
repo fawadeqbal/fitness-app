@@ -44,6 +44,8 @@ export const size = {
   thumb: { width: 48, height: 56 },
   /** Linear progress bar thickness. */
   progressBar: { sm: 6, md: 8, lg: 10 },
+  /** The round handle on a scrubber track. */
+  scrubThumb: 20,
   /** Badge tile icon well. */
   badge: 64,
   /** Pill heights: small chips and segments (with hit slop to reach 48), tone pills. */

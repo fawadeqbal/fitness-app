@@ -43,6 +43,7 @@ const ICON_SOURCES = {
   menu: 'menu',
   move: 'directions_run',
   offline: 'cloud_off',
+  pause: 'pause',
   play: 'play_arrow',
   premium: 'workspace_premium',
   progress: 'monitoring',

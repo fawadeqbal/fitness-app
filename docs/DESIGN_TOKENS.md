@@ -143,6 +143,7 @@ Inputs and small tiles `md`; cards `lg`; sheets and modals `xl` on the top edge;
 | `icon` | sm 16, md 20, lg 24, xl 32 | 24 is the default |
 | `avatar` | sm 32, md 40, lg 56, xl 96 | xl is the profile and evolving avatar |
 | `border` | hairline 1, thick 2, focusRing 3 | Focus ring uses `border.focus` with a 2 dp offset |
+| `scrubThumb` | 20 | The handle on a scrubber; the whole 48 dp row takes the touch |
 
 Breakpoints (window width): `xs` 0, `sm` 360, `md` 600 (tablet), `lg` 1024, `xl` 1280 (web). Phones are the default.
 
