@@ -1,6 +1,8 @@
 // Download-once cache for the shared 3D body. The first load streams the model and keeps the
 // bytes in IndexedDB under the model's id and version; later loads (and later visits) read it
 // from the device. A new version is a new key, so updates download once too.
+import { parse } from './model.js';
+
 const DB = 'pulse-body3d', STORE = 'assets', EXPECTED_BYTES = 9.2e6;
 
 function openDb() {
@@ -40,16 +42,6 @@ async function download(url, onProgress) {
   let o = 0;
   for (const p of parts) { bytes.set(p, o); o += p.length; }
   return bytes;
-}
-
-function parse(bytes) {
-  const manifest = JSON.parse(new TextDecoder().decode(bytes));
-  const ok = manifest && Array.isArray(manifest.lo) && Array.isArray(manifest.sc) && manifest.joints && Array.isArray(manifest.meshes) && typeof manifest.bin === 'string';
-  if (!ok) throw new Error('Body model is not in the expected format');
-  const raw = atob(manifest.bin), bin = new ArrayBuffer(raw.length), u8 = new Uint8Array(bin);
-  for (let i = 0; i < raw.length; i++) u8[i] = raw.charCodeAt(i);
-  delete manifest.bin;
-  return { manifest, bin };
 }
 
 /** The body for `model` ({ id, version, url }), from the device when it has it. */

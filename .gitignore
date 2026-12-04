@@ -15,3 +15,6 @@ apps/mobile/android/
 .next/
 out/
 apps/admin/next-env.d.ts
+
+# The 3D player page ships inside the app, so its build is committed.
+!packages/body3d/dist/

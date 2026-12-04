@@ -14,6 +14,8 @@ export interface ExerciseRowProps {
   secondary: readonly BodyMuscle[];
   onPress: () => void;
   accessibilityHint?: string;
+  /** A short tag after the name, e.g. "3D" when the move has a 3D guide. Read out with the name. */
+  badge?: string;
 }
 
 /** One exercise in a list: a body thumbnail with its muscles lit, the name and its details. */
@@ -24,12 +26,13 @@ export function ExerciseRow({
   secondary,
   onPress,
   accessibilityHint,
+  badge,
 }: ExerciseRowProps) {
   const side = primary.some((muscle) => MUSCLE_SIDE[muscle] === 'back') ? 'back' : 'front';
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${title}, ${subtitle}`}
+      accessibilityLabel={[title, badge, subtitle].filter(Boolean).join(', ')}
       accessibilityHint={accessibilityHint}
       onPress={onPress}
       style={({ pressed }) => styles.row(pressed)}
@@ -43,9 +46,20 @@ export function ExerciseRow({
         />
       </View>
       <View style={styles.text}>
-        <Text variant="bodyStrong" numberOfLines={1}>
-          {title}
-        </Text>
+        <View style={styles.titleRow}>
+          <View style={styles.title}>
+            <Text variant="bodyStrong" numberOfLines={1}>
+              {title}
+            </Text>
+          </View>
+          {badge ? (
+            <View style={styles.badge}>
+              <Text variant="captionStrong" tone="onBrandSoft">
+                {badge}
+              </Text>
+            </View>
+          ) : null}
+        </View>
         <Text variant="label" tone="tertiary" numberOfLines={1}>
           {subtitle}
         </Text>
@@ -81,5 +95,12 @@ const styles = StyleSheet.create((theme, rt) => ({
     overflow: 'hidden',
   },
   text: { flex: 1, gap: theme.space.xxs },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: theme.space.xs + theme.space.xxs },
+  title: { flexShrink: 1 },
+  badge: {
+    paddingHorizontal: theme.space.xs + theme.space.xxs,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.color.brand.soft,
+  },
   chevron: { transform: [{ scaleX: rt.rtl ? -1 : 1 }] },
 }));

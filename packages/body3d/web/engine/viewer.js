@@ -12,7 +12,7 @@ const ARC_POINTS = 20, ARC_RADIUS_M = 0.1, GUIDE_OFFSET_M = 0.12;
 const LABEL_GAP_PX = 28, LABEL_TOP_PX = 56, LABEL_BOTTOM_PX = 150, LABEL_EDGE_PX = 12;
 const TAP_SLOP_PX = 6, NARROW_ASPECT = 0.8, FOV_NARROW = 42, FOV_WIDE = 34;
 
-export function createViewer({ THREE, addons, container, body, muscles: initialMuscles, reduceMotion, onPick }) {
+export function createViewer({ THREE, addons, container, body, muscles: initialMuscles, reduceMotion, onPick, onChange = () => {} }) {
   let muscles = initialMuscles;
   const { OrbitControls, Line2, LineGeometry, LineMaterial, RoomEnvironment } = addons;
   const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -53,6 +53,9 @@ export function createViewer({ THREE, addons, container, body, muscles: initialM
   function setFraming(t) { target = V(...t); floor.position.set(t[0], 0, t[2]); }
   let tween = null;
   controls.addEventListener('start', () => { tween = null; });
+  // Drawing is on demand: a drag or a damping step asks the owner for another frame.
+  controls.addEventListener('change', () => onChange());
+  let isSettling = false;
 
   // Teaching overlays.
   const lineMats = [];
@@ -124,6 +127,7 @@ export function createViewer({ THREE, addons, container, body, muscles: initialM
     controls.autoRotate = false;
     if (reduceMotion) { cam.position.copy(to); controls.target.copy(tgt); return; }
     tween = { from: cam.position.clone(), to, tf: controls.target.clone(), tt: tgt, t0: performance.now() };
+    onChange();
   }
 
   // Tap to name a part.
@@ -149,7 +153,7 @@ export function createViewer({ THREE, addons, container, body, muscles: initialM
     renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < NARROW_ASPECT ? FOV_NARROW : FOV_WIDE; cam.updateProjectionMatrix();
     lineMats.forEach(m => m.resolution.set(w, h));
   }
-  new ResizeObserver(resize).observe(container); resize();
+  new ResizeObserver(() => { resize(); onChange(); }).observe(container); resize();
 
   const P = {}, P3 = {}, lp = V(), toe = V(), fq = new THREE.Quaternion();
   for (const k in BONE_OF) { P[k] = V(); P3[k] = V(); }
@@ -160,7 +164,7 @@ export function createViewer({ THREE, addons, container, body, muscles: initialM
       cam.position.lerpVectors(tween.from, tween.to, e); controls.target.lerpVectors(tween.tf, tween.tt, e);
       if (k >= 1) tween = null;
     }
-    controls.update();
+    isSettling = controls.update() || tween !== null;
     if (s.colourMode === 'effort' || s.paintNeeded) paint(s.colourMode, s.depth, s.rising, s.emphasis);
     for (const g in body.meshes) body.meshes[g].visible = g === 'bone' ? s.layers.bone : g === 'skin' ? s.layers.skin : s.layers.muscles;
     scene.updateMatrixWorld(true);
@@ -221,5 +225,5 @@ export function createViewer({ THREE, addons, container, body, muscles: initialM
     leads.innerHTML = svg;
   }
 
-  return { frame, setView, setFraming, setTheme, setMuscles, paint, controls, scene, camera: cam, canvas: renderer.domElement };
+  return { frame, isMoving: () => isSettling, setView, setFraming, setTheme, setMuscles, paint, controls, scene, camera: cam, canvas: renderer.domElement };
 }

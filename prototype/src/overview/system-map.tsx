@@ -1,6 +1,6 @@
 import { useSyncExternalStore, type ReactNode } from 'react';
 
-import { clearCachedBodies } from '../body3d/anatomy-cache';
+import { clearCachedBodies } from '../../../packages/body3d/web/browser-cache.js';
 import { getStatus, subscribe } from '../body3d/player';
 
 import { EXERCISES } from '../data/exercises';

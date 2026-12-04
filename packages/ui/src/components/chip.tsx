@@ -39,6 +39,31 @@ export function Chip({ label, isSelected, onPress, icon, testID }: ChipProps) {
   );
 }
 
+export interface FilterChipProps {
+  label: string;
+  /** Read out as the button's name, e.g. "Remove filter Yoga". */
+  removeLabel: string;
+  onRemove: () => void;
+}
+
+/** An applied filter: a filled chip with a close mark that removes it. */
+export function FilterChip({ label, removeLabel, onRemove }: FilterChipProps) {
+  return (
+    <Pressable
+      onPress={onRemove}
+      accessibilityRole="button"
+      accessibilityLabel={removeLabel}
+      hitSlop={CHIP_HIT_SLOP}
+      style={({ pressed }) => styles.filter(pressed)}
+    >
+      <Text variant="labelStrong" tone="onBrandSoft">
+        {label}
+      </Text>
+      <Icon name="close" size="sm" tone="onBrandSoft" />
+    </Pressable>
+  );
+}
+
 export interface ChipOption<T extends string> {
   value: T;
   label: string;
@@ -110,6 +135,18 @@ const styles = StyleSheet.create((theme) => ({
         ? theme.color.border.strong
         : theme.color.border.subtle,
     backgroundColor: isSelected ? theme.color.brand.soft : theme.color.bg.surface,
+  }),
+  filter: (isPressed: boolean) => ({
+    height: theme.size.control.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.space.xs,
+    paddingStart: theme.space.lg,
+    paddingEnd: theme.space.md,
+    borderRadius: theme.radius.full,
+    borderWidth: theme.size.border.hairline,
+    borderColor: isPressed ? theme.color.brand.solid : theme.color.brand.soft,
+    backgroundColor: theme.color.brand.soft,
   }),
   row: { flexDirection: 'row', gap: theme.space.sm },
   wrap: { flexWrap: 'wrap' },

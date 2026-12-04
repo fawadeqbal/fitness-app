@@ -26,6 +26,7 @@ export { Avatar, type AvatarProps } from './components/avatar';
 export { IconBadge, type IconBadgeProps, type IconBadgeTone } from './components/icon-badge';
 export { HeroCard, type HeroCardProps } from './patterns/hero-card';
 export { ExerciseRow, type ExerciseRowProps } from './patterns/exercise-row';
+export { BrowseCard, type BrowseCardProps } from './patterns/browse-card';
 export { SearchField, type SearchFieldProps } from './components/search-field';
 export { WaterGlass, type WaterGlassProps } from './patterns/water-glass';
 export { EmptyState, ErrorState, Skeleton } from './components/state-views';
@@ -39,6 +40,8 @@ export { TextField, type TextFieldProps } from './components/text-field';
 export {
   Chip,
   ChipGroup,
+  FilterChip,
+  type FilterChipProps,
   type ChipGroupProps,
   type ChipOption,
   type ChipProps,
