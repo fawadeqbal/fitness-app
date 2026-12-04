@@ -10,7 +10,8 @@ A clickable prototype of the mobile app and the admin panel, built to test the l
 
 - Onboarding: welcome from Max, goal, about you (with a body that reshapes), experience and equipment, schedule, focus and injury marking on the body, food style and Ramadan mode, devices, animated plan reveal, first-win starter.
 - Today: Move, Eat and Drink rings, today's workout (start, preview, move to tomorrow with undo), readiness and mood check-in, daily quests with XP, coach tip.
-- Train: tap-a-muscle body map (front and back) with a weekly heat map, muscle sheet listing its moves, exercise detail with a demo stand-in, programs, searchable library.
+- Train: tap-a-muscle body map (front and back) with a weekly heat map, muscle sheet listing its moves, programs, and the full exercise library (about 140 moves across strength, cardio, HIIT, plyometrics, mobility, stretching, yoga, Pilates and balance) to browse by type, muscle, movement or equipment and narrow by home, gym or outdoors and level. Exercise guide with the 3D stage, steps, common mistakes, a coach tip and other ways to do the move.
+- How it fits (third tab): a bird's-eye map of how admin content, Supabase, the app screens, the plan and the swappable 3D body (free now, Pro later, downloaded once and cached) work together.
 - Workout player: sets, reps and weight with 64 dp buttons, rest timer, swap a move, PR toast, end-workout confirm; finish screen with XP, PR, muscles worked and a share card.
 - Eat: calories and macros, photo meal logging (snap, AI guess, fix portions), water glass, meal list with remove and undo, Ramadan mode.
 - Progress: weight dots with a 7-day trend line, steps, muscle heat map, PRs, badges, progress photos empty state.

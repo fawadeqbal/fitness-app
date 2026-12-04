@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { EXERCISES, exercisesFor, PROGRAMS, type Equipment, type Exercise } from '../../data/exercises';
+import { exercisesFor, PROGRAMS } from '../../data/exercises';
 import { MUSCLES, WEEK_HEAT, type MuscleId } from '../../data/muscles';
 import { Card, ProTag } from '../../ui/card';
 import { cn } from '../../ui/cn';
@@ -10,29 +10,8 @@ import { Sheet } from '../../ui/sheet';
 import { BodyMap, HeatLegend } from '../body/body-map';
 import { TabScreen } from '../shell';
 import { useApp } from '../store';
+import { ExerciseRow, Library } from './library';
 
-type View = 'body' | 'programs' | 'library';
-
-/** Row for one exercise: a small body thumbnail, name, equipment and level. */
-export function ExerciseRow({ e, onOpen, highlight }: { e: Exercise; onOpen: () => void; highlight?: MuscleId }) {
-  return (
-    <li>
-      <button type="button" onClick={onOpen} className="flex min-h-16 w-full items-center gap-3 rounded-lg bg-surface p-2 pe-3 text-start shadow-card transition-colors hover:bg-raised">
-        <span className="flex h-14 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-sunken">
-          <BodyMap side={e.primary.some((m) => MUSCLES[m].side === 'back') ? 'back' : 'front'} mode={{ kind: 'demo', primary: e.primary, secondary: e.secondary }} height={52} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-semibold text-ink">{e.name}</span>
-          <span className="block truncate text-sm text-ink-3">
-            {e.equipment === 'None' ? 'No equipment' : e.equipment} · {e.level}
-            {highlight && !e.primary.includes(highlight) ? ' · helper' : ''}
-          </span>
-        </span>
-        <Icon name="chevron_right" className="text-ink-3" />
-      </button>
-    </li>
-  );
-}
 
 function BodyExplorer() {
   const { push } = useApp();
@@ -156,48 +135,10 @@ function Programs() {
   );
 }
 
-const EQUIP: Array<Equipment | 'All'> = ['All', 'None', 'Dumbbells', 'Gym', 'Bands'];
-
-function Library() {
-  const { push } = useApp();
-  const [q, setQ] = useState('');
-  const [eq, setEq] = useState<Equipment | 'All'>('All');
-  const list = EXERCISES.filter((e) => e.published && (eq === 'All' || e.equipment === eq) && e.name.toLowerCase().includes(q.trim().toLowerCase()));
-  return (
-    <>
-      <label className="flex h-12 items-center gap-2 rounded-full border border-line bg-surface px-4 focus-within:border-brand">
-        <Icon name="search" className="text-ink-3" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search 500+ moves" aria-label="Search exercises" className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-3" />
-      </label>
-      <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
-        {EQUIP.map((e) => (
-          <Chip key={e} label={e === 'None' ? 'No equipment' : e} selected={eq === e} onClick={() => setEq(e)} />
-        ))}
-      </div>
-      {list.length ? (
-        <ul className="space-y-2">
-          {list.map((e) => (
-            <ExerciseRow key={e.id} e={e} onOpen={() => push({ name: 'exercise', id: e.id })} />
-          ))}
-        </ul>
-      ) : (
-        <div className="flex flex-col items-center py-10 text-center">
-          <span className="flex size-14 items-center justify-center rounded-full bg-sunken text-ink-3">
-            <Icon name="search_off" size={28} />
-          </span>
-          <p className="mt-3 font-semibold text-ink">No moves match</p>
-          <p className="text-sm text-ink-3">Try another word or clear the filter.</p>
-          <button type="button" className="mt-3 h-12 rounded-full px-4 font-semibold text-link" onClick={() => (setQ(''), setEq('All'))}>
-            Clear search
-          </button>
-        </div>
-      )}
-    </>
-  );
-}
-
 export function TrainScreen() {
-  const [view, setView] = useState<View>('body');
+  const { s, set } = useApp();
+  const view = s.trainView;
+  const setView = (trainView: typeof view) => set({ trainView });
   return (
     <TabScreen title="Train" actions={<Pill tone="move" icon="fitness_center">2 of 3 this week</Pill>}>
       <Segmented

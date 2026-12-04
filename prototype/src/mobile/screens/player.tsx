@@ -156,6 +156,7 @@ export function PlayerScreen({ starter = false }: { starter?: boolean }) {
         <p className="mb-3 text-sm text-ink-3">Same muscles, different move. Your plan keeps the swap for today only.</p>
         <ul className="space-y-2">
           {exercisesFor(e.primary[0] ?? 'quads')
+            .filter((x) => x.type === e.type)
             .filter((x) => x.id !== e.id)
             .slice(0, 4)
             .map((x) => (
