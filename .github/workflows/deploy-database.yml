@@ -1,8 +1,9 @@
 name: Deploy database
 
 # Applies new SQL migrations to the hosted Supabase project, after CI has tested them, turns on
-# guest (anonymous) sign-in so people can start without an email code, then uploads the free 3D
-# body model to the public body-models bucket (see packages/body3d/src/models.ts).
+# guest (anonymous) sign-in so people can start without an email code, makes sign-in emails show
+# the 6-digit code the app asks for, then uploads the free 3D body model to the public
+# body-models bucket (see packages/body3d/src/models.ts).
 # Needs three repository secrets (Settings -> Secrets and variables -> Actions):
 #   SUPABASE_ACCESS_TOKEN  a personal access token (supabase.com/dashboard/account/tokens)
 #   SUPABASE_PROJECT_REF   the project's reference id (Project settings -> General)
@@ -13,6 +14,7 @@ on:
     branches: [main]
     paths:
       - supabase/migrations/**
+      - supabase/templates/**
       - packages/body3d/models/**
 
 concurrency:
@@ -59,6 +61,35 @@ jobs:
             | jq -r '.external_anonymous_users_enabled')
           echo "Guest sign-in enabled: $enabled"
           [ "$enabled" = "true" ]
+      - name: Send sign-in codes by email
+        # The app asks for a 6-digit code, so the sign-in emails must show {{ .Token }} rather than a
+        # link. Mirrors [auth.email] and its templates in supabase/config.toml. Idempotent.
+        run: |
+          api="https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/config/auth"
+          subject="Your Fitness sign-in code"
+          jq -n --arg subject "$subject" --rawfile body supabase/templates/sign-in-code.html '{
+            mailer_otp_length: 6,
+            mailer_otp_exp: 600,
+            mailer_subjects_confirmation: $subject,
+            mailer_templates_confirmation_content: $body,
+            mailer_subjects_magic_link: $subject,
+            mailer_templates_magic_link_content: $body
+          }' > email-config.json
+          curl --fail --silent --show-error --output /dev/null -X PATCH "$api" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
+            --data @email-config.json
+          config=$(curl --fail --silent --show-error "$api" -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN")
+          for field in mailer_templates_confirmation_content mailer_templates_magic_link_content; do
+            echo "$config" | jq -e --arg f "$field" '.[$f] | contains("{{ .Token }}")' > /dev/null \
+              || { echo "::error::$field does not show the sign-in code"; exit 1; }
+          done
+          echo "Code emails: on (expire after $(echo "$config" | jq -r '.mailer_otp_exp') s)"
+          host=$(echo "$config" | jq -r '.smtp_host // empty')
+          if [ -n "$host" ]; then
+            echo "Email sender: $host"
+          else
+            echo "::warning::No custom email sender yet, so codes only reach the Supabase team's own addresses. See docs/RELEASING.md (Sign-in emails)."
+          fi
       - name: Show deployed Edge Functions
         run: supabase functions list --project-ref "$SUPABASE_PROJECT_REF"
       - name: Upload new 3D body models

@@ -72,3 +72,21 @@ It needs three repository secrets:
 
 The 3D body model is not in the repository (9 MB). Upload it once to the public
 `body-models` bucket as `free-anatomy@1.json` (Storage → body-models → Upload).
+
+## Sign-in emails
+
+The app signs people in with a 6-digit code (or straight away as a guest with _Start now_).
+The deploy workflow sets the sign-in emails to show that code, from
+`supabase/templates/sign-in-code.html`. Supabase's built-in sender only delivers to the
+project team's own addresses, so before anyone else can get a code, connect a free email
+sender once:
+
+1. Make a free [Brevo](https://www.brevo.com) account (300 emails a day).
+2. Brevo → Senders, Domains & Dedicated IPs: add the address the emails come from and verify
+   it. A domain you own (with its SPF and DKIM records) keeps the codes out of spam.
+3. Brevo → Settings → SMTP & API → SMTP: generate an SMTP key. Note the _Login_ shown there.
+4. Supabase → Authentication → Emails → SMTP Settings: turn on custom SMTP and enter the
+   sender address and name, host `smtp-relay.brevo.com`, port `587`, the Brevo login as the
+   username and the SMTP key as the password.
+5. Supabase → Authentication → Rate Limits: raise _emails per hour_ to suit (30 by default once
+   custom SMTP is on).
