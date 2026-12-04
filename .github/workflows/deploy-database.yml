@@ -49,7 +49,7 @@ jobs:
       - name: Upload the 3D body model
         # Versioned file name, so it is safe to cache forever on phones and CDNs.
         run: >-
-          supabase --experimental storage cp --remote
+          supabase --experimental storage cp --remote --yes
           --content-type application/json
           --cache-control "public, max-age=31536000, immutable"
           prototype/public/anatomy.json ss:///body-models/free-anatomy@1.json
