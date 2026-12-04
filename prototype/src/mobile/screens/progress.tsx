@@ -8,8 +8,9 @@ import { cn } from '../../ui/cn';
 import { Segmented } from '../../ui/chip';
 import { Icon } from '../../ui/icon';
 import { LineChart, WeekBars } from '../../ui/chart';
-import { BodyMap, HeatLegend } from '../body/body-map';
+import { HeatLegend } from '../body/body-map';
 import { TabScreen } from '../shell';
+import { Body3D } from '../../body3d/body-3d';
 
 type Range = '1M' | '3M' | '1Y';
 const DAYS: Record<Range, number> = { '1M': 30, '3M': 90, '1Y': 365 };
@@ -90,8 +91,7 @@ export function ProgressScreen() {
       <Card>
         <p className="font-semibold text-ink">Muscles this week</p>
         <div className="my-2 flex justify-center gap-4">
-          <BodyMap side="front" mode={{ kind: 'heat', levels: WEEK_HEAT }} height={200} />
-          <BodyMap side="back" mode={{ kind: 'heat', levels: WEEK_HEAT }} height={200} />
+          <Body3D mode={{ kind: 'heat', levels: WEEK_HEAT }} height={240} />
         </div>
         <HeatLegend />
       </Card>

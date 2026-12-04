@@ -34,3 +34,9 @@ pnpm install
 pnpm dev        # http://localhost:5173
 pnpm build      # one self-contained file: dist/index.html
 ```
+
+## The 3D body
+
+Every body in the prototype (onboarding, Train, exercise guide, workout player, finish, progress, admin) is one shared player in `src/body3d/`. It runs the 3D exercise engine from the project's `prototypes/exercise-3d` and downloads the body once, then keeps it in the browser (IndexedDB), so later visits load it from the device. The 2D body map stands in while it loads and if it fails. Tiny list thumbnails stay 2D.
+
+The body file (`anatomy.json`, about 9 MB, BodyParts3D / Z-Anatomy, CC BY-SA 4.0) is not committed. Copy it from the project files (`prototypes/exercise-3d/anatomy.json`) into `prototype/public/` before `pnpm dev` or `pnpm build`.

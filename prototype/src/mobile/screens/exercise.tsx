@@ -8,10 +8,11 @@ import { Card } from '../../ui/card';
 import { Pill } from '../../ui/chip';
 import { Icon } from '../../ui/icon';
 import { useToast } from '../../ui/toast';
-import { BodyMap } from '../body/body-map';
 import { PushedScreen } from '../shell';
 import { useApp } from '../store';
 import { kitLabel } from './library';
+import { Body3D } from '../../body3d/body-3d';
+import { hasClip } from '../../body3d/player';
 
 const GUIDE_3D_URL = 'https://claude.ai/artifact/DDzq3G6RSXgDV2RxBCbzmw';
 
@@ -21,18 +22,17 @@ const GUIDE_3D_URL = 'https://claude.ai/artifact/DDzq3G6RSXgDV2RxBCbzmw';
  * and kept on the phone. Here the body map stands in for the renderer.
  */
 export function DemoStage({ id, height = 220 }: { id: string; height?: number }) {
-  const { s } = useApp();
   const e = exerciseById(id);
-  const [side, setSide] = useState<'front' | 'back'>(e.primary.some((m) => MUSCLES[m].side === 'back') ? 'back' : 'front');
-  const has3d = e.model === 'free' || (e.model === 'pro' && s.bodyModel === 'pro');
+  const [side, setSide] = useState<'front' | 'back'>('front');
+  const isAnimated = hasClip(e.id);
   return (
     <div className="force-dark relative overflow-hidden rounded-xl bg-sunken">
       <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-move/20 to-transparent" aria-hidden />
-      <div className="relative py-4" style={has3d ? { animation: 'demo-squat 2.4s ease-in-out infinite' } : undefined}>
-        <BodyMap side={side} mode={{ kind: 'demo', primary: e.primary, secondary: e.secondary }} height={height} pulse />
+      <div className="relative">
+        <Body3D side={side} mode={{ kind: 'exercise', exerciseId: e.id, primary: e.primary, secondary: e.secondary }} height={height + 32} />
       </div>
       <span className="absolute start-3 top-3 inline-flex h-8 items-center gap-1 rounded-full bg-black/40 px-3 text-xs font-semibold text-white backdrop-blur">
-        <Icon name={has3d ? 'view_in_ar' : 'accessibility_new'} size={16} /> {has3d ? (s.bodyModel === 'pro' ? '3D · Pro body' : '3D · Free body') : 'Body map'}
+        <Icon name="view_in_ar" size={16} /> {isAnimated ? '3D · moving' : '3D · muscles'}
       </span>
       <button
         type="button"
@@ -67,9 +67,9 @@ function Guide3dNote({ e }: { e: Exercise }) {
       <Icon name="info" size={18} />
       {e.model === 'pro'
         ? s.bodyModel === 'pro'
-          ? 'Animated by the Pro muscle body.'
-          : 'Body map for now. The Pro muscle body adds a 3D animation for this move.'
-        : 'Shown on the body map; this move does not need a 3D animation.'}
+          ? 'The Pro body will animate this move.'
+          : 'The 3D body shows the muscles; the Pro body adds the movement for this move.'
+        : 'The 3D body shows the muscles; this move does not need an animation.'}
     </p>
   );
 }

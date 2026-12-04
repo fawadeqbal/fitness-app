@@ -7,9 +7,9 @@ import { Icon } from '../../ui/icon';
 import { Ring } from '../../ui/ring';
 import { Dialog, Sheet } from '../../ui/sheet';
 import { useToast } from '../../ui/toast';
-import { BodyMap } from '../body/body-map';
 import { StatusBar } from '../shell';
 import { addXp, useApp } from '../store';
+import { Body3D } from '../../body3d/body-3d';
 
 const STARTER = [
   { exerciseId: 'bodyweight-squat', sets: 1, reps: 10, weightKg: 0 },
@@ -125,7 +125,7 @@ export function PlayerScreen({ starter = false }: { starter?: boolean }) {
       ) : (
         <div key={`${ex}-${setNo}`} className="no-scrollbar flex min-h-0 flex-1 animate-rise flex-col overflow-y-auto px-5">
           <div className="relative mt-2 rounded-xl bg-surface">
-            <BodyMap side={e.primary.includes('glutes') || e.primary.includes('lats') ? 'back' : 'front'} mode={{ kind: "demo", primary: e.primary, secondary: e.secondary }} height={190} pulse />
+            <Body3D mode={{ kind: 'exercise', exerciseId: e.id, primary: e.primary, secondary: e.secondary }} height={200} />
             <button type="button" onClick={() => setSwapOpen(true)} className="absolute end-2 top-2 inline-flex h-12 items-center gap-1 rounded-full bg-raised px-4 text-sm font-semibold">
               <Icon name="swap_horiz" size={20} /> Swap
             </button>

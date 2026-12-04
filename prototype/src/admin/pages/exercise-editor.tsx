@@ -3,11 +3,11 @@ import { useState } from 'react';
 import { EXERCISES, type Exercise } from '../../data/exercises';
 import { equipmentOf, FREE_CLIPS, KIT, LEVELS, PATTERNS, placesOf, PLACES, TYPES, type ExerciseType, type Kit, type Pattern } from '../../data/library/taxonomy';
 import { MUSCLES, type MuscleId } from '../../data/muscles';
-import { BodyMap } from '../../mobile/body/body-map';
 import { cn } from '../../ui/cn';
 import { Chip } from '../../ui/chip';
 import { useToast } from '../../ui/toast';
 import { Badge, Btn, Drawer, Panel, SearchBox, Switch, td, th } from '../kit';
+import { Body3D } from '../../body3d/body-3d';
 
 const BLANK: Exercise = {
   id: '', name: '', type: 'strength', pattern: 'squat', kit: [], places: ['home', 'gym'], level: 'Beginner', measure: 'reps',
@@ -68,8 +68,7 @@ function ExerciseForm({ draft, set }: { draft: Exercise; set: (e: Exercise) => v
         <span className={label}>Main muscles</span>
         <div className="grid grid-cols-[120px_minmax(0,1fr)] items-start gap-3">
           <div className="flex rounded-md bg-sunken py-2">
-            <BodyMap side="front" mode={{ kind: 'demo', primary: draft.primary, secondary: [] }} height={130} />
-            <BodyMap side="back" mode={{ kind: 'demo', primary: draft.primary, secondary: [] }} height={130} />
+            <Body3D mode={{ kind: 'demo', primary: draft.primary, secondary: [] }} height={150} />
           </div>
           <div className="flex flex-wrap gap-1.5">
             {(Object.keys(MUSCLES) as MuscleId[]).map((m) => (

@@ -1,0 +1,67 @@
+// Romanian deadlift guide copy (English).
+export default {
+  name: 'Romanian deadlift',
+  pattern: 'Hamstrings, glutes and back',
+  phases: ['Set up', 'Hinge back', 'Bottom', 'Drive hips', 'Lockout'],
+  steps: {
+    stance: {
+      title: 'Stand with the weight',
+      body: 'Stand tall with your feet hip-width apart and the weight in your hands, resting against the front of your thighs.',
+      cues: ['Feet hip-width, toes forward', 'Knees soft: unlocked, not bent like a squat', 'Weight over the middle of your feet'],
+      checks: ['Arms straight and relaxed', 'Shoulders down, away from your ears'],
+    },
+    brace: {
+      title: 'Lock in your back',
+      body: 'Pull your shoulders down and back as if you’re putting them in your back pockets. This switches on your lats and keeps the weight close.',
+      breath: 'Breathe into your belly and brace before you hinge.',
+      cues: ['Chest proud, spine long', 'Lats tight, as if squeezing oranges in your armpits', 'Eyes on the floor a few metres ahead'],
+    },
+    down: {
+      title: 'Push your hips back',
+      body: 'Push your hips straight back as if closing a car door with your bum. Your torso tips forward and the weight slides down your thighs.',
+      cues: ['Hips go back, not down', 'Shins stay nearly vertical', 'Keep the weight touching your legs, over the midfoot (the blue line)', 'Back stays flat the whole way'],
+      breath: 'Hold the brace on the way down.',
+    },
+    bottom: {
+      title: 'Find your end range',
+      body: 'Stop when you feel a strong stretch in your hamstrings and your hips can’t go back any further. For most people that’s around mid-shin.',
+      checks: ['Strong stretch in the back of the thighs', 'Back still flat, not rounded', 'Knees only slightly bent', 'Weight close to your shins'],
+    },
+    up: {
+      title: 'Drive the hips forward',
+      body: 'Squeeze your glutes and drive your hips forward to stand tall. The weight travels back up your legs.',
+      cues: ['Hips and chest rise together', 'Finish tall with your glutes, without leaning back', 'Keep your arms straight; they’re hooks, not levers'],
+      breath: 'Breathe out at the top, then reset.',
+    },
+    mistakes: { title: 'Avoid common mistakes', body: 'Everyone does these while learning. Tap one to see it, then the fix.' },
+    plan: { title: 'Your first RDL sessions', body: 'Learn the hinge with a light weight. The stretch in your hamstrings is the goal, not how low the weight goes.' },
+  },
+  mistakes: {
+    round: { n: 'Back rounds',
+      why: 'The lower back curls to reach lower, moving the load from the hips onto the spine.',
+      fix: 'Only go as low as you can with a flat back. Brace harder and pull your shoulders back.' },
+    squat: { n: 'Turning it into a squat',
+      why: 'The knees bend and the hips drop, so the hamstrings stop stretching and the quads take over.',
+      fix: 'Keep your shins nearly vertical and think “hips back”, not “hips down”.' },
+    look: { n: 'Looking up',
+      why: 'Craning the neck to look forward bends it backwards under load.',
+      fix: 'Keep your neck in line with your back: look at the floor a few metres ahead.' },
+  },
+  plan: {
+    rows: { sets: '3', reps: '8–12', tempo: '3 s down, 1 s up', rest: '90 s between sets', often: '1–2 days a week' },
+    easier: ['Practise the hinge with a broomstick along your back', 'Use lighter dumbbells', 'Stop a little higher'],
+    harder: ['Single-leg RDL with one dumbbell', 'Pause for 2 seconds at the bottom', 'Slow the way down to 4 seconds'],
+    note: 'Gym machines such as the seated or lying hamstring curl train the hamstrings at the knee instead, so they get their own guides.',
+  },
+  variants: {
+    dumbbells: { kit: 'Dumbbells', n: 'Dumbbell Romanian deadlift',
+      setup: ['A dumbbell in each hand, palms facing you', 'Dumbbells slide down the front of your thighs'],
+      note: 'Easy to set up at home or in the gym, and each side works on its own.' },
+    kettlebell: { kit: 'Kettlebell', n: 'Kettlebell Romanian deadlift',
+      setup: ['Hold one kettlebell by the handle with both hands', 'Let it hang between your legs, close to your body'],
+      note: 'One bell is enough to learn the hinge, and it sets you up for kettlebell swings later.' },
+    barbell: { kit: 'Barbell', n: 'Barbell Romanian deadlift', rows: { reps: '6–10', rest: '2 min between sets' },
+      setup: ['Lift the bar from a rack at mid-thigh height, or deadlift it from the floor', 'Grip just outside your thighs, palms facing you', 'The bar stays in contact with your legs all the way'],
+      note: 'The heaviest version. Your grip, upper back and lower back hold more, so build up slowly.' },
+  },
+};

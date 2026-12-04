@@ -7,10 +7,11 @@ import { cn } from '../../ui/cn';
 import { Chip, Pill, Segmented, TONE_CLASS } from '../../ui/chip';
 import { Icon } from '../../ui/icon';
 import { Sheet } from '../../ui/sheet';
-import { BodyMap, HeatLegend } from '../body/body-map';
+import { HeatLegend } from '../body/body-map';
 import { TabScreen } from '../shell';
 import { useApp } from '../store';
 import { ExerciseRow, Library } from './library';
+import { Body3D } from '../../body3d/body-3d';
 
 
 function BodyExplorer() {
@@ -35,7 +36,7 @@ function BodyExplorer() {
         </div>
         <div className="py-2" key={side}>
           <div className="animate-fade">
-            <BodyMap side={side} mode={heat ? { kind: 'heat', levels: WEEK_HEAT } : { kind: 'select', selected: muscle ? [muscle] : [] }} onTap={setMuscle} height={340} />
+            <Body3D side={side} mode={heat ? { kind: 'heat', levels: WEEK_HEAT } : { kind: 'select', selected: muscle ? [muscle] : [] }} onTap={setMuscle} height={340} />
           </div>
         </div>
         {heat ? (

@@ -1,4 +1,7 @@
-import type { ReactNode } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
+
+import { clearCachedBodies } from '../body3d/anatomy-cache';
+import { getStatus, subscribe } from '../body3d/player';
 
 import { EXERCISES } from '../data/exercises';
 import { FREE_CLIPS, KIT, LEVELS, PATTERNS, PLACES, TYPES, type ExerciseType, type Kit, type Pattern, type Place } from '../data/library/taxonomy';
@@ -63,6 +66,30 @@ function Facet({ name, values }: { name: string; values: string[] }) {
           </span>
         ))}
       </div>
+    </div>
+  );
+}
+
+function CacheStatus() {
+  const st = useSyncExternalStore(subscribe, getStatus);
+  const text =
+    st.state === 'ready'
+      ? st.source === 'device'
+        ? `Loaded from this device (${(st.bytes / 1e6).toFixed(1)} MB, no download)`
+        : `Downloaded ${(st.bytes / 1e6).toFixed(1)} MB and saved on this device`
+      : st.state === 'loading'
+        ? `Downloading… ${(st.bytes / 1e6).toFixed(1)} MB`
+        : st.state === 'error'
+          ? 'Could not load the body'
+          : 'Not loaded yet in this visit';
+  return (
+    <div className="space-y-2">
+      <p className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+        <Icon name="smartphone" size={18} /> {text}
+      </p>
+      <button type="button" onClick={() => void clearCachedBodies()} className="inline-flex h-10 items-center gap-1 rounded-full bg-sunken px-3 text-sm font-semibold text-ink-2">
+        <Icon name="delete" size={18} /> Forget the saved body
+      </button>
     </div>
   );
 }
@@ -165,12 +192,12 @@ export function SystemMap({ openApp, openAdmin }: { openApp: (state: Partial<App
               : 'Pro rigged muscle body (one-off purchase) with its own clip for each move. Same screens, same player: only the provider changes.'}
           </Box>
           <Arrow />
-          <Box icon="download_done" title="Downloaded once, kept on the phone" tone="ok">
-            The body (about 9 MB) downloads the first time a guide opens, then loads from the phone. It downloads again only when we ship a new version of the body.
+          <Box icon="download_done" title="Downloaded once, kept on the phone" tone="ok" action={<CacheStatus />}>
+            The body (about 9 MB) downloads the first time it is needed, then loads from the phone. It downloads again only when we ship a new version of the body.
           </Box>
           <Arrow />
-          <Box icon="3d_rotation" title="3D player" tone="move" action={open('Try it', { tab: 'train', trainView: 'library', stack: [{ name: 'exercise', id: 'push-up' }] })}>
-            Plays the clip on the body and lights up the muscles working. Moves without a clip yet fall back to the body map.
+          <Box icon="3d_rotation" title="One central 3D player" tone="move" action={open('Try it', { tab: 'train', trainView: 'library', stack: [{ name: 'exercise', id: 'push-up' }] })}>
+            One player for every body in the app: onboarding, Train, exercise guide, workout player, finish, progress and the admin editor. It plays a move's clip, or lights up the muscles on the standing body when a move has no clip yet.
           </Box>
         </Lane>
 

@@ -1,0 +1,67 @@
+// Push-up guide copy (English).
+export default {
+  name: 'Push-up',
+  pattern: 'Chest, shoulders and arms',
+  phases: ['Plank', 'Lower', 'Bottom', 'Press up', 'Lockout'],
+  steps: {
+    hands: {
+      title: 'Place your hands',
+      body: 'Put your hands on the floor a little wider than your shoulders, fingers spread and pointing forward, with your wrists under your shoulders.',
+      cues: ['Hands just wider than shoulder-width', 'Fingers spread, press the whole hand into the floor', 'Feet together or hip-width'],
+      checks: ['Wrists stacked under your shoulders', 'Elbows soft, not locked hard'],
+    },
+    plank: {
+      title: 'Make a straight line',
+      body: 'Squeeze your glutes and brace your middle so your body is one straight line from head to heels (the blue line). Look at the floor just ahead of your hands.',
+      breath: 'Breathe in at the top, keep the brace as you go down.',
+      cues: ['Glutes and thighs tight', 'Ribs pulled down, no sagging belly', 'Neck long, head in line with your spine'],
+    },
+    down: {
+      title: 'Lower as one piece',
+      body: 'Bend your elbows and lower your whole body together, chest first. Your elbows point back at about 45 degrees, not straight out to the sides.',
+      cues: ['Elbows back at about 45°', 'Hips move with your chest, not before it', 'Take about 2 seconds down'],
+      breath: 'Breathe in on the way down.',
+    },
+    bottom: {
+      title: 'Check the bottom',
+      body: 'Lower until your chest is a fist’s height from the floor, or as low as you can while keeping the straight line.',
+      checks: ['Chest close to the floor', 'Elbows about 90° or a bit more', 'Forearms close to vertical', 'Body still in one line'],
+    },
+    up: {
+      title: 'Press the floor away',
+      body: 'Push the floor away until your arms are straight, keeping the same straight line all the way up.',
+      cues: ['Push through the whole hand', 'Spread your shoulder blades a little at the top', 'Keep your glutes squeezed'],
+      breath: 'Breathe out as you press up.',
+    },
+    mistakes: { title: 'Avoid common mistakes', body: 'These happen to everyone. Tap one to see it on the body, then the fix.' },
+    plan: { title: 'Your first push-up sessions', body: 'Pick the version where you can do at least 5 good reps, then build up.' },
+  },
+  mistakes: {
+    sag: { n: 'Hips sag',
+      why: 'The belly drops toward the floor and the lower back arches, so the core switches off and the back takes the strain.',
+      fix: 'Squeeze your glutes and brace as if someone is about to poke your belly. If it keeps happening, use the incline or knee version for now.' },
+    pike: { n: 'Hips pike up',
+      why: 'The hips rise into an upside-down V, which shortens the range and shifts the work to the shoulders.',
+      fix: 'Lower your hips until you see one straight line from shoulders to heels, then keep that line as you move.' },
+    head: { n: 'Head drops first',
+      why: 'The chin pokes toward the floor before the chest, which strains the neck and fakes depth.',
+      fix: 'Look at the floor a little ahead of your hands and keep your neck long. Lead with your chest.' },
+  },
+  plan: {
+    rows: { sets: '3', reps: '5–15', tempo: '2 s down, 1 s up', rest: '60–90 s between sets', often: '2–3 days a week' },
+    easier: ['Incline: hands on a box, bench or kitchen counter', 'Knee push-up with the same straight line from head to knees', 'Lower slowly and step back up if you can’t press yet'],
+    harder: ['Pause for 2 seconds at the bottom', 'Feet on a box or step (decline)', 'Slow the way down to 4 seconds'],
+    note: 'Gym machines such as the chest press train the same muscles along a fixed path, so they get their own guides.',
+  },
+  variants: {
+    floor: { kit: 'Floor', n: 'Push-up',
+      setup: ['An exercise mat or carpet under your hands', 'Hands slightly wider than your shoulders'],
+      note: 'The classic. If you can do 10 clean reps, you’re ready for the harder options.' },
+    knees: { kit: 'On knees', n: 'Knee push-up', rows: { reps: '8–15' },
+      setup: ['Knees on a mat, feet lifted and crossed', 'Straight line from your head to your knees, no bend at the hips'],
+      note: 'Less of your weight to press, so it’s a great way to build up to the full version with the same technique.' },
+    incline: { kit: 'Incline (box)', n: 'Incline push-up', rows: { reps: '8–15' },
+      setup: ['Hands on a sturdy box, bench or counter that won’t slide', 'Walk your feet back until your body is one straight line'],
+      note: 'The higher your hands, the easier it gets. Lower the box over the weeks until you reach the floor.' },
+  },
+};
