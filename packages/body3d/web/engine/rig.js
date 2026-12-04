@@ -108,7 +108,9 @@ export function buildBody(THREE, { manifest: man, bin }) {
 
   // Contact points that can be pinned to the floor (or a bench): the rest of the body hangs off them.
   const ANCHOR_POINTS = { toes: ['footL', J.toeL], knees: ['shinL', J.kneeL], heels: ['footL', V(J.ankleL.x, 0.02, J.ankleL.z - 0.05)],
-    seat: ['pelvis', hipMid.clone().add(V(0, -0.1, -0.02))], back: ['pelvis', hipMid.clone().add(V(0, -0.02, -0.11))] };
+    seat: ['pelvis', hipMid.clone().add(V(0, -0.1, -0.02))], back: ['pelvis', hipMid.clone().add(V(0, -0.02, -0.11))],
+    // The hip joints' midpoint: for moves done in place (gaits, jumps), so the body does not drift.
+    hips: ['pelvis', hipMid.clone()], front: ['pelvis', hipMid.clone().add(V(0, -0.02, 0.1))] };
   const anchorObj = {};
   for (const k in ANCHOR_POINTS) {
     const [bone, rest] = ANCHOR_POINTS[k], o = new THREE.Object3D();
@@ -122,23 +124,28 @@ export function buildBody(THREE, { manifest: man, bin }) {
   const DEG = Math.PI / 180, ap = V();
   /**
    * Applies a pose of world segment angles (see core.js) and moves the body so that
-   * `anchor.point` sits exactly at `anchor.at` (world metres). Arms flagged `ik` are left to reachArms.
+   * `anchor.point` sits exactly at `anchor.at` (world metres). Arms flagged `ik` are left to reachArms;
+   * otherwise both hands take the named `grip` (hand-rig GRIPS).
    */
-  function applyPose(pose, anchor, armsByIk = false) {
+  function applyPose(pose, anchor, armsByIk = false, grip = 'relaxed') {
     const W = (k, s = '') => (pose[k + s] ?? pose[k] ?? 0) * DEG;
     B.pelvis.position.copy(hipMid);
-    B.pelvis.rotation.set(W('pelvis'), 0, 0);
-    B.spine.rotation.x = W('spine') - W('pelvis');
-    B.chest.rotation.x = W('chest') - W('spine');
-    B.head.rotation.x = W('head') - W('chest');
+    // Whole-body turn (yaw) is outermost, then the sagittal tilt, then rolling onto a side.
+    B.pelvis.rotation.set(W('pelvis'), W('turn'), W('roll'), 'YXZ');
+    // Twist and side bend are shared between the lower and upper back.
+    B.spine.rotation.set(W('spine') - W('pelvis'), W('twist') / 2, W('bend') / 2);
+    B.chest.rotation.set(W('chest') - W('spine'), W('twist') / 2, W('bend') / 2);
+    B.head.rotation.set(W('head') - W('chest'), W('headTurn'), 0);
     for (const s of SIDES) {
       const sg = s === 'L' ? 1 : -1, valgus = W('valgus', s);
       if (!armsByIk) {
-        B['uarm' + s].rotation.set(W('uarm', s) - W('chest'), 0, sg * W('armOut', s));
+        // Arm sweep turns a raised arm across (+) or away from the body in the horizontal plane.
+        B['uarm' + s].rotation.set(W('uarm', s) - W('chest'), -sg * W('armSweep', s), sg * W('armOut', s), 'YXZ');
         B['farm' + s].rotation.set(W('farm', s) - W('uarm', s), 0, 0);
-        B['hand' + s].rotation.set(0, 0, 0); hands.setGrip(s, 'relaxed');
+        B['hand' + s].rotation.set(0, 0, 0); hands.setGrip(s, grip);
       }
-      B['thigh' + s].rotation.set(W('thigh', s) - W('pelvis'), 0, -sg * valgus);
+      // hipOut swings the leg out to the side (abduction); valgus caves the knee in.
+      B['thigh' + s].rotation.set(W('thigh', s) - W('pelvis'), 0, sg * W('hipOut', s) - sg * valgus);
       B['shin' + s].rotation.set(W('shin', s) - W('thigh', s), 0, sg * valgus * 1.9);
       B['foot' + s].rotation.set(W('foot', s) - W('shin', s), 0, -sg * valgus * 0.9);
     }
@@ -191,5 +198,5 @@ export function buildBody(THREE, { manifest: man, bin }) {
   function reachArms(grips, poles) { for (const s of SIDES) reachArm(s, grips[s], poles[s]); }
 
   const armLen = { L: upperLen.L + foreLen.L, R: upperLen.R + foreLen.R };
-  return { root, B, bones: B, meshes, mats, anchors, pickables, joints: J, applyPose, reachArms, anchorRest, anchorWorld, armLen, stanceX: Math.abs(J.toeL.x) };
+  return { root, B, bones: B, meshes, mats, anchors, pickables, joints: J, applyPose, reachArm, reachArms, anchorRest, anchorWorld, armLen, stanceX: Math.abs(J.toeL.x) };
 }

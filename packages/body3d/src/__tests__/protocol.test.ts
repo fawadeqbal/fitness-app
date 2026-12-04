@@ -1,9 +1,25 @@
 import { BODY_MOTION_IDS } from '@fitness/core';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { FREE_BODY_MODEL, modelFileName } from '../models';
 import { commandScript, parsePlayerEvent } from '../protocol';
+
+/** The movement library's keys, read by loading the player's own ES module. */
+const libraryIds = (): string[] =>
+  JSON.parse(
+    execFileSync(
+      process.execPath,
+      [
+        '--no-warnings',
+        '--input-type=module',
+        '-e',
+        "import { LIBRARY } from './index.js'; console.log(JSON.stringify(Object.keys(LIBRARY)));",
+      ],
+      { cwd: join(__dirname, '../../web/engine/library'), encoding: 'utf8' },
+    ),
+  ) as string[];
 
 describe('player protocol', () => {
   it('reads the events the page sends', () => {
@@ -16,6 +32,12 @@ describe('player protocol', () => {
       type: 'pick',
       muscle: 'glutes',
     });
+    expect(parsePlayerEvent('{"type":"progress","t":0.5,"playing":true,"speed":1}')).toEqual({
+      type: 'progress',
+      t: 0.5,
+      isPlaying: true,
+      speed: 1,
+    });
   });
 
   it('ignores anything else', () => {
@@ -24,6 +46,8 @@ describe('player protocol', () => {
     expect(parsePlayerEvent('{"type":"status","state":"dancing"}')).toBeNull();
     expect(parsePlayerEvent('{"type":"pick","muscle":"tail"}')).toBeNull();
     expect(parsePlayerEvent('{"type":"other"}')).toBeNull();
+    expect(parsePlayerEvent('{"type":"progress","t":2,"playing":true,"speed":1}')).toBeNull();
+    expect(parsePlayerEvent('{"type":"progress","t":0.2,"playing":"yes","speed":1}')).toBeNull();
   });
 
   it('wraps a command as a script that passes it as one escaped string', () => {
@@ -43,7 +67,23 @@ describe('player protocol', () => {
       player.indexOf('export const MOTIONS'),
       player.indexOf('};', player.indexOf('export const MOTIONS')),
     );
-    const keys = [...block.matchAll(/'([a-z0-9-]+)': \[/g)].map((m) => m[1]);
-    expect(keys.sort()).toEqual([...BODY_MOTION_IDS].sort());
+    const guided = [...block.matchAll(/'([a-z0-9-]+)': \[/g)].map((m) => m[1]);
+    expect([...guided, ...libraryIds()].sort()).toEqual([...BODY_MOTION_IDS].sort());
+  });
+
+  it('has a motion for every exercise in the library', () => {
+    const sql = readFileSync(
+      join(__dirname, '../../../../supabase/migrations/20261204120000_exercise_library.sql'),
+      'utf8',
+    );
+    const rows = [
+      ...sql.matchAll(/^ {2}\('([a-z0-9-]+)',.*, (null|'[a-z0-9-]+'), (?:true|false)\)/gm),
+    ];
+    expect(rows.length).toBeGreaterThan(100);
+    const playable = new Set<string>(BODY_MOTION_IDS);
+    const missing = rows
+      .map(([, id, motion]) => (motion === 'null' ? id : motion?.slice(1, -1)))
+      .filter((id) => !playable.has(id ?? ''));
+    expect(missing).toEqual([]);
   });
 });

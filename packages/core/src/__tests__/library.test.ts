@@ -137,7 +137,8 @@ describe('motionFor', () => {
   it('uses the motion id, then the exercise id, and null when the body has no clip', () => {
     expect(motionFor({ id: 'goblet-squat', motionId: 'squat-goblet' })).toBe('squat-goblet');
     expect(motionFor({ id: 'push-up', motionId: null })).toBe('push-up');
-    expect(motionFor({ id: 'plank', motionId: null })).toBeNull();
+    expect(motionFor({ id: 'plank', motionId: null })).toBe('plank');
+    expect(motionFor({ id: 'new-move', motionId: null })).toBeNull();
     expect(motionFor({ id: 'plank', motionId: 'pro-only-plank' })).toBeNull();
   });
 });

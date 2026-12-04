@@ -1,0 +1,232 @@
+// Presses, pulls, arm isolation and carries.
+import { motion, ARC, CYCLE, STAND, HIPS, torso, plank, sides, racked, overhead, reachForward } from './patterns.js';
+
+const lying = { pelvis: -90, spine: -88, chest: -86, head: -90, thigh: -68, shin: 10, foot: 0 };
+const benchKit = [['bench', 0.45, -0.95, 0.35]];
+const ON_BENCH = { point: 'back', at: [0, 0.47, 0.25] };
+const hangBar = (y, palm, out) => ({ hOut: out, hUp: y, hFwd: 0.04, fPitch: 180, palm });
+const PULL_BAR_Y = 2.15;
+const hanging = { thigh: -12, shin: 40, foot: 30 };
+const walk = (s, k = 1) => {
+  const o = s === 'L' ? 'R' : 'L';
+  return { [`thigh${s}`]: -24 * k, [`shin${s}`]: 6 * k, [`thigh${o}`]: 14 * k, [`shin${o}`]: 30 * k, [`foot${o}`]: 18 * k };
+};
+const pushUp = (id, lean, extra = {}) =>
+  motion(id, {
+    repSeconds: 3.4, view: 'side', hands: 'both', plant: true, anchor: { point: 'toes', at: [0, 0.02, -0.72] }, framing: [0, 0.35, 0.05],
+    kit: [['mat', -0.9, 0.9]],
+    poses: { start: { d: 0, ...plank(lean[0]), hOut: 0.08, hFwd: 0.04 }, end: { d: 1, ...plank(lean[1]), hOut: 0.08, hFwd: 0.04 } },
+    ...extra,
+  });
+
+export const UPPER = [
+  motion('bicep-curl', {
+    repSeconds: 3.4, hands: 'both', load: 'dumbbells', timeline: ARC,
+    poses: {
+      start: { ...STAND, ...sides(180) },
+      mid: { d: 0.6, ...sides(180, { hUp: -0.42, hFwd: 0.3, fPitch: 80 }) },
+      end: { d: 1, ...sides(180, { hUp: -0.12, hFwd: 0.2, fPitch: 150 }) },
+    },
+  }),
+  motion('lateral-raise', {
+    repSeconds: 3.4, hands: 'both', load: 'dumbbells', elbows: 'out', timeline: ARC, view: 'front',
+    poses: {
+      start: { ...STAND, ...sides(90) },
+      mid: { d: 0.5, hOut: 0.32, hUp: -0.42, hFwd: 0.06, fPitch: 40, fYaw: 70, palm: 90 },
+      end: { d: 1, hOut: 0.56, hUp: -0.04, hFwd: 0.06, fPitch: 90, fYaw: 90, palm: 0 },
+    },
+  }),
+  motion('db-row', {
+    repSeconds: 3.4, hands: 'both', load: 'dumbbells', frame: 'world', view: 'side', framing: [0, 0.8, 0.15],
+    poses: {
+      start: { d: 0, ...torso(60), thigh: -24, shin: 14, hOut: 0.08, hUp: -0.58, hFwd: 0.12, fPitch: 0, palm: 90 },
+      end: { d: 1, ...torso(60), thigh: -24, shin: 14, hOut: 0.1, hUp: -0.3, hFwd: -0.08, fPitch: 0, palm: 90 },
+    },
+  }),
+  pushUp('decline-push-up', [96, 106], { anchor: { point: 'toes', at: [0, 0.47, -0.78] }, kit: [['box', 0.45, -0.85]] }),
+  pushUp('clap-push-up', [71, 83], { repSeconds: 1.6 }),
+  pushUp('diamond-push-up', [71, 83], {
+    poses: { start: { d: 0, ...plank(71), hOut: -0.12, hFwd: 0.06, fYaw: -35 }, end: { d: 1, ...plank(83), hOut: -0.12, hFwd: 0.06, fYaw: -35 } },
+  }),
+  motion('barbell-bench', {
+    repSeconds: 3.6, view: 'three', anchor: ON_BENCH, framing: [0, 0.75, -0.2], kit: benchKit, hands: 'both', load: 'barbell', elbows: 'out',
+    poses: {
+      start: { d: 0, ...lying, hOut: 0.24, hUp: -0.06, hFwd: 0.58, fPitch: 90, palm: 0 },
+      end: { d: 1, ...lying, hOut: 0.24, hUp: -0.12, hFwd: 0.14, fPitch: 90, palm: 0 },
+    },
+  }),
+  motion('incline-db-press', {
+    repSeconds: 3.6, anchor: { point: 'seat', at: [0, 0.5, 0] }, framing: [0, 0.9, -0.1], kit: [['box', 0.48, 0.05]], hands: 'both', load: 'dumbbells', elbows: 'out',
+    poses: {
+      start: { d: 0, pelvis: -30, spine: -40, chest: -45, head: -35, thigh: -88, shin: 4, hOut: 0.08, hUp: 0.02, hFwd: 0.6, fPitch: 90, palm: 0 },
+      end: { d: 1, pelvis: -30, spine: -40, chest: -45, head: -35, thigh: -88, shin: 4, hOut: 0.24, hUp: -0.1, hFwd: 0.12, fPitch: 90, palm: 0 },
+    },
+  }),
+  motion('chest-press-machine', {
+    repSeconds: 3.4, anchor: { point: 'seat', at: [0, 0.5, 0] }, kit: [['box', 0.48, 0.05]], hands: 'both', elbows: 'out',
+    poses: {
+      start: { d: 0, ...torso(-6), thigh: -88, shin: 4, hOut: 0.18, hUp: -0.12, hFwd: 0.1, fPitch: 90, palm: 90 },
+      end: { d: 1, ...torso(-6), thigh: -88, shin: 4, hOut: 0.08, hUp: -0.1, hFwd: 0.6, fPitch: 90, palm: 90 },
+    },
+  }),
+  motion('cable-fly', {
+    repSeconds: 3.6, timeline: ARC, hands: 'both', elbows: 'out', grip: 'wide',
+    poses: {
+      start: { d: 0, ...torso(14), thighL: -14, thighR: 10, hOut: 0.6, hUp: 0.02, hFwd: 0.12, fPitch: 90, fYaw: 70, palm: 90 },
+      mid: { d: 0.6, ...torso(14), thighL: -14, thighR: 10, hOut: 0.34, hUp: -0.08, hFwd: 0.42, fPitch: 90, fYaw: 30, palm: 90 },
+      end: { d: 1, ...torso(14), thighL: -14, thighR: 10, hOut: -0.1, hUp: -0.16, hFwd: 0.5, fPitch: 90, fYaw: -10, palm: 90 },
+    },
+  }),
+  motion('dip', {
+    repSeconds: 3.4, view: 'side', anchor: HIPS, hands: 'both', frame: 'room', framing: [0, 1.2, 0], kit: [['dipBars', 1.16, 0.26]],
+    poses: {
+      start: { d: 0, ...hanging, lift: 0.5, hOut: 0.26, hUp: 1.18, hFwd: 0.05, fPitch: 90, palm: 90 },
+      end: { d: 1, ...torso(24), ...hanging, lift: 0.18, hOut: 0.26, hUp: 1.18, hFwd: 0.05, fPitch: 90, palm: 90 },
+    },
+  }),
+  motion('tricep-dip', {
+    repSeconds: 3.2, view: 'side', anchor: { point: 'heels', at: [0, 0.02, 0.35] }, hands: 'both', frame: 'room', framing: [0, 0.6, 0], kit: [['box', 0.44, -0.4]],
+    poses: {
+      start: { d: 0, thigh: -80, shin: -4, foot: 0, hOut: 0.2, hUp: 0.46, hFwd: -0.22, fPitch: 90, palm: 0 },
+      end: { d: 1, thigh: -100, shin: 2, foot: 0, ...torso(8), hOut: 0.2, hUp: 0.46, hFwd: -0.22, fPitch: 90, palm: 0 },
+    },
+  }),
+  motion('shoulder-press', {
+    repSeconds: 3.4, framing: [0, 1.1, 0], hands: 'both', load: 'dumbbells', elbows: 'out',
+    poses: { start: { d: 0, ...racked(0, { hOut: 0.2 }) }, end: { d: 1, ...overhead(0, { hOut: 0.12 }) } },
+  }),
+  motion('overhead-press', {
+    repSeconds: 3.6, framing: [0, 1.1, 0], hands: 'both', load: 'barbell', elbows: 'down',
+    poses: { start: { d: 0, ...racked(0, { hOut: 0.06, hFwd: 0.16 }) }, end: { d: 1, ...overhead(0, { hOut: 0.08 }) } },
+  }),
+  motion('arnold-press', {
+    repSeconds: 4, framing: [0, 1.1, 0], timeline: ARC, hands: 'both', load: 'dumbbells', elbows: 'forward',
+    poses: {
+      start: { d: 0, ...racked(180, { hOut: 0.0, hFwd: 0.16 }) },
+      mid: { d: 0.5, ...racked(90, { hOut: 0.16, hUp: 0.22, hFwd: 0.08 }) },
+      end: { d: 1, ...overhead(0, { hOut: 0.12 }) },
+    },
+  }),
+  motion('pike-push-up', {
+    repSeconds: 3.4, view: 'side', hands: 'both', plant: true, anchor: { point: 'toes', at: [0, 0.02, -0.6] }, framing: [0, 0.5, 0.1], kit: [['mat', -0.9, 0.9]],
+    poses: {
+      start: { d: 0, pelvis: 128, spine: 128, chest: 128, head: 140, thigh: 40, shin: 40, foot: 50, hOut: 0.06, hFwd: 0.12 },
+      end: { d: 1, pelvis: 118, spine: 124, chest: 134, head: 150, thigh: 34, shin: 34, foot: 44, hOut: 0.06, hFwd: 0.12 },
+    },
+  }),
+  motion('handstand-push-up', {
+    repSeconds: 3.6, view: 'side', anchor: { point: 'hips', at: [0, 1.16, 0] }, hands: 'both', frame: 'room', framing: [0, 0.9, 0],
+    poses: {
+      start: { d: 0, pelvis: 180, spine: 180, chest: 180, head: 186, thigh: 180, shin: 180, foot: 180, hOut: 0.26, hUp: 0.02, hFwd: 0.04, fPitch: 90, palm: 0 },
+      end: { d: 1, pelvis: 176, spine: 172, chest: 168, head: 176, thigh: 182, shin: 182, foot: 182, lift: -0.3, hOut: 0.26, hUp: 0.02, hFwd: 0.04, fPitch: 90, palm: 0 },
+    },
+  }),
+  motion('barbell-row', {
+    repSeconds: 3.4, hands: 'both', load: 'barbell', frame: 'world', view: 'side', framing: [0, 0.8, 0.15],
+    poses: {
+      start: { d: 0, ...torso(58), thigh: -24, shin: 14, hOut: 0.12, hUp: -0.58, hFwd: 0.16, fPitch: 0, palm: 0 },
+      end: { d: 1, ...torso(58), thigh: -24, shin: 14, hOut: 0.14, hUp: -0.3, hFwd: -0.06, fPitch: 0, palm: 0 },
+    },
+  }),
+  motion('seated-cable-row', {
+    repSeconds: 3.4, anchor: { point: 'seat', at: [0, 0.1, 0] }, view: 'side', hands: 'both', framing: [0, 0.5, 0.2], kit: [['mat', -0.6, 1]],
+    poses: {
+      start: { d: 0, pelvis: 6, spine: 14, chest: 18, head: 10, thigh: -84, shin: -64, foot: -60, hOut: 0.04, hUp: -0.12, hFwd: 0.58, fPitch: 90, palm: 90 },
+      end: { d: 1, pelvis: -8, spine: -8, chest: -6, head: 0, thigh: -84, shin: -64, foot: -60, hOut: 0.1, hUp: -0.34, hFwd: 0.1, fPitch: 90, palm: 90 },
+    },
+  }),
+  motion('inverted-row', {
+    repSeconds: 3.4, view: 'side', anchor: { point: 'heels', at: [0, 0.02, 0.85] }, hands: 'both', frame: 'room', framing: [0, 0.75, 0], kit: [['bar', 1.05, -0.22], ['mat', -0.9, 1]],
+    poses: {
+      start: { d: 0, pelvis: -66, spine: -66, chest: -66, head: -62, thigh: -66, shin: -66, foot: -90, hOut: 0.26, hUp: 1.05, hFwd: -0.22, fPitch: 150, palm: 0 },
+      end: { d: 1, pelvis: -50, spine: -50, chest: -48, head: -40, thigh: -50, shin: -50, foot: -80, hOut: 0.26, hUp: 1.05, hFwd: -0.22, fPitch: 150, palm: 0 },
+    },
+  }),
+  motion('band-row', {
+    repSeconds: 3, hands: 'both',
+    poses: {
+      start: { d: 0, ...torso(4), thighL: -12, thighR: 8, hOut: 0.04, hUp: -0.24, hFwd: 0.56, fPitch: 90, palm: 90 },
+      end: { d: 1, ...torso(0), thighL: -12, thighR: 8, hOut: 0.12, hUp: -0.36, hFwd: 0.06, fPitch: 90, palm: 90 },
+    },
+  }),
+  motion('face-pull', {
+    repSeconds: 3, hands: 'both', elbows: 'out',
+    poses: {
+      start: { d: 0, hOut: 0.04, hUp: 0.06, hFwd: 0.58, fPitch: 90, palm: 90 },
+      end: { d: 1, hOut: 0.26, hUp: 0.16, hFwd: 0.02, fPitch: 160, palm: 90 },
+    },
+  }),
+  motion('band-pull-apart', {
+    repSeconds: 2.8, hands: 'both', elbows: 'out', view: 'front',
+    poses: {
+      start: { d: 0, hOut: 0.06, hUp: -0.02, hFwd: 0.6, fPitch: 90, palm: 0 },
+      end: { d: 1, hOut: 0.56, hUp: -0.02, hFwd: 0.08, fPitch: 90, fYaw: 75, palm: 0 },
+    },
+  }),
+  ...[['pull-up', 0, 0.32], ['chin-up', 180, 0.18], ['assisted-pull-up', 0, 0.3]].map(([id, palm, out]) =>
+    motion(id, {
+      repSeconds: 3.6, view: 'three', anchor: { point: 'hips', at: [0, 1.05, 0] }, hands: 'both', frame: 'room', elbows: 'out',
+      framing: [0, 1.5, 0], kit: [['bar', PULL_BAR_Y, 0.04]],
+      poses: {
+        start: { d: 0, ...hanging, ...hangBar(PULL_BAR_Y, palm, out) },
+        end: { d: 1, ...hanging, ...torso(-8), lift: 0.48, ...hangBar(PULL_BAR_Y, palm, out) },
+      },
+    }),
+  ),
+  motion('straight-arm-pulldown', {
+    repSeconds: 3.4, timeline: ARC, hands: 'both', view: 'side',
+    poses: {
+      start: { d: 0, ...torso(20), hOut: 0.12, hUp: 0.26, hFwd: 0.5, fPitch: 120, palm: 0 },
+      mid: { d: 0.6, ...torso(20), hOut: 0.12, hUp: -0.2, hFwd: 0.56, fPitch: 80, palm: 0 },
+      end: { d: 1, ...torso(20), hOut: 0.12, hUp: -0.56, hFwd: 0.14, fPitch: 10, palm: 0 },
+    },
+  }),
+  ...[['hammer-curl', 90, 'dumbbells'], ['band-curl', 180, null]].map(([id, palm, load]) =>
+    motion(id, {
+      repSeconds: 3.4, hands: 'both', load, timeline: ARC,
+      poses: {
+        start: { ...STAND, ...sides(palm) },
+        mid: { d: 0.6, ...sides(palm, { hUp: -0.42, hFwd: 0.3, fPitch: 80 }) },
+        end: { d: 1, ...sides(palm, { hUp: -0.12, hFwd: 0.2, fPitch: 150 }) },
+      },
+    }),
+  ),
+  motion('overhead-tricep-extension', {
+    repSeconds: 3.4, framing: [0, 1.1, 0], hands: 'both', load: 'dumbbells', elbows: 'up', view: 'side',
+    poses: {
+      start: { d: 0, ...overhead(90, { hOut: 0.06 }) },
+      end: { d: 1, hOut: 0.06, hUp: 0.18, hFwd: -0.16, fPitch: 320, palm: 90 },
+    },
+  }),
+  motion('tricep-pushdown', {
+    repSeconds: 3, hands: 'both', view: 'side',
+    poses: {
+      start: { d: 0, ...torso(10), hOut: 0.06, hUp: -0.26, hFwd: 0.28, fPitch: 100, palm: 0 },
+      end: { d: 1, ...torso(10), hOut: 0.08, hUp: -0.56, hFwd: 0.12, fPitch: 10, palm: 0 },
+    },
+  }),
+  motion('rear-delt-fly', {
+    repSeconds: 3.2, hands: 'both', load: 'dumbbells', frame: 'world', elbows: 'out', view: 'three',
+    poses: {
+      start: { d: 0, ...torso(70), thigh: -20, shin: 12, hOut: 0.04, hUp: -0.55, hFwd: 0.06, fPitch: 0, palm: 90 },
+      end: { d: 1, ...torso(70), thigh: -20, shin: 12, hOut: 0.54, hUp: -0.12, hFwd: 0.02, fPitch: 0, fYaw: 80, palm: 0 },
+    },
+  }),
+  motion('shrug', {
+    repSeconds: 2.6, hands: 'both', load: 'dumbbells', frame: 'world',
+    poses: { start: { d: 0, ...sides(90) }, end: { d: 1, ...sides(90, { hUp: -0.53 }), head: -4 } },
+  }),
+  motion('farmer-carry', {
+    repSeconds: 1.2, timeline: CYCLE, anchor: HIPS, hands: 'both', load: 'dumbbells', frame: 'world', view: 'side',
+    poses: { a: { d: 0.8, ...walk('L'), ...sides(90) }, b: { d: 0.8, ...walk('R'), ...sides(90) } },
+  }),
+  motion('suitcase-carry', {
+    repSeconds: 1.2, timeline: CYCLE, anchor: HIPS, hands: 'R', load: 'dumbbell', frame: 'world', view: 'front',
+    poses: {
+      a: { d: 0.8, ...walk('L'), bend: 4, uarmL: -14, farmL: -24, ...sides(90) },
+      b: { d: 0.8, ...walk('R'), bend: 4, uarmL: 12, farmL: -10, ...sides(90) },
+    },
+  }),
+];
+
+void reachForward;

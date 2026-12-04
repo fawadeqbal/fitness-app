@@ -1,9 +1,11 @@
+import { LIBRARY_MOTION_IDS } from './library-motion-ids';
+
 /**
- * Motions the 3D body can play today, keyed `<move>-<variant>`. Exercises name a motion
+ * Guided motions (with variants and form cues) the 3D body can play, keyed `<move>-<variant>`. Exercises name a motion
  * (`motionId`), never a model file, so a richer body (the Pro model) only has to ship more keys.
  * Kept in step with the player's clip table (apps/mobile/assets/body3d/player.js).
  */
-export const BODY_MOTION_IDS = [
+export const GUIDED_MOTION_IDS = [
   'squat-bodyweight',
   'squat-box',
   'squat-goblet',
@@ -18,6 +20,9 @@ export const BODY_MOTION_IDS = [
   'dumbbell-bench-press',
   'lat-pulldown-wide',
 ] as const;
+
+/** Every motion the body can play: the guided ones plus one library motion per other exercise. */
+export const BODY_MOTION_IDS = [...GUIDED_MOTION_IDS, ...LIBRARY_MOTION_IDS] as const;
 
 export type BodyMotionId = (typeof BODY_MOTION_IDS)[number];
 
