@@ -2,6 +2,9 @@
 -- the cross-user cases: a normal user can never act as an admin or promote themselves.
 begin;
 
+-- Start from an empty library and audit log: the seeded catalogue is covered by exercise_library_rls.
+truncate public.exercises, public.admin_audit_log;
+
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-0000000000ad', 'admin@example.test'),
   ('00000000-0000-4000-8000-00000000000a', 'a@example.test'),

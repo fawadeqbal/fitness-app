@@ -40,8 +40,17 @@ const exerciseRow = {
   primary_muscles: ['chest'],
   secondary_muscles: ['triceps'],
   equipment: 'none',
+  category: 'strength',
+  pattern: 'pushHorizontal',
+  kit: [],
+  places: ['home', 'gym'],
   level: 'beginner',
   set_kind: 'reps',
+  steps_en: ['Hands under shoulders.', 'Lower your chest, then push up.'],
+  steps_ur: [],
+  mistakes: [{ title_en: 'Hips sag', title_ur: '', fix_en: 'Squeeze your glutes.', fix_ur: '' }],
+  family: 'push-up',
+  motion_id: null,
   is_published: true,
 };
 

@@ -1,4 +1,5 @@
 import type { AdminTranslationShape } from './types';
+import { libraryTermsUr } from '../locales/library-terms/ur';
 
 /** Admin panel copy in Urdu (right to left). Numbers stay as Western digits. */
 export const adminUr: AdminTranslationShape = {
@@ -201,7 +202,7 @@ export const adminUr: AdminTranslationShape = {
     columns: {
       name: 'ورزش',
       muscles: 'اہم پٹھے',
-      equipment: 'سامان',
+      category: 'قسم',
       level: 'سطح',
       status: 'حالت',
     },
@@ -221,7 +222,28 @@ export const adminUr: AdminTranslationShape = {
       primaryInvalid: '1 سے {{max}} اہم پٹھے چنیں',
       secondary: 'یہ بھی کام کرتے ہیں',
       secondaryInvalid: 'زیادہ سے زیادہ {{max}} چنیں',
-      equipment: 'سامان',
+      category: 'قسم',
+      pattern: 'حرکت',
+      kit: 'ضروری سامان',
+      kitHint: 'زیادہ سے زیادہ {{max}}۔ جسمانی وزن والی ورزش کے لیے خالی چھوڑیں۔',
+      kitInvalid: 'زیادہ سے زیادہ {{max}} چنیں',
+      places: 'کہاں کی جا سکتی ہے',
+      placesInvalid: 'کم از کم ایک جگہ چنیں',
+      stepsEn: 'طریقہ (انگریزی)',
+      stepsUr: 'طریقہ (اردو)',
+      stepsHint: 'ہر لائن میں ایک قدم، زیادہ سے زیادہ {{max}}۔',
+      stepsInvalid: 'زیادہ سے زیادہ {{max}} قدم، ہر ایک 300 حروف سے کم',
+      mistakesEn: 'عام غلطیاں (انگریزی)',
+      mistakesUr: 'عام غلطیاں (اردو)',
+      mistakesHint: 'ہر لائن میں ایک: غلطی | درستی۔ زیادہ سے زیادہ {{max}}۔',
+      mistakesInvalid: 'ہر لائن "غلطی | درستی" کی صورت میں، زیادہ سے زیادہ {{max}}',
+      mistakesUrInvalid: '"غلطی | درستی" لائنیں، انگریزی فہرست سے زیادہ نہیں',
+      family: 'ورژن کا خاندان',
+      familyHint: 'ایک خاندان کی ورزشیں "اسے کرنے کے اور طریقے" میں دکھتی ہیں۔',
+      motionId: '3D حرکت',
+      motionIdHint:
+        'آئی ڈی استعمال کرنے کے لیے خالی چھوڑیں۔ بغیر حرکت والی ورزش صرف پٹھے دکھاتی ہے۔',
+      slugInvalid: 'چھوٹے انگریزی حروف، اعداد اور ایک ڈیش استعمال کریں',
       level: 'سطح',
       setKind: 'سیٹ کی گنتی',
       published: 'شائع شدہ',
@@ -243,7 +265,7 @@ export const adminUr: AdminTranslationShape = {
       hamstrings: 'ران کا پچھلا حصہ',
       calves: 'پنڈلیاں',
     },
-    equipment: { none: 'بغیر سامان', dumbbells: 'ڈمبل', gym: 'جم مشینیں', bands: 'بینڈ' },
+    terms: libraryTermsUr,
     level: { beginner: 'ابتدائی', intermediate: 'درمیانی', advanced: 'ماہر' },
     setKind: { reps: 'تکرار', timed: 'سیکنڈ' },
     open: '{{name}} میں ترمیم',

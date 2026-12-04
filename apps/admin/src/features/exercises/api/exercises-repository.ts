@@ -1,11 +1,8 @@
-import { parseExerciseRow, toExerciseRow } from '@fitness/api';
+import { EXERCISE_COLUMNS as COLUMNS, parseExerciseRow, toExerciseRow } from '@fitness/api';
 import type { ExerciseEntry } from '@fitness/core';
 
 import type { AdminSupabaseClient } from '@/lib/supabase';
 import { toAppError } from '@/lib/supabase-errors';
-
-const COLUMNS =
-  'id, name_en, name_ur, tip_en, tip_ur, primary_muscles, secondary_muscles, equipment, level, set_kind, is_published';
 
 export interface ExercisesRepository {
   /** The whole library, drafts included (admins only, by RLS). A few hundred rows at most. */

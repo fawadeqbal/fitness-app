@@ -9,6 +9,7 @@ import {
   withEnglishFallback,
 } from '../library/exercises';
 import { toLibraryExercise } from '../library/from-entry';
+import { motionFor } from '../library/motions';
 import { equipmentClassOf, placesForKit } from '../library/taxonomy';
 import { libraryExercise } from './fixtures';
 
@@ -129,5 +130,14 @@ describe('admin entries in the app', () => {
     expect(exercise.mistakes[0]?.fix).toEqual({ en: 'Lift it.', ur: 'Lift it.' });
     expect(exercise.equipment).toBe('dumbbells');
     expect(withEnglishFallback({ en: 'a', ur: '  ' })).toEqual({ en: 'a', ur: 'a' });
+  });
+});
+
+describe('motionFor', () => {
+  it('uses the motion id, then the exercise id, and null when the body has no clip', () => {
+    expect(motionFor({ id: 'goblet-squat', motionId: 'squat-goblet' })).toBe('squat-goblet');
+    expect(motionFor({ id: 'push-up', motionId: null })).toBe('push-up');
+    expect(motionFor({ id: 'plank', motionId: null })).toBeNull();
+    expect(motionFor({ id: 'plank', motionId: 'pro-only-plank' })).toBeNull();
   });
 });

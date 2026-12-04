@@ -9,6 +9,7 @@ export * from './workout/types';
 export * from './workout/xp';
 export * from './library/exercises';
 export * from './library/from-entry';
+export * from './library/motions';
 export * from './library/taxonomy';
 export * from './motivation/badges';
 export * from './motivation/challenges';

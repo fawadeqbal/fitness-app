@@ -49,7 +49,18 @@ describe('ExercisesScreen', () => {
     const mainMuscles = within(drawer).getByRole('group', { name: 'Main muscles' });
     await user.click(within(mainMuscles).getByLabelText('Quads'));
     await user.click(within(mainMuscles).getByLabelText('Glutes'));
-    await user.selectOptions(within(drawer).getByLabelText('Equipment'), 'dumbbells');
+    await user.selectOptions(within(drawer).getByLabelText('Type'), 'strength');
+    await user.selectOptions(within(drawer).getByLabelText('Movement'), 'squat');
+    const kit = within(drawer).getByRole('group', { name: 'Kit needed' });
+    await user.click(within(kit).getByLabelText('Kettlebell'));
+    await user.type(
+      within(drawer).getByLabelText('How to do it (English)'),
+      'Hold the bell at your chest.{enter}Sit down between your knees.',
+    );
+    await user.type(
+      within(drawer).getByLabelText('Common mistakes (English)'),
+      'Rounding | Chest up.',
+    );
     await user.click(within(drawer).getByRole('switch', { name: 'Published' }));
     await user.click(within(drawer).getByRole('button', { name: 'Save' }));
 
@@ -59,7 +70,10 @@ describe('ExercisesScreen', () => {
           id: 'goblet-squat',
           name: { en: 'Goblet Squat', ur: '' },
           primaryMuscles: ['quads', 'glutes'],
-          equipment: 'dumbbells',
+          pattern: 'squat',
+          kit: ['kettlebell'],
+          steps: { en: ['Hold the bell at your chest.', 'Sit down between your knees.'], ur: [] },
+          mistakes: [{ title: { en: 'Rounding', ur: '' }, fix: { en: 'Chest up.', ur: '' } }],
           isPublished: true,
         }),
       ),
