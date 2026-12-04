@@ -74,7 +74,34 @@ export interface ColorTokens {
   gradient: { brand: string; move: string; xp: string; moveWash: string };
   /** Coloured glow under a gradient button (a `boxShadow` string). */
   glow: { brand: string; move: string };
+  /**
+   * The Pulse Peak logo and launch splash. Brand identity, so the same in both themes and in the
+   * native splash config (app.json).
+   */
+  brandMark: {
+    field: string;
+    line: string;
+    spark: string;
+    sparkSoft: string;
+    tracerCore: string;
+    move: string;
+    eat: string;
+    drink: string;
+    onField: string;
+  };
 }
+
+const brandMark: ColorTokens['brandMark'] = {
+  field: p.violet[700],
+  line: p.slate[0],
+  spark: p.amber[300],
+  sparkSoft: p.amber[200],
+  tracerCore: p.violet[600],
+  move: p.coral[400],
+  eat: p.green[400],
+  drink: p.sky[400],
+  onField: p.violet[100],
+};
 
 export const lightColors: ColorTokens = {
   bg: {
@@ -147,6 +174,7 @@ export const lightColors: ColorTokens = {
     brand: '0px 10px 32px -6px rgba(89, 62, 199, 0.45)',
     move: '0px 10px 28px -8px rgba(232, 84, 47, 0.45)',
   },
+  brandMark,
 };
 
 export const darkColors: ColorTokens = {
@@ -220,4 +248,5 @@ export const darkColors: ColorTokens = {
     brand: '0px 10px 32px -6px rgba(156, 149, 255, 0.35)',
     move: '0px 10px 28px -8px rgba(232, 84, 47, 0.45)',
   },
+  brandMark,
 };

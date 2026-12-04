@@ -28,6 +28,8 @@ export const size = {
   touchMin: 48,
   /** Primary actions in the workout player (thumb zone). */
   touchPlayer: 64,
+  /** The logo on the launch splash. Must equal `imageWidth` of expo-splash-screen in app.json. */
+  splashMark: 200,
   /** `button` is the glyph inside a primary pill. */
   icon: { sm: 16, md: 20, button: 22, lg: 24, tile: 28, xl: 32, hero: 52, jumbo: 56 },
   /** The round icon well on a choice tile. */
@@ -60,8 +62,8 @@ export const size = {
   gutter: 20,
   /** Side margin of focused full-screen flows (onboarding). */
   gutterWide: 24,
-  /** Choice tiles: the goal grid, a full-width tile, equipment squares and weekday toggles. */
-  tile: { goal: 144, wide: 96, square: 96, day: 80 },
+  /** Choice tiles: the goal grid, a full-width tile, equipment squares, weekday toggles, mood picks. */
+  tile: { goal: 144, wide: 96, square: 96, day: 80, mood: 64 },
   /** Slider: the track and its thumb. The whole control is still 48 dp tall. */
   slider: { track: 6, thumb: 20 },
   /** A narrow column beside a form (the body next to the about-you sliders). */
@@ -92,4 +94,6 @@ export const zIndex = {
   sheet: 200,
   toast: 300,
   celebration: 400,
+  /** The launch splash covers everything until it fades. */
+  splash: 500,
 } as const;

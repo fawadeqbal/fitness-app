@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
 import { Icon, type IconName } from '../primitives/icon';
-import { Text } from '../primitives/text';
+import { Text, type TextTone } from '../primitives/text';
 import type { AppTheme, TextVariant } from '../tokens';
 
 type TileLayout = 'tile' | 'wide' | 'row' | 'compact' | 'square';
@@ -46,22 +46,22 @@ export function ChoiceTile({
       accessibilityState={{ checked: isSelected }}
       style={({ pressed }) => styles.tile(isSelected, pressed, layout)}
     >
-      {layout === 'square' ? (
-        <Icon name={icon} size="tile" tone={isSelected ? 'onBrandSoft' : 'secondary'} />
+      {layout === 'square' || layout === 'compact' ? (
+        <Icon
+          name={icon}
+          size="tile"
+          tone={isSelected ? 'onBrandSoft' : layout === 'compact' ? 'tertiary' : 'secondary'}
+          isFilled={layout === 'compact' && isSelected}
+        />
       ) : (
         <View style={styles.well(isSelected, layout)}>
-          <Icon
-            name={icon}
-            size={layout === 'compact' ? 'md' : 'lg'}
-            tone={isSelected ? 'onBrand' : 'secondary'}
-            isFilled={layout === 'compact' ? isSelected : true}
-          />
+          <Icon name={icon} size="lg" tone={isSelected ? 'onBrand' : 'secondary'} isFilled />
         </View>
       )}
       <View style={styles.text(layout)}>
         <Text
           variant={TITLE_VARIANT[layout]}
-          tone={layout === 'square' ? (isSelected ? 'onBrandSoft' : 'secondary') : 'primary'}
+          tone={titleTone(layout, isSelected)}
           align={isCentred(layout) ? 'center' : 'start'}
         >
           {title}
@@ -83,8 +83,14 @@ const TITLE_VARIANT: Readonly<Record<TileLayout, TextVariant>> = {
   tile: 'tileTitle',
   wide: 'tileTitle',
   row: 'bodyStrong',
-  compact: 'captionStrong',
+  compact: 'caption',
   square: 'footnoteStrong',
+};
+
+const titleTone = (layout: TileLayout, isSelected: boolean): TextTone => {
+  if (layout !== 'square' && layout !== 'compact') return 'primary';
+  if (isSelected) return 'onBrandSoft';
+  return layout === 'compact' ? 'tertiary' : 'secondary';
 };
 
 const isCentred = (layout: TileLayout) => layout === 'compact' || layout === 'square';
@@ -97,6 +103,8 @@ const minHeightFor = (theme: AppTheme, layout: TileLayout): number => {
       return theme.size.tile.wide;
     case 'square':
       return theme.size.tile.square;
+    case 'compact':
+      return theme.size.tile.mood;
     default:
       return theme.size.touchMin + theme.space.lg;
   }
@@ -120,6 +128,20 @@ const styles = StyleSheet.create((theme) => ({
         : theme.color.border.soft,
     backgroundColor: isSelected ? theme.color.brand.soft : theme.color.bg.surface,
     transform: [{ scale: isPressed ? PRESSED_SCALE : 1 }],
+    // Compact picks (mood) are borderless wells: the filled icon marks the choice.
+    ...(layout === 'compact'
+      ? {
+          gap: theme.space.xxs,
+          padding: theme.space.xs,
+          borderRadius: theme.radius.md,
+          borderWidth: 0,
+          backgroundColor: isSelected
+            ? theme.color.brand.soft
+            : isPressed
+              ? theme.color.bg.tintPressed
+              : theme.color.bg.sunken,
+        }
+      : {}),
   }),
   well: (isSelected: boolean, layout: TileLayout) => ({
     width: layout === 'compact' ? theme.size.avatar.sm : theme.size.iconWell,

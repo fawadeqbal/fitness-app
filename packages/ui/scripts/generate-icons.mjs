@@ -108,6 +108,11 @@ const ICON_SOURCES = {
   turn: '360',
   healing: 'healing',
   mindful: 'self_improvement',
+  moodRough: 'sentiment_very_dissatisfied',
+  moodLow: 'sentiment_dissatisfied',
+  moodOkay: 'sentiment_neutral',
+  moodGood: 'sentiment_satisfied',
+  moodGreat: 'sentiment_very_satisfied',
 };
 
 const pathOf = async (source, style) => {

@@ -87,3 +87,12 @@ export { ShareCard, type ShareCardProps } from './patterns/share-card';
 export { Slider, type SliderProps } from './components/slider';
 export { DayToggle, type DayToggleProps } from './patterns/day-toggle';
 export { AsideLayout, type AsideLayoutProps } from './patterns/aside-layout';
+export { QuestRow, type QuestRowProps } from './patterns/quest-row';
+export {
+  BrandMark,
+  brandMarkBox,
+  sparkPath,
+  type BrandMarkPart,
+  type BrandMarkProps,
+} from './brand/brand-mark';
+export { SplashStage, type SplashPhase, type SplashStageProps } from './brand/splash-stage';

@@ -12,11 +12,11 @@ import {
 import { useTranslation } from 'react-i18next';
 
 const MOOD_ICON: Readonly<Record<Mood, IconName>> = {
-  0: 'trendingDown',
-  1: 'remove',
-  2: 'check',
-  3: 'trendingUp',
-  4: 'star',
+  0: 'moodRough',
+  1: 'moodLow',
+  2: 'moodOkay',
+  3: 'moodGood',
+  4: 'moodGreat',
 };
 const BAND_TONE = { ready: 'success', steady: 'xp', easy: 'move' } as const satisfies Record<
   string,
