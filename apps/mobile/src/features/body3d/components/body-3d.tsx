@@ -1,7 +1,7 @@
 import type { BodyScene, BodySide, PlayerState } from '@fitness/body3d';
 import type { MuscleId } from '@fitness/core';
 import { BodyMap, BodyStage, Button, Pill, useBodyTones, type BodyMapMode } from '@fitness/ui';
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -21,6 +21,8 @@ export interface Body3DProps {
   onTap?: (muscle: MuscleId) => void;
   /** What the body shows, e.g. "Main muscles: quads, glutes". */
   accessibilityLabel: string;
+  /** A control pinned to the stage's top end corner (turn the body around). */
+  action?: ReactNode;
 }
 
 const BYTES_PER_MB = 1e6;
@@ -43,7 +45,14 @@ export const fallbackMode = (scene: BodyScene): BodyMapMode => {
  * on the phone (downloaded once, then kept); until then, off screen, or with a screen reader
  * on, the 2D body map stands in. Only the screen in front runs the 3D player.
  */
-export function Body3D({ scene, side, size = 'lg', onTap, accessibilityLabel }: Body3DProps) {
+export function Body3D({
+  scene,
+  side,
+  size = 'lg',
+  onTap,
+  accessibilityLabel,
+  action,
+}: Body3DProps) {
   const { t } = useTranslation();
   const model = useBodyModel();
   const retry = useRetryBodyModel();
@@ -87,6 +96,7 @@ export function Body3D({ scene, side, size = 'lg', onTap, accessibilityLabel }: 
       size={size}
       isLiveShown={isDrawn}
       footer={footer}
+      action={action}
       base={
         isDrawn ? (
           <View accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel} />

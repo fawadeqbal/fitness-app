@@ -68,7 +68,7 @@ export function PlanReveal({ answers, profile, today }: PlanRevealProps) {
           : t('onboarding.reveal.balanced'),
     },
     {
-      icon: 'shield',
+      icon: profile.avoidMuscles.length > 0 ? 'healing' : 'shield',
       text:
         profile.avoidMuscles.length > 0
           ? t('onboarding.reveal.avoid', { muscles: muscles(profile.avoidMuscles) })
@@ -103,13 +103,13 @@ export function PlanReveal({ answers, profile, today }: PlanRevealProps) {
           <Stack direction="row" gap="md" align="center">
             <IconBadge icon={line.icon} tone="brand" size="md" />
             <Stack grow>
-              <Text variant="body">{line.text}</Text>
+              <Text variant="callout">{line.text}</Text>
             </Stack>
           </Stack>
         </Card>
       ))}
       <Card variant="brand" padding="md">
-        <Text variant="body" tone="onBrandSoft">
+        <Text variant="callout" tone="onBrandSoft">
           {profile.experience === 'new'
             ? t('onboarding.reveal.whyNew')
             : t('onboarding.reveal.whyExperienced')}

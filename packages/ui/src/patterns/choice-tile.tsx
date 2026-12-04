@@ -3,6 +3,9 @@ import { StyleSheet } from 'react-native-unistyles';
 
 import { Icon, type IconName } from '../primitives/icon';
 import { Text } from '../primitives/text';
+import type { AppTheme, TextVariant } from '../tokens';
+
+type TileLayout = 'tile' | 'wide' | 'row' | 'compact' | 'square';
 
 export interface ChoiceTileProps {
   title: string;
@@ -12,8 +15,11 @@ export interface ChoiceTileProps {
   onPress: () => void;
   /** `radio` for one-of-many (a goal), `checkbox` for any-of (equipment, days). */
   role?: 'radio' | 'checkbox';
-  /** `tile`: icon above text (grids). `row`: icon beside text (lists). `compact`: small square. */
-  layout?: 'tile' | 'row' | 'compact';
+  /**
+   * `tile`: icon above text (grids). `wide`: a shorter full-width tile. `row`: icon beside text
+   * (lists). `compact`: small square. `square`: a big bare icon over a short label (equipment).
+   */
+  layout?: TileLayout;
   testID?: string;
 }
 
@@ -40,23 +46,28 @@ export function ChoiceTile({
       accessibilityState={{ checked: isSelected }}
       style={({ pressed }) => styles.tile(isSelected, pressed, layout)}
     >
-      <View style={styles.well(isSelected, layout)}>
-        <Icon
-          name={icon}
-          size={layout === 'compact' ? 'md' : 'lg'}
-          tone={isSelected ? 'onBrand' : 'secondary'}
-          isFilled={isSelected}
-        />
-      </View>
+      {layout === 'square' ? (
+        <Icon name={icon} size="tile" tone={isSelected ? 'onBrandSoft' : 'secondary'} />
+      ) : (
+        <View style={styles.well(isSelected, layout)}>
+          <Icon
+            name={icon}
+            size={layout === 'compact' ? 'md' : 'lg'}
+            tone={isSelected ? 'onBrand' : 'secondary'}
+            isFilled={layout === 'compact' ? isSelected : true}
+          />
+        </View>
+      )}
       <View style={styles.text(layout)}>
         <Text
-          variant={layout === 'compact' ? 'captionStrong' : 'bodyStrong'}
-          align={layout === 'compact' ? 'center' : 'start'}
+          variant={TITLE_VARIANT[layout]}
+          tone={layout === 'square' ? (isSelected ? 'onBrandSoft' : 'secondary') : 'primary'}
+          align={isCentred(layout) ? 'center' : 'start'}
         >
           {title}
         </Text>
-        {subtitle && layout !== 'compact' ? (
-          <Text variant="label" tone="tertiary">
+        {subtitle && !isCentred(layout) ? (
+          <Text variant="footnote" tone="tertiary">
             {subtitle}
           </Text>
         ) : null}
@@ -68,14 +79,38 @@ export function ChoiceTile({
   );
 }
 
+const TITLE_VARIANT: Readonly<Record<TileLayout, TextVariant>> = {
+  tile: 'tileTitle',
+  wide: 'tileTitle',
+  row: 'bodyStrong',
+  compact: 'captionStrong',
+  square: 'footnoteStrong',
+};
+
+const isCentred = (layout: TileLayout) => layout === 'compact' || layout === 'square';
+
+const minHeightFor = (theme: AppTheme, layout: TileLayout): number => {
+  switch (layout) {
+    case 'tile':
+      return theme.size.tile.goal;
+    case 'wide':
+      return theme.size.tile.wide;
+    case 'square':
+      return theme.size.tile.square;
+    default:
+      return theme.size.touchMin + theme.space.lg;
+  }
+};
+
 const styles = StyleSheet.create((theme) => ({
-  tile: (isSelected: boolean, isPressed: boolean, layout: 'tile' | 'row' | 'compact') => ({
+  tile: (isSelected: boolean, isPressed: boolean, layout: TileLayout) => ({
     flexDirection: layout === 'row' ? 'row' : 'column',
-    alignItems: layout === 'tile' ? 'flex-start' : 'center',
-    justifyContent: layout === 'tile' ? 'space-between' : 'center',
-    gap: layout === 'compact' ? theme.space.xs : theme.space.md,
-    minHeight: layout === 'tile' ? theme.size.badge * 2 : theme.size.touchMin + theme.space.lg,
-    padding: layout === 'compact' ? theme.space.sm : theme.space.lg,
+    alignItems: isCentred(layout) || layout === 'row' ? 'center' : 'flex-start',
+    justifyContent: isCentred(layout) || layout === 'row' ? 'center' : 'space-between',
+    gap:
+      layout === 'compact' ? theme.space.xs : layout === 'square' ? theme.space.sm : theme.space.md,
+    minHeight: minHeightFor(theme, layout),
+    padding: isCentred(layout) ? theme.space.sm : theme.space.lg,
     borderRadius: theme.radius.lg,
     borderWidth: theme.size.border.thick,
     borderColor: isSelected
@@ -86,15 +121,15 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: isSelected ? theme.color.brand.soft : theme.color.bg.surface,
     transform: [{ scale: isPressed ? PRESSED_SCALE : 1 }],
   }),
-  well: (isSelected: boolean, layout: 'tile' | 'row' | 'compact') => ({
-    width: layout === 'compact' ? theme.size.avatar.sm : theme.size.avatar.md,
-    height: layout === 'compact' ? theme.size.avatar.sm : theme.size.avatar.md,
+  well: (isSelected: boolean, layout: TileLayout) => ({
+    width: layout === 'compact' ? theme.size.avatar.sm : theme.size.iconWell,
+    height: layout === 'compact' ? theme.size.avatar.sm : theme.size.iconWell,
     borderRadius: theme.radius.full,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: isSelected ? theme.color.brand.solid : theme.color.bg.sunken,
   }),
-  text: (layout: 'tile' | 'row' | 'compact') => ({
+  text: (layout: TileLayout) => ({
     flex: layout === 'row' ? 1 : undefined,
     gap: theme.space.xxs,
   }),

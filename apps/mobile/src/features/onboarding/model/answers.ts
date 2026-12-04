@@ -72,6 +72,16 @@ export const BODY_LIMITS = {
   weightKg: PROFILE_LIMITS.weightKg,
 } as const;
 
+/**
+ * What the about-you sliders span: narrower than what a profile accepts, so a drag lands on a
+ * whole number, yet wide enough that almost everyone fits. Screen readers step by one.
+ */
+export const SLIDER_RANGE = {
+  ageYears: { min: BODY_LIMITS.ageYears.min, max: 90 },
+  heightCm: { min: BODY_LIMITS.heightCm.min, max: 220 },
+  weightKg: { min: BODY_LIMITS.weightKg.min, max: 250 },
+} as const;
+
 export const clampBody = (key: keyof typeof BODY_LIMITS, value: number): number =>
   Math.min(BODY_LIMITS[key].max, Math.max(BODY_LIMITS[key].min, value));
 

@@ -17,7 +17,7 @@ export interface HealthSource {
 export const HEALTH_HUB: HealthSource = {
   id: 'healthConnect',
   name: 'Health Connect',
-  icon: 'heart',
+  icon: 'healthHub',
 };
 
 export const DIRECT_SOURCES: readonly HealthSource[] = [

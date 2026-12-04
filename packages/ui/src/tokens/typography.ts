@@ -47,12 +47,18 @@ const style = (
 
 export const textStyles = {
   display: style('displayExtraBold', 32, 40, { letterSpacing: -0.5, maxScale: 1.5 }),
+  /** Big friendly hello on full-screen moments (onboarding welcome). */
+  displaySoft: style('displayBold', 32, 40, { maxScale: 1.5 }),
   /** Tab screen titles. */
   headline: style('displayBold', 28, 35, { letterSpacing: -0.25, maxScale: 1.75 }),
+  /** One-question-per-screen flow titles (onboarding steps). */
+  stepTitle: style('displayBold', 26, 32, { maxScale: 1.75 }),
   /** Hero card titles (today's workout). */
   titleLarge: style('displayBold', 24, 32, { letterSpacing: -0.25 }),
   /** Card and section titles. */
   title: style('displayBold', 18, 28),
+  /** Choice tile titles (goal picker). */
+  tileTitle: style('displayBold', 17, 22),
   bodyLarge: style('textRegular', 18, 26),
   bodyLargeStrong: style('textSemiBold', 18, 26),
   body: style('textRegular', 16, 24),
@@ -65,6 +71,10 @@ export const textStyles = {
   labelStrong: style('textSemiBold', 14, 20),
   caption: style('textMedium', 12, 16),
   captionStrong: style('textSemiBold', 12, 16),
+  /** Notes under a tile title. */
+  footnote: style('textRegular', 13, 18),
+  /** Small bold tile labels (equipment). */
+  footnoteStrong: style('textSemiBold', 13, 18),
   /** Tone pills and tags. */
   pill: style('textSemiBold', 13, 18),
   /** The one hero number on a card (calories left). */
@@ -73,6 +83,8 @@ export const textStyles = {
     maxScale: 1.5,
     isTabular: true,
   }),
+  /** A live value beside its control (slider readouts). */
+  numericDisplay: style('displayExtraBold', 24, 30, { maxScale: 1.5, isTabular: true }),
   /** Inline stats beside a ring or in a list. */
   numericS: style('textBold', 15, 22, { isTabular: true }),
   /** Inline stats: reps, kg, kcal. */
