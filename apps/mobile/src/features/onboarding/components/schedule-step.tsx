@@ -1,5 +1,5 @@
 import { SESSION_MINUTES, WEEKDAYS } from '@fitness/core';
-import { ChipGroup, ChoiceTile, Stack, Text } from '@fitness/ui';
+import { ChipGroup, DayToggle, Stack, Text } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
 import { toggle, type Answers } from '../model/answers';
@@ -28,12 +28,10 @@ export function ScheduleStep({ answers, onChange }: ScheduleStepProps) {
           {WEEKDAYS.map((day) => {
             const isOn = answers.trainingDays.includes(day);
             return (
-              <Stack key={day} grow>
-                <ChoiceTile
-                  title={t(`onboarding.schedule.weekdaysShort.d${day}`)}
-                  icon={isOn ? 'train' : 'event'}
-                  role="checkbox"
-                  layout="compact"
+              <Stack key={day} isEqual>
+                <DayToggle
+                  label={t(`onboarding.schedule.weekdaysShort.d${day}`)}
+                  accessibilityLabel={t(`onboarding.schedule.weekdays.d${day}`)}
                   isSelected={isOn}
                   onPress={() => onChange({ trainingDays: toggle(answers.trainingDays, day) })}
                   testID={`day-${day}`}

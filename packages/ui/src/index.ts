@@ -84,3 +84,6 @@ export {
 export { SwitchRow, type SwitchRowProps } from './components/switch-row';
 export { ChoiceTile, type ChoiceTileProps } from './patterns/choice-tile';
 export { ShareCard, type ShareCardProps } from './patterns/share-card';
+export { Slider, type SliderProps } from './components/slider';
+export { DayToggle, type DayToggleProps } from './patterns/day-toggle';
+export { AsideLayout, type AsideLayoutProps } from './patterns/aside-layout';

@@ -17,6 +17,8 @@ export interface StackProps extends Pick<
   justify?: 'start' | 'center' | 'end' | 'between';
   /** Take the remaining space in the parent stack. */
   grow?: boolean;
+  /** Share the row equally with siblings that also set it (grid cells), whatever their content. */
+  isEqual?: boolean;
   wrap?: boolean;
   children?: ReactNode;
 }
@@ -37,12 +39,16 @@ export function Stack({
   align = 'stretch',
   justify = 'start',
   grow = false,
+  isEqual = false,
   wrap = false,
   children,
   ...rest
 }: StackProps) {
   return (
-    <View {...rest} style={styles.stack(direction, gap, padding, align, justify, grow, wrap)}>
+    <View
+      {...rest}
+      style={styles.stack(direction, gap, padding, align, justify, grow || isEqual, wrap, isEqual)}
+    >
       {children}
     </View>
   );
@@ -57,6 +63,7 @@ const styles = StyleSheet.create((theme) => ({
     justify: NonNullable<StackProps['justify']>,
     grow: boolean,
     wrap: boolean,
+    isEqual: boolean,
   ) => ({
     flexDirection: direction,
     gap: theme.space[gap],
@@ -66,5 +73,6 @@ const styles = StyleSheet.create((theme) => ({
     flexGrow: grow ? 1 : 0,
     flexShrink: grow ? 1 : 0,
     flexWrap: wrap ? 'wrap' : 'nowrap',
+    ...(isEqual ? { flexBasis: 0 } : {}),
   }),
 }));

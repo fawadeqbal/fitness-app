@@ -1,7 +1,7 @@
 import type { BodyProgress, BodyScene, BodySide, BodyView, PlayerState } from '@fitness/body3d';
 import type { MuscleId } from '@fitness/core';
 import { BodyMap, BodyStage, Button, Pill, useBodyTones, type BodyMapMode } from '@fitness/ui';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -24,6 +24,8 @@ export interface Body3DProps {
   accessibilityLabel: string;
   /** Player controls under a moving body: play, pause, scrub, speed and angle. */
   hasControls?: boolean;
+  /** A control pinned to the stage's top end corner (turn the body around). */
+  action?: ReactNode;
 }
 
 const BYTES_PER_MB = 1e6;
@@ -53,6 +55,7 @@ export function Body3D({
   onTap,
   accessibilityLabel,
   hasControls = false,
+  action,
 }: Body3DProps) {
   const { t } = useTranslation();
   const model = useBodyModel();
@@ -114,6 +117,7 @@ export function Body3D({
         size={size}
         isLiveShown={isDrawn}
         footer={footer}
+        action={action}
         base={
           isDrawn ? (
             <View accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel} />

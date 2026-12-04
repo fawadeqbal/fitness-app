@@ -98,6 +98,16 @@ const ICON_SOURCES = {
   heart: 'favorite',
   watch: 'watch',
   link: 'link',
+  bands: 'cable',
+  pullUpBar: 'horizontal_rule',
+  bench: 'chair',
+  gym: 'store',
+  rest: 'bedtime',
+  night: 'dark_mode',
+  healthHub: 'monitor_heart',
+  turn: '360',
+  healing: 'healing',
+  mindful: 'self_improvement',
 };
 
 const pathOf = async (source, style) => {

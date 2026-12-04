@@ -12,10 +12,10 @@ import { toggleEquipment, type Answers } from '../model/answers';
 const KIT_ICON: Readonly<Record<OwnedEquipment, IconName>> = {
   none: 'body',
   dumbbells: 'train',
-  bands: 'repeat',
-  pullUpBar: 'tune',
-  bench: 'scale',
-  gym: 'dashboard',
+  bands: 'bands',
+  pullUpBar: 'pullUpBar',
+  bench: 'bench',
+  gym: 'gym',
 };
 const KIT_PER_ROW = 3;
 
@@ -61,12 +61,12 @@ export function ExperienceStep({ answers, onChange }: ExperienceStepProps) {
         {rows.map((row) => (
           <Stack key={row.join()} direction="row" gap="sm">
             {row.map((kit) => (
-              <Stack key={kit} grow>
+              <Stack key={kit} isEqual>
                 <ChoiceTile
                   title={t(`onboarding.experience.kit.${kit}`)}
                   icon={KIT_ICON[kit]}
                   role="checkbox"
-                  layout="compact"
+                  layout="square"
                   isSelected={answers.equipment.includes(kit)}
                   onPress={() => onChange({ equipment: toggleEquipment(answers.equipment, kit) })}
                   testID={`kit-${kit}`}

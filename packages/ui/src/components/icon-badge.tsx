@@ -27,7 +27,14 @@ const FOREGROUND: Readonly<Record<IconBadgeTone, IconTone>> = {
   danger: 'danger',
 };
 
-const ICON_SIZE = { sm: 'sm', md: 'md', lg: 'lg', xl: 'hero' } as const;
+const ICON_SIZE = {
+  sm: 'sm',
+  md: 'md',
+  lg: 'lg',
+  xl: 'hero',
+  xxl: 'jumbo',
+  hero: 'jumbo',
+} as const;
 
 /** A soft-tinted circle holding one icon, beside a title (meal, badge, done state). Decorative. */
 export function IconBadge({ icon, tone = 'brand', size = 'md', isFilled = false }: IconBadgeProps) {

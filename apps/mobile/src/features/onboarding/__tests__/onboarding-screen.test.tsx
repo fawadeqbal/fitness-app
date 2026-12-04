@@ -30,9 +30,19 @@ describe('Onboarding', () => {
 
     expect(await screen.findByRole('header', { name: 'A bit about you' })).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText('What should I call you?'), 'Ayesha');
+    // Age, height and weight are sliders; screen readers step them by one.
+    await fireEvent(screen.getByRole('adjustable', { name: 'Age' }), 'accessibilityAction', {
+      nativeEvent: { actionName: 'increment' },
+    });
+    expect(screen.getByRole('adjustable', { name: 'Age' })).toHaveAccessibilityValue({ now: 26 });
     await press('Continue');
     await press('Continue'); // experience
-    await press('Continue'); // schedule
+    // Untick every day, then skip: the plan keeps the default days rather than none.
+    for (const day of ['Monday', 'Wednesday', 'Friday']) {
+      await fireEvent.press(screen.getByRole('checkbox', { name: day }));
+    }
+    expect(screen.getByText('Pick at least one day.')).toBeOnTheScreen();
+    await press('Skip'); // schedule
     await press('Skip'); // limits
     await press('Skip'); // food
     expect(screen.getByRole('header', { name: 'Connect your devices' })).toBeOnTheScreen();

@@ -6,7 +6,7 @@ const GOAL_ICON: Readonly<Record<FitnessGoal, IconName>> = {
   loseFat: 'streak',
   buildMuscle: 'train',
   getFit: 'move',
-  feelBetter: 'sparkles',
+  feelBetter: 'mindful',
   event: 'trophy',
 };
 
@@ -27,14 +27,14 @@ export function GoalStep({ value, onChange }: GoalStepProps) {
       {pairs.map((pair) => (
         <Stack key={pair.join()} direction="row" gap="md">
           {pair.map((goal) => (
-            <Stack key={goal} grow>
+            <Stack key={goal} isEqual>
               <ChoiceTile
                 title={t(`onboarding.goal.options.${goal}.title`)}
                 subtitle={t(`onboarding.goal.options.${goal}.note`)}
                 icon={GOAL_ICON[goal]}
                 isSelected={value === goal}
                 onPress={() => onChange(goal)}
-                layout={pair.length === 1 ? 'row' : 'tile'}
+                layout={pair.length === 1 ? 'wide' : 'tile'}
                 testID={`goal-${goal}`}
               />
             </Stack>

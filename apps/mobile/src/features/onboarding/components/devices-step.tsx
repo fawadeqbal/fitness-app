@@ -36,7 +36,7 @@ function DeviceRow({ source, isChosen, onToggle, children }: DeviceRowProps) {
             isChosen ? 'onboarding.devices.removeA11y' : 'onboarding.devices.connectA11y',
             { name: source.name },
           )}
-          variant={isChosen ? 'neutral' : 'brandSoft'}
+          variant={isChosen ? 'successTonal' : 'brandTonal'}
           size="sm"
           {...(isChosen ? { leadingIcon: 'check' as const } : {})}
           onPress={onToggle}

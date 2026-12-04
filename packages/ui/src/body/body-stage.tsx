@@ -13,13 +13,15 @@ export interface BodyStageProps {
   isLiveShown: boolean;
   /** A note or action at the bottom centre: download size, progress, retry. */
   footer?: ReactNode;
+  /** A control pinned to the top end corner, such as turning the body around. */
+  action?: ReactNode;
 }
 
 /**
  * The fixed-height stage the body sits on. The live view mounts hidden and only covers the
  * 2D body once it has drawn, so the stage never flashes empty or changes size.
  */
-export function BodyStage({ size, base, live, isLiveShown, footer }: BodyStageProps) {
+export function BodyStage({ size, base, live, isLiveShown, footer, action }: BodyStageProps) {
   return (
     <View style={styles.stage(size)}>
       <View style={styles.fill}>{base}</View>
@@ -33,6 +35,7 @@ export function BodyStage({ size, base, live, isLiveShown, footer }: BodyStagePr
         </View>
       ) : null}
       {footer ? <View style={styles.footer}>{footer}</View> : null}
+      {action ? <View style={styles.action}>{action}</View> : null}
     </View>
   );
 }
@@ -55,4 +58,5 @@ const styles = StyleSheet.create((theme) => ({
   live: { position: 'absolute', top: 0, bottom: 0, start: 0, end: 0 },
   hidden: { opacity: 0 },
   footer: { position: 'absolute', bottom: theme.space.xs, alignSelf: 'center' },
+  action: { position: 'absolute', top: 0, end: 0 },
 }));
