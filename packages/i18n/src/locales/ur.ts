@@ -14,6 +14,10 @@ export const ur: TranslationShape = {
     comingSoon: 'جلد آ رہا ہے',
     back: 'واپس',
   },
+  splash: {
+    logoLabel: 'فٹنس',
+    stillLoading: 'تیاری ابھی جاری ہے…',
+  },
   tabs: {
     today: 'آج',
     train: 'ورزش',

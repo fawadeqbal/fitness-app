@@ -4,6 +4,8 @@ import { Stack } from 'expo-router';
 import { useSession } from '@/features/auth';
 import { useTrainingProfile } from '@/features/plan';
 
+import { useMarkAppReady } from '../hooks/use-mark-app-ready';
+
 /**
  * Sign-in in front of everything; then onboarding until the person has a plan; then the app.
  * Onboarding stays reachable afterwards to edit the plan.
@@ -28,6 +30,8 @@ function SignedInGate() {
 
 function AppStack({ isSignedIn, isOnboarded }: { isSignedIn: boolean; isOnboarded: boolean }) {
   const colors = useNavigationColors();
+  // The first screen tree is ready: the launch splash can leave once its intro has played.
+  useMarkAppReady();
   return (
     <Stack
       screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}

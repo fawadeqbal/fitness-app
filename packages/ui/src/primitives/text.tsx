@@ -19,7 +19,9 @@ export type TextTone =
   | 'onMoveSoft'
   | 'onEatSoft'
   | 'onDrinkSoft'
-  | 'onXpSoft';
+  | 'onXpSoft'
+  /** On the fixed violet of the logo and launch splash. */
+  | 'onBrandField';
 
 export interface TextProps extends Pick<
   NativeTextProps,
@@ -109,6 +111,8 @@ function toneColor(theme: AppTheme, tone: TextTone): string {
       return theme.color.accent.drink;
     case 'onBrandSoft':
       return theme.color.brand.onSoft;
+    case 'onBrandField':
+      return theme.color.brandMark.onField;
     case 'onEatSoft':
       return theme.color.accent.onEatSoft;
     case 'onDrinkSoft':

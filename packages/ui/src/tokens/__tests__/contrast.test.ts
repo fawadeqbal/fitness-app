@@ -37,6 +37,8 @@ const pairs: readonly Pair[] = [
   ['status.warning on surface', (c) => [c.status.warning, c.bg.surface], TEXT_MIN],
   ['status.danger on surface', (c) => [c.status.danger, c.bg.surface], TEXT_MIN],
   ['status.info on surface', (c) => [c.status.info, c.bg.surface], TEXT_MIN],
+  ['brandMark.line on field', (c) => [c.brandMark.line, c.brandMark.field], GRAPHIC_MIN],
+  ['brandMark.onField on field', (c) => [c.brandMark.onField, c.brandMark.field], TEXT_MIN],
   ['status.onDanger on danger', (c) => [c.status.onDanger, c.status.danger], TEXT_MIN],
   [
     'status.onSuccessSoft on successSoft',
