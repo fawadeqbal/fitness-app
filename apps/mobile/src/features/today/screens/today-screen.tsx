@@ -24,6 +24,7 @@ import { SyncBadge } from '@/features/workout-player';
 import { useUndoable } from '@/hooks/use-undoable';
 import { now } from '@/lib/clock';
 import { localHour } from '@/lib/day';
+import { FEATURES } from '@/lib/feature-flags';
 
 import { CheckInCard } from '../components/check-in-card';
 import { CoachTipCard } from '../components/coach-tip-card';
@@ -163,7 +164,10 @@ export function TodayScreen() {
         onMood={setMood}
       />
       <QuestsCard quests={extras.quests} onOpen={openQuest} />
-      <CoachTipCard tip={extras.tip} onPress={() => router.push('/(tabs)/coach')} />
+      <CoachTipCard
+        tip={extras.tip}
+        {...(FEATURES.isCoachOn ? { onPress: () => router.push('/(tabs)/coach') } : {})}
+      />
       <ChallengesCard />
     </Screen>
   );
