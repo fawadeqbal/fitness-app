@@ -60,8 +60,8 @@ export const size = {
   gutter: 20,
   /** Side margin of focused full-screen flows (onboarding). */
   gutterWide: 24,
-  /** Choice tiles: the goal grid, a full-width tile, equipment squares and weekday toggles. */
-  tile: { goal: 144, wide: 96, square: 96, day: 80 },
+  /** Choice tiles: the goal grid, a full-width tile, equipment squares, weekday toggles, mood picks. */
+  tile: { goal: 144, wide: 96, square: 96, day: 80, mood: 64 },
   /** Slider: the track and its thumb. The whole control is still 48 dp tall. */
   slider: { track: 6, thumb: 20 },
   /** A narrow column beside a form (the body next to the about-you sliders). */

@@ -1,7 +1,16 @@
-import type { WorkoutPlan } from '@fitness/core';
+import type { MuscleId, WorkoutPlan } from '@fitness/core';
 import type { Locale } from '@fitness/i18n';
-import { Button, Card, EmptyState, HeroCard, IconBadge, Stack, Text } from '@fitness/ui';
+import { Button, Card, EmptyState, HeroCard, IconBadge, Pill, Stack, Text } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
+
+const MAX_MUSCLE_TAGS = 5;
+
+/** The session's main muscles, in the order the moves come, without repeats. */
+const mainMuscles = (plan: WorkoutPlan): MuscleId[] =>
+  [...new Set(plan.items.flatMap((item) => item.exercise.primaryMuscles))].slice(
+    0,
+    MAX_MUSCLE_TAGS,
+  );
 
 interface TodayWorkoutCardProps {
   plan: WorkoutPlan | null;
@@ -70,6 +79,15 @@ export function TodayWorkoutCard({
       eyebrow={t('today.workout.eyebrow', { week: plan.programWeek, day: plan.programDay })}
       title={plan.name[locale]}
       meta={t('today.workout.meta', { minutes: plan.estimatedMinutes, count: plan.items.length })}
+      details={
+        <Stack direction="row" gap="xs" wrap>
+          {mainMuscles(plan).map((muscle) => (
+            <Pill key={muscle} tone="surface">
+              {t(`onboarding.muscles.${muscle}`)}
+            </Pill>
+          ))}
+        </Stack>
+      }
     >
       <Stack gap="sm">
         <Button
