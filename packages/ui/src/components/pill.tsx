@@ -7,7 +7,16 @@ import { Text, type TextTone } from '../primitives/text';
 import type { AppTheme } from '../tokens';
 
 export type PillTone =
-  'neutral' | 'brand' | 'move' | 'eat' | 'drink' | 'xp' | 'success' | 'warning' | 'danger';
+  | 'neutral'
+  | 'surface'
+  | 'brand'
+  | 'move'
+  | 'eat'
+  | 'drink'
+  | 'xp'
+  | 'success'
+  | 'warning'
+  | 'danger';
 
 export interface PillProps {
   tone?: PillTone;
@@ -17,6 +26,7 @@ export interface PillProps {
 
 const FOREGROUND: Readonly<Record<PillTone, TextTone & IconTone>> = {
   neutral: 'secondary',
+  surface: 'secondary',
   brand: 'onBrandSoft',
   move: 'onMoveSoft',
   eat: 'onEatSoft',
@@ -30,6 +40,7 @@ const FOREGROUND: Readonly<Record<PillTone, TextTone & IconTone>> = {
 const background = (theme: AppTheme, tone: PillTone): string =>
   ({
     neutral: theme.color.bg.sunken,
+    surface: theme.color.bg.surface,
     brand: theme.color.brand.soft,
     move: theme.color.accent.moveSoft,
     eat: theme.color.accent.eatSoft,

@@ -8,6 +8,7 @@ import { SwitchRow } from '../components/switch-row';
 import { AsideLayout } from '../patterns/aside-layout';
 import { ChoiceTile } from '../patterns/choice-tile';
 import { DayToggle } from '../patterns/day-toggle';
+import { QuestRow } from '../patterns/quest-row';
 
 describe('valueAt', () => {
   const range = { min: 120, max: 220, step: 1, isRtl: false };
@@ -103,5 +104,30 @@ describe('prototype layouts', () => {
     expect(screen.getByText('Body')).toBeOnTheScreen();
     expect(screen.getByText('Form')).toBeOnTheScreen();
     expect(screen.getByText('Footer')).toBeOnTheScreen();
+  });
+});
+
+describe('QuestRow', () => {
+  it('opens an open quest and says its state and reward', async () => {
+    const onPress = jest.fn();
+    await render(
+      <QuestRow
+        title="Log 2 meals"
+        reward="+10 XP"
+        isDone={false}
+        stateLabel="Not done yet"
+        onPress={onPress}
+      />,
+    );
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Log 2 meals, Not done yet, +10 XP' }),
+    );
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('is not a button once done', async () => {
+    await render(<QuestRow title="Log 2 meals" reward="+10 XP" isDone stateLabel="Done" />);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByLabelText('Log 2 meals, Done, +10 XP')).toBeOnTheScreen();
   });
 });
