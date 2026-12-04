@@ -1,4 +1,5 @@
 import { filterExercises, type LibraryExercise } from '../library/exercises';
+import { libraryExercise } from './fixtures';
 import { badgeStatuses, type BadgeStats } from '../motivation/badges';
 import { challengeProgress, challengeStatus, type Challenge } from '../motivation/challenges';
 import {
@@ -110,24 +111,15 @@ describe('reminders', () => {
 });
 
 describe('exercise library', () => {
-  const move = (id: string, en: string, extra: Partial<LibraryExercise>): LibraryExercise => ({
-    id,
-    name: { en, ur: en },
-    tip: { en: '', ur: '' },
-    primaryMuscles: [],
-    secondaryMuscles: [],
-    equipment: 'none',
-    level: 'beginner',
-    steps: [],
-    ...extra,
-  });
+  const move = (id: string, en: string, extra: Partial<LibraryExercise>): LibraryExercise =>
+    libraryExercise(id, { name: { en, ur: en }, ...extra });
   const library = [
     move('row', 'Row', {
       primaryMuscles: ['lats'],
       secondaryMuscles: ['biceps'],
-      equipment: 'dumbbells',
+      kit: ['dumbbell'],
     }),
-    move('curl', 'Curl', { primaryMuscles: ['biceps'], equipment: 'dumbbells' }),
+    move('curl', 'Curl', { primaryMuscles: ['biceps'], kit: ['dumbbell'] }),
     move('plank', 'Plank', { primaryMuscles: ['abs'], level: 'intermediate' }),
   ];
 
@@ -139,7 +131,7 @@ describe('exercise library', () => {
   });
 
   it('filters by equipment, level and name, sorted by name', () => {
-    expect(filterExercises(library, { equipment: 'dumbbells' }, 'en').map((e) => e.id)).toEqual([
+    expect(filterExercises(library, { kit: 'dumbbell' }, 'en').map((e) => e.id)).toEqual([
       'curl',
       'row',
     ]);
