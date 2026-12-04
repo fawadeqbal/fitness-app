@@ -3,8 +3,11 @@ import { useTranslation } from 'react-i18next';
 
 import { useAuthRepository, useSignOut } from '@/features/auth';
 
-/** Who is signed in, and sign out (only when there is an account to sign out of). */
-export function AccountSection({ email }: { email: string | null }) {
+/**
+ * Who is signed in, and sign out (only when there is an account to sign out of). A guest has
+ * no email to sign back in with, so they get no sign-out button that would lose their progress.
+ */
+export function AccountSection({ email, isGuest }: { email: string | null; isGuest: boolean }) {
   const { t } = useTranslation();
   const signOut = useSignOut();
   const { requiresSignIn } = useAuthRepository();
@@ -15,9 +18,14 @@ export function AccountSection({ email }: { email: string | null }) {
           {t('account.signedInAs')}
         </Text>
         <Text variant="bodyStrong" numberOfLines={1}>
-          {email ?? t('account.deviceOnly')}
+          {isGuest ? t('account.guest') : (email ?? t('account.deviceOnly'))}
         </Text>
-        {requiresSignIn ? (
+        {isGuest ? (
+          <Text variant="label" tone="tertiary">
+            {t('account.guestNote')}
+          </Text>
+        ) : null}
+        {requiresSignIn && !isGuest ? (
           <>
             <Text variant="label" tone="tertiary">
               {t('account.signOutNote')}

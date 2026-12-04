@@ -39,6 +39,7 @@ export function YouScreen() {
   const deleteAccount = useDeleteAccount();
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const email = session.status === 'signed_in' ? session.user.email : null;
+  const isGuest = session.status === 'signed_in' && session.user.isGuest === true;
   const name = profile.data?.displayName ?? email ?? t('account.deviceOnly');
 
   const setCoachStyle = (coachStyle: CoachStyle) =>
@@ -160,7 +161,7 @@ export function YouScreen() {
           </Text>
         ) : null}
       </Stack>
-      <AccountSection email={email} />
+      <AccountSection email={email} isGuest={isGuest} />
       <Dialog
         isOpen={isConfirmingDelete}
         title={t('you.deleteTitle')}

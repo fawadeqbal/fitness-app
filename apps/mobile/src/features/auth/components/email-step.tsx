@@ -6,7 +6,13 @@ import { useTranslation } from 'react-i18next';
 import { useSendCode } from '../hooks/use-auth';
 import { emailFormSchema, type EmailForm } from '../schemas';
 
-export function EmailStep({ onSent }: { onSent: (email: string) => void }) {
+interface EmailStepProps {
+  onSent: (email: string) => void;
+  /** Back to starting without an email. */
+  onBack: () => void;
+}
+
+export function EmailStep({ onSent, onBack }: EmailStepProps) {
   const { t } = useTranslation();
   const sendCode = useSendCode();
   const { control, handleSubmit } = useForm<EmailForm>({
@@ -62,6 +68,7 @@ export function EmailStep({ onSent }: { onSent: (email: string) => void }) {
         isLoading={sendCode.isPending}
         onPress={() => void submit()}
       />
+      <Button label={t('auth.backToStart')} variant="ghost" onPress={onBack} />
     </Stack>
   );
 }

@@ -37,6 +37,7 @@ describe('per-user data scope', () => {
       },
       sendCode: async () => undefined,
       verifyCode: async () => ALI,
+      startAsGuest: jest.fn(async () => Promise.reject(new Error('not used'))),
       signOut: async () => undefined,
     };
     const owners = new Map<Repositories, string>();
