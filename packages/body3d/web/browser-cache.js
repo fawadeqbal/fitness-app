@@ -3,7 +3,9 @@
 // from the device. A new version is a new key, so updates download once too.
 import { parse } from './model.js';
 
-const DB = 'pulse-body3d', STORE = 'assets', EXPECTED_BYTES = 9.2e6;
+const DB = 'pulse-body3d',
+  STORE = 'assets',
+  EXPECTED_BYTES = 9.2e6;
 
 function openDb() {
   return new Promise((resolve, reject) => {
@@ -16,31 +18,38 @@ function openDb() {
 async function idb(mode, fn) {
   const db = await openDb();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE, mode), req = fn(tx.objectStore(STORE));
+    const tx = db.transaction(STORE, mode),
+      req = fn(tx.objectStore(STORE));
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
 }
-const readCached = key => idb('readonly', s => s.get(key)).catch(() => undefined);
-const writeCached = (key, bytes) => idb('readwrite', s => s.put(bytes, key)).catch(() => undefined);
+const readCached = (key) => idb('readonly', (s) => s.get(key)).catch(() => undefined);
+const writeCached = (key, bytes) =>
+  idb('readwrite', (s) => s.put(bytes, key)).catch(() => undefined);
 /** Removes every cached body (used by the "clear" button in the prototype). */
-export const clearCachedBodies = () => idb('readwrite', s => s.clear()).catch(() => undefined);
+export const clearCachedBodies = () => idb('readwrite', (s) => s.clear()).catch(() => undefined);
 
 async function download(url, onProgress) {
   const res = await fetch(url);
   if (!res.ok || !res.body) throw new Error(`Body model request failed (${res.status})`);
   const total = Number(res.headers.get('content-length')) || EXPECTED_BYTES;
-  const reader = res.body.getReader(), parts = [];
+  const reader = res.body.getReader(),
+    parts = [];
   let got = 0;
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
-    parts.push(value); got += value.length;
+    parts.push(value);
+    got += value.length;
     onProgress(Math.min(got / total, 1), got);
   }
   const bytes = new Uint8Array(got);
   let o = 0;
-  for (const p of parts) { bytes.set(p, o); o += p.length; }
+  for (const p of parts) {
+    bytes.set(p, o);
+    o += p.length;
+  }
   return bytes;
 }
 
@@ -48,7 +57,8 @@ async function download(url, onProgress) {
 export async function loadBody(model, onProgress) {
   const key = `${model.id}@${model.version}`;
   const cached = await readCached(key);
-  if (cached) return { ...parse(new Uint8Array(cached)), source: 'device', bytes: cached.byteLength };
+  if (cached)
+    return { ...parse(new Uint8Array(cached)), source: 'device', bytes: cached.byteLength };
   const bytes = await download(model.url, onProgress);
   await writeCached(key, bytes.buffer);
   return { ...parse(bytes), source: 'network', bytes: bytes.byteLength };

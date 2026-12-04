@@ -1,4 +1,5 @@
 import {
+  motionFor,
   STEP_BY_KIND,
   toDisplayWeight,
   WEIGHT_STEP,
@@ -6,8 +7,10 @@ import {
   type SetDraft,
 } from '@fitness/core';
 import type { Locale } from '@fitness/i18n';
-import { BodyMap, Card, MUSCLE_SIDE, Stack, Stepper, Text } from '@fitness/ui';
+import { Card, Stack, Stepper, Text } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
+
+import { Body3D } from '@/features/body3d';
 
 interface SetPanelProps {
   item: PlannedExercise;
@@ -36,15 +39,12 @@ export function SetPanel({ item, setNumber, draft, onAdjustValue, onAdjustWeight
   return (
     <Stack gap="lg">
       <Card padding="md">
-        <BodyMap
-          side={
-            item.exercise.primaryMuscles.some((muscle) => MUSCLE_SIDE[muscle] === 'back')
-              ? 'back'
-              : 'front'
-          }
-          size="sm"
-          mode={{
-            kind: 'highlight',
+        <Body3D
+          side="front"
+          size="md"
+          scene={{
+            kind: 'exercise',
+            motionId: motionFor(item.exercise),
             primary: item.exercise.primaryMuscles,
             secondary: item.exercise.secondaryMuscles,
           }}

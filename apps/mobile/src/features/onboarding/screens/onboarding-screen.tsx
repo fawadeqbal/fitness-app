@@ -11,6 +11,7 @@ import { localIsoDate } from '@/lib/day';
 import { useRepositories } from '@/providers/repositories';
 
 import { AboutStep } from '../components/about-step';
+import { DevicesStep } from '../components/devices-step';
 import { ExperienceStep } from '../components/experience-step';
 import { FirstWin } from '../components/first-win';
 import { FoodStep } from '../components/food-step';
@@ -24,7 +25,15 @@ import { useCompleteOnboarding } from '../hooks/use-complete-onboarding';
 import { fromProfile, nameSchema, START_ANSWERS, toProfile, type Answers } from '../model/answers';
 
 type StepId =
-  'welcome' | 'goal' | 'about' | 'experience' | 'schedule' | 'limits' | 'food' | 'reveal';
+  | 'welcome'
+  | 'goal'
+  | 'about'
+  | 'experience'
+  | 'schedule'
+  | 'limits'
+  | 'food'
+  | 'devices'
+  | 'reveal';
 const STEPS: readonly StepId[] = [
   'welcome',
   'goal',
@@ -33,10 +42,11 @@ const STEPS: readonly StepId[] = [
   'schedule',
   'limits',
   'food',
+  'devices',
   'reveal',
 ];
 /** Steps after Experience can be skipped: the coach asks later, in context. */
-const SKIPPABLE: ReadonlySet<StepId> = new Set(['limits', 'food']);
+const SKIPPABLE: ReadonlySet<StepId> = new Set(['limits', 'food', 'devices']);
 const LAST_STEP = STEPS.length - 1;
 
 const isReady = (step: StepId, answers: Answers): boolean => {
@@ -190,6 +200,17 @@ function OnboardingFlow({ mode, existing, initial }: FlowProps) {
           cta={cta}
         >
           <FoodStep answers={answers} onChange={update} />
+        </OnboardingFrame>
+      );
+    case 'devices':
+      return (
+        <OnboardingFrame
+          {...frame}
+          title={t('onboarding.devices.title')}
+          hint={t('onboarding.devices.hint')}
+          cta={cta}
+        >
+          <DevicesStep answers={answers} onChange={update} />
         </OnboardingFrame>
       );
     case 'reveal':

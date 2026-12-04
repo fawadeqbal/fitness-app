@@ -1,7 +1,9 @@
 import type { MuscleId } from '@fitness/core';
-import { BodyMap, Button, Card, Pill, Segmented, Stack, Text, type BodySide } from '@fitness/ui';
+import { Button, Card, Pill, Segmented, Stack, Text, type BodySide } from '@fitness/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import { Body3D } from '@/features/body3d';
 
 import { markMuscle, type Answers } from '../model/answers';
 
@@ -32,10 +34,10 @@ export function LimitsStep({ answers, onChange }: LimitsStepProps) {
       />
       <Card>
         <Stack gap="sm" align="center">
-          <BodyMap
+          <Body3D
             side={side}
-            mode={{ kind: 'mark', focus: answers.focusMuscles, avoid: answers.avoidMuscles }}
-            onSelect={(muscle) => onChange(markMuscle(answers, muscle, markAs))}
+            scene={{ kind: 'select', selected: answers.focusMuscles, avoid: answers.avoidMuscles }}
+            onTap={(muscle) => onChange(markMuscle(answers, muscle, markAs))}
             accessibilityLabel={t('onboarding.limits.bodyLabel')}
           />
           <Button

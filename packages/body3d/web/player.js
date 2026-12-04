@@ -45,17 +45,60 @@ export const hasMotion = (motionId) => Boolean(motionId && motionId in MOTIONS);
 
 // App muscles <-> the body's muscle groups.
 const GROUP = {
-  chest: 'pecs', shoulders: 'delts', biceps: 'biceps', triceps: 'triceps', forearms: 'forearms', abs: 'core',
-  obliques: 'core', lats: 'lats', traps: 'traps', lowerBack: 'erectors', glutes: 'glutes', quads: 'quads',
-  hamstrings: 'hamstrings', calves: 'calves',
+  chest: 'pecs',
+  shoulders: 'delts',
+  biceps: 'biceps',
+  triceps: 'triceps',
+  forearms: 'forearms',
+  abs: 'core',
+  obliques: 'core',
+  lats: 'lats',
+  traps: 'traps',
+  lowerBack: 'erectors',
+  glutes: 'glutes',
+  quads: 'quads',
+  hamstrings: 'hamstrings',
+  calves: 'calves',
 };
 const PICK = {
-  pecs: 'chest', delts: 'shoulders', biceps: 'biceps', triceps: 'triceps', forearms: 'forearms', core: 'abs',
-  lats: 'lats', traps: 'traps', erectors: 'lowerBack', glutes: 'glutes', quads: 'quads', adductors: 'quads',
-  hipflex: 'quads', hamstrings: 'hamstrings', calves: 'calves', tibialis: 'calves', neck: 'traps',
+  pecs: 'chest',
+  delts: 'shoulders',
+  biceps: 'biceps',
+  triceps: 'triceps',
+  forearms: 'forearms',
+  core: 'abs',
+  lats: 'lats',
+  traps: 'traps',
+  erectors: 'lowerBack',
+  glutes: 'glutes',
+  quads: 'quads',
+  adductors: 'quads',
+  hipflex: 'quads',
+  hamstrings: 'hamstrings',
+  calves: 'calves',
+  tibialis: 'calves',
+  neck: 'traps',
 };
-const ALL_GROUPS = ['quads', 'glutes', 'hamstrings', 'adductors', 'erectors', 'core', 'pecs', 'triceps', 'delts', 'lats',
-  'traps', 'forearms', 'calves', 'tibialis', 'hipflex', 'biceps', 'neck', 'face'];
+const ALL_GROUPS = [
+  'quads',
+  'glutes',
+  'hamstrings',
+  'adductors',
+  'erectors',
+  'core',
+  'pecs',
+  'triceps',
+  'delts',
+  'lats',
+  'traps',
+  'forearms',
+  'calves',
+  'tibialis',
+  'hipflex',
+  'biceps',
+  'neck',
+  'face',
+];
 const STAND = { d: 0, uarm: -8, farm: -8 };
 /** Largest step the clock may take, so a backgrounded page does not jump on return. */
 const MAX_STEP_S = 0.1;
@@ -66,7 +109,15 @@ const MAX_STEP_S = 0.1;
  * - tones: { brand, avoid, primary, secondary, heat: [5 colours] } from the design tokens.
  * - onStatus({ state, progress, bytes, source }) and onPick(muscleId) report back to the app.
  */
-export function createPlayer({ container, loadModel, tones: initialTones, dark = false, reduceMotion = false, onStatus = () => {}, onPick = () => {} }) {
+export function createPlayer({
+  container,
+  loadModel,
+  tones: initialTones,
+  dark = false,
+  reduceMotion = false,
+  onStatus = () => {},
+  onPick = () => {},
+}) {
   let engine = null;
   let loading = null;
   let tones = { rest: anatomy.rest, ...initialTones };
@@ -82,7 +133,8 @@ export function createPlayer({ container, loadModel, tones: initialTones, dark =
     const a = v.anchor || ex.anchor;
     return { point: a.point, at: a.at || engine.body.anchorRest(a.point).toArray() };
   };
-  const stand = () => engine.body.applyPose(STAND, { point: 'toes', at: engine.body.anchorRest('toes').toArray() });
+  const stand = () =>
+    engine.body.applyPose(STAND, { point: 'toes', at: engine.body.anchorRest('toes').toArray() });
 
   function useClip(motionId) {
     const key = hasMotion(motionId) ? MOTIONS[motionId].join('/') : 'stand';
@@ -92,7 +144,10 @@ export function createPlayer({ container, loadModel, tones: initialTones, dark =
     const { viewer, kit } = engine;
     if (key === 'stand') {
       clip.ex = null;
-      kit.setVariant('stand', {}, () => { stand(); return STAND; });
+      kit.setVariant('stand', {}, () => {
+        stand();
+        return STAND;
+      });
       viewer.setFraming([0, 0.9, 0]);
       return;
     }
@@ -114,24 +169,37 @@ export function createPlayer({ container, loadModel, tones: initialTones, dark =
   function paint() {
     const { body } = engine;
     const colourOf = {};
-    const set = (muscles, c) => muscles.forEach((m) => { if (GROUP[m]) colourOf[GROUP[m]] = c; });
-    if (scene.kind === 'select') { set(scene.avoid || [], tones.avoid); set(scene.selected || [], tones.brand); }
-    else if (scene.kind === 'heat') {
-      for (const m in scene.levels || {}) if (GROUP[m]) colourOf[GROUP[m]] = tones.heat[scene.levels[m]] || tones.rest;
-    } else { set(scene.secondary || [], tones.secondary); set(scene.primary || [], tones.primary); }
+    const set = (muscles, c) =>
+      muscles.forEach((m) => {
+        if (GROUP[m]) colourOf[GROUP[m]] = c;
+      });
+    if (scene.kind === 'select') {
+      set(scene.avoid || [], tones.avoid);
+      set(scene.selected || [], tones.brand);
+    } else if (scene.kind === 'heat') {
+      for (const m in scene.levels || {})
+        if (GROUP[m]) colourOf[GROUP[m]] = tones.heat[scene.levels[m]] || tones.rest;
+    } else {
+      set(scene.secondary || [], tones.secondary);
+      set(scene.primary || [], tones.primary);
+    }
     ALL_GROUPS.forEach((g) => body.mats[g]?.color.set(colourOf[g] || tones.rest));
   }
 
   function applyShape() {
     const s = scene.shape;
     const root = engine.body.root;
-    if (!s) { root.scale.set(1, 1, 1); return; }
+    if (!s) {
+      root.scale.set(1, 1, 1);
+      return;
+    }
     const bmi = s.weightKg / (s.heightCm / 100) ** 2;
     const widen = Math.min(1.35, Math.max(0.8, bmi / 23));
     root.scale.set(widen, s.heightCm / 175, widen);
   }
 
-  const isPlaying = () => scene.kind === 'exercise' && clip.ex && !reduceMotion && scene.playing !== false;
+  const isPlaying = () =>
+    scene.kind === 'exercise' && clip.ex && !reduceMotion && scene.playing !== false;
 
   function frame(now) {
     frameId = 0;
@@ -151,9 +219,25 @@ export function createPlayer({ container, loadModel, tones: initialTones, dark =
       kit.update(d);
       kit.fadeNear(viewer.camera.position);
     } else paint();
-    viewer.frame({ depth: d, rising, emphasis: clip.variant?.emphasis, colourMode: playing ? 'effort' : 'custom', paintNeeded: false,
-      layers: { muscles: true, bone: true, skin: false }, angleDefs: [], showAngles: false, line: null, showNames: false,
-      showStance: false, focus: null, focusLabel: '', focusName: '' }, now);
+    viewer.frame(
+      {
+        depth: d,
+        rising,
+        emphasis: clip.variant?.emphasis,
+        colourMode: playing ? 'effort' : 'custom',
+        paintNeeded: false,
+        layers: { muscles: true, bone: true, skin: false },
+        angleDefs: [],
+        showAngles: false,
+        line: null,
+        showNames: false,
+        showStance: false,
+        focus: null,
+        focusLabel: '',
+        focusName: '',
+      },
+      now,
+    );
     // Keep going only while the move plays or the camera is settling; a still body draws once.
     if (isVisible && (isPlaying() || viewer.isMoving?.())) request();
   }
@@ -184,11 +268,22 @@ export function createPlayer({ container, loadModel, tones: initialTones, dark =
     if (loading) return loading;
     onStatus({ state: 'loading', progress: 0, bytes: 0, source: null });
     loading = (async () => {
-      const data = await loadModel((progress, bytes) => onStatus({ state: 'loading', progress, bytes, source: 'network' }));
+      const data = await loadModel((progress, bytes) =>
+        onStatus({ state: 'loading', progress, bytes, source: 'network' }),
+      );
       const body = buildBody(THREE, data);
-      const viewer = createViewer({ THREE, addons, container, body, muscles: [], reduceMotion,
-        onPick: (g) => { if (scene.kind === 'select' && PICK[g]) onPick(PICK[g]); },
-        onChange: request });
+      const viewer = createViewer({
+        THREE,
+        addons,
+        container,
+        body,
+        muscles: [],
+        reduceMotion,
+        onPick: (g) => {
+          if (scene.kind === 'select' && PICK[g]) onPick(PICK[g]);
+        },
+        onChange: request,
+      });
       const kit = createEquipment(THREE, viewer.scene, body);
       engine = { THREE, body, viewer, kit };
       applyTheme();
@@ -196,7 +291,13 @@ export function createPlayer({ container, loadModel, tones: initialTones, dark =
       onStatus({ state: 'ready', progress: 1, bytes: data.bytes, source: data.source });
     })().catch((err) => {
       loading = null;
-      onStatus({ state: 'error', progress: 0, bytes: 0, source: null, message: String(err?.message ?? err) });
+      onStatus({
+        state: 'error',
+        progress: 0,
+        bytes: 0,
+        source: null,
+        message: String(err?.message ?? err),
+      });
     });
     return loading;
   }
@@ -204,11 +305,15 @@ export function createPlayer({ container, loadModel, tones: initialTones, dark =
   return {
     load,
     setScene(next) {
-      const moved = next.kind !== scene.kind || next.motionId !== scene.motionId || next.side !== scene.side;
+      const moved =
+        next.kind !== scene.kind || next.motionId !== scene.motionId || next.side !== scene.side;
       scene = next;
       if (!engine) return;
       if (moved) applyScene();
-      else { applyShape(); request(); }
+      else {
+        applyShape();
+        request();
+      }
     },
     setTheme(dark, nextTones) {
       isDark = dark;
@@ -218,7 +323,10 @@ export function createPlayer({ container, loadModel, tones: initialTones, dark =
     /** Off screen or in the background: stop drawing entirely. */
     setVisible(visible) {
       isVisible = visible;
-      if (!visible && frameId) { cancelAnimationFrame(frameId); frameId = 0; }
+      if (!visible && frameId) {
+        cancelAnimationFrame(frameId);
+        frameId = 0;
+      }
       last = 0;
       request();
     },

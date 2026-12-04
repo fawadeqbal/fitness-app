@@ -1,13 +1,13 @@
 import type { BodyScene, BodySide, PlayerState } from '@fitness/body3d';
 import type { MuscleId } from '@fitness/core';
 import { BodyMap, BodyStage, Button, Pill, useBodyTones, type BodyMapMode } from '@fitness/ui';
-import { useIsFocused } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useReduceMotionEnabled, useScreenReaderEnabled } from '@/lib/accessibility';
 import { PlayerWebView } from '@/lib/body3d/player-web-view';
+import { useScreenFocused } from '@/lib/navigation-focus';
 
 import { useBodyModel, usePlayerSlot, useRetryBodyModel } from '../hooks/body3d-context';
 
@@ -48,7 +48,7 @@ export function Body3D({ scene, side, size = 'lg', onTap, accessibilityLabel }: 
   const model = useBodyModel();
   const retry = useRetryBodyModel();
   const isScreenReader = useScreenReaderEnabled();
-  const isOwner = usePlayerSlot(useIsFocused() && !isScreenReader);
+  const isOwner = usePlayerSlot(useScreenFocused() && !isScreenReader);
   const isReduceMotion = useReduceMotionEnabled();
   const { isDark, tones } = useBodyTones();
   const [playerState, setPlayerState] = useState<PlayerState>('idle');

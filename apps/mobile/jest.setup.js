@@ -30,5 +30,10 @@ jest.mock('react-native-webview', () => ({ WebView: () => null }));
 jest.mock('expo-file-system', () => ({
   Paths: { document: 'file:///document/' },
   Directory: jest.fn(),
-  File: Object.assign(jest.fn(() => ({ exists: false, size: 0 })), { downloadFileAsync: jest.fn() }),
+  File: Object.assign(
+    jest.fn(() => ({ exists: false, size: 0 })),
+    { downloadFileAsync: jest.fn() },
+  ),
 }));
+// Screens under test are always in front.
+jest.mock('./src/lib/navigation-focus', () => ({ useScreenFocused: () => true }));

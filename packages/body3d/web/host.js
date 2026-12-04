@@ -20,7 +20,8 @@ function readLocal(uri) {
     const xhr = new XMLHttpRequest();
     xhr.open('GET', uri);
     xhr.responseType = 'arraybuffer';
-    xhr.onload = () => (xhr.response ? resolve(new Uint8Array(xhr.response)) : reject(new Error('Empty body model')));
+    xhr.onload = () =>
+      xhr.response ? resolve(new Uint8Array(xhr.response)) : reject(new Error('Empty body model'));
     xhr.onerror = () => reject(new Error('Body model could not be read'));
     xhr.send();
   });

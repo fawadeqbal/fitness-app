@@ -11,10 +11,7 @@ import { useLibraryFilterStore } from '../store/library-filter-store';
 
 const mockPush = jest.fn();
 const mockBack = jest.fn();
-jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: mockPush, back: mockBack }),
-  useIsFocused: () => true,
-}));
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: mockBack }) }));
 
 const count = (filter: Parameters<typeof filterExercises>[1]) =>
   filterExercises(EXERCISE_CATALOGUE, filter, 'en').length;

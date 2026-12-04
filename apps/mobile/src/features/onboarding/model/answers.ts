@@ -16,6 +16,8 @@ import {
 } from '@fitness/core';
 import { z } from 'zod';
 
+import type { HealthSourceId } from './health-sources';
+
 export type SexAnswer = 'male' | 'female' | 'unspecified';
 
 /** What the person has answered so far. Metric units, like everything stored. */
@@ -36,6 +38,8 @@ export interface Answers {
   diet: Diet;
   isFasting: boolean;
   coachStyle: CoachStyle;
+  /** Health data sources the person wants to connect (asked for permission when first read). */
+  healthSources: HealthSourceId[];
 }
 
 /** Friendly starting values: most people only nudge them. */
@@ -56,6 +60,7 @@ export const START_ANSWERS: Answers = {
   diet: 'none',
   isFasting: false,
   coachStyle: 'calm',
+  healthSources: [],
 };
 
 export const NAME_MAX = 60;
@@ -156,4 +161,5 @@ export const fromProfile = (
   diet: profile.diet,
   isFasting: profile.isFasting,
   coachStyle: profile.coachStyle,
+  healthSources: [],
 });

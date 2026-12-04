@@ -28,7 +28,8 @@ export const isBodyMotionId = (value: string): value is BodyMotionId => MOTIONS.
 /** The motion an exercise plays, or null when the body can only show its muscles. */
 export const motionFor = (exercise: {
   readonly id: string;
-  readonly motionId: string | null;
+  /** Plan and workout exercises may not carry it; then the id is the motion. */
+  readonly motionId?: string | null;
 }): BodyMotionId | null => {
   const id = exercise.motionId ?? exercise.id;
   return isBodyMotionId(id) ? id : null;
