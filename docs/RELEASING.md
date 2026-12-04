@@ -54,3 +54,21 @@ alias (`fitness` above) into the other three secrets. Do not commit the keystore
 
 Switching from the debug key to the release key changes the signature, so testers must
 uninstall the debug-signed build once before installing the first release-signed one.
+
+# Deploying the database
+
+The workflow `.github/workflows/deploy-database.yml` applies new migrations in
+`supabase/migrations` to the hosted Supabase project with `supabase db push`. It runs on every
+push to `main` that changes a migration (after CI has tested them on a fresh database), and by
+hand from Actions → _Deploy database_ → _Run workflow_.
+
+It needs three repository secrets:
+
+| Secret                  | Where to find it                                           |
+| ----------------------- | ---------------------------------------------------------- |
+| `SUPABASE_ACCESS_TOKEN` | supabase.com → Account → Access tokens → Generate new token |
+| `SUPABASE_PROJECT_REF`  | Project settings → General → Reference ID                  |
+| `SUPABASE_DB_PASSWORD`  | The database password (Project settings → Database)        |
+
+The 3D body model is not in the repository (9 MB). Upload it once to the public
+`body-models` bucket as `free-anatomy@1.json` (Storage → body-models → Upload).
