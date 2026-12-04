@@ -1,0 +1,22 @@
+<!-- Sign-in email for new and returning people. The app asks for the 6-digit code (.Token),
+     so the email shows it and no link: mail scanners open links, which uses them up. -->
+<div style="font-family: sans-serif; line-height: 1.5; max-width: 480px">
+  <h2 style="margin: 0 0 16px">Your sign-in code</h2>
+  <p style="margin: 0 0 8px">Type this code in the Fitness app:</p>
+  <p style="margin: 0 0 16px; font-size: 32px; font-weight: 700; letter-spacing: 6px">
+    {{ .Token }}
+  </p>
+  <p style="margin: 0 0 24px">
+    It works for 10 minutes. If you didn't ask for it, you can ignore this email.
+  </p>
+  <div dir="rtl" lang="ur">
+    <h2 style="margin: 0 0 16px">آپ کا سائن اِن کوڈ</h2>
+    <p style="margin: 0 0 8px">یہ کوڈ فٹنس ایپ میں لکھیں:</p>
+    <p style="margin: 0 0 16px; font-size: 32px; font-weight: 700; letter-spacing: 6px" dir="ltr">
+      {{ .Token }}
+    </p>
+    <p style="margin: 0">
+      یہ 10 منٹ تک کام کرے گا۔ اگر آپ نے یہ نہیں مانگا تو اس ای میل کو نظر انداز کر دیں۔
+    </p>
+  </div>
+</div>
