@@ -46,14 +46,22 @@ jobs:
         run: supabase migration list --remote --password "$SUPABASE_DB_PASSWORD"
       - name: Apply migrations
         run: supabase db push --remote --yes --password "$SUPABASE_DB_PASSWORD"
-      - name: Upload the 3D body model
-        # Versioned file name, so it is safe to cache forever on phones and CDNs.
-        run: >-
-          supabase --experimental storage cp --remote --yes
-          --content-type application/json
-          --cache-control "public, max-age=31536000, immutable"
-          packages/body3d/models/free-anatomy@1.json ss:///body-models/free-anatomy@1.json
-      - name: Check the model is downloadable
-        run: >-
-          curl --fail --silent --show-error --output /dev/null --write-out "HTTP %{http_code}, %{size_download} bytes\n"
-          "https://$SUPABASE_PROJECT_REF.supabase.co/storage/v1/object/public/body-models/free-anatomy@1.json"
+      - name: Upload new 3D body models
+        # Each model is a versioned file that never changes once published (phones and CDNs cache it
+        # forever), so only files missing from the bucket are uploaded; a new body gets a new version.
+        run: |
+          base="https://$SUPABASE_PROJECT_REF.supabase.co/storage/v1/object/public/body-models"
+          for file in packages/body3d/models/*.json; do
+            name=$(basename "$file")
+            status=$(curl --silent --output /dev/null --head --write-out "%{http_code}" "$base/$name")
+            if [ "$status" = "200" ]; then
+              echo "$name is already uploaded"
+              continue
+            fi
+            supabase --experimental storage cp --remote --yes \
+              --content-type application/json \
+              --cache-control "public, max-age=31536000, immutable" \
+              "$file" "ss:///body-models/$name"
+            curl --fail --silent --show-error --output /dev/null \
+              --write-out "$name: HTTP %{http_code}, %{size_download} bytes\n" "$base/$name"
+          done
