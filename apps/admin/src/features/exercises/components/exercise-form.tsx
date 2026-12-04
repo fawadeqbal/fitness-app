@@ -1,18 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  CATALOG_LIMITS,
-  EQUIPMENT_IDS,
-  EXERCISE_LEVEL_IDS,
-  MUSCLE_IDS,
-  SET_KINDS,
-  slugify,
-} from '@fitness/core';
+import { CATALOG_LIMITS, EXERCISE_LEVEL_IDS, MUSCLE_IDS, SET_KINDS, slugify } from '@fitness/core';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { asMessageKey } from '@/lib/i18n';
 import { ChipGroup, FormRow, FormStack, SelectField, Switch, TextArea, TextField } from '@/ui';
 
+import { ExerciseLibraryFields } from './exercise-library-fields';
 import { exerciseFormSchema, type ExerciseForm as ExerciseFormValues } from '../schemas';
 
 interface ExerciseFormProps {
@@ -109,12 +103,13 @@ export function ExerciseForm({ formId, initial, isNew, onSubmit }: ExerciseFormP
             />
           )}
         />
+        <ExerciseLibraryFields
+          control={control}
+          register={register}
+          errors={errors}
+          message={message}
+        />
         <FormRow>
-          <SelectField
-            label={t('exercises.fields.equipment')}
-            options={EQUIPMENT_IDS.map((e) => ({ value: e, label: t(`exercises.equipment.${e}`) }))}
-            {...register('equipment')}
-          />
           <SelectField
             label={t('exercises.fields.level')}
             options={EXERCISE_LEVEL_IDS.map((l) => ({

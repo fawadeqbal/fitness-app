@@ -35,6 +35,10 @@ describe('Onboarding', () => {
     await press('Continue'); // schedule
     await press('Skip'); // limits
     await press('Skip'); // food
+    expect(screen.getByRole('header', { name: 'Connect your devices' })).toBeOnTheScreen();
+    await press('Connect Health Connect');
+    expect(screen.getByRole('button', { name: 'Health Connect added. Remove' })).toBeOnTheScreen();
+    await press('Continue'); // devices
 
     expect(
       await screen.findByRole('header', { name: 'Your 4-week plan is ready' }),

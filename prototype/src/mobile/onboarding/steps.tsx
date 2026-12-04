@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 import type { MuscleId } from '../../data/muscles';
 import { MUSCLES } from '../../data/muscles';
 import { cn } from '../../ui/cn';
 import { Chip, Segmented } from '../../ui/chip';
 import { Icon } from '../../ui/icon';
-import { BodyMap } from '../body/body-map';
 import { CoachMark } from '../coach-mark';
+import { Body3D } from '../../body3d/body-3d';
 
 export interface Answers {
   goal: string;
@@ -113,14 +113,10 @@ function Slider({ label, value, unit, min, max, onChange }: { label: string; val
 }
 
 export function AboutYou({ a, set }: StepProps) {
-  const bmi = a.weightKg / (a.heightCm / 100) ** 2;
-  const widen = Math.min(1.35, Math.max(0.8, bmi / 23));
   return (
-    <div className="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-4">
+    <div className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-4">
       <div className="flex justify-center" aria-hidden>
-        <div style={{ transform: `scale(${widen}, ${a.heightCm / 175})`, transition: 'transform 250ms' }}>
-          <BodyMap side="front" mode={{ kind: 'select', selected: [] }} height={230} />
-        </div>
+        <Body3D mode={{ kind: 'demo', primary: [], secondary: [] }} shape={{ heightCm: a.heightCm, weightKg: a.weightKg }} height={260} />
       </div>
       <div className="space-y-3">
         <Slider label="Age" value={a.ageYears} unit="yrs" min={14} max={80} onChange={(ageYears) => set({ ageYears })} />
@@ -239,7 +235,7 @@ export function Limits({ a, set }: StepProps) {
         ]}
       />
       <div className="relative rounded-lg bg-surface py-3">
-        <BodyMap side={side} mode={{ kind: 'select', selected: a.focus, avoid: a.avoid }} onTap={tap} height={280} />
+        <Body3D side={side} mode={{ kind: 'select', selected: a.focus, avoid: a.avoid }} onTap={tap} height={300} />
         <button type="button" onClick={() => setSide(side === 'front' ? 'back' : 'front')} className="absolute end-2 top-2 flex h-12 items-center gap-1 rounded-full bg-sunken px-3 text-sm font-semibold text-ink-2">
           <Icon name="360" size={20} /> {side === 'front' ? 'Back' : 'Front'}
         </button>
@@ -294,37 +290,55 @@ export function Food({ a, set }: StepProps) {
   );
 }
 
-const DEVICES = [
-  { name: 'Apple Health', icon: 'favorite', note: 'Steps, sleep, heart rate' },
-  { name: 'Health Connect', icon: 'monitor_heart', note: 'Android steps and workouts' },
-  { name: 'Fitbit', icon: 'watch', note: 'Activity and sleep' },
-  { name: 'Garmin', icon: 'watch', note: 'Runs, rides, HRV' },
+/** Android first: Health Connect is the hub most Android health apps already share to. */
+const HUB = { name: 'Health Connect', icon: 'monitor_heart', note: 'Steps, sleep, heart rate and workouts in one place', apps: ['Samsung Health', 'Google Fit', 'Fitbit', 'Mi Fitness', 'Oura', 'Withings'] };
+const DIRECT = [
+  { name: 'Garmin Connect', icon: 'watch', note: 'Runs, rides, HRV' },
+  { name: 'Strava', icon: 'directions_run', note: 'Runs, rides and walks' },
+  { name: 'Huawei Health', icon: 'watch', note: 'For Huawei phones and watches' },
 ];
 
+function DeviceRow({ d, on, onToggle, children }: { d: { name: string; icon: string; note: string }; on: boolean; onToggle: () => void; children?: ReactNode }) {
+  return (
+    <li className="rounded-lg border border-line-soft bg-surface p-3">
+      <div className="flex items-center gap-3">
+        <span className="flex size-11 items-center justify-center rounded-full bg-sunken text-ink-2">
+          <Icon name={d.icon} size={22} fill />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-ink">{d.name}</span>
+          <span className="block text-sm text-ink-3">{d.note}</span>
+        </span>
+        <button type="button" onClick={onToggle} className={cn('h-11 rounded-full px-4 text-sm font-semibold', on ? 'bg-ok-soft text-on-ok-soft' : 'bg-brand-soft text-on-brand-soft')}>
+          {on ? 'Connected' : 'Connect'}
+        </button>
+      </div>
+      {children}
+    </li>
+  );
+}
+
 export function Devices({ a, set }: StepProps) {
+  const flip = (name: string) => () => set({ devices: toggle(a.devices, name) });
   return (
     <ul className="space-y-2">
-      {DEVICES.map((d) => {
-        const on = a.devices.includes(d.name);
-        return (
-          <li key={d.name} className="flex items-center gap-3 rounded-lg border border-line-soft bg-surface p-3">
-            <span className="flex size-11 items-center justify-center rounded-full bg-sunken text-ink-2">
-              <Icon name={d.icon} size={22} fill />
+      <DeviceRow d={HUB} on={a.devices.includes(HUB.name)} onToggle={flip(HUB.name)}>
+        <p className="mt-3 text-sm text-ink-2">
+          <span className="me-1 inline-flex h-6 items-center rounded-full bg-ok-soft px-2 text-xs font-semibold text-on-ok-soft">Recommended</span>
+          Also brings in data from apps that share to Health Connect:
+        </p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {HUB.apps.map((app) => (
+            <span key={app} className="rounded-full bg-sunken px-2.5 py-1 text-xs font-semibold text-ink-2">
+              {app}
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-semibold text-ink">{d.name}</span>
-              <span className="block text-sm text-ink-3">{d.note}</span>
-            </span>
-            <button
-              type="button"
-              onClick={() => set({ devices: toggle(a.devices, d.name) })}
-              className={cn('h-11 rounded-full px-4 text-sm font-semibold', on ? 'bg-ok-soft text-on-ok-soft' : 'bg-brand-soft text-on-brand-soft')}
-            >
-              {on ? 'Connected' : 'Connect'}
-            </button>
-          </li>
-        );
-      })}
+          ))}
+        </div>
+      </DeviceRow>
+      <li className="px-1 pt-2 text-sm font-semibold text-ink-2">Or connect directly</li>
+      {DIRECT.map((d) => (
+        <DeviceRow key={d.name} d={d} on={a.devices.includes(d.name)} onToggle={flip(d.name)} />
+      ))}
       <li className="px-1 pt-2 text-sm text-ink-3">We only read what you allow, and you can disconnect any time in Settings.</li>
     </ul>
   );

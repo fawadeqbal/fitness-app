@@ -1,6 +1,13 @@
 import type { LibraryExercise, ExerciseLevel } from '../library/exercises';
+import { GYM_ONLY_KIT, type KitItem } from '../library/taxonomy';
 import type { Equipment, MuscleId, PlannedExercise, WorkoutPlan } from '../workout/types';
-import type { ExperienceLevel, FitnessGoal, TrainingProfile, Weekday } from './profile';
+import type {
+  ExperienceLevel,
+  FitnessGoal,
+  OwnedEquipment,
+  TrainingProfile,
+  Weekday,
+} from './profile';
 
 const MS_PER_DAY = 86_400_000;
 const DAYS_PER_WEEK = 7;
@@ -108,6 +115,26 @@ export interface PlanOptions {
   readonly isTimed: (exerciseId: string) => boolean;
 }
 
+/** Home kit a person has to own; anything else at home is a chair, a step or the floor. */
+const OWNED_FOR: Partial<Record<KitItem, OwnedEquipment>> = {
+  dumbbell: 'dumbbells',
+  kettlebell: 'dumbbells',
+  band: 'bands',
+  pullUpBar: 'pullUpBar',
+};
+
+const hasKit = (
+  profile: Pick<TrainingProfile, 'place' | 'equipment'>,
+  kit: readonly KitItem[],
+): boolean => {
+  if (profile.place !== 'home' || profile.equipment.includes('gym')) return true;
+  return kit.every((item) => {
+    if (GYM_ONLY_KIT.has(item)) return false;
+    const needs = OWNED_FOR[item];
+    return needs === undefined || profile.equipment.includes(needs);
+  });
+};
+
 const usableExercises = (
   catalogue: readonly LibraryExercise[],
   profile: TrainingProfile,
@@ -116,7 +143,10 @@ const usableExercises = (
   const levels = ALLOWED_LEVELS[profile.experience];
   return catalogue.filter(
     (exercise) =>
+      // Plans are strength sessions; cardio, mobility and the rest live in the library.
+      exercise.category === 'strength' &&
       kit.has(exercise.equipment) &&
+      hasKit(profile, exercise.kit) &&
       levels.includes(exercise.level) &&
       // Sore or injured areas get no direct loading (safety guardrail in code).
       !exercise.primaryMuscles.some((muscle) => profile.avoidMuscles.includes(muscle)),

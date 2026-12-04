@@ -12,3 +12,6 @@ prototype/
 supabase/functions/**/deno.lock
 .next
 out
+# The 3D engine is carried over from the 3D exercise guide as is; the player page is a build.
+packages/body3d/web/engine/
+packages/body3d/dist/

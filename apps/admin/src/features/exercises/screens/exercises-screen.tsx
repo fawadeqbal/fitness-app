@@ -63,9 +63,9 @@ export function ExercisesScreen() {
       cell: (e) => e.primaryMuscles.map((m) => t(`exercises.muscle.${m}`)).join(', '),
     },
     {
-      key: 'equipment',
-      header: t('exercises.columns.equipment'),
-      cell: (e) => t(`exercises.equipment.${e.equipment}`),
+      key: 'category',
+      header: t('exercises.columns.category'),
+      cell: (e) => t(`exercises.terms.category.${e.category}`),
     },
     {
       key: 'level',

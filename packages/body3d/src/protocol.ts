@@ -1,0 +1,110 @@
+import { MUSCLE_IDS, type MuscleId } from '@fitness/core';
+
+export type BodySide = 'front' | 'back';
+
+/** Training load per muscle: 0 (none this week) to 4 (most). */
+export type BodyHeatLevel = 0 | 1 | 2 | 3 | 4;
+
+/** How tall and heavy the person is, so the onboarding body looks like them. */
+export interface BodyShape {
+  readonly heightCm: number;
+  readonly weightKg: number;
+}
+
+/** What the body shows. Exercises name a motion; the model provider knows how to play it. */
+export type BodyScene =
+  | {
+      readonly kind: 'exercise';
+      /** Null when the current body has no motion for the move: its muscles are lit instead. */
+      readonly motionId: string | null;
+      readonly primary: readonly MuscleId[];
+      readonly secondary: readonly MuscleId[];
+      readonly side?: BodySide;
+      readonly playing?: boolean;
+    }
+  | {
+      readonly kind: 'highlight';
+      readonly primary: readonly MuscleId[];
+      readonly secondary: readonly MuscleId[];
+      readonly side?: BodySide;
+      readonly shape?: BodyShape;
+    }
+  | {
+      readonly kind: 'select';
+      readonly selected: readonly MuscleId[];
+      readonly avoid?: readonly MuscleId[];
+      readonly side?: BodySide;
+    }
+  | {
+      readonly kind: 'heat';
+      readonly levels: Readonly<Partial<Record<MuscleId, BodyHeatLevel>>>;
+      readonly side?: BodySide;
+    };
+
+/** Design-token colours the body paints with, resolved for the current theme. */
+export interface BodyTones {
+  readonly brand: string;
+  readonly avoid: string;
+  readonly primary: string;
+  readonly secondary: string;
+  /** Heat levels 0 (none) to 4 (max). */
+  readonly heat: readonly [string, string, string, string, string];
+}
+
+/** App -> player page. */
+export type PlayerCommand =
+  | {
+      readonly type: 'init';
+      /** Local file of the cached body model. */
+      readonly modelUri: string;
+      readonly dark: boolean;
+      readonly tones: BodyTones;
+      readonly reduceMotion: boolean;
+      readonly scene: BodyScene;
+    }
+  | { readonly type: 'scene'; readonly scene: BodyScene }
+  | { readonly type: 'theme'; readonly dark: boolean; readonly tones: BodyTones }
+  | { readonly type: 'visible'; readonly visible: boolean };
+
+export type PlayerState = 'idle' | 'loading' | 'ready' | 'error';
+
+/** Player page -> app. */
+export type PlayerEvent =
+  | { readonly type: 'page-ready' }
+  | { readonly type: 'status'; readonly state: PlayerState }
+  | { readonly type: 'pick'; readonly muscle: MuscleId };
+
+const STATES: ReadonlySet<string> = new Set<PlayerState>(['idle', 'loading', 'ready', 'error']);
+const MUSCLES: ReadonlySet<string> = new Set<MuscleId>(MUSCLE_IDS);
+
+const isState = (value: string): value is PlayerState => STATES.has(value);
+const isMuscle = (value: string): value is MuscleId => MUSCLES.has(value);
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+/**
+ * Reads a message from the page. The page is ours, but anything crossing the bridge is parsed
+ * rather than trusted; unknown shapes are ignored.
+ */
+export function parsePlayerEvent(data: string): PlayerEvent | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(data);
+  } catch {
+    return null;
+  }
+  if (!isObject(value)) return null;
+  if (value.type === 'page-ready') return { type: 'page-ready' };
+  if (value.type === 'status' && typeof value.state === 'string' && isState(value.state)) {
+    return { type: 'status', state: value.state };
+  }
+  if (value.type === 'pick' && typeof value.muscle === 'string' && isMuscle(value.muscle)) {
+    return { type: 'pick', muscle: value.muscle };
+  }
+  return null;
+}
+
+/** The script the app injects to hand the page one command. */
+export const commandScript = (command: PlayerCommand): string =>
+  `window.body3d && window.body3d.receive(${JSON.stringify(JSON.stringify(command))}); true;`;

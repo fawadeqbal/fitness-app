@@ -1,6 +1,8 @@
 import type { BestSet, MuscleId } from '@fitness/core';
-import { BodyMap, Card, IconBadge, Stack, Text } from '@fitness/ui';
+import { Card, IconBadge, Stack, Text } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
+
+import { Body3D } from '@/features/body3d';
 
 /** "Reps", "seconds" or "kg × reps", in the person's language. */
 export function useDescribeRecord() {
@@ -46,7 +48,6 @@ interface MusclesCardProps {
 export function MusclesCard({ primary, secondary }: MusclesCardProps) {
   const { t } = useTranslation();
   if (primary.length === 0) return null;
-  const mode = { kind: 'highlight', primary, secondary } as const;
   const label = t('share.musclesA11y', {
     muscles: primary.map((muscle) => t(`library.muscles.${muscle}`)).join(', '),
   });
@@ -61,10 +62,12 @@ export function MusclesCard({ primary, secondary }: MusclesCardProps) {
             {t('share.musclesBody')}
           </Text>
         </Stack>
-        <Stack direction="row" gap="md" justify="center">
-          <BodyMap side="front" size="sm" mode={mode} accessibilityLabel={label} />
-          <BodyMap side="back" size="sm" mode={mode} accessibilityLabel={label} />
-        </Stack>
+        <Body3D
+          side="front"
+          size="sm"
+          scene={{ kind: 'highlight', primary, secondary }}
+          accessibilityLabel={label}
+        />
       </Stack>
     </Card>
   );

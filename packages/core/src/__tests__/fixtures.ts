@@ -1,4 +1,29 @@
+import type { LibraryExercise } from '../library/exercises';
 import type { Exercise, PlannedExercise, WorkoutPlan } from '../workout/types';
+
+/** A bodyweight strength move; pass only what a test cares about. */
+export const libraryExercise = (
+  id: string,
+  overrides: Partial<LibraryExercise> = {},
+): LibraryExercise => ({
+  id,
+  name: { en: id, ur: id },
+  tip: { en: '', ur: '' },
+  primaryMuscles: [],
+  secondaryMuscles: [],
+  equipment: 'none',
+  level: 'beginner',
+  category: 'strength',
+  pattern: 'squat',
+  kit: [],
+  places: ['home', 'gym'],
+  setKind: 'reps',
+  steps: [],
+  mistakes: [],
+  family: null,
+  motionId: null,
+  ...overrides,
+});
 
 export const exercise = (id: string): Exercise => ({
   id,

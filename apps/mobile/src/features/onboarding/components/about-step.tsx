@@ -2,6 +2,8 @@ import { ADULT_AGE_YEARS } from '@fitness/core';
 import { ChipGroup, Stack, Stepper, Text, TextField } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
+import { Body3D } from '@/features/body3d';
+
 import { clampBody, nameSchema, type Answers, type SexAnswer } from '../model/answers';
 
 const SEXES: readonly SexAnswer[] = ['male', 'female', 'unspecified'];
@@ -35,6 +37,20 @@ export function AboutStep({ answers, onChange }: AboutStepProps) {
         autoCapitalize="words"
         autoComplete="given-name"
         textContentType="givenName"
+      />
+      <Body3D
+        side="front"
+        size="md"
+        scene={{
+          kind: 'highlight',
+          primary: [],
+          secondary: [],
+          shape: { heightCm: answers.heightCm, weightKg: answers.weightKg },
+        }}
+        accessibilityLabel={t('onboarding.about.bodyA11y', {
+          height: answers.heightCm,
+          weight: answers.weightKg,
+        })}
       />
       {fields.map((field) => (
         <Stepper

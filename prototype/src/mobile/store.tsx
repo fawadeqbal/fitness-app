@@ -36,6 +36,9 @@ export interface AppState {
   movedToTomorrow: boolean;
   isPro: boolean;
   ramadan: boolean;
+  trainView: 'body' | 'programs' | 'library';
+  /** Which 3D body plays the exercise guides (one body for every move). */
+  bodyModel: 'free' | 'pro';
 }
 
 export const INITIAL: AppState = {
@@ -58,6 +61,8 @@ export const INITIAL: AppState = {
   movedToTomorrow: false,
   isPro: false,
   ramadan: false,
+  trainView: 'body',
+  bodyModel: 'free',
 };
 
 type Patch = Partial<AppState> | ((s: AppState) => Partial<AppState>);

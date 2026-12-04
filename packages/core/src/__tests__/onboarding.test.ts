@@ -14,23 +14,30 @@ import {
   goalsForOnboarding,
   type TrainingProfile,
 } from '../onboarding/profile';
+import type { KitItem } from '../library/taxonomy';
 import type { Equipment, MuscleId } from '../workout/types';
+import { libraryExercise } from './fixtures';
+
+const KIT_FOR: Readonly<Record<Equipment, KitItem[]>> = {
+  none: [],
+  dumbbells: ['dumbbell'],
+  gym: ['machine'],
+  bands: ['band'],
+};
 
 const move = (
   id: string,
   primary: MuscleId[],
   equipment: Equipment,
   level: LibraryExercise['level'] = 'beginner',
-): LibraryExercise => ({
-  id,
-  name: { en: id, ur: id },
-  tip: { en: '', ur: '' },
-  primaryMuscles: primary,
-  secondaryMuscles: [],
-  equipment,
-  level,
-  steps: [],
-});
+): LibraryExercise =>
+  libraryExercise(id, {
+    primaryMuscles: primary,
+    equipment,
+    level,
+    kit: KIT_FOR[equipment],
+    places: equipment === 'gym' ? ['gym'] : ['home', 'gym'],
+  });
 
 const CATALOGUE: LibraryExercise[] = [
   move('goblet-squat', ['quads', 'glutes'], 'dumbbells'),
@@ -191,5 +198,36 @@ describe('onboarding targets', () => {
     expect(either.kcal).toBe(Math.round((male.kcal + female.kcal) / 2));
     expect(female.kcal).toBeGreaterThanOrEqual(1200);
     expect(male.kcal).toBeGreaterThanOrEqual(1500);
+  });
+});
+
+describe('plans use only strength moves the person can do', () => {
+  const lats = (id: string, extra: Partial<LibraryExercise>) =>
+    libraryExercise(id, { primaryMuscles: ['lats'], ...extra });
+  const catalogue = [
+    lats('swim', { category: 'cardio' }),
+    lats('pull-up', { kit: ['pullUpBar'] }),
+    lats('db-row', { kit: ['dumbbell', 'bench'], equipment: 'dumbbells' }),
+    libraryExercise('back-squat', {
+      primaryMuscles: ['quads'],
+      kit: ['barbell'],
+      equipment: 'gym',
+    }),
+    libraryExercise('goblet-squat', {
+      primaryMuscles: ['quads'],
+      kit: ['kettlebell'],
+      equipment: 'dumbbells',
+    }),
+  ];
+  const picked = (p: TrainingProfile) =>
+    planForDate(p, catalogue, '2026-11-30', options)?.items.map((item) => item.exercise.id) ?? [];
+
+  it('skips cardio, home kit the person lacks and gym-only kit', () => {
+    expect(picked(profile())).toEqual(['goblet-squat', 'db-row']);
+  });
+
+  it('uses owned home kit and everything at the gym', () => {
+    expect(picked(profile({ equipment: ['pullUpBar'] }))).toEqual(['pull-up']);
+    expect(picked(profile({ place: 'gym' }))).toContain('back-squat');
   });
 });

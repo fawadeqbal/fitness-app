@@ -16,9 +16,16 @@ const exercise: ExerciseEntry = {
   tip: { en: 'Keep a straight line.', ur: '' },
   primaryMuscles: ['chest'],
   secondaryMuscles: ['triceps', 'shoulders'],
-  equipment: 'none',
+  category: 'strength',
+  pattern: 'pushHorizontal',
+  kit: ['mat'],
+  places: ['home', 'gym'],
   level: 'beginner',
   setKind: 'reps',
+  steps: { en: ['Hands under shoulders.', 'Lower and press.'], ur: ['ہاتھ کندھوں کے نیچے۔'] },
+  mistakes: [{ title: { en: 'Hips sag', ur: '' }, fix: { en: 'Squeeze your glutes.', ur: '' } }],
+  family: 'push-up',
+  motionId: null,
   isPublished: true,
 };
 
@@ -43,6 +50,16 @@ describe('exercise rows', () => {
     expect(() => parseExerciseRow({ ...row, primary_muscles: ['tail'] })).toThrow();
     expect(() => parseExerciseRow({ ...row, id: 'Push Up' })).toThrow();
     expect(() => parseExerciseRow({ ...row, primary_muscles: [] })).toThrow();
+  });
+
+  it('derives the coarse equipment class and checks the library facets', () => {
+    const row = toExerciseRow({ ...exercise, kit: ['dumbbell', 'bench'] });
+    expect(row.equipment).toBe('dumbbells');
+    expect(() => parseExerciseRow({ ...row, category: 'dance' })).toThrow();
+    expect(() => parseExerciseRow({ ...row, kit: ['spaceship'] })).toThrow();
+    expect(() => parseExerciseRow({ ...row, places: [] })).toThrow();
+    expect(() => parseExerciseRow({ ...row, steps_en: [''] })).toThrow();
+    expect(() => parseExerciseRow({ ...row, mistakes: [{ title_en: 'x' }] })).toThrow();
   });
 });
 

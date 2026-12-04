@@ -2,13 +2,14 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 
 import { CANNED, COACH_START } from './data/coach';
 import { MobileApp } from './mobile/mobile-app';
+import { SystemMap } from './overview/system-map';
 import { AppStoreProvider, useApp, type AppState } from './mobile/store';
 import { cn } from './ui/cn';
 import { Icon } from './ui/icon';
 
 const AdminApp = lazy(() => import('./admin/admin-app').then((m) => ({ default: m.AdminApp })));
 
-type Mode = 'app' | 'admin';
+type Mode = 'app' | 'admin' | 'map';
 type Theme = 'light' | 'dark';
 
 interface Flow {
@@ -23,6 +24,8 @@ const FLOWS: Flow[] = [
   { title: 'Today dashboard', note: 'Rings, readiness check-in, quests, coach tip', icon: 'home', state: { tab: 'today' } },
   { title: "Do today's workout", note: 'Guided player: log sets, rest timer, swap a move', icon: 'play_circle', state: { tab: 'today', stack: [{ name: 'player' }] } },
   { title: 'Explore a muscle', note: 'Tap the body, see its moves, open a demo', icon: 'accessibility_new', state: { tab: 'train' } },
+  { title: 'Exercise library', note: 'Every type of move: browse by type, muscle, movement, kit, place, level', icon: 'menu_book', state: { tab: 'train', trainView: 'library' } },
+  { title: 'Exercise guide in 3D', note: 'Squat: 3D body, steps, mistakes, other versions', icon: 'view_in_ar', state: { tab: 'train', trainView: 'library', stack: [{ name: 'exercise', id: 'goblet-squat' }] } },
   { title: 'Log a meal with a photo', note: 'Snap, AI finds foods, fix portions, save', icon: 'photo_camera', state: { tab: 'eat', stack: [{ name: 'logMeal' }] } },
   { title: 'Weekly check-in', note: 'Coach proposes next week; accept or undo', icon: 'edit_calendar', state: { tab: 'coach', coach: [...COACH_START, ...(CANNED['Weekly check-in'] ?? [])] } },
   { title: 'Coach safety guardrail', note: 'Asks for 800 kcal a day; coach holds the floor', icon: 'health_and_safety', state: { tab: 'coach', coach: [...COACH_START, { id: 'u1', from: 'me', text: 'I want to eat 800 kcal a day' }, ...(CANNED['I want to eat 800 kcal a day'] ?? [])] } },
@@ -31,7 +34,7 @@ const FLOWS: Flow[] = [
   { title: 'Streaks, levels, challenges', note: 'Avatar, weekly streak with mercy, Pro, settings', icon: 'local_fire_department', state: { stack: [{ name: 'profile' }] } },
 ];
 
-const readHash = (): Mode => (window.location.hash === '#admin' ? 'admin' : 'app');
+const readHash = (): Mode => (window.location.hash === '#admin' ? 'admin' : window.location.hash === '#map' ? 'map' : 'app');
 
 function FlowList({ onPick }: { onPick?: () => void }) {
   const { jump } = useApp();
@@ -91,6 +94,19 @@ function MobileStage({ flowsOpen, setFlowsOpen }: { flowsOpen: boolean; setFlows
   );
 }
 
+function MapStage({ pick }: { pick: (m: Mode) => void }) {
+  const { jump, s } = useApp();
+  return (
+    <SystemMap
+      openApp={(state) => {
+        jump({ bodyModel: s.bodyModel, ...state });
+        pick('app');
+      }}
+      openAdmin={() => pick('admin')}
+    />
+  );
+}
+
 export function App() {
   const [mode, setMode] = useState<Mode>(readHash);
   const [flowsOpen, setFlowsOpen] = useState(false);
@@ -126,6 +142,7 @@ export function App() {
               [
                 ['app', 'Mobile app', 'smartphone'],
                 ['admin', 'Admin panel', 'dashboard'],
+                ['map', 'How it fits', 'account_tree'],
               ] as const
             ).map(([m, label, icon]) => (
               <button
@@ -137,7 +154,7 @@ export function App() {
                 className={cn('flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold sm:px-4', mode === m ? 'bg-surface text-ink shadow-card' : 'text-ink-3 hover:text-ink')}
               >
                 <Icon name={icon} size={18} className="hidden sm:inline-block" />
-                <span className="sm:hidden">{label.split(' ')[0] === 'Mobile' ? 'App' : 'Admin'}</span>
+                <span className="sm:hidden">{m === 'app' ? 'App' : m === 'admin' ? 'Admin' : 'Map'}</span>
                 <span className="hidden sm:inline">{label}</span>
               </button>
             ))}
@@ -160,6 +177,8 @@ export function App() {
         <main className="min-h-0 flex-1">
           {mode === 'app' ? (
             <MobileStage flowsOpen={flowsOpen} setFlowsOpen={setFlowsOpen} />
+          ) : mode === 'map' ? (
+            <MapStage pick={pick} />
           ) : (
             <Suspense fallback={<div className="p-8 text-ink-3">Loading admin panel…</div>}>
               <AdminApp />

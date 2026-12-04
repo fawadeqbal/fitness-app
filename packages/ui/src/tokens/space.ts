@@ -38,6 +38,8 @@ export const size = {
   barMax: 28,
   /** Body map heights: thumbnails side by side, or the full explorer. */
   bodyMap: { xs: 52, sm: 200, lg: 340 },
+  /** 3D body stage heights: a summary (finish), onboarding and progress, the explorer and guide. */
+  body3d: { sm: 160, md: 240, lg: 340 },
   /** The body thumbnail well in an exercise row. */
   thumb: { width: 48, height: 56 },
   /** Linear progress bar thickness. */

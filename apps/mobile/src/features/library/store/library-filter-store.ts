@@ -1,26 +1,40 @@
-import type { Equipment, ExerciseLevel, MuscleId } from '@fitness/core';
+import type { ExerciseFilter } from '@fitness/core';
 import { create } from 'zustand';
 
-/** UI state only: the library's current filters, kept while moving between tabs. */
+export type BrowseBy = 'category' | 'muscle' | 'pattern' | 'kit';
+export type TrainView = 'body' | 'library';
+
+/** UI state only: the Train tab's view and the library's filters, kept between tabs. */
 interface LibraryFilterState {
-  muscle: MuscleId | undefined;
-  equipment: Equipment | undefined;
-  level: ExerciseLevel | undefined;
-  query: string;
-  setMuscle: (muscle: MuscleId | undefined) => void;
-  setEquipment: (equipment: Equipment | undefined) => void;
-  setLevel: (level: ExerciseLevel | undefined) => void;
-  setQuery: (query: string) => void;
+  view: TrainView;
+  browseBy: BrowseBy;
+  filter: ExerciseFilter;
+  setView: (view: TrainView) => void;
+  setBrowseBy: (browseBy: BrowseBy) => void;
+  /** Merges into the filter; `undefined` removes a facet. */
+  patch: (changes: ExerciseFilter) => void;
+  /** Clears every facet but the place, which is where the person trains. */
   clear: () => void;
 }
 
-const EMPTY = { muscle: undefined, equipment: undefined, level: undefined, query: '' };
-
 export const useLibraryFilterStore = create<LibraryFilterState>((set) => ({
-  ...EMPTY,
-  setMuscle: (muscle) => set({ muscle }),
-  setEquipment: (equipment) => set({ equipment }),
-  setLevel: (level) => set({ level }),
-  setQuery: (query) => set({ query }),
-  clear: () => set(EMPTY),
+  view: 'body',
+  browseBy: 'category',
+  filter: {},
+  setView: (view) => set({ view }),
+  setBrowseBy: (browseBy) => set({ browseBy }),
+  patch: (changes) => set((state) => ({ filter: { ...state.filter, ...changes } })),
+  clear: () => set((state) => ({ filter: { place: state.filter.place } })),
 }));
+
+/** Browsing shows the cards; any facet besides the place shows results instead. */
+export const isBrowsing = ({
+  muscle,
+  category,
+  pattern,
+  kit,
+  level,
+  query = '',
+}: ExerciseFilter): boolean =>
+  query.trim() === '' &&
+  [muscle, category, pattern, kit, level].every((facet) => facet === undefined);

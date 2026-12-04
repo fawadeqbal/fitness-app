@@ -7,10 +7,10 @@ import { Icon } from '../../ui/icon';
 import { Meter } from '../../ui/ring';
 import { Sheet } from '../../ui/sheet';
 import { useToast } from '../../ui/toast';
-import { BodyMap } from '../body/body-map';
 import { StatusBar } from '../shell';
 import { useApp, xpNeeded } from '../store';
 import { WORKOUT_XP } from './player';
+import { Body3D } from '../../body3d/body-3d';
 
 const CONFETTI_COLOURS = ['var(--c-move)', 'var(--c-eat)', 'var(--c-drink)', 'var(--c-xp)', 'var(--c-brand)'];
 
@@ -89,8 +89,7 @@ export function FinishScreen() {
         </div>
 
         <div className="mt-3 flex items-center gap-2 rounded-lg bg-surface p-3 text-start shadow-card">
-          <BodyMap side="front" mode={{ kind: 'demo', primary: trained, secondary: [] }} height={120} />
-          <BodyMap side="back" mode={{ kind: 'demo', primary: trained, secondary: [] }} height={120} />
+          <Body3D mode={{ kind: 'demo', primary: trained, secondary: [] }} height={160} />
           <div className="min-w-0 flex-1 ps-1">
             <p className="font-semibold text-ink">Muscles worked</p>
             <p className="text-sm text-ink-3">Quads, glutes, chest, lats and core. Your heat map is updated.</p>

@@ -24,8 +24,10 @@ export { Pill, type PillProps, type PillTone } from './components/pill';
 export { Segmented, type SegmentedOption, type SegmentedProps } from './components/segmented';
 export { Avatar, type AvatarProps } from './components/avatar';
 export { IconBadge, type IconBadgeProps, type IconBadgeTone } from './components/icon-badge';
+export { NumberBadge } from './components/number-badge';
 export { HeroCard, type HeroCardProps } from './patterns/hero-card';
 export { ExerciseRow, type ExerciseRowProps } from './patterns/exercise-row';
+export { BrowseCard, type BrowseCardProps } from './patterns/browse-card';
 export { SearchField, type SearchFieldProps } from './components/search-field';
 export { WaterGlass, type WaterGlassProps } from './patterns/water-glass';
 export { EmptyState, ErrorState, Skeleton } from './components/state-views';
@@ -39,6 +41,8 @@ export { TextField, type TextFieldProps } from './components/text-field';
 export {
   Chip,
   ChipGroup,
+  FilterChip,
+  type FilterChipProps,
   type ChipGroupProps,
   type ChipOption,
   type ChipProps,
@@ -61,6 +65,8 @@ export {
   type HeatLevel,
 } from './body/body-map';
 export { MUSCLE_SIDE, type BodyMuscle, type BodySide } from './body/body-shapes';
+export { useBodyTones, type BodyTones } from './body/body-tones';
+export { BodyStage, type BodyStageProps, type BodyStageSize } from './body/body-stage';
 export { CoachBubble, type CoachBubbleProps } from './patterns/coach-bubble';
 export { CoachHeader, type CoachHeaderProps } from './patterns/coach-header';
 export { CoachMark, type CoachMarkProps } from './patterns/coach-mark';

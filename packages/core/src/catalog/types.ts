@@ -1,6 +1,12 @@
-import type { ExerciseLevel } from '../library/exercises';
+import type { ExerciseLevel, ExerciseMistake } from '../library/exercises';
+import type {
+  ExerciseCategory,
+  KitItem,
+  MovementPattern,
+  ExercisePlace,
+} from '../library/taxonomy';
 import type { ChallengeMetric } from '../motivation/challenges';
-import type { Equipment, LocalizedText, MuscleId, SetKind } from '../workout/types';
+import type { Equipment, Locale, LocalizedText, MuscleId, SetKind } from '../workout/types';
 
 export const MUSCLE_IDS = [
   'chest',
@@ -42,7 +48,15 @@ export const CATALOG_LIMITS = {
   challengeTitleMaxLength: 80,
   challengeDescriptionMaxLength: 500,
   challengeTargetMax: 100_000,
+  stepsMax: 10,
+  stepMaxLength: 300,
+  mistakesMax: 6,
+  mistakeMaxLength: 300,
+  kitMax: 6,
 } as const;
+
+/** One list of lines per language (steps). Lists may differ in length while a translation is in progress. */
+export type LocalizedList = Readonly<Record<Locale, readonly string[]>>;
 
 /** A library entry as staff edit it: content in every language, plus publishing state. */
 export interface ExerciseEntry {
@@ -51,9 +65,18 @@ export interface ExerciseEntry {
   readonly tip: LocalizedText;
   readonly primaryMuscles: readonly MuscleId[];
   readonly secondaryMuscles: readonly MuscleId[];
-  readonly equipment: Equipment;
+  readonly category: ExerciseCategory;
+  readonly pattern: MovementPattern;
+  /** Detailed kit; the coarse `equipment` class is derived from it (`equipmentClassOf`). */
+  readonly kit: readonly KitItem[];
+  readonly places: readonly ExercisePlace[];
   readonly level: ExerciseLevel;
   readonly setKind: SetKind;
+  readonly steps: LocalizedList;
+  readonly mistakes: readonly ExerciseMistake[];
+  readonly family: string | null;
+  /** Motion id for the 3D body; `null` means the exercise id. */
+  readonly motionId: string | null;
   readonly isPublished: boolean;
 }
 

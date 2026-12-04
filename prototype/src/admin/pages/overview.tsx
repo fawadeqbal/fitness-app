@@ -1,4 +1,5 @@
 import { DAU, FUNNEL, REPORTS, USERS } from '../../data/admin';
+import { EXERCISES } from '../../data/exercises';
 import { Avatar } from '../../ui/avatar';
 import { BarList, LineChart } from '../../ui/chart';
 import { Icon } from '../../ui/icon';
@@ -8,7 +9,7 @@ import { Badge, PageHeader, Panel, StatCard } from '../kit';
 const QUEUES: Array<{ label: string; count: number; icon: string; page: AdminPage; tone: 'warn' | 'bad' | 'info' }> = [
   { label: 'AI safety flags to review', count: REPORTS.filter((r) => r.kind === 'AI safety').length, icon: 'health_and_safety', page: 'moderation', tone: 'bad' },
   { label: 'Community reports', count: REPORTS.filter((r) => r.kind !== 'AI safety').length, icon: 'flag', page: 'moderation', tone: 'warn' },
-  { label: 'Exercises missing a 3D demo', count: 3, icon: 'view_in_ar', page: 'content', tone: 'info' },
+  { label: 'Exercises waiting for a Pro 3D clip', count: EXERCISES.filter((e) => e.model === 'pro').length, icon: 'view_in_ar', page: 'content', tone: 'info' },
   { label: 'Foods waiting for review', count: 3, icon: 'restaurant', page: 'content', tone: 'info' },
 ];
 
