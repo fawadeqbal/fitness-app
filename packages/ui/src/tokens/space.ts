@@ -29,8 +29,11 @@ export const size = {
   /** Primary actions in the workout player (thumb zone). */
   touchPlayer: 64,
   /** `button` is the glyph inside a primary pill. */
-  icon: { sm: 16, md: 20, button: 22, lg: 24, xl: 32, hero: 52 },
-  avatar: { sm: 32, md: 40, lg: 56, xl: 96 },
+  icon: { sm: 16, md: 20, button: 22, lg: 24, tile: 28, xl: 32, hero: 52, jumbo: 56 },
+  /** The round icon well on a choice tile. */
+  iconWell: 44,
+  /** Round marks and badges; `xxl` and `hero` are the big full-screen moments (first win, welcome). */
+  avatar: { sm: 32, md: 40, lg: 56, xl: 96, xxl: 112, hero: 120 },
   border: { hairline: 1, thick: 2, focusRing: 3 },
   /** Chart plot heights. */
   chart: { sm: 120, bars: 104, md: 180 },
@@ -44,6 +47,8 @@ export const size = {
   thumb: { width: 48, height: 56 },
   /** Linear progress bar thickness. */
   progressBar: { sm: 6, md: 8, lg: 10 },
+  /** The round handle on a scrubber track. */
+  scrubThumb: 20,
   /** Badge tile icon well. */
   badge: 64,
   /** Pill heights: small chips and segments (with hit slop to reach 48), tone pills. */
@@ -53,6 +58,14 @@ export const size = {
   tabBar: 68,
   /** Side margin of every screen. */
   gutter: 20,
+  /** Side margin of focused full-screen flows (onboarding). */
+  gutterWide: 24,
+  /** Choice tiles: the goal grid, a full-width tile, equipment squares and weekday toggles. */
+  tile: { goal: 144, wide: 96, square: 96, day: 80 },
+  /** Slider: the track and its thumb. The whole control is still 48 dp tall. */
+  slider: { track: 6, thumb: 20 },
+  /** A narrow column beside a form (the body next to the about-you sliders). */
+  aside: 112,
   /** The active tab's pill. */
   tabPill: { width: 56, height: 32 },
 } as const;

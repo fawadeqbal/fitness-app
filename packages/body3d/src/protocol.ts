@@ -64,7 +64,27 @@ export type PlayerCommand =
     }
   | { readonly type: 'scene'; readonly scene: BodyScene }
   | { readonly type: 'theme'; readonly dark: boolean; readonly tones: BodyTones }
-  | { readonly type: 'visible'; readonly visible: boolean };
+  | { readonly type: 'visible'; readonly visible: boolean }
+  | {
+      readonly type: 'playback';
+      readonly playing?: boolean;
+      /** 0.25 to 2; the page clamps it. */
+      readonly speed?: number;
+      /** Jump to this point of the rep, 0 to 1. */
+      readonly t?: number;
+    }
+  | { readonly type: 'view'; readonly view: BodyView };
+
+/** Where the camera looks from; 'auto' is the angle the move is best seen from. */
+export type BodyView = 'auto' | 'front' | 'side' | 'back';
+
+/** Where the move is, reported while it plays and after every change. */
+export interface BodyProgress {
+  /** Position in the rep, 0 to 1. */
+  readonly t: number;
+  readonly isPlaying: boolean;
+  readonly speed: number;
+}
 
 export type PlayerState = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -72,13 +92,17 @@ export type PlayerState = 'idle' | 'loading' | 'ready' | 'error';
 export type PlayerEvent =
   | { readonly type: 'page-ready' }
   | { readonly type: 'status'; readonly state: PlayerState }
-  | { readonly type: 'pick'; readonly muscle: MuscleId };
+  | { readonly type: 'pick'; readonly muscle: MuscleId }
+  | ({ readonly type: 'progress' } & BodyProgress);
 
 const STATES: ReadonlySet<string> = new Set<PlayerState>(['idle', 'loading', 'ready', 'error']);
 const MUSCLES: ReadonlySet<string> = new Set<MuscleId>(MUSCLE_IDS);
 
 const isState = (value: string): value is PlayerState => STATES.has(value);
 const isMuscle = (value: string): value is MuscleId => MUSCLES.has(value);
+
+const isUnitNumber = (value: unknown): value is number =>
+  typeof value === 'number' && value >= 0 && value <= 1;
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
@@ -101,6 +125,15 @@ export function parsePlayerEvent(data: string): PlayerEvent | null {
   }
   if (value.type === 'pick' && typeof value.muscle === 'string' && isMuscle(value.muscle)) {
     return { type: 'pick', muscle: value.muscle };
+  }
+  if (
+    value.type === 'progress' &&
+    isUnitNumber(value.t) &&
+    typeof value.playing === 'boolean' &&
+    typeof value.speed === 'number' &&
+    Number.isFinite(value.speed)
+  ) {
+    return { type: 'progress', t: value.t, isPlaying: value.playing, speed: value.speed };
   }
   return null;
 }

@@ -52,6 +52,7 @@ export function OnboardingFrame({
     ) : undefined;
   return (
     <Screen
+      layout="focused"
       {...(topBar ? { topBar } : {})}
       footer={
         <Stack gap="sm">
@@ -70,10 +71,10 @@ export function OnboardingFrame({
         </Stack>
       }
     >
-      <Stack gap="lg">
+      <Stack gap="lg" grow>
         {title ? (
           <Stack gap="xs">
-            <Text variant="display" accessibilityRole="header">
+            <Text variant="stepTitle" accessibilityRole="header">
               {title}
             </Text>
             {hint ? (

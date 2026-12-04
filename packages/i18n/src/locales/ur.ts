@@ -2,6 +2,7 @@ import { libraryTermsUr } from './library-terms/ur';
 import { onboardingUr, checkInUr, todayExtrasUr, youUr, shareUr, previewUr } from './parity/ur';
 import type { TranslationShape } from '../types';
 import { coachUr } from './coach/ur';
+import { planAheadUr } from './plan-ahead/ur';
 
 /** Urdu copy (right to left). Numbers stay as Western digits, rendered in Inter. */
 export const ur: TranslationShape = {
@@ -452,6 +453,20 @@ export const ur: TranslationShape = {
     size: '3D جسم · {{size}} MB',
     downloading: '3D جسم · {{percent}}%',
     retry: '3D جسم دستیاب نہیں · دوبارہ کوشش کریں',
+    controls: {
+      play: 'حرکت چلائیں',
+      pause: 'حرکت روکیں',
+      position: 'ریپ میں مقام',
+      positionValue: '{{percent}} فیصد',
+      speed: 'رفتار',
+      half: '0.5×',
+      full: '1×',
+      view: 'زاویہ',
+      auto: 'خودکار',
+      front: 'سامنے',
+      side: 'پہلو',
+      back: 'پیچھے',
+    },
   },
   placeholder: {
     train: 'پٹھے، پروگرام اور ورزشوں کی لائبریری جلد یہاں ہو گی۔',
@@ -464,6 +479,10 @@ export const ur: TranslationShape = {
     emailBody: 'اپنا ای میل لکھیں، ہم آپ کو 6 ہندسوں کا کوڈ بھیجیں گے۔ پاس ورڈ کی ضرورت نہیں۔',
     emailLabel: 'ای میل',
     sendCode: 'کوڈ بھیجیں',
+    startBody: 'جم کے لیے آپ کا 3D کوچ۔ چند سیکنڈ میں ورزش شروع کریں، سائن اپ کی ضرورت نہیں۔',
+    start: 'ابھی شروع کریں',
+    useEmail: 'میرا اکاؤنٹ پہلے سے ہے',
+    backToStart: 'ای میل کے بغیر شروع کریں',
     codeTitle: 'اپنا ای میل دیکھیں',
     codeBody: 'ہم نے {{email}} پر 6 ہندسوں کا کوڈ بھیجا ہے۔',
     codeLabel: '6 ہندسوں کا کوڈ',
@@ -483,6 +502,9 @@ export const ur: TranslationShape = {
     settings: 'ترتیبات',
     signedInAs: 'سائن ان بطور',
     deviceOnly: 'صرف یہ ڈیوائس (ابھی کوئی اکاؤنٹ نہیں)',
+    guest: 'مہمان (ابھی کوئی ای میل نہیں)',
+    guestNote:
+      'آپ کی پیش رفت اس اکاؤنٹ میں محفوظ ہے۔ دوسرے فون پر استعمال کرنے کے لیے بعد میں ای میل شامل کر سکتے ہیں۔',
     signOut: 'سائن آؤٹ',
     signOutNote:
       'آپ کی ورزشیں آپ کے اکاؤنٹ میں محفوظ ہیں اور دوبارہ سائن ان کرنے پر واپس آ جائیں گی۔',
@@ -496,6 +518,7 @@ export const ur: TranslationShape = {
   you: youUr,
   share: shareUr,
   preview: previewUr,
+  planAhead: planAheadUr,
   errors: {
     network: 'ابھی کنکشن نہیں ہے۔ ہم نے آپ کا کام محفوظ کر لیا ہے اور دوبارہ کوشش کریں گے۔',
     auth: 'جاری رکھنے کے لیے دوبارہ سائن ان کریں۔',

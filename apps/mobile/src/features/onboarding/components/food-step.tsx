@@ -30,6 +30,9 @@ export function FoodStep({ answers, onChange }: FoodStepProps) {
         description={t('onboarding.food.fastingBody')}
         value={answers.isFasting}
         onChange={(isFasting) => onChange({ isFasting })}
+        icon="night"
+        iconTone="xp"
+        variant="card"
       />
     </Stack>
   );

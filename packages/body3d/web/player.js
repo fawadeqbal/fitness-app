@@ -13,6 +13,10 @@ import { buildBody } from './engine/rig.js';
 import { createViewer } from './engine/viewer.js';
 import { createEquipment } from './engine/equipment.js';
 import { colours, anatomy } from './engine/tokens.js';
+import { createReach } from './engine/reach.js';
+import { createProps } from './engine/props.js';
+import { createMachines } from './engine/machines.js';
+import { LIBRARY } from './engine/library/index.js';
 
 /** Free provider: BodyParts3D / Z-Anatomy body (CC BY-SA 4.0) and its procedural clips. */
 export const FREE_BODY = {
@@ -41,7 +45,11 @@ export const MOTIONS = {
   'dumbbell-bench-press': ['dumbbell-bench-press', 'dumbbells'],
   'lat-pulldown-wide': ['lat-pulldown', 'wide'],
 };
-export const hasMotion = (motionId) => Boolean(motionId && motionId in MOTIONS);
+export const hasMotion = (motionId) =>
+  Boolean(motionId && (motionId in MOTIONS || motionId in LIBRARY));
+/** Every motion id the free body can play: the guided exercises plus the movement library. */
+export const MOTION_IDS = [...Object.keys(MOTIONS), ...Object.keys(LIBRARY)];
+const ROLE = { primary: 'primary', secondary: 'secondary' };
 
 // App muscles <-> the body's muscle groups.
 const GROUP = {
@@ -102,6 +110,10 @@ const ALL_GROUPS = [
 const STAND = { d: 0, uarm: -8, farm: -8 };
 /** Largest step the clock may take, so a backgrounded page does not jump on return. */
 const MAX_STEP_S = 0.1;
+/** How often the rep position is reported while playing. */
+const PROGRESS_EVERY_MS = 120;
+/** Camera angles the person can pick; 'auto' follows the move. */
+const VIEW_CHOICES = new Set(['auto', 'front', 'side', 'back']);
 
 /**
  * Creates the player inside `container`.
@@ -117,6 +129,7 @@ export function createPlayer({
   reduceMotion = false,
   onStatus = () => {},
   onPick = () => {},
+  onProgress = () => {},
 }) {
   let engine = null;
   let loading = null;
@@ -126,7 +139,11 @@ export function createPlayer({
   let isVisible = true;
   let frameId = 0;
   let last = 0;
-  const clip = { key: '', ex: null, variant: null, poses: null, t: 0, prevD: 0 };
+  const clip = { key: '', ex: null, variant: null, poses: null, lib: null, t: 0, prevD: 0 };
+  // Playback, driven by the app's controls: play or pause, speed, and seeking within the rep.
+  const playback = { playing: !reduceMotion, speed: 1 };
+  let viewChoice = 'auto';
+  let lastProgressAt = 0;
 
   const exercises = () => (engine.exercises ??= loadExercises('en'));
   const anchorFor = (ex, v) => {
@@ -137,11 +154,15 @@ export function createPlayer({
     engine.body.applyPose(STAND, { point: 'toes', at: engine.body.anchorRest('toes').toArray() });
 
   function useClip(motionId) {
-    const key = hasMotion(motionId) ? MOTIONS[motionId].join('/') : 'stand';
+    const key =
+      motionId in LIBRARY ? motionId : hasMotion(motionId) ? MOTIONS[motionId].join('/') : 'stand';
     if (clip.key === key) return;
     clip.key = key;
     clip.t = 0;
-    const { viewer, kit } = engine;
+    clip.lib = null;
+    const { viewer, kit, reach } = engine;
+    reach.setMotion(null);
+    ALL_GROUPS.forEach((g) => engine.body.mats[g]?.color.set(tones.rest));
     if (key === 'stand') {
       clip.ex = null;
       kit.setVariant('stand', {}, () => {
@@ -149,6 +170,15 @@ export function createPlayer({
         return STAND;
       });
       viewer.setFraming([0, 0.9, 0]);
+      return;
+    }
+    if (motionId in LIBRARY) {
+      clip.ex = null;
+      clip.lib = LIBRARY[motionId];
+      kit.setVariant('stand', {}, () => STAND);
+      reach.setMotion(clip.lib);
+      viewer.setFraming(clip.lib.framing);
+      viewer.setMuscles(libraryMuscles());
       return;
     }
     const [exId, vId] = MOTIONS[motionId];
@@ -163,7 +193,37 @@ export function createPlayer({
     viewer.setFraming(clip.variant.framing || clip.ex.framing);
     kit.setVariant(key, clip.variant.kit, applyAt);
     viewer.setMuscles(Object.entries(clip.ex.muscles).map(([gid, r]) => ({ id: gid, n: gid, r })));
-    ALL_GROUPS.forEach((g) => engine.body.mats[g]?.color.set(tones.rest));
+  }
+
+  /** The exercise's own muscles (from the app) as the body's groups, main ones winning. */
+  function libraryMuscles() {
+    const roles = {};
+    for (const r of ['secondary', 'primary'])
+      for (const m of scene[r] || []) if (GROUP[m]) roles[GROUP[m]] = ROLE[r];
+    // A body that works hard to hold still: the trunk always helps.
+    roles.core ??= 'stabilizer';
+    return Object.entries(roles).map(([id, r]) => ({ id, n: id, r }));
+  }
+
+  /** Poses the body for the current motion at rep time t; returns the pose. */
+  function poseAt(t) {
+    if (clip.lib) {
+      const lib = clip.lib,
+        pose = sampleRep(lib.timeline, lib.poses, t);
+      const base = lib.anchor.at ?? engine.body.anchorRest(lib.anchor.point).toArray();
+      const at = [
+        base[0] + (pose.side ?? 0),
+        base[1] + (pose.lift ?? 0),
+        base[2] + (pose.shift ?? 0),
+      ];
+      engine.body.applyPose(pose, { point: lib.anchor.point, at }, false, lib.armGrip || 'soft');
+      engine.reach.update(pose, t);
+      return pose;
+    }
+    const pose = sampleRep(clip.ex.timeline, clip.poses, t);
+    engine.body.applyPose(pose, anchorFor(clip.ex, clip.variant), !!clip.variant.kit?.hold);
+    engine.kit.update(pose.d ?? 0);
+    return pose;
   }
 
   function paint() {
@@ -198,32 +258,34 @@ export function createPlayer({
     root.scale.set(widen, s.heightCm / 175, widen);
   }
 
-  const isPlaying = () =>
-    scene.kind === 'exercise' && clip.ex && !reduceMotion && scene.playing !== false;
+  const hasClip = () => scene.kind === 'exercise' && (clip.ex || clip.lib);
+  const isPlaying = () => hasClip() && playback.playing && scene.playing !== false;
+  const repSeconds = () => (clip.lib ? clip.lib.repSeconds : clip.ex.repSeconds);
 
   function frame(now) {
     frameId = 0;
     const dt = last ? Math.min((now - last) / 1000, MAX_STEP_S) : 0;
     last = now;
     const { viewer, kit } = engine;
-    const playing = scene.kind === 'exercise' && clip.ex;
+    const playing = hasClip();
     let d = 0;
     let rising = false;
     if (playing) {
-      if (isPlaying()) clip.t = advance(clip.t, dt, 1, [0, 1], clip.ex.repSeconds);
-      const pose = sampleRep(clip.ex.timeline, clip.poses, clip.t);
-      engine.body.applyPose(pose, anchorFor(clip.ex, clip.variant), !!clip.variant.kit?.hold);
+      if (isPlaying()) {
+        clip.t = advance(clip.t, dt, playback.speed, [0, 1], repSeconds());
+        reportProgress(now);
+      }
+      const pose = poseAt(clip.t);
       d = pose.d ?? 0;
       rising = d < clip.prevD - 1e-4;
       clip.prevD = d;
-      kit.update(d);
       kit.fadeNear(viewer.camera.position);
     } else paint();
     viewer.frame(
       {
         depth: d,
         rising,
-        emphasis: clip.variant?.emphasis,
+        emphasis: clip.lib ? {} : clip.variant?.emphasis,
         colourMode: playing ? 'effort' : 'custom',
         paintNeeded: false,
         layers: { muscles: true, bone: true, skin: false },
@@ -242,9 +304,22 @@ export function createPlayer({
     if (isVisible && (isPlaying() || viewer.isMoving?.())) request();
   }
 
+  /** Tells the app where the rep is, a few times a second, for its scrubber. */
+  function reportProgress(now, force = false) {
+    if (!force && now - lastProgressAt < PROGRESS_EVERY_MS) return;
+    lastProgressAt = now;
+    onProgress({ t: clip.t, playing: isPlaying(), speed: playback.speed });
+  }
+
   function request() {
     if (!engine || !isVisible || frameId) return;
     frameId = requestAnimationFrame(frame);
+  }
+
+  /** The person's chosen angle, else the one the scene or the move is best seen from. */
+  function cameraView() {
+    if (viewChoice !== 'auto') return viewChoice;
+    return scene.side === 'back' ? 'back' : clip.lib ? clip.lib.view : clip.ex ? 'three' : 'front';
   }
 
   function applyScene() {
@@ -252,7 +327,8 @@ export function createPlayer({
     useClip(scene.kind === 'exercise' ? scene.motionId : null);
     if (clip.key === 'stand') stand();
     applyShape();
-    engine.viewer.setView(scene.side === 'back' ? 'back' : clip.ex ? 'three' : 'front');
+    engine.viewer.setView(cameraView());
+    reportProgress(performance.now(), true);
     request();
   }
 
@@ -285,7 +361,15 @@ export function createPlayer({
         onChange: request,
       });
       const kit = createEquipment(THREE, viewer.scene, body);
-      engine = { THREE, body, viewer, kit };
+      const props = createProps(THREE);
+      const reach = createReach(
+        THREE,
+        viewer.scene,
+        body,
+        props,
+        createMachines(THREE, props.kitParts),
+      );
+      engine = { THREE, body, viewer, kit, reach };
       applyTheme();
       applyScene();
       onStatus({ state: 'ready', progress: 1, bytes: data.bytes, source: data.source });
@@ -319,6 +403,24 @@ export function createPlayer({
       isDark = dark;
       tones = { ...tones, ...nextTones };
       applyTheme();
+    },
+    /**
+     * Play or pause, change speed (0.25 to 2) or jump to a point in the rep (t from 0 to 1).
+     * Reduce Motion starts paused; the person can still press play.
+     */
+    setPlayback({ playing, speed, t } = {}) {
+      if (typeof playing === 'boolean') playback.playing = playing;
+      if (typeof speed === 'number') playback.speed = Math.min(Math.max(speed, 0.25), 2);
+      if (typeof t === 'number') clip.t = Math.min(Math.max(t, 0), 1);
+      last = 0;
+      if (engine) reportProgress(performance.now(), true);
+      request();
+    },
+    /** Look from the front, the side or the back, or 'auto' for the move's own best angle. */
+    setView(view) {
+      viewChoice = VIEW_CHOICES.has(view) ? view : 'auto';
+      if (engine) engine.viewer.setView(cameraView());
+      request();
     },
     /** Off screen or in the background: stop drawing entirely. */
     setVisible(visible) {

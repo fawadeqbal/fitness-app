@@ -43,6 +43,7 @@ const handlers = {
       reduceMotion: command.reduceMotion,
       onStatus: ({ state }) => send({ type: 'status', state }),
       onPick: (muscle) => send({ type: 'pick', muscle }),
+      onProgress: ({ t, playing, speed }) => send({ type: 'progress', t, playing, speed }),
     });
     player.setScene(command.scene);
     void player.load({ THREE, addons });
@@ -50,6 +51,8 @@ const handlers = {
   scene: (command) => player?.setScene(command.scene),
   theme: (command) => player?.setTheme(command.dark, command.tones),
   visible: (command) => player?.setVisible(command.visible),
+  playback: (command) => player?.setPlayback(command),
+  view: (command) => player?.setView(command.view),
 };
 
 window.body3d = {

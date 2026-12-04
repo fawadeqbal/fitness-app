@@ -51,6 +51,7 @@ export { ListRow, type ListRowProps } from './components/list-row';
 export { ListGroup } from './components/list-group';
 export { DarkScope } from './components/dark-scope';
 export { ProgressBar, type ProgressBarProps } from './components/progress-bar';
+export { Scrubber, type ScrubberProps } from './components/scrubber';
 export { SectionHeader, type SectionHeaderProps } from './components/section-header';
 export { BadgeTile, type BadgeTileProps } from './patterns/badge-tile';
 export { LineChart, type LineChartProps, type LinePoint } from './charts/line-chart';
@@ -67,6 +68,11 @@ export {
 export { MUSCLE_SIDE, type BodyMuscle, type BodySide } from './body/body-shapes';
 export { useBodyTones, type BodyTones } from './body/body-tones';
 export { BodyStage, type BodyStageProps, type BodyStageSize } from './body/body-stage';
+export {
+  BodyPlayerControls,
+  type BodyPlayerControlsCopy,
+  type BodyPlayerControlsProps,
+} from './body/body-player-controls';
 export { CoachBubble, type CoachBubbleProps } from './patterns/coach-bubble';
 export { CoachHeader, type CoachHeaderProps } from './patterns/coach-header';
 export { CoachMark, type CoachMarkProps } from './patterns/coach-mark';
@@ -78,3 +84,6 @@ export {
 export { SwitchRow, type SwitchRowProps } from './components/switch-row';
 export { ChoiceTile, type ChoiceTileProps } from './patterns/choice-tile';
 export { ShareCard, type ShareCardProps } from './patterns/share-card';
+export { Slider, type SliderProps } from './components/slider';
+export { DayToggle, type DayToggleProps } from './patterns/day-toggle';
+export { AsideLayout, type AsideLayoutProps } from './patterns/aside-layout';

@@ -47,15 +47,24 @@ describe('training profile rows', () => {
 });
 
 describe('check-in rows', () => {
-  it('round-trips and rejects a bad mood', () => {
-    const checkIn = {
-      id: '80000000-0000-4000-8000-000000000001',
-      day: '2026-12-03',
-      mood: 3 as const,
-      movedWorkout: false,
-    };
+  const checkIn = {
+    id: '80000000-0000-4000-8000-000000000001',
+    day: '2026-12-03',
+    mood: 3 as const,
+    movedWorkout: false,
+    place: 'home' as const,
+  };
+  it('round-trips and rejects a bad mood or place', () => {
     expect(parseDailyCheckInRow(toDailyCheckInRow(checkIn))).toEqual(checkIn);
     expect(() => parseDailyCheckInRow({ ...toDailyCheckInRow(checkIn), mood: 7 })).toThrow();
+    expect(() =>
+      parseDailyCheckInRow({ ...toDailyCheckInRow(checkIn), training_place: 'moon' }),
+    ).toThrow();
+  });
+  it('reads rows saved before the place existed as the usual place', () => {
+    const older: Partial<ReturnType<typeof toDailyCheckInRow>> = toDailyCheckInRow(checkIn);
+    delete older.training_place;
+    expect(parseDailyCheckInRow(older).place).toBeNull();
   });
 });
 

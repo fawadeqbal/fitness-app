@@ -105,6 +105,9 @@ Three open-source families (SIL Open Font License), loaded with `expo-font`:
 | Variant | Font | Size / line (dp) | Max scale | Use |
 | --- | --- | --- | --- | --- |
 | `display` | Jakarta ExtraBold | 32 / 40 | 1.5x | Plan reveal, finish screen headline |
+| `displaySoft` | Jakarta Bold | 32 / 40 | 1.5x | Full-screen hello (onboarding welcome) |
+| `stepTitle` | Jakarta Bold | 26 / 32 | 1.75x | One-question flow titles (onboarding steps) |
+| `tileTitle` | Jakarta Bold | 17 / 22 | 2x | Choice tile titles (goal picker) |
 | `headline` | Jakarta Bold | 24 / 32 | 1.75x | Screen titles |
 | `title` | Jakarta Bold | 20 / 28 | 2x | Card and section titles |
 | `bodyLarge` | Inter Regular | 18 / 26 | 2x | Coach messages, onboarding copy |
@@ -112,6 +115,8 @@ Three open-source families (SIL Open Font License), loaded with `expo-font`:
 | `bodyStrong` | Inter SemiBold | 16 / 24 | 2x | Emphasis, list item titles |
 | `label` | Inter Medium | 14 / 20 | 2x | Buttons, chips, form labels |
 | `caption` | Inter Regular | 13 / 18 | 2x | Meta text, timestamps (never the only place key info appears) |
+| `footnote`, `footnoteStrong` | Inter Regular / SemiBold | 13 / 18 | 2x | Notes under tile titles, equipment labels |
+| `numericDisplay` | Jakarta ExtraBold, tabular | 24 / 30 | 1.5x | Slider readouts (age, height, weight) |
 | `numericM` | Inter Bold, tabular | 24 / 28 | 2x | Inline stats: reps, kg, kcal |
 | `numericL` | Inter Bold, tabular | 40 / 44 | 1.5x | Weight and reps in the workout player |
 | `numericXL` | Inter Bold, tabular | 64 / 68 | 1.25x | Rest timer and countdown |
@@ -140,9 +145,15 @@ Inputs and small tiles `md`; cards `lg`; sheets and modals `xl` on the top edge;
 | --- | --- | --- |
 | `touchMin` | 48 | Every control, including icon buttons (use hit slop if the visual is smaller) |
 | `touchPlayer` | 64 | Primary actions in the workout player, in the bottom third of the screen |
-| `icon` | sm 16, md 20, lg 24, xl 32 | 24 is the default |
-| `avatar` | sm 32, md 40, lg 56, xl 96 | xl is the profile and evolving avatar |
+| `icon` | sm 16, md 20, lg 24, tile 28, xl 32, hero 52, jumbo 56 | 24 is the default; `tile` for equipment squares |
+| `avatar` | sm 32, md 40, lg 56, xl 96, xxl 112, hero 120 | xl is the profile and evolving avatar; xxl the first-win badge; hero the welcome coach mark |
+| `iconWell` | 44 | Round icon well on a choice tile |
+| `gutterWide` | 24 | Side margin of focused flows (`Screen layout="focused"`, onboarding) |
+| `tile` | goal 144, wide 96, square 96, day 80 | Minimum heights of choice tiles and weekday toggles |
+| `slider` | track 6, thumb 20 | The control itself stays 48 tall |
+| `aside` | 112 | Narrow column beside a form (`AsideLayout`) |
 | `border` | hairline 1, thick 2, focusRing 3 | Focus ring uses `border.focus` with a 2 dp offset |
+| `scrubThumb` | 20 | The handle on a scrubber; the whole 48 dp row takes the touch |
 
 Breakpoints (window width): `xs` 0, `sm` 360, `md` 600 (tablet), `lg` 1024, `xl` 1280 (web). Phones are the default.
 

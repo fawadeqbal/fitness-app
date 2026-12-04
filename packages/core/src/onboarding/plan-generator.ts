@@ -6,6 +6,7 @@ import type {
   FitnessGoal,
   OwnedEquipment,
   TrainingProfile,
+  TrainingSpot,
   Weekday,
 } from './profile';
 
@@ -31,11 +32,28 @@ export const addDays = (isoDate: string, days: number): string =>
 export const weekdayOf = (isoDate: string): Weekday =>
   ((new Date(isoDayNumber(isoDate) * MS_PER_DAY).getUTCDay() + 6) % DAYS_PER_WEEK) as Weekday;
 
-export const autoPlanId = (isoDate: string): string => `${AUTO_PLAN_PREFIX}${isoDate}`;
+/** Separates the date from the place picked for that day: `auto-2026-12-05@home`. */
+const SPOT_SEPARATOR = '@';
+const SPOTS: readonly TrainingSpot[] = ['home', 'gym'];
+
+export const autoPlanId = (isoDate: string, spot: TrainingSpot | null = null): string =>
+  `${AUTO_PLAN_PREFIX}${isoDate}${spot ? `${SPOT_SEPARATOR}${spot}` : ''}`;
 
 /** The date a generated plan was made for, or null for any other plan id. */
 export const dateOfAutoPlan = (planId: string): string | null =>
-  planId.startsWith(AUTO_PLAN_PREFIX) ? planId.slice(AUTO_PLAN_PREFIX.length) : null;
+  planId.startsWith(AUTO_PLAN_PREFIX)
+    ? (planId.slice(AUTO_PLAN_PREFIX.length).split(SPOT_SEPARATOR)[0] ?? null)
+    : null;
+
+/** Where the person said they would train for a generated plan, or null for their usual place. */
+export const spotOfAutoPlan = (planId: string): TrainingSpot | null => {
+  const spot = planId.startsWith(AUTO_PLAN_PREFIX) ? planId.split(SPOT_SEPARATOR)[1] : undefined;
+  return SPOTS.find((candidate) => candidate === spot) ?? null;
+};
+
+/** Where a person trains on a day they have not chosen for: 'both' counts as the gym. */
+export const usualSpot = (profile: Pick<TrainingProfile, 'place'>): TrainingSpot =>
+  profile.place === 'home' ? 'home' : 'gym';
 
 interface Template {
   readonly name: { readonly en: string; readonly ur: string };
@@ -218,14 +236,18 @@ export const estimateMinutes = (items: readonly PlannedExercise[]): number =>
 
 /**
  * The generated workout for a date, or null on a rest day. Pure and deterministic: the same
- * profile and date always give the same plan, so a plan id (`auto-<date>`) is enough to rebuild it.
+ * profile, date and place always give the same plan, so a plan id (`auto-<date>[@place]`) is
+ * enough to rebuild it. `spot` is where the person said they will train that day (home or gym);
+ * null keeps their usual place.
  */
 export const planForDate = (
-  profile: TrainingProfile,
+  baseProfile: TrainingProfile,
   catalogue: readonly LibraryExercise[],
   isoDate: string,
   options: PlanOptions,
+  spot: TrainingSpot | null = null,
 ): WorkoutPlan | null => {
+  const profile = spot ? { ...baseProfile, place: spot } : baseProfile;
   if (!profile.trainingDays.includes(weekdayOf(isoDate))) return null;
   const index = sessionIndex(profile, isoDate);
   const template = TEMPLATES[index % TEMPLATES.length] ?? TEMPLATES[0];
@@ -247,7 +269,7 @@ export const planForDate = (
   const items = chosen.map((exercise) => prescribe(exercise, profile, week, options));
   const sessionsPerWeek = Math.max(1, profile.trainingDays.length);
   return {
-    id: autoPlanId(isoDate),
+    id: autoPlanId(isoDate, spot),
     name: template.name,
     programWeek: week,
     programDay: (index % sessionsPerWeek) + 1,

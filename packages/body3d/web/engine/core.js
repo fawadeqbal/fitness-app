@@ -19,9 +19,13 @@ export const STANDARD_TIMELINE = [
   { t: 0.62, pose: 'end' }, { t: 0.9, pose: 'start' }, { t: 1, pose: 'start' },
 ];
 
+// A side key (thighL) missing from one pose falls back to that pose's shared key (thigh), then 0,
+// so a pose that only lifts one leg does not drop the other one to zero mid-blend.
+const valueOf = (pose, key) => pose[key] ?? (/[LR]$/.test(key) ? pose[key.slice(0, -1)] : undefined) ?? 0;
+
 function mixPose(a, b, k) {
   const out = {};
-  for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) out[key] = (a[key] ?? 0) + ((b[key] ?? 0) - (a[key] ?? 0)) * k;
+  for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) out[key] = valueOf(a, key) + (valueOf(b, key) - valueOf(a, key)) * k;
   return out;
 }
 

@@ -13,9 +13,20 @@ import type { AppTheme, TextVariant } from '../tokens';
  * - `danger`: destructive confirmation.
  * - `drink` and `neutral`: soft tonal pills for quick adds (a glass, a bottle).
  * - `brandSoft`: a soft brand pill for suggestions (coach quick replies).
+ * - `brandTonal` and `successTonal`: borderless soft pills for a row's own action (Connect,
+ *   and its done state).
  */
 export type ButtonVariant =
-  'primary' | 'move' | 'secondary' | 'ghost' | 'danger' | 'drink' | 'neutral' | 'brandSoft';
+  | 'primary'
+  | 'move'
+  | 'secondary'
+  | 'ghost'
+  | 'danger'
+  | 'drink'
+  | 'neutral'
+  | 'brandSoft'
+  | 'brandTonal'
+  | 'successTonal';
 /** `sm` 40, `md` 48, `lg` 56, `player` 64 dp (the workout player's thumb zone). */
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'player';
 
@@ -43,6 +54,8 @@ const ICON_TONE: Readonly<Record<ButtonVariant, IconTone>> = {
   drink: 'onDrinkSoft',
   neutral: 'secondary',
   brandSoft: 'onBrandSoft',
+  brandTonal: 'onBrandSoft',
+  successTonal: 'onEatSoft',
 };
 
 const LABEL_VARIANT: Readonly<Record<ButtonSize, TextVariant>> = {
@@ -123,16 +136,22 @@ const labelTone = (variant: ButtonVariant) => {
     case 'neutral':
       return 'secondary';
     case 'brandSoft':
+    case 'brandTonal':
       return 'onBrandSoft';
+    case 'successTonal':
+      return 'onEatSoft';
     case 'primary':
       return 'onBrand';
   }
 };
 
+const isTonal = (variant: ButtonVariant) =>
+  variant === 'brandSoft' || variant === 'brandTonal' || variant === 'successTonal';
+
 /** Pills hug their label: 24 dp for the gradient pill, 20 for quiet ones, 16 for tonal and small. */
 const paddingFor = (theme: AppTheme, variant: ButtonVariant, size: ButtonSize): number => {
   if (variant === 'ghost') return theme.space.md;
-  if (size === 'sm' || variant === 'drink' || variant === 'neutral' || variant === 'brandSoft')
+  if (size === 'sm' || variant === 'drink' || variant === 'neutral' || isTonal(variant))
     return theme.space.lg;
   if (variant === 'secondary' && size === 'md') return theme.space.lg + theme.space.xs;
   return theme.space.xl;
@@ -163,6 +182,8 @@ const styles = StyleSheet.create((theme) => ({
         borderWidth: theme.size.border.hairline,
         borderColor: theme.color.border.focus,
       },
+      brandTonal: { backgroundColor: theme.color.brand.soft },
+      successTonal: { backgroundColor: theme.color.status.successSoft },
     }[variant];
     return {
       minHeight: variant === 'ghost' ? theme.size.touchMin : height,

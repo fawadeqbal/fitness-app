@@ -86,9 +86,10 @@ describe('Exercise guide', () => {
     expect(screen.getByRole('header', { name: 'Other ways to do it' })).toBeOnTheScreen();
   });
 
-  it('says when the body shows muscles only', async () => {
+  it('plays every move, including ones without a guided motion', async () => {
     await renderWithApp(<ExerciseScreen exerciseId="glute-bridge" />);
-    expect(await screen.findByText('3D · muscles')).toBeOnTheScreen();
+    expect(await screen.findByText('3D · moving')).toBeOnTheScreen();
+    expect(screen.queryByText('3D · muscles')).toBeNull();
     expect(screen.getByText('Lie on your back, knees bent, feet flat.')).toBeOnTheScreen();
   });
 

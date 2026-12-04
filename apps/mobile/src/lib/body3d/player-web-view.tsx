@@ -1,13 +1,15 @@
 import {
   commandScript,
   parsePlayerEvent,
+  type BodyProgress,
   type BodyScene,
   type BodyTones,
+  type BodyView,
   type PlayerCommand,
   type PlayerState,
 } from '@fitness/body3d';
 import type { MuscleId } from '@fitness/core';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { AppState, StyleSheet as RNStyleSheet } from 'react-native';
 import { WebView } from 'react-native-webview';
 
@@ -24,6 +26,20 @@ export interface PlayerWebViewProps {
   isReduceMotion: boolean;
   onState: (state: PlayerState) => void;
   onPick?: (muscle: MuscleId) => void;
+  /** The camera angle; 'auto' lets each move pick its own. */
+  view?: BodyView;
+  /** Playback speed, 0.25 to 2. */
+  speed?: number;
+  /** Where the move is, while it plays and after every change. */
+  onProgress?: (progress: BodyProgress) => void;
+  /** Play, pause and seek: moments, not state, so the page stays the one source of truth. */
+  controllerRef?: Ref<PlayerController>;
+}
+
+export interface PlayerController {
+  setPlaying: (isPlaying: boolean) => void;
+  /** Jump to a point in the rep, 0 to 1. */
+  seek: (t: number) => void;
 }
 
 /**
@@ -39,6 +55,10 @@ export function PlayerWebView({
   isReduceMotion,
   onState,
   onPick,
+  view = 'auto',
+  speed = 1,
+  onProgress,
+  controllerRef,
 }: PlayerWebViewProps) {
   const ref = useRef<PageView>(null);
   const [pageUri, setPageUri] = useState<string | null>(null);
@@ -66,6 +86,20 @@ export function PlayerWebView({
     if (isPageReady) send({ type: 'theme', dark: isDark, tones });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-send only when the colours change
   }, [isDark, toneKey, isPageReady]);
+  useEffect(() => {
+    if (isPageReady) send({ type: 'view', view });
+  }, [view, isPageReady]);
+  useEffect(() => {
+    if (isPageReady) send({ type: 'playback', speed });
+  }, [speed, isPageReady]);
+  useImperativeHandle(
+    controllerRef,
+    () => ({
+      setPlaying: (isPlaying) => send({ type: 'playback', playing: isPlaying }),
+      seek: (t) => send({ type: 'playback', t }),
+    }),
+    [],
+  );
   // In the background the page stops drawing entirely.
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (status) =>
@@ -106,7 +140,9 @@ export function PlayerWebView({
             scene,
           });
         } else if (message.type === 'status') onState(message.state);
-        else onPick?.(message.muscle);
+        else if (message.type === 'progress') {
+          onProgress?.({ t: message.t, isPlaying: message.isPlaying, speed: message.speed });
+        } else onPick?.(message.muscle);
       }}
       onError={() => onState('error')}
       // If the page's process dies (low memory), fall back to the 2D body instead of a blank stage.

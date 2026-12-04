@@ -1,6 +1,7 @@
 import { libraryTermsEn } from './library-terms/en';
 import { onboardingEn, checkInEn, todayExtrasEn, youEn, shareEn, previewEn } from './parity/en';
 import { coachEn } from './coach/en';
+import { planAheadEn } from './plan-ahead/en';
 /**
  * English copy. Tone: a friendly coach. Kind, never shaming (rulebook, UI/UX).
  * Interpolation uses i18next syntax: {{name}}. Plurals use the _one / _other suffixes.
@@ -452,6 +453,20 @@ export const en = {
     size: '3D body · {{size}} MB',
     downloading: '3D body · {{percent}}%',
     retry: '3D body unavailable · Try again',
+    controls: {
+      play: 'Play the move',
+      pause: 'Pause the move',
+      position: 'Position in the rep',
+      positionValue: '{{percent}} percent',
+      speed: 'Speed',
+      half: '0.5×',
+      full: '1×',
+      view: 'View from',
+      auto: 'Auto',
+      front: 'Front',
+      side: 'Side',
+      back: 'Back',
+    },
   },
   placeholder: {
     train: 'Explore muscles, programs and the exercise library here soon.',
@@ -464,6 +479,10 @@ export const en = {
     emailBody: "Enter your email and we'll send you a 6-digit code. No password needed.",
     emailLabel: 'Email',
     sendCode: 'Send code',
+    startBody: 'Your 3D coach for the gym. Start training in seconds, no sign-up needed.',
+    start: 'Start now',
+    useEmail: 'I have an account',
+    backToStart: 'Start without an email instead',
     codeTitle: 'Check your email',
     codeBody: 'We sent a 6-digit code to {{email}}.',
     codeLabel: '6-digit code',
@@ -483,6 +502,9 @@ export const en = {
     settings: 'Settings',
     signedInAs: 'Signed in as',
     deviceOnly: 'This device only (no account yet)',
+    guest: 'Guest (no email yet)',
+    guestNote:
+      'Your progress is saved to this account. You can add an email later to use it on another phone.',
     signOut: 'Sign out',
     signOutNote: 'Your workouts are saved to your account and come back when you sign in again.',
     reminders: 'Reminders',
@@ -495,6 +517,7 @@ export const en = {
   you: youEn,
   share: shareEn,
   preview: previewEn,
+  planAhead: planAheadEn,
   errors: {
     network: 'No connection right now. We saved your work and will retry.',
     auth: 'Please sign in again to continue.',

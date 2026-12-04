@@ -24,6 +24,7 @@ function fakeAuth(overrides: Partial<AuthRepository> = {}): AuthRepository {
     onChange: jest.fn(() => () => undefined),
     sendCode: jest.fn(async () => undefined),
     verifyCode: jest.fn(async () => USER),
+    startAsGuest: jest.fn(async () => Promise.reject(new Error('not used'))),
     signOut: jest.fn(async () => undefined),
     ...overrides,
   };
@@ -107,7 +108,9 @@ describe('account section', () => {
         return () => undefined;
       }),
     });
-    await renderWithApp(<AccountSection email="sara@example.com" />, undefined, { auth });
+    await renderWithApp(<AccountSection email="sara@example.com" isGuest={false} />, undefined, {
+      auth,
+    });
     expect(await screen.findByText('sara@example.com')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Sign out' }));
     await waitFor(() =>
@@ -116,5 +119,13 @@ describe('account section', () => {
     expect(auth.signOut).toHaveBeenCalled();
     await act(async () => notify(USER));
     await waitFor(() => expect(useSessionStore.getState().session.status).toBe('signed_in'));
+  });
+
+  it('never offers a guest a sign-out that would lose their progress', async () => {
+    const auth = fakeAuth();
+    await renderWithApp(<AccountSection email={null} isGuest />, undefined, { auth });
+    expect(await screen.findByText('Guest (no email yet)')).toBeOnTheScreen();
+    expect(screen.getByText(/add an email later/)).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
   });
 });

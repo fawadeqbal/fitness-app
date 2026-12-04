@@ -64,6 +64,24 @@ export function useVerifyCode() {
   });
 }
 
+/** Starts without an email; the person can add one later to keep their account. */
+export function useStartAsGuest() {
+  const auth = useAuthRepository();
+  const setUser = useSessionStore((state) => state.setUser);
+  const queryClient = useQueryClient();
+  return useMutation<undefined, AppError, undefined>({
+    mutationFn: async () => {
+      try {
+        const user = await auth.startAsGuest();
+        queryClient.clear();
+        setUser(user);
+      } catch (error) {
+        throw asAppError(error);
+      }
+    },
+  });
+}
+
 export function useSignOut() {
   const auth = useAuthRepository();
   const setUser = useSessionStore((state) => state.setUser);

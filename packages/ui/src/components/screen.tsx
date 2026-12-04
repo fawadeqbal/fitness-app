@@ -25,6 +25,11 @@ export interface ScreenProps {
   isPinnedToEnd?: boolean;
   /** A floating toast (undo), centred above the footer or the tab bar. */
   toast?: ReactNode;
+  /**
+   * `focused`: full-screen flows with one question at a time (onboarding). Wider margins, a
+   * footer that sits on the canvas without a bar, and content that can centre vertically.
+   */
+  layout?: 'default' | 'focused';
 }
 
 /** Screen container: canvas background, safe-area insets, the 20 dp gutter and 16 dp rhythm. */
@@ -40,7 +45,9 @@ export function Screen({
   footer,
   isPinnedToEnd = false,
   toast,
+  layout = 'default',
 }: ScreenProps) {
+  const isFocused = layout === 'focused';
   const scrollRef = useRef<ScrollViewInstance>(null);
   const topBar =
     customTopBar ??
@@ -67,19 +74,22 @@ export function Screen({
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           contentInsetAdjustmentBehavior="automatic"
+          {...(isFocused ? { contentContainerStyle: styles.grow } : {})}
         >
           {header}
-          <View style={styles.content(header !== undefined || topBar !== null)}>{children}</View>
+          <View style={styles.content(header !== undefined || topBar !== null, isFocused)}>
+            {children}
+          </View>
         </ScrollView>
       ) : (
-        <View style={[styles.content(topBar !== null), styles.fill]}>{children}</View>
+        <View style={[styles.content(topBar !== null, isFocused), styles.fill]}>{children}</View>
       )}
       {toast ? (
         <View style={styles.toastLayer} pointerEvents="box-none">
           {toast}
         </View>
       ) : null}
-      {footer ? <View style={styles.footer}>{footer}</View> : null}
+      {footer ? <View style={styles.footer(isFocused)}>{footer}</View> : null}
     </View>
   );
 }
@@ -136,13 +146,15 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   headerText: { flex: 1 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: theme.space.sm },
-  content: (hasHeader: boolean) => ({
-    paddingHorizontal: theme.size.gutter,
+  content: (hasHeader: boolean, isFocused: boolean) => ({
+    flexGrow: isFocused ? 1 : 0,
+    paddingHorizontal: isFocused ? theme.size.gutterWide : theme.size.gutter,
     paddingTop: hasHeader ? 0 : theme.space.lg,
     paddingBottom: theme.space['2xl'],
     gap: theme.space.lg,
   }),
   fill: { flex: 1 },
+  grow: { flexGrow: 1 },
   toastLayer: {
     alignItems: 'center',
     paddingHorizontal: theme.space.lg,
@@ -150,13 +162,21 @@ const styles = StyleSheet.create((theme, rt) => ({
     marginTop: -theme.space['4xl'],
     zIndex: theme.zIndex.toast,
   },
-  footer: {
-    paddingHorizontal: theme.size.gutter,
-    paddingTop: theme.space.md,
-    paddingBottom: rt.insets.bottom + theme.space.lg + theme.space.xs,
-    gap: theme.space.sm,
-    backgroundColor: theme.color.bg.surface,
-    borderTopWidth: theme.size.border.hairline,
-    borderTopColor: theme.color.border.soft,
-  },
+  footer: (isFocused: boolean) =>
+    isFocused
+      ? {
+          paddingHorizontal: theme.size.gutterWide,
+          paddingTop: theme.space.sm,
+          paddingBottom: rt.insets.bottom + theme.space.xl,
+          gap: theme.space.sm,
+        }
+      : {
+          paddingHorizontal: theme.size.gutter,
+          paddingTop: theme.space.md,
+          paddingBottom: rt.insets.bottom + theme.space.lg + theme.space.xs,
+          gap: theme.space.sm,
+          backgroundColor: theme.color.bg.surface,
+          borderTopWidth: theme.size.border.hairline,
+          borderTopColor: theme.color.border.soft,
+        },
 }));

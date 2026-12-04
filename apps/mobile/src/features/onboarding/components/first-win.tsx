@@ -11,6 +11,7 @@ export function FirstWin({ onStart, onLater }: FirstWinProps) {
   const { t } = useTranslation();
   return (
     <Screen
+      layout="focused"
       footer={
         <Stack gap="sm">
           <Button
@@ -24,12 +25,14 @@ export function FirstWin({ onStart, onLater }: FirstWinProps) {
         </Stack>
       }
     >
-      <Stack gap="lg" align="center" padding="xl">
-        <IconBadge icon="bolt" tone="move" size="xl" isFilled />
-        <Text variant="display" align="center" accessibilityRole="header">
+      <Stack grow justify="center" align="center" gap="sm">
+        <Stack padding="md">
+          <IconBadge icon="bolt" tone="move" size="xxl" isFilled />
+        </Stack>
+        <Text variant="headline" align="center" accessibilityRole="header">
           {t('onboarding.firstWin.title')}
         </Text>
-        <Text variant="bodyLarge" tone="secondary" align="center">
+        <Text variant="body" tone="secondary" align="center">
           {t('onboarding.firstWin.body')}
         </Text>
       </Stack>

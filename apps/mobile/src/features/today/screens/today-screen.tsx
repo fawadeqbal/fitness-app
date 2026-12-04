@@ -2,6 +2,7 @@ import type { QuestId } from '@fitness/core';
 import {
   ErrorState,
   IconButton,
+  ListRow,
   Pill,
   Screen,
   ScreenHeader,
@@ -24,6 +25,7 @@ import { SyncBadge } from '@/features/workout-player';
 import { useUndoable } from '@/hooks/use-undoable';
 import { now } from '@/lib/clock';
 import { localHour } from '@/lib/day';
+import { FEATURES } from '@/lib/feature-flags';
 
 import { CheckInCard } from '../components/check-in-card';
 import { CoachTipCard } from '../components/coach-tip-card';
@@ -157,13 +159,23 @@ export function TodayScreen() {
           onUndoMove={() => updateCheckIn.mutate({ movedWorkout: false })}
         />
       ) : null}
+      <ListRow
+        icon="calendar"
+        title={t('planAhead.open')}
+        subtitle={t('planAhead.openBody')}
+        onPress={() => router.push('/plan')}
+        testID="plan-ahead"
+      />
       <CheckInCard
         mood={checkIn.data?.mood ?? null}
         sessionsLast48h={extras.sessionsLast48h}
         onMood={setMood}
       />
       <QuestsCard quests={extras.quests} onOpen={openQuest} />
-      <CoachTipCard tip={extras.tip} onPress={() => router.push('/(tabs)/coach')} />
+      <CoachTipCard
+        tip={extras.tip}
+        {...(FEATURES.isCoachOn ? { onPress: () => router.push('/(tabs)/coach') } : {})}
+      />
       <ChallengesCard />
     </Screen>
   );

@@ -9,7 +9,14 @@ export interface CoachMarkProps {
   size?: keyof AppTheme['size']['avatar'];
 }
 
-const ICON_SIZE = { sm: 'sm', md: 'md', lg: 'lg', xl: 'hero' } as const;
+const ICON_SIZE = {
+  sm: 'sm',
+  md: 'md',
+  lg: 'lg',
+  xl: 'hero',
+  xxl: 'jumbo',
+  hero: 'jumbo',
+} as const;
 
 /** Max, the coach: a bolt on the brand gradient. Decorative. */
 export function CoachMark({ size = 'md' }: CoachMarkProps) {
@@ -28,5 +35,7 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundImage: theme.color.gradient.brand,
+    // The big welcome mark glows, like the primary pill; small marks stay flat.
+    boxShadow: size === 'hero' || size === 'xxl' ? theme.color.glow.brand : 'none',
   }),
 }));

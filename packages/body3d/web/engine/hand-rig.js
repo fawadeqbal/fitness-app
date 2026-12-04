@@ -11,6 +11,11 @@ export const GRIPS = {
   power: { fingers: [58, 72, 38], thumb: [28, 30, 30] },
   hook: { fingers: [48, 70, 40], thumb: [18, 20, 20] },
   flat: { fingers: [-18, -28, -18], thumb: [-15, -8, -5] },
+  // A closed fist (boxing, running, planks on the knuckles) and a loose, natural curl (walking, stretches).
+  fist: { fingers: [82, 96, 62], thumb: [36, 44, 38] },
+  soft: { fingers: [24, 34, 20], thumb: [10, 10, 8] },
+  // Thick handles and cable stirrups: fingers wrap less, the thumb closes over the top.
+  wide: { fingers: [44, 56, 30], thumb: [30, 26, 24] },
 };
 
 /** Which finger bone a skeletal part belongs to, or null for the palm and wrist. */

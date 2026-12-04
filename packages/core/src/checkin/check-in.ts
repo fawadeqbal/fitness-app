@@ -1,5 +1,5 @@
 import { addDays, weekdayOf } from '../onboarding/plan-generator';
-import type { Weekday } from '../onboarding/profile';
+import type { TrainingSpot, Weekday } from '../onboarding/profile';
 import type { WorkoutPlan } from '../workout/types';
 
 /** 0 Rough, 1 Low, 2 Okay, 3 Good, 4 Great. */
@@ -9,7 +9,10 @@ export const MOOD_KEYS = ['rough', 'low', 'okay', 'good', 'great'] as const;
 export type MoodKey = (typeof MOOD_KEYS)[number];
 export const moodKey = (mood: Mood): MoodKey => MOOD_KEYS[mood] ?? 'okay';
 
-/** One row per person per day: how they feel, and whether they moved the workout to tomorrow. */
+/**
+ * One row per person per day: how they feel, whether they moved the workout to tomorrow, and
+ * where they will train. Rows for future days are fine: that is how people plan ahead.
+ */
 export interface DailyCheckIn {
   /** Client UUID (offline sync). */
   readonly id: string;
@@ -17,6 +20,8 @@ export interface DailyCheckIn {
   readonly day: string;
   readonly mood: Mood | null;
   readonly movedWorkout: boolean;
+  /** Home or gym for this day, or null for the person's usual place. */
+  readonly place: TrainingSpot | null;
 }
 
 const byDay = (checkIns: readonly DailyCheckIn[], day: string) =>

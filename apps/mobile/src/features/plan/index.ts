@@ -8,7 +8,7 @@ export {
 } from './api/plan-collections';
 export { FULL_BODY_B } from './api/mock-catalogue';
 export type { PlanRepository } from './api/plan-repository';
-export { usePlan, useTodayPlan } from './hooks/use-plans';
+export { usePlan, usePlanAhead, useTodayPlan } from './hooks/use-plans';
 export {
   useCheckIns,
   useSaveTrainingProfile,
@@ -17,4 +17,5 @@ export {
   useTrainingProfile,
   useUpdateCheckIn,
 } from './hooks/use-plan-settings';
+export { PlanAheadScreen } from './screens/plan-ahead-screen';
 export { WorkoutPreviewScreen } from './screens/workout-preview-screen';

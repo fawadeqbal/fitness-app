@@ -9,7 +9,11 @@ import { SignInScreen } from '../screens/sign-in-screen';
 import { useSessionStore } from '../store/session-store';
 
 const USER: AuthUser = { id: testUuid(7), email: 'sara@example.com' };
+const GUEST: AuthUser = { id: testUuid(8), email: null, isGuest: true };
 const GOOD_CODE = '123456';
+
+/** The email form sits behind "I have an account" on the first screen. */
+const openEmail = () => fireEvent.press(screen.getByRole('button', { name: 'I have an account' }));
 
 function fakeAuth(overrides: Partial<AuthRepository> = {}): AuthRepository {
   return {
@@ -21,15 +25,42 @@ function fakeAuth(overrides: Partial<AuthRepository> = {}): AuthRepository {
       if (code !== GOOD_CODE) throw appError('auth');
       return USER;
     }),
+    startAsGuest: jest.fn(async () => GUEST),
     signOut: jest.fn(async () => undefined),
     ...overrides,
   };
 }
 
+describe('start without an email', () => {
+  it('starts as a guest straight away', async () => {
+    const auth = fakeAuth();
+    await renderWithApp(<SignInScreen />, undefined, { auth });
+    await fireEvent.press(screen.getByRole('button', { name: 'Start now' }));
+    await waitFor(() =>
+      expect(useSessionStore.getState().session).toEqual({ status: 'signed_in', user: GUEST }),
+    );
+    expect(auth.sendCode).not.toHaveBeenCalled();
+  });
+
+  it('says when starting fails, and still offers the email route and a way back', async () => {
+    const auth = fakeAuth({
+      startAsGuest: jest.fn(async () => Promise.reject(appError('network'))),
+    });
+    await renderWithApp(<SignInScreen />, undefined, { auth });
+    await fireEvent.press(screen.getByRole('button', { name: 'Start now' }));
+    expect(await screen.findByRole('alert')).toBeOnTheScreen();
+    await openEmail();
+    expect(screen.getByLabelText('Email')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Start without an email instead' }));
+    expect(screen.getByRole('button', { name: 'Start now' })).toBeOnTheScreen();
+  });
+});
+
 describe('sign in with an email code', () => {
   it('validates the email, sends a code, rejects a wrong code, then signs in', async () => {
     const auth = fakeAuth();
     await renderWithApp(<SignInScreen />, undefined, { auth });
+    await openEmail();
 
     await fireEvent.changeText(screen.getByLabelText('Email'), 'not-an-email');
     await fireEvent.press(screen.getByRole('button', { name: 'Send code' }));
@@ -64,6 +95,7 @@ describe('sign in with an email code', () => {
   it('can resend the code or go back to change the email', async () => {
     const auth = fakeAuth();
     await renderWithApp(<SignInScreen />, undefined, { auth });
+    await openEmail();
     await fireEvent.changeText(screen.getByLabelText('Email'), 'sara@example.com');
     await fireEvent.press(screen.getByRole('button', { name: 'Send code' }));
     await fireEvent.press(await screen.findByRole('button', { name: 'Send a new code' }));
@@ -80,6 +112,7 @@ describe('sign in with an email code', () => {
       }),
     });
     await renderWithApp(<SignInScreen />, undefined, { auth });
+    await openEmail();
     await fireEvent.changeText(screen.getByLabelText('Email'), 'sara@example.com');
     await fireEvent.press(screen.getByRole('button', { name: 'Send code' }));
     expect(

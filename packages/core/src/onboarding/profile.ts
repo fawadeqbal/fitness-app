@@ -11,6 +11,8 @@ import type { MuscleId } from '../workout/types';
 export type FitnessGoal = 'loseFat' | 'buildMuscle' | 'getFit' | 'feelBetter' | 'event';
 export type ExperienceLevel = 'new' | 'some' | 'regular';
 export type TrainingPlace = 'home' | 'gym' | 'both';
+/** Where one session happens: people who train in both places pick per day. */
+export type TrainingSpot = 'home' | 'gym';
 export type OwnedEquipment = 'none' | 'dumbbells' | 'bands' | 'pullUpBar' | 'bench' | 'gym';
 export type Diet = 'none' | 'halal' | 'vegetarian' | 'highProtein';
 export type CoachStyle = 'calm' | 'hype' | 'data';

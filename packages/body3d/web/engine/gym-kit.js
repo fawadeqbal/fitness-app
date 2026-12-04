@@ -1,0 +1,219 @@
+// Our own gym kit for library motions, built from simple shapes so the bundle stays small.
+//
+// Static pieces come from a motion's `kit` tuples (see build). Moving pieces come from its
+// `links`: each one is drawn every frame between two points, so cables, bands, ropes, straps,
+// machine pads and levers follow the body. A link is [kind, from, to, opts?] where a point is
+//   [x, y, z]                      a fixed point in the room (metres)
+//   'L' | 'R' | 'hands'            a grip point, or the middle of both grips
+//   'kneeL', 'ankleR', 'toeL' ...  a joint (hip, knee, ankle, toe, shoulder, elbow, wrist)
+//   ['mix', a, b, f]               f of the way from point a to point b
+//   ['off', a, [dx, dy, dz]]       point a moved in the room
+//   ['floor', a, y]                point a dropped (or raised) to height y
+// opts: { wave: metres } ripples a rope along its length as the rep plays (battle ropes);
+//       { swing: metres } turns a rope round the line between its ends (a skipping rope).
+import { equipment as EQ } from './tokens.js';
+
+const DEG = Math.PI / 180;
+/** Radius (m) and finish of each kind of link. */
+const LINKS = {
+  cable: [0.004, 'steel'], band: [0.009, 'accent'], rope: [0.016, 'rubber'], strap: [0.012, 'frame'],
+  skip: [0.004, 'rubber'], pad: [0.05, 'pad'], roller: [0.075, 'pad'], wheel: [0.11, 'rubber'], lever: [0.02, 'frame'], post: [0.03, 'frame'],
+};
+const JOINT_BONE = { hip: 'pelvis', knee: 'shin', ankle: 'foot', toe: 'foot', shoulder: 'chest', elbow: 'farm', wrist: 'hand' };
+const SEGMENTS = 10;
+
+export function createGymKit(THREE, scene, body, kitParts) {
+  const { part, box, cyl, alongX, V, mats } = kitParts;
+  const pad = new THREE.MeshStandardMaterial({ color: EQ.rubber, metalness: 0, roughness: 0.7 });
+  const finishOf = (k) => (k === 'pad' ? pad : mats.C[k]);
+  const B = body.B, J = body.joints;
+  const unitCyl = cyl(1, 1, 16);
+
+  // ---- Points -------------------------------------------------------------------------
+  const tmp = V();
+  function jointAt(name) {
+    const m = /^(hip|knee|ankle|toe|shoulder|elbow|wrist)([LR])$/.exec(name);
+    if (!m) return null;
+    const [, j, s] = m, bone = JOINT_BONE[j] === 'pelvis' || JOINT_BONE[j] === 'chest' ? B[JOINT_BONE[j]] : B[JOINT_BONE[j] + s];
+    return bone.localToWorld(J[j + s].clone().sub(bone.userData.rest));
+  }
+  function point(spec, grips) {
+    if (Array.isArray(spec)) {
+      if (typeof spec[0] === 'number') return V(...spec);
+      const [op, a, b, f] = spec;
+      if (op === 'mix') return point(a, grips).lerp(point(b, grips), f);
+      if (op === 'off') return point(a, grips).add(V(...b));
+      if (op === 'floor') { const p = point(a, grips); p.y = b; return p; }
+    }
+    if (spec === 'hands') return grips.L.at.clone().add(grips.R.at).multiplyScalar(0.5);
+    if (spec === 'L' || spec === 'R') return grips[spec].at.clone();
+    return jointAt(spec) ?? tmp.set(0, 0, 0).clone();
+  }
+
+  // ---- Moving links -------------------------------------------------------------------
+  const pool = [];
+  let used = 0;
+  function segment(a, b, r, key) {
+    if (used === pool.length) { const m = new THREE.Mesh(unitCyl, pad); scene.add(m); pool.push(m); }
+    const m = pool[used++], d = V().subVectors(b, a), len = d.length();
+    m.visible = len > 1e-4;
+    m.material = finishOf(key);
+    m.position.copy(a).add(b).multiplyScalar(0.5);
+    m.scale.set(r, len, r);
+    m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
+  }
+  /** A link as a chain of segments, so ropes can ripple or swing. */
+  function link([kind, from, to, opts = {}], grips, t) {
+    const [r, key] = LINKS[kind], a = point(from, grips), b = point(to, grips);
+    if (!opts.wave && !opts.swing) return segment(a, b, r, key);
+    const axis = V().subVectors(b, a).normalize();
+    const side = V().crossVectors(axis, V(0, 1, 0)).normalize();
+    const up = V().crossVectors(side, axis);
+    let prev = a;
+    for (let i = 1; i <= SEGMENTS; i++) {
+      const f = i / SEGMENTS, p = a.clone().lerp(b, f), bow = Math.sin(Math.PI * f);
+      if (opts.wave) p.addScaledVector(up, opts.wave * bow * Math.sin(2 * Math.PI * (2 * t * 2 - f * 2)));
+      if (opts.swing) {
+        const ang = 2 * Math.PI * t;
+        p.addScaledVector(up, -opts.swing * bow * Math.cos(ang)).addScaledVector(side, opts.swing * bow * Math.sin(ang));
+      }
+      segment(prev, p, r, key);
+      prev = p;
+    }
+  }
+  function updateLinks(links, grips, t) {
+    used = 0;
+    for (const l of links || []) link(l, grips, t);
+    for (let i = used; i < pool.length; i++) pool[i].visible = false;
+  }
+
+  // ---- Static kit ---------------------------------------------------------------------
+  const frame = (g, w, h, d, x, y, z) => part(g, box(w, h, d), 'frame', x, y, z);
+  const padBox = (g, w, h, d, x, y, z) => { const m = new THREE.Mesh(box(w, h, d), pad); m.position.set(x, y, z); g.add(m); return m; };
+
+  /** A cable tower at `z`, `x` to the side, with its pulley at height `y`. */
+  function cableTower(x, y, z) {
+    const g = new THREE.Group();
+    frame(g, 0.12, 2.2, 0.12, x, 1.1, z);
+    frame(g, 0.5, 0.06, 0.5, x, 0.03, z);
+    part(g, cyl(0.06, 0.03).rotateX(Math.PI / 2), 'steel', x, y, z);
+    part(g, box(0.18, 0.5, 0.1), 'iron', x, 0.35, z + (z > 0 ? -0.12 : 0.12));
+    return g;
+  }
+  /** A padded seat at height `y`, with a back rest leaning `tilt` degrees, behind `backZ`. */
+  function machineSeat(y, backZ = -0.25, tilt = 10) {
+    const g = new THREE.Group();
+    padBox(g, 0.4, 0.08, 0.45, 0, y - 0.04, backZ + 0.25);
+    const back = padBox(g, 0.36, 0.6, 0.08, 0, y + 0.32, backZ);
+    back.rotation.x = -tilt * DEG;
+    frame(g, 0.08, y - 0.08, 0.08, 0, (y - 0.08) / 2, backZ + 0.25);
+    frame(g, 0.6, 0.05, 0.9, 0, 0.025, backZ + 0.3);
+    return g;
+  }
+  function treadmill() {
+    const g = new THREE.Group();
+    frame(g, 0.8, 0.12, 1.9, 0, 0.06, -0.15);
+    part(g, box(0.56, 0.02, 1.6), 'rubber', 0, 0.13, -0.15);
+    for (const sg of [1, -1]) frame(g, 0.05, 1.1, 0.05, sg * 0.38, 0.6, 0.72);
+    frame(g, 0.8, 0.3, 0.1, 0, 1.2, 0.72);
+    return g;
+  }
+  /** A spin bike: seat at height `seatY`, cranks at `crank` [y, z], bars at `bars` [y, z]. */
+  function bike(seatY, crank, bars, seatZ = -0.03) {
+    const g = new THREE.Group();
+    frame(g, 0.5, 0.05, 1.1, 0, 0.025, 0.1);
+    frame(g, 0.06, seatY - 0.06, 0.06, 0, (seatY - 0.06) / 2, seatZ - 0.02);
+    padBox(g, 0.18, 0.06, 0.26, 0, seatY, seatZ);
+    const stem = V(0, bars[0], bars[1]), base = V(0, 0.05, 0.42);
+    const len = stem.distanceTo(base), mid = stem.clone().add(base).multiplyScalar(0.5);
+    const post = frame(g, 0.06, len, 0.06, mid.x, mid.y, mid.z);
+    post.rotation.x = Math.atan2(stem.z - base.z, stem.y - base.y);
+    part(g, alongX(cyl(0.016, 0.46)), 'steel', 0, bars[0], bars[1]);
+    part(g, cyl(0.24, 0.05).rotateZ(Math.PI / 2), 'iron', 0, crank[0] + 0.06, crank[1] + 0.32);
+    part(g, alongX(cyl(0.03, 0.2)), 'steel', 0, crank[0], crank[1]);
+    return g;
+  }
+  /** A rowing machine along z: flywheel at the front, rail behind. */
+  function rower() {
+    const g = new THREE.Group();
+    frame(g, 0.12, 0.08, 2.2, 0, 0.12, -0.2);
+    part(g, cyl(0.22, 0.12).rotateZ(Math.PI / 2), 'iron', 0, 0.34, 0.95);
+    for (const sg of [1, -1]) part(g, box(0.12, 0.02, 0.3).rotateX(-0.9), 'rubber', sg * 0.1, 0.24, 0.66);
+    return g;
+  }
+  /** A flat wall facing the body, its face at `z`. */
+  function wall(z) {
+    const g = new THREE.Group();
+    part(g, box(2.4, 2.4, 0.12), 'frame', 0, 1.2, z + (z < 0 ? -0.06 : 0.06));
+    return g;
+  }
+  /** A door frame in the plane `z`, `half` metres each side of the middle. */
+  function doorway(z, half = 0.45) {
+    const g = new THREE.Group();
+    for (const sg of [1, -1]) part(g, box(0.12, 2.1, 0.2), 'wood', sg * (half + 0.06), 1.05, z, sg);
+    part(g, box(half * 2 + 0.24, 0.12, 0.2), 'wood', 0, 2.16, z, 0);
+    return g;
+  }
+  /** Steps rising away from z = 0 towards +z: `n` steps of `rise` by `run`. */
+  function stairs(n = 4, rise = 0.17, run = 0.28, startZ = 0.15) {
+    const g = new THREE.Group();
+    for (let i = 0; i < n; i++) part(g, box(1, rise * (i + 1), run), 'wood', 0, (rise * (i + 1)) / 2, startZ + run * (i + 0.5));
+    return g;
+  }
+  /** A 45-degree back extension bench: hip pad at `hip` [y, z], ankle pad at `ankle` [y, z]. */
+  function hyperBench(hip, ankle) {
+    const g = new THREE.Group();
+    const [hy, hz] = hip, [ay, az] = ankle;
+    padBox(g, 0.38, 0.08, 0.3, 0, hy, hz).rotation.x = -45 * DEG;
+    part(g, alongX(cyl(0.05, 0.36)), 'rubber', 0, ay, az);
+    const rail = V(0, hy, hz).distanceTo(V(0, 0.05, az - 0.2));
+    const r = frame(g, 0.08, rail, 0.08, 0, (hy + 0.05) / 2, (hz + az - 0.2) / 2);
+    r.rotation.x = Math.atan2(hz - (az - 0.2), hy - 0.05);
+    frame(g, 0.6, 0.05, 1.3, 0, 0.025, (hz + az) / 2);
+    return g;
+  }
+  /** Hack squat sled rails behind the body, leaning back `deg`, and a foot plate. */
+  function hackSquat(deg = 20, plateZ = 0.1) {
+    const g = new THREE.Group(), lean = deg * DEG, h = 2;
+    for (const sg of [1, -1]) {
+      const r = frame(g, 0.06, h, 0.06, sg * 0.3, (h / 2) * Math.cos(lean), -0.24 - (h / 2) * Math.sin(lean));
+      r.rotation.x = -lean;
+    }
+    const plate = part(g, box(0.7, 0.04, 0.5), 'steel', 0, 0.06, plateZ);
+    plate.rotation.x = 0.12;
+    frame(g, 0.9, 0.05, 1.4, 0, 0.025, -0.3);
+    return g;
+  }
+  /** A post (band or rope anchor) at [x, z] up to height `y`. */
+  function anchorPost(x, y, z) {
+    const g = new THREE.Group();
+    frame(g, 0.08, y + 0.05, 0.08, x, (y + 0.05) / 2, z);
+    frame(g, 0.4, 0.04, 0.4, x, 0.02, z);
+    return g;
+  }
+
+  const BUILD = { cableTower, machineSeat, treadmill, bike, rower, wall, doorway, stairs, hyperBench, hackSquat, anchorPost };
+  /** Builds one static piece from a kit tuple, or null when the name is not ours. */
+  function build([name, ...args]) {
+    return BUILD[name] ? BUILD[name](...args) : null;
+  }
+
+  // ---- Hand-held kit ------------------------------------------------------------------
+  /** Loads that sit between (or in) the hands; origin at the middle, long axis along x. */
+  function makeLoads() {
+    const g = (fn) => { const o = new THREE.Group(); fn(o); o.visible = false; scene.add(o); return o; };
+    return {
+      cableBar: g((o) => part(o, alongX(cyl(0.014, 0.5)), 'steel')),
+      ropeGrip: g((o) => { for (const sg of [1, -1]) part(o, alongX(cyl(0.02, 0.12)), 'rubber', sg * 0.06, 0, 0); }),
+      medBall: g((o) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 16), mats.C.rubber); o.add(m); }),
+      abWheel: g((o) => {
+        part(o, alongX(cyl(0.012, 0.36)), 'steel');
+        part(o, alongX(cyl(0.11, 0.07, 32)), 'rubber');
+      }),
+      handleL: g((o) => part(o, alongX(cyl(0.017, 0.13)), 'rubber')),
+      handleR: g((o) => part(o, alongX(cyl(0.017, 0.13)), 'rubber')),
+    };
+  }
+
+  return { build, updateLinks, makeLoads, point };
+}

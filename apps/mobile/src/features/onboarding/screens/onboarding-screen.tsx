@@ -45,8 +45,8 @@ const STEPS: readonly StepId[] = [
   'devices',
   'reveal',
 ];
-/** Steps after Experience can be skipped: the coach asks later, in context. */
-const SKIPPABLE: ReadonlySet<StepId> = new Set(['limits', 'food', 'devices']);
+/** Steps after Experience can be skipped (keeping the defaults): the coach asks later, in context. */
+const SKIPPABLE: ReadonlySet<StepId> = new Set(['schedule', 'limits', 'food', 'devices']);
 const LAST_STEP = STEPS.length - 1;
 
 const isReady = (step: StepId, answers: Answers): boolean => {
@@ -121,6 +121,12 @@ function OnboardingFlow({ mode, existing, initial }: FlowProps) {
   const today = localIsoDate(at);
   const previewProfile = toProfile(answers, { userId, today, now: at, existing });
   const next = () => setIndex((current) => Math.min(LAST_STEP, current + 1));
+  /** Skipping keeps the defaults, so a plan never ends up with no training days. */
+  const skip = () => {
+    if (answers.trainingDays.length === 0)
+      update({ trainingDays: [...START_ANSWERS.trainingDays] });
+    next();
+  };
   const back = () => (index <= (mode === 'edit' ? 1 : 0) ? router.back() : setIndex(index - 1));
   const finish = () =>
     complete.mutate(answers, {
@@ -131,7 +137,7 @@ function OnboardingFlow({ mode, existing, initial }: FlowProps) {
     stepNumber: index,
     totalSteps: LAST_STEP,
     onBack: index > 0 ? back : undefined,
-    onSkip: SKIPPABLE.has(step) ? next : undefined,
+    onSkip: SKIPPABLE.has(step) ? skip : undefined,
   };
   const cta = {
     label: t('onboarding.continue'),

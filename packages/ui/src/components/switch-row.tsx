@@ -1,7 +1,9 @@
 import { Pressable, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
+import type { IconName } from '../primitives/icon';
 import { Text } from '../primitives/text';
+import { IconBadge, type IconBadgeTone } from './icon-badge';
 
 export interface SwitchRowProps {
   label: string;
@@ -10,6 +12,11 @@ export interface SwitchRowProps {
   value: boolean;
   onChange: (value: boolean) => void;
   isDisabled?: boolean;
+  /** A tinted icon at the start, for a stand-alone setting such as fasting mode. */
+  icon?: IconName;
+  iconTone?: IconBadgeTone;
+  /** `card`: on its own surface with a hairline, when it stands alone on a screen. */
+  variant?: 'plain' | 'card';
 }
 
 /** A labelled on/off switch; the whole row is at least 56 dp, one touch target and one control. */
@@ -19,6 +26,9 @@ export function SwitchRow({
   value,
   onChange,
   isDisabled = false,
+  icon,
+  iconTone = 'xp',
+  variant = 'plain',
 }: SwitchRowProps) {
   return (
     <Pressable
@@ -28,8 +38,9 @@ export function SwitchRow({
       accessibilityState={{ checked: value, disabled: isDisabled }}
       disabled={isDisabled}
       onPress={() => onChange(!value)}
-      style={styles.row(isDisabled)}
+      style={styles.row(isDisabled, variant === 'card')}
     >
+      {icon ? <IconBadge icon={icon} tone={iconTone} isFilled /> : null}
       <View style={styles.text}>
         <Text variant="bodyStrong">{label}</Text>
         {description ? (
@@ -50,8 +61,17 @@ const ROW_MIN_HEIGHT = 56;
 const TRACK = { width: 52, height: 32, thumb: 24, inset: 4 } as const;
 
 const styles = StyleSheet.create((theme) => ({
-  row: (isDisabled: boolean) => ({
+  row: (isDisabled: boolean, isCard: boolean) => ({
     minHeight: ROW_MIN_HEIGHT,
+    ...(isCard
+      ? {
+          padding: theme.space.lg,
+          borderRadius: theme.radius.lg,
+          borderWidth: theme.size.border.hairline,
+          borderColor: theme.color.border.soft,
+          backgroundColor: theme.color.bg.surface,
+        }
+      : {}),
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.space.md,

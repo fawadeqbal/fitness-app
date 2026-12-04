@@ -20,6 +20,7 @@ export function LimitsStep({ answers, onChange }: LimitsStepProps) {
   const [markAs, setMarkAs] = useState<MarkAs>('focus');
   const [side, setSide] = useState<BodySide>('front');
   const muscleName = (muscle: MuscleId) => t(`onboarding.muscles.${muscle}`);
+  const otherSide = side === 'front' ? t('onboarding.limits.back') : t('onboarding.limits.front');
   const hasMarks = answers.focusMuscles.length > 0 || answers.avoidMuscles.length > 0;
   return (
     <Stack gap="md">
@@ -33,23 +34,21 @@ export function LimitsStep({ answers, onChange }: LimitsStepProps) {
         onChange={setMarkAs}
       />
       <Card>
-        <Stack gap="sm" align="center">
-          <Body3D
-            side={side}
-            scene={{ kind: 'select', selected: answers.focusMuscles, avoid: answers.avoidMuscles }}
-            onTap={(muscle) => onChange(markMuscle(answers, muscle, markAs))}
-            accessibilityLabel={t('onboarding.limits.bodyLabel')}
-          />
-          <Button
-            label={`${t('onboarding.limits.turn')}: ${
-              side === 'front' ? t('onboarding.limits.back') : t('onboarding.limits.front')
-            }`}
-            variant="neutral"
-            size="sm"
-            leadingIcon="repeat"
-            onPress={() => setSide(side === 'front' ? 'back' : 'front')}
-          />
-        </Stack>
+        <Body3D
+          side={side}
+          scene={{ kind: 'select', selected: answers.focusMuscles, avoid: answers.avoidMuscles }}
+          onTap={(muscle) => onChange(markMuscle(answers, muscle, markAs))}
+          accessibilityLabel={t('onboarding.limits.bodyLabel')}
+          action={
+            <Button
+              label={otherSide}
+              accessibilityLabel={`${t('onboarding.limits.turn')}: ${otherSide}`}
+              variant="neutral"
+              leadingIcon="turn"
+              onPress={() => setSide(side === 'front' ? 'back' : 'front')}
+            />
+          }
+        />
       </Card>
       <Stack direction="row" gap="sm" wrap>
         {answers.focusMuscles.map((muscle) => (
@@ -58,7 +57,7 @@ export function LimitsStep({ answers, onChange }: LimitsStepProps) {
           </Pill>
         ))}
         {answers.avoidMuscles.map((muscle) => (
-          <Pill key={`avoid-${muscle}`} tone="warning" icon="warning">
+          <Pill key={`avoid-${muscle}`} tone="warning" icon="healing">
             {t('onboarding.limits.avoidTag', { muscle: muscleName(muscle) })}
           </Pill>
         ))}

@@ -5,7 +5,11 @@ import { toAppError } from '@/lib/supabase-errors';
 
 import type { AuthRepository, AuthUser } from './auth-repository';
 
-const toAuthUser = (user: User): AuthUser => ({ id: user.id, email: user.email ?? null });
+const toAuthUser = (user: User): AuthUser => ({
+  id: user.id,
+  email: user.email ?? null,
+  isGuest: user.is_anonymous ?? false,
+});
 
 export function createSupabaseAuthRepository(client: AppSupabaseClient): AuthRepository {
   return {
@@ -32,6 +36,12 @@ export function createSupabaseAuthRepository(client: AppSupabaseClient): AuthRep
       const { data, error } = await client.auth.verifyOtp({ email, token: code, type: 'email' });
       if (error) throw toAppError(error);
       if (!data.user) throw toAppError({ message: 'No user after verification', status: 401 });
+      return toAuthUser(data.user);
+    },
+    async startAsGuest() {
+      const { data, error } = await client.auth.signInAnonymously();
+      if (error) throw toAppError(error);
+      if (!data.user) throw toAppError({ message: 'No user after starting', status: 401 });
       return toAuthUser(data.user);
     },
     async signOut() {

@@ -14,6 +14,7 @@ export function createLocalAuthRepository(): AuthRepository {
       throw appError('auth');
     },
     verifyCode: async () => LOCAL_USER,
+    startAsGuest: async () => LOCAL_USER,
     signOut: async () => undefined,
   };
 }

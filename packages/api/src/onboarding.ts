@@ -111,6 +111,8 @@ export const dailyCheckInRowSchema = z.object({
   day: isoDate,
   mood: z.int().min(0).max(MAX_MOOD).nullable(),
   moved_workout: z.boolean(),
+  /** Missing on rows cached before plan-ahead shipped. */
+  training_place: z.enum(['home', 'gym']).nullable().default(null),
 });
 export type DailyCheckInRow = z.infer<typeof dailyCheckInRowSchema>;
 
@@ -119,6 +121,7 @@ export const toDailyCheckInRow = (checkIn: DailyCheckIn): DailyCheckInRow => ({
   day: checkIn.day,
   mood: checkIn.mood,
   moved_workout: checkIn.movedWorkout,
+  training_place: checkIn.place,
 });
 
 export const parseDailyCheckInRow = (input: unknown): DailyCheckIn => {
@@ -128,6 +131,7 @@ export const parseDailyCheckInRow = (input: unknown): DailyCheckIn => {
     day: row.day,
     mood: row.mood as Mood | null,
     movedWorkout: row.moved_workout,
+    place: row.training_place,
   };
 };
 

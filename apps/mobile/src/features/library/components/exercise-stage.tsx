@@ -44,6 +44,7 @@ export function ExerciseStage({ exercise, primaryNames, secondaryNames }: Exerci
               secondary: exercise.secondaryMuscles,
             }}
             side={side}
+            hasControls
             accessibilityLabel={t('library.detail.bodyA11y', {
               primary: primaryNames,
               secondary: secondaryNames || t('library.noMuscle'),
