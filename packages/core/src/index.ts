@@ -1,3 +1,4 @@
+export * from './app/splash-machine';
 export * from './errors/app-error';
 export * from './sync/offline-queue';
 export * from './units/weight';

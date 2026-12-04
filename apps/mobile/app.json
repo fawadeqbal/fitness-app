@@ -6,6 +6,7 @@
     "orientation": "portrait",
     "scheme": "fitness",
     "userInterfaceStyle": "automatic",
+    "icon": "./assets/brand/icon.png",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
@@ -13,7 +14,13 @@
     },
     "android": {
       "package": "com.fitnessapp.mobile",
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand/adaptive-foreground.png",
+        "backgroundImage": "./assets/brand/adaptive-background.png",
+        "monochromeImage": "./assets/brand/adaptive-monochrome.png",
+        "backgroundColor": "#593EC7"
+      }
     },
     "web": {
       "output": "single"
@@ -26,9 +33,12 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F7F8FA",
+          "image": "./assets/brand/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#593EC7",
           "dark": {
-            "backgroundColor": "#0D0F15"
+            "image": "./assets/brand/splash-icon.png",
+            "backgroundColor": "#593EC7"
           }
         }
       ]

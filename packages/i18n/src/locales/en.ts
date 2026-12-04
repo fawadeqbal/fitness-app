@@ -15,6 +15,10 @@ export const en = {
     comingSoon: 'Coming soon',
     back: 'Back',
   },
+  splash: {
+    logoLabel: 'Fitness',
+    stillLoading: 'Still getting things ready…',
+  },
   tabs: {
     today: 'Today',
     train: 'Train',
