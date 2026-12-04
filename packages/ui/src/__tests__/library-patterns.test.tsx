@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { BodyStage } from '../body/body-stage';
 import { FilterChip } from '../components/chip';
@@ -80,5 +81,13 @@ describe('BodyStage', () => {
     expect(screen.getByText('3D body · 9.1 MB')).toBeTruthy();
     await render(<BodyStage size="lg" base={<Text>2D body</Text>} isLiveShown />);
     expect(screen.getByText('2D body')).toBeTruthy();
+  });
+
+  it('stretches the live view to the whole stage, so a web view never collapses to zero width', async () => {
+    await render(
+      <BodyStage size="md" base={<Text>2D body</Text>} live={<Text>3D body</Text>} isLiveShown />,
+    );
+    const style = StyleSheet.flatten(screen.getByTestId('body-stage-live').props.style);
+    expect(style.alignItems ?? 'stretch').toBe('stretch');
   });
 });
