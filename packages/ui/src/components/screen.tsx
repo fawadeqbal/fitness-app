@@ -147,7 +147,9 @@ const styles = StyleSheet.create((theme, rt) => ({
   headerText: { flex: 1 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: theme.space.sm },
   content: (hasHeader: boolean, isFocused: boolean) => ({
-    flexGrow: isFocused ? 1 : 0,
+    // Only set flexGrow when it should grow: on Android and iOS an explicit `flexGrow: 0` beats
+    // the `flex: 1` of `fill`, which collapsed the fixed workout player to its header.
+    ...(isFocused ? { flexGrow: 1 } : {}),
     paddingHorizontal: isFocused ? theme.size.gutterWide : theme.size.gutter,
     paddingTop: hasHeader ? 0 : theme.space.lg,
     paddingBottom: theme.space['2xl'],
