@@ -1,6 +1,7 @@
 name: Deploy database
 
-# Applies new SQL migrations to the hosted Supabase project, after CI has tested them.
+# Applies new SQL migrations to the hosted Supabase project, after CI has tested them, then
+# uploads the free 3D body model to the public body-models bucket (see packages/body3d/src/models.ts).
 # Needs three repository secrets (Settings -> Secrets and variables -> Actions):
 #   SUPABASE_ACCESS_TOKEN  a personal access token (supabase.com/dashboard/account/tokens)
 #   SUPABASE_PROJECT_REF   the project's reference id (Project settings -> General)
@@ -11,6 +12,7 @@ on:
     branches: [main]
     paths:
       - supabase/migrations/**
+      - prototype/public/anatomy.json
 
 concurrency:
   group: deploy-database
@@ -44,3 +46,14 @@ jobs:
         run: supabase migration list --remote --password "$SUPABASE_DB_PASSWORD"
       - name: Apply migrations
         run: supabase db push --remote --yes --password "$SUPABASE_DB_PASSWORD"
+      - name: Upload the 3D body model
+        # Versioned file name, so it is safe to cache forever on phones and CDNs.
+        run: >-
+          supabase --experimental storage cp --remote
+          --content-type application/json
+          --cache-control "public, max-age=31536000, immutable"
+          prototype/public/anatomy.json ss:///body-models/free-anatomy@1.json
+      - name: Check the model is downloadable
+        run: >-
+          curl --fail --silent --show-error --output /dev/null --write-out "HTTP %{http_code}, %{size_download} bytes\n"
+          "https://$SUPABASE_PROJECT_REF.supabase.co/storage/v1/object/public/body-models/free-anatomy@1.json"
