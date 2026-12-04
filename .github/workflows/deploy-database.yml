@@ -12,7 +12,7 @@ on:
     branches: [main]
     paths:
       - supabase/migrations/**
-      - prototype/public/anatomy.json
+      - packages/body3d/models/**
 
 concurrency:
   group: deploy-database
@@ -52,7 +52,7 @@ jobs:
           supabase --experimental storage cp --remote --yes
           --content-type application/json
           --cache-control "public, max-age=31536000, immutable"
-          prototype/public/anatomy.json ss:///body-models/free-anatomy@1.json
+          packages/body3d/models/free-anatomy@1.json ss:///body-models/free-anatomy@1.json
       - name: Check the model is downloadable
         run: >-
           curl --fail --silent --show-error --output /dev/null --write-out "HTTP %{http_code}, %{size_download} bytes\n"
