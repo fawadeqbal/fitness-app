@@ -66,16 +66,62 @@ describe('generated plans', () => {
       day: '2026-12-07',
       mood: null,
       movedWorkout: true,
+      place: null,
     });
     await repositories.checkIns.save({
       id: testUuid(2),
       day: '2026-12-08',
       mood: 0,
       movedWorkout: false,
+      place: null,
     });
     const tuesday = await plans.getToday(TUESDAY);
     expect(tuesday?.id).toBe(autoPlanId('2026-12-07'));
     expect(tuesday?.items.length).toBeLessThanOrEqual(3);
     expect(tuesday?.items.length).toBeLessThan(full?.items.length ?? 0);
+  });
+
+  it('plans the week ahead, and a home day rebuilds as a home workout', async () => {
+    const gymGoer = { ...PROFILE, place: 'both' as const, equipment: [] };
+    const { repositories, plans } = await setup(MONDAY);
+    await repositories.trainingProfiles.save(gymGoer);
+    const week = await plans.getAhead(MONDAY, 7);
+    expect(week.map((day) => day.plan !== null)).toEqual([
+      true,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+    ]);
+    expect(week[0]?.spot).toBe('gym');
+    await repositories.checkIns.save({
+      id: testUuid(3),
+      day: '2026-12-09',
+      mood: 0,
+      movedWorkout: false,
+      place: 'home',
+    });
+    const [, , wednesday] = await plans.getAhead(MONDAY, 7);
+    expect(wednesday?.spot).toBe('home');
+    expect(wednesday?.plan?.id).toBe(autoPlanId('2026-12-09', 'home'));
+    expect(await plans.getById(wednesday?.plan?.id ?? '')).toEqual(wednesday?.plan);
+  });
+
+  it('only lightens today for mood, not the days ahead', async () => {
+    const { repositories, plans } = await setup(MONDAY);
+    await repositories.trainingProfiles.save(PROFILE);
+    const before = await plans.getAhead(MONDAY, 3);
+    await repositories.checkIns.save({
+      id: testUuid(4),
+      day: '2026-12-07',
+      mood: 0,
+      movedWorkout: false,
+      place: null,
+    });
+    const after = await plans.getAhead(MONDAY, 3);
+    expect(after[0]?.plan?.items.length).toBeLessThan(before[0]?.plan?.items.length ?? 0);
+    expect(after[2]?.plan).toEqual(before[2]?.plan);
   });
 });

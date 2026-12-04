@@ -2,6 +2,7 @@ import type { QuestId } from '@fitness/core';
 import {
   ErrorState,
   IconButton,
+  ListRow,
   Pill,
   Screen,
   ScreenHeader,
@@ -157,6 +158,13 @@ export function TodayScreen() {
           onUndoMove={() => updateCheckIn.mutate({ movedWorkout: false })}
         />
       ) : null}
+      <ListRow
+        icon="calendar"
+        title={t('planAhead.open')}
+        subtitle={t('planAhead.openBody')}
+        onPress={() => router.push('/plan')}
+        testID="plan-ahead"
+      />
       <CheckInCard
         mood={checkIn.data?.mood ?? null}
         sessionsLast48h={extras.sessionsLast48h}

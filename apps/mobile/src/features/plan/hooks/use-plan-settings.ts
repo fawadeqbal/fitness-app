@@ -61,22 +61,26 @@ export function useTodayCheckIn() {
   return { ...query, data: query.data?.find((checkIn) => checkIn.day === today) ?? null };
 }
 
-type CheckInChange = Partial<Pick<DailyCheckIn, 'mood' | 'movedWorkout'>>;
+type CheckInChange = Partial<Pick<DailyCheckIn, 'mood' | 'movedWorkout' | 'place'>>;
 
-/** Updates today's check-in (one row per day), then refreshes today's plan. */
+/**
+ * Updates one day's check-in (one row per day; today unless `day` is given), then refreshes
+ * every plan that depends on it. Future days are how people plan ahead (home or gym).
+ */
 export function useUpdateCheckIn() {
   const { checkIns } = useRepositories();
   const queryClient = useQueryClient();
   const syncNow = useSyncNow();
   return useMutation({
-    mutationFn: async (change: CheckInChange) => {
-      const today = localIsoDate(now());
-      const existing = (await checkIns.list()).find((checkIn) => checkIn.day === today);
+    mutationFn: async ({ day, ...change }: CheckInChange & { day?: string }) => {
+      const target = day ?? localIsoDate(now());
+      const existing = (await checkIns.list()).find((checkIn) => checkIn.day === target);
       await checkIns.save({
         id: existing?.id ?? newId(),
-        day: today,
+        day: target,
         mood: existing?.mood ?? null,
         movedWorkout: existing?.movedWorkout ?? false,
+        place: existing?.place ?? null,
         ...change,
       });
     },

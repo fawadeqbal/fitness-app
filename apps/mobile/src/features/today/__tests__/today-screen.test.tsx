@@ -27,6 +27,14 @@ describe('Today', () => {
     });
   });
 
+  it('opens plan ahead to pick home or gym and learn the moves', async () => {
+    await renderWithApp(<TodayScreen />);
+    await fireEvent.press(
+      await screen.findByRole('button', { name: /Plan today, tomorrow and the week/ }),
+    );
+    expect(mockPush).toHaveBeenCalledWith('/plan');
+  });
+
   it('marks the workout done and counts the minutes once a session is finished today', async () => {
     const repositories = createTestRepositories();
     const startedAt = Date.now() - 20 * 60_000;
@@ -59,6 +67,7 @@ describe('Today', () => {
         .mockImplementationOnce(() => new Promise((_resolve, reject) => (failFirstLoad = reject)))
         .mockResolvedValue(FULL_BODY_B),
       getById: jest.fn(async () => null),
+      getAhead: jest.fn(async () => []),
     };
     await renderWithApp(<TodayScreen />, createTestRepositories({ plans }));
     expect(screen.getByRole('progressbar', { name: 'Loading' })).toBeOnTheScreen();

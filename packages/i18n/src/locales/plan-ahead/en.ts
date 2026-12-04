@@ -1,0 +1,23 @@
+/** Plan ahead: today, tomorrow and the week, home or gym, and how to do each move. */
+export const planAheadEn = {
+  title: 'Plan ahead',
+  intro: 'Pick home or gym for each day, then learn the moves before you go.',
+  open: 'Plan today, tomorrow and the week',
+  openBody: 'Home or gym, and how to do each move',
+  today: 'Today',
+  tomorrow: 'Tomorrow',
+  placeLabel: '{{day}}: home or gym?',
+  places: { home: 'Home', gym: 'Gym' },
+  meta_one: '{{name}} · {{minutes}} min · {{count}} move',
+  meta_other: '{{name}} · {{minutes}} min · {{count}} moves',
+  techniqueHint: 'Shows how to do it, with the 3D body',
+  restTitle: 'Rest day',
+  restBody: 'Recovery is part of the plan. A walk or a stretch is plenty.',
+  movedTitle: 'Moved to the next day',
+  movedBody: 'This workout now happens tomorrow.',
+  fullWorkout: 'See the full workout',
+  loadError: "We couldn't load your plan.",
+  emptyTitle: 'No plan yet',
+  emptyBody: 'Answer a few questions and we will build your week.',
+  emptyAction: 'Set up my plan',
+} as const;

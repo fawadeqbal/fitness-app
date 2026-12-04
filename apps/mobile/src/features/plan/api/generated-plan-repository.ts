@@ -1,8 +1,10 @@
 import {
   adaptPlanForMood,
   dateOfAutoPlan,
+  planAhead,
   planForDate,
   scheduledPlanDate,
+  spotOfAutoPlan,
   STARTER_PLAN_ID,
   starterPlan,
   type LibraryExercise,
@@ -35,8 +37,8 @@ interface Dependencies {
 
 /**
  * Plans generated on the device from the person's onboarding answers (works offline), shifted
- * by "move to tomorrow" and adapted to today's mood. Plan ids encode the date they were made
- * for, so the player can rebuild exactly the plan Today showed.
+ * by "move to tomorrow", built for the home or gym picked for each day, and adapted to today's
+ * mood. Plan ids encode the date and place, so the player rebuilds exactly the plan shown.
  */
 export function createGeneratedPlanRepository({
   profiles,
@@ -48,25 +50,42 @@ export function createGeneratedPlanRepository({
     const [profile] = await profiles.list();
     return { profile, checkIns: await checkIns.list(), catalogue: await exercises() };
   };
-  const todaysMood = (all: Awaited<ReturnType<typeof load>>['checkIns']) =>
-    all.find((checkIn) => checkIn.day === localIsoDate(clock()))?.mood ?? null;
-  const adapt = (plan: WorkoutPlan | null, all: Awaited<ReturnType<typeof load>>['checkIns']) =>
-    plan ? adaptPlanForMood(plan, todaysMood(all)) : null;
+  type Loaded = Awaited<ReturnType<typeof load>>;
+  const today = () => localIsoDate(clock());
+  /** Only today's workout follows today's mood; days ahead show the plan as written. */
+  const adaptIfToday = (plan: WorkoutPlan | null, data: Loaded, date: string | null) => {
+    if (!plan || !data.profile) return plan;
+    if (date !== scheduledPlanDate(data.profile.trainingDays, data.checkIns, today())) return plan;
+    const mood = data.checkIns.find((checkIn) => checkIn.day === today())?.mood ?? null;
+    return adaptPlanForMood(plan, mood);
+  };
+
+  const getAhead: PlanRepository['getAhead'] = async (now, days) => {
+    const data = await load();
+    if (!data.profile) return [];
+    const ahead = planAhead({
+      ...data,
+      profile: data.profile,
+      from: localIsoDate(now),
+      days,
+      options,
+    });
+    return ahead.map((day) => ({
+      ...day,
+      plan: adaptIfToday(day.plan, data, day.plan ? dateOfAutoPlan(day.plan.id) : null),
+    }));
+  };
 
   return {
-    async getToday(now) {
-      const data = await load();
-      if (!data.profile) return null;
-      const date = scheduledPlanDate(data.profile.trainingDays, data.checkIns, localIsoDate(now));
-      if (!date) return null;
-      return adapt(planForDate(data.profile, data.catalogue, date, options), data.checkIns);
-    },
+    getAhead,
+    getToday: async (now) => (await getAhead(now, 1))[0]?.plan ?? null,
     async getById(planId) {
       const data = await load();
       if (planId === STARTER_PLAN_ID) return starterPlan(data.catalogue, options);
       const date = dateOfAutoPlan(planId);
       if (!date || !data.profile) return null;
-      return adapt(planForDate(data.profile, data.catalogue, date, options), data.checkIns);
+      const plan = planForDate(data.profile, data.catalogue, date, options, spotOfAutoPlan(planId));
+      return adaptIfToday(plan, data, date);
     },
   };
 }

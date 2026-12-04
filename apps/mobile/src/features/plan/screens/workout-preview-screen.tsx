@@ -1,4 +1,3 @@
-import type { PlannedExercise } from '@fitness/core';
 import type { Locale } from '@fitness/i18n';
 import {
   Button,
@@ -13,6 +12,7 @@ import {
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { useDoseLabel } from '../hooks/use-dose-label';
 import { usePlan } from '../hooks/use-plans';
 
 /** Every move in a planned workout before starting it: what, how much, and the muscles. */
@@ -22,18 +22,7 @@ export function WorkoutPreviewScreen({ planId }: { planId: string }) {
   const router = useRouter();
   const plan = usePlan(planId);
   const start = () => router.replace({ pathname: '/workout/[planId]', params: { planId } });
-  const describe = (item: PlannedExercise) => {
-    if (item.kind === 'timed') {
-      return t('preview.setsSeconds', { sets: item.sets, target: item.target });
-    }
-    return item.targetWeightKg === null
-      ? t('preview.setsReps', { sets: item.sets, target: item.target })
-      : t('preview.setsRepsWeight', {
-          sets: item.sets,
-          target: item.target,
-          weight: item.targetWeightKg,
-        });
-  };
+  const describe = useDoseLabel();
 
   return (
     <Screen
