@@ -1,28 +1,20 @@
-import type { Locale, MuscleId } from '@fitness/core';
-import {
-  BodyMap,
-  Card,
-  CoachMark,
-  EmptyState,
-  ErrorState,
-  MUSCLE_SIDE,
-  Screen,
-  SectionHeader,
-  Skeleton,
-  Stack,
-  Text,
-} from '@fitness/ui';
+import { variationsOf, type MuscleId } from '@fitness/core';
+import { EmptyState, ErrorState, Screen, Skeleton, Text } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { useExercise } from '../hooks/use-exercises';
+import { ExerciseFacts } from '../components/exercise-facts';
+import { ExerciseHowTo } from '../components/exercise-how-to';
+import { ExerciseStage } from '../components/exercise-stage';
+import { useExercises } from '../hooks/use-exercises';
+import { useLibraryLabels } from '../hooks/use-library-labels';
 
-/** One exercise: the muscles it works on the body, how to do it, and a coach tip. */
+/** One exercise: the 3D body doing it, what it needs and works, how to do it, and other versions. */
 export function ExerciseScreen({ exerciseId }: { exerciseId: string }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const router = useRouter();
-  const locale: Locale = i18n.language === 'ur' ? 'ur' : 'en';
-  const { data: exercise, isPending, isError, refetch } = useExercise(exerciseId);
+  const { locale } = useLibraryLabels();
+  const { data: library, isPending, isError, refetch } = useExercises();
   const names = (muscles: readonly MuscleId[]) =>
     muscles.map((muscle) => t(`library.muscles.${muscle}`)).join(', ');
 
@@ -44,6 +36,7 @@ export function ExerciseScreen({ exerciseId }: { exerciseId: string }) {
       </Screen>
     );
   }
+  const exercise = library.find((item) => item.id === exerciseId);
   if (!exercise) {
     return (
       <Screen>
@@ -56,69 +49,24 @@ export function ExerciseScreen({ exerciseId }: { exerciseId: string }) {
       </Screen>
     );
   }
-  const firstPrimary = exercise.primaryMuscles[0];
-  const side = firstPrimary ? MUSCLE_SIDE[firstPrimary] : 'front';
+  const primaryNames = names(exercise.primaryMuscles);
+  const secondaryNames = names(exercise.secondaryMuscles);
   return (
     <Screen title={exercise.name[locale]} onBack={router.back} backLabel={t('common.back')}>
-      <Stack gap="xs">
-        <Text variant="label" tone="tertiary">
-          {t('library.detail.meta', {
-            equipment: t(`library.equipmentNames.${exercise.equipment}`),
-            level: t(`library.levels.${exercise.level}`),
-          })}
-        </Text>
-      </Stack>
-      <Card>
-        <BodyMap
-          side={side}
-          mode={{
-            kind: 'highlight',
-            primary: exercise.primaryMuscles,
-            secondary: exercise.secondaryMuscles,
-          }}
-          accessibilityLabel={t('library.detail.bodyA11y', {
-            primary: names(exercise.primaryMuscles),
-            secondary: names(exercise.secondaryMuscles) || t('library.noMuscle'),
-          })}
-        />
-        <Stack gap="xxs">
-          <Text variant="label" tone="tertiary">
-            {t('library.detail.primary')}
-          </Text>
-          <Text variant="bodyStrong">{names(exercise.primaryMuscles)}</Text>
-        </Stack>
-        {exercise.secondaryMuscles.length > 0 ? (
-          <Stack gap="xxs">
-            <Text variant="label" tone="tertiary">
-              {t('library.detail.secondary')}
-            </Text>
-            <Text variant="callout" tone="secondary">
-              {names(exercise.secondaryMuscles)}
-            </Text>
-          </Stack>
-        ) : null}
-      </Card>
-      {exercise.steps.length > 0 ? (
-        <Stack gap="sm">
-          <SectionHeader title={t('library.detail.steps')} />
-          {exercise.steps.map((step, index) => (
-            <Text key={step.en} variant="callout" tone="secondary">
-              {t('library.detail.step', { number: index + 1, text: step[locale] })}
-            </Text>
-          ))}
-        </Stack>
-      ) : null}
-      <Card variant="brand">
-        <Stack direction="row" gap="md">
-          <CoachMark size="md" />
-          <Stack gap="xxs" grow>
-            <Text variant="labelStrong" tone="onBrandSoft">
-              {t('library.detail.tip')}
-            </Text>
-            <Text variant="callout">{exercise.tip[locale]}</Text>
-          </Stack>
-        </Stack>
-      </Card>
+      <ExerciseStage
+        exercise={exercise}
+        primaryNames={primaryNames}
+        secondaryNames={secondaryNames}
+      />
+      <ExerciseFacts
+        exercise={exercise}
+        primaryNames={primaryNames}
+        secondaryNames={secondaryNames}
+      />
+      <ExerciseHowTo exercise={exercise} variations={variationsOf(exercise, library)} />
+      <Text variant="caption" tone="tertiary">
+        {t('library.detail.credit')}
+      </Text>
     </Screen>
   );
 }

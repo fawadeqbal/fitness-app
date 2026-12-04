@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
 
 import { AuthRepositoryProvider, useAuthListener } from '@/features/auth';
+import { Body3DProvider } from '@/features/body3d';
 import { initI18n } from '@/lib/i18n';
 
 import { createServices, type Services } from './create-repositories';
@@ -29,7 +30,11 @@ export function AppProviders({
       <QueryClientProvider client={queryClient}>
         <AuthRepositoryProvider value={resolvedServices.auth}>
           <AuthListener />
-          <UserScope createRepositories={resolvedServices.createRepositories}>{children}</UserScope>
+          <Body3DProvider value={resolvedServices.body3d}>
+            <UserScope createRepositories={resolvedServices.createRepositories}>
+              {children}
+            </UserScope>
+          </Body3DProvider>
         </AuthRepositoryProvider>
       </QueryClientProvider>
     </I18nextProvider>

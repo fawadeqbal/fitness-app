@@ -1,0 +1,55 @@
+import type { ReactNode } from 'react';
+import { View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
+
+export type BodyStageSize = 'sm' | 'md' | 'lg';
+
+export interface BodyStageProps {
+  size: BodyStageSize;
+  /** The 2D body (or the 3D body's label) that is always there underneath. */
+  base: ReactNode;
+  /** The live 3D view, drawn over the base once it has rendered. */
+  live?: ReactNode;
+  isLiveShown: boolean;
+  /** A note or action at the bottom centre: download size, progress, retry. */
+  footer?: ReactNode;
+}
+
+/**
+ * The fixed-height stage the body sits on. The live view mounts hidden and only covers the
+ * 2D body once it has drawn, so the stage never flashes empty or changes size.
+ */
+export function BodyStage({ size, base, live, isLiveShown, footer }: BodyStageProps) {
+  return (
+    <View style={styles.stage(size)}>
+      <View style={styles.fill}>{base}</View>
+      {live ? (
+        <View
+          style={[styles.fill, isLiveShown ? null : styles.hidden]}
+          pointerEvents={isLiveShown ? 'auto' : 'none'}
+        >
+          {live}
+        </View>
+      ) : null}
+      {footer ? <View style={styles.footer}>{footer}</View> : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create((theme) => ({
+  stage: (size: BodyStageSize) => ({
+    height: theme.size.body3d[size],
+    alignSelf: 'stretch',
+  }),
+  fill: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    start: 0,
+    end: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  hidden: { opacity: 0 },
+  footer: { position: 'absolute', bottom: theme.space.xs, alignSelf: 'center' },
+}));

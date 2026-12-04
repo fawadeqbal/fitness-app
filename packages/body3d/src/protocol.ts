@@ -2,6 +2,9 @@ import { MUSCLE_IDS, type MuscleId } from '@fitness/core';
 
 export type BodySide = 'front' | 'back';
 
+/** Training load per muscle: 0 (none this week) to 4 (most). */
+export type BodyHeatLevel = 0 | 1 | 2 | 3 | 4;
+
 /** How tall and heavy the person is, so the onboarding body looks like them. */
 export interface BodyShape {
   readonly heightCm: number;
@@ -34,7 +37,7 @@ export type BodyScene =
     }
   | {
       readonly kind: 'heat';
-      readonly levels: Readonly<Partial<Record<MuscleId, number>>>;
+      readonly levels: Readonly<Partial<Record<MuscleId, BodyHeatLevel>>>;
       readonly side?: BodySide;
     };
 

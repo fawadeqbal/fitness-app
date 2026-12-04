@@ -16,7 +16,7 @@ import { createMemoryStore } from '@/lib/key-value-store';
 import { createMemoryNotifier } from '@/lib/notifications';
 import { createMockTableGateway, type TableGateway } from '@/lib/table-gateway';
 import { AppProviders } from '@/providers/app-providers';
-import { buildRepositories } from '@/providers/create-repositories';
+import { buildRepositories, createOfflineBody3D } from '@/providers/create-repositories';
 import type { Repositories } from '@/providers/repositories';
 
 export function createTestRepositories(
@@ -38,6 +38,7 @@ export function createTestRepositories(
         clock: Date.now,
         newId: () => globalThis.crypto.randomUUID(),
       }),
+    exerciseSource: null,
     account: createLocalAccountRepository(),
     clock: Date.now,
   });
@@ -72,7 +73,11 @@ export function renderWithApp(
   });
   return render(
     <AppProviders
-      services={{ auth: auth ?? createLocalAuthRepository(), createRepositories }}
+      services={{
+        auth: auth ?? createLocalAuthRepository(),
+        createRepositories,
+        body3d: createOfflineBody3D(),
+      }}
       queryClient={queryClient}
     >
       {ui}

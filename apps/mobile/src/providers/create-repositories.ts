@@ -8,7 +8,19 @@ import {
   createSupabaseCoachRepository,
   type CoachRepository,
 } from '@/features/coach';
-import { createBundledExerciseRepository } from '@/features/library';
+import { FREE_BODY_MODEL, modelFileName } from '@fitness/body3d';
+
+import {
+  bodyModelUrl,
+  createBodyModelLoader,
+  createPlayerStage,
+  type Body3DServices,
+} from '@/features/body3d';
+import {
+  createCachedExerciseRepository,
+  createSupabaseExerciseSource,
+  type ExerciseRowSource,
+} from '@/features/library';
 import {
   createChallengeJoinCollection,
   createReminderRepository,
@@ -35,6 +47,7 @@ import {
 import { now } from '@/lib/clock';
 import { readBackendConfig } from '@/lib/config';
 import { newId } from '@/lib/ids';
+import { createDeviceBodyModelFiles } from '@/lib/body3d/model-files';
 import { createDeviceStore, type KeyValueStore } from '@/lib/key-value-store';
 import { createDeviceNotifier, type Notifier } from '@/lib/notifications';
 import {
@@ -53,6 +66,16 @@ export interface Services {
   auth: AuthRepository;
   /** Data is scoped per user: each account gets its own device store and sync queues. */
   createRepositories: (userId: string) => Repositories;
+  /** The shared 3D body: one model download, one live player. */
+  body3d: Body3DServices;
+}
+
+/** Without a published model (prototype mode, tests) the 2D body map is the body. */
+export function createOfflineBody3D(): Body3DServices {
+  return {
+    loader: createBodyModelLoader({ files: createDeviceBodyModelFiles(), url: null }),
+    stage: createPlayerStage(),
+  };
 }
 
 export interface RepositoryDependencies {
@@ -64,6 +87,8 @@ export interface RepositoryDependencies {
   notifier: Notifier;
   /** Edge Function coach with a backend; the on-device rule coach without one. */
   createCoach: (store: KeyValueStore) => CoachRepository;
+  /** Published exercise rows; null in prototype mode (bundled library only). */
+  exerciseSource: ExerciseRowSource | null;
   account: AccountRepository;
   clock: () => number;
 }
@@ -76,6 +101,7 @@ export function buildRepositories({
   tableGateway,
   notifier,
   createCoach,
+  exerciseSource,
   account,
   clock,
 }: RepositoryDependencies): Repositories {
@@ -93,7 +119,11 @@ export function buildRepositories({
   const challengeJoins = createChallengeJoinCollection(deps);
   const trainingProfiles = createTrainingProfileCollection(deps);
   const checkIns = createCheckInCollection(deps);
-  const exercises = createBundledExerciseRepository();
+  // The library is the same for everyone, so one device cache serves every account.
+  const exercises = createCachedExerciseRepository({
+    source: exerciseSource,
+    store: createStore('exercise-library'),
+  });
   return {
     userId,
     coach: createCoach(createStore(`coach-${userId}`)),
@@ -134,7 +164,7 @@ export function buildRepositories({
  * Production wiring. With EXPO_PUBLIC_SUPABASE_URL / _ANON_KEY set, sign-in and sync use
  * Supabase; without them the app runs in prototype mode (local user, mock gateways).
  * Plans are generated on the device from the person's training profile; the exercise library
- * stays bundled until the admin-managed table is wired in. The coach
+ * is read from the admin-published table and cached on the phone. The coach
  * answers through the `coach` Edge Function when Supabase is set, and with the on-device rule
  * coach otherwise.
  */
@@ -142,7 +172,16 @@ export function createServices(): Services {
   const config = readBackendConfig();
   const client = config ? createSupabaseClient(config) : null;
   const notifier = createDeviceNotifier();
+  const modelUrl = bodyModelUrl(
+    config?.supabaseUrl ?? null,
+    process.env.EXPO_PUBLIC_BODY_MODEL_URL,
+    modelFileName(FREE_BODY_MODEL),
+  );
   return {
+    body3d: {
+      loader: createBodyModelLoader({ files: createDeviceBodyModelFiles(), url: modelUrl }),
+      stage: createPlayerStage(),
+    },
     auth: client ? createSupabaseAuthRepository(client) : createLocalAuthRepository(),
     createRepositories: (userId) =>
       buildRepositories({
@@ -155,6 +194,7 @@ export function createServices(): Services {
           client
             ? createSupabaseCoachRepository(client)
             : createLocalCoachRepository({ store, clock: now, newId }),
+        exerciseSource: client ? createSupabaseExerciseSource(client) : null,
         account: client ? createSupabaseAccountRepository(client) : createLocalAccountRepository(),
         clock: now,
       }),

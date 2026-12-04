@@ -1,8 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { BodyStage } from '../body/body-stage';
 import { FilterChip } from '../components/chip';
+import { NumberBadge } from '../components/number-badge';
 import { BrowseCard } from '../patterns/browse-card';
 import { ExerciseRow } from '../patterns/exercise-row';
+import { Text } from '../primitives/text';
 
 describe('library patterns', () => {
   it.each([
@@ -52,5 +55,30 @@ describe('library patterns', () => {
     expect(
       screen.getByRole('button', { name: 'Goblet squat, 3D, Kettlebell · Beginner' }),
     ).toBeTruthy();
+  });
+});
+
+describe('NumberBadge', () => {
+  it('shows the step number', async () => {
+    await render(<NumberBadge value={2} />);
+    expect(screen.getByText('2', { includeHiddenElements: true })).toBeTruthy();
+  });
+});
+
+describe('BodyStage', () => {
+  it('keeps the base under a live view until it has drawn, with a footer', async () => {
+    await render(
+      <BodyStage
+        size="md"
+        base={<Text>2D body</Text>}
+        live={<Text>3D body</Text>}
+        isLiveShown={false}
+        footer={<Text>3D body · 9.1 MB</Text>}
+      />,
+    );
+    expect(screen.getByText('2D body')).toBeTruthy();
+    expect(screen.getByText('3D body · 9.1 MB')).toBeTruthy();
+    await render(<BodyStage size="lg" base={<Text>2D body</Text>} isLiveShown />);
+    expect(screen.getByText('2D body')).toBeTruthy();
   });
 });
