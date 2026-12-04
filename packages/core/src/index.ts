@@ -29,4 +29,5 @@ export * from './catalog/types';
 export * from './onboarding/profile';
 export * from './onboarding/plan-generator';
 export * from './checkin/check-in';
+export * from './checkin/plan-ahead';
 export * from './motivation/quests';

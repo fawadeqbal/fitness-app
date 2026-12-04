@@ -26,6 +26,12 @@ insert into public.daily_checkins (id, day, mood, moved_workout)
   values ('80000000-0000-4000-8000-000000000001', '2026-12-03', 1, true)
   on conflict (id) do update set mood = excluded.mood, moved_workout = excluded.moved_workout;
 select tests.assert_equals((select mood from public.daily_checkins), 1, 'check-in upsert updates the day');
+insert into public.daily_checkins (id, day, training_place)
+  values ('80000000-0000-4000-8000-000000000004', '2026-12-04', 'home');
+select tests.assert_equals((select count(*) from public.daily_checkins where training_place = 'home'), 1,
+  'a future day can be planned at home');
+select tests.assert_fails($$insert into public.daily_checkins (id, day, training_place)
+  values ('80000000-0000-4000-8000-000000000005', '2026-12-05', 'moon')$$, 'place is home or gym');
 
 select tests.assert_fails($$insert into public.training_profiles (id, goal, birth_year, height_cm, experience,
   training_place, training_days, session_minutes, plan_started_on, onboarded_at)

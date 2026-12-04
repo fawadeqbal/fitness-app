@@ -2,6 +2,7 @@ import { libraryTermsUr } from './library-terms/ur';
 import { onboardingUr, checkInUr, todayExtrasUr, youUr, shareUr, previewUr } from './parity/ur';
 import type { TranslationShape } from '../types';
 import { coachUr } from './coach/ur';
+import { planAheadUr } from './plan-ahead/ur';
 
 /** Urdu copy (right to left). Numbers stay as Western digits, rendered in Inter. */
 export const ur: TranslationShape = {
@@ -517,6 +518,7 @@ export const ur: TranslationShape = {
   you: youUr,
   share: shareUr,
   preview: previewUr,
+  planAhead: planAheadUr,
   errors: {
     network: 'ابھی کنکشن نہیں ہے۔ ہم نے آپ کا کام محفوظ کر لیا ہے اور دوبارہ کوشش کریں گے۔',
     auth: 'جاری رکھنے کے لیے دوبارہ سائن ان کریں۔',

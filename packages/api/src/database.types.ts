@@ -155,6 +155,7 @@ export type Database = {
           id: string;
           mood: number | null;
           moved_workout: boolean;
+          training_place: string | null;
           updated_at: string;
           user_id: string;
         };
@@ -164,6 +165,7 @@ export type Database = {
           id: string;
           mood?: number | null;
           moved_workout?: boolean;
+          training_place?: string | null;
           updated_at?: string;
           user_id?: string;
         };
@@ -173,6 +175,7 @@ export type Database = {
           id?: string;
           mood?: number | null;
           moved_workout?: boolean;
+          training_place?: string | null;
           updated_at?: string;
           user_id?: string;
         };
