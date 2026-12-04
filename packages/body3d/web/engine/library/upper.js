@@ -63,14 +63,18 @@ export const UPPER = [
     },
   }),
   motion('chest-press-machine', {
-    repSeconds: 3.4, anchor: { point: 'seat', at: [0, 0.5, 0] }, kit: [['box', 0.48, 0.05]], hands: 'both', elbows: 'out',
+    repSeconds: 3.4, anchor: { point: 'seat', at: [0, 0.5, 0] }, kit: [['machineSeat', 0.5, -0.2, 6]], hands: 'both', elbows: 'out',
+    load: 'handles', view: 'three', framing: [0, 1, 0.2],
+    links: [['lever', [0.32, 1.6, -0.15], 'L'], ['lever', [-0.32, 1.6, -0.15], 'R']],
     poses: {
       start: { d: 0, ...torso(-6), thigh: -88, shin: 4, hOut: 0.18, hUp: -0.12, hFwd: 0.1, fPitch: 90, palm: 90 },
       end: { d: 1, ...torso(-6), thigh: -88, shin: 4, hOut: 0.08, hUp: -0.1, hFwd: 0.6, fPitch: 90, palm: 90 },
     },
   }),
   motion('cable-fly', {
-    repSeconds: 3.6, timeline: ARC, hands: 'both', elbows: 'out', grip: 'wide',
+    repSeconds: 3.6, timeline: ARC, hands: 'both', elbows: 'out', grip: 'wide', load: 'handles', view: 'three', framing: [0, 1.1, 0],
+    kit: [['cableTower', 0.95, 1.9, -0.15], ['cableTower', -0.95, 1.9, -0.15]],
+    links: [['cable', [0.95, 1.9, -0.15], 'L'], ['cable', [-0.95, 1.9, -0.15], 'R']],
     poses: {
       start: { d: 0, ...torso(14), thighL: -14, thighR: 10, hOut: 0.6, hUp: 0.02, hFwd: 0.12, fPitch: 90, fYaw: 70, palm: 90 },
       mid: { d: 0.6, ...torso(14), thighL: -14, thighR: 10, hOut: 0.34, hUp: -0.08, hFwd: 0.42, fPitch: 90, fYaw: 30, palm: 90 },
@@ -129,7 +133,8 @@ export const UPPER = [
     },
   }),
   motion('seated-cable-row', {
-    repSeconds: 3.4, anchor: { point: 'seat', at: [0, 0.1, 0] }, view: 'side', hands: 'both', framing: [0, 0.5, 0.2], kit: [['mat', -0.6, 1]],
+    repSeconds: 3.4, anchor: { point: 'seat', at: [0, 0.1, 0] }, view: 'side', hands: 'both', framing: [0, 0.5, 0.4], load: 'ropeGrip',
+    kit: [['mat', -0.6, 1], ['cableTower', 0, 0.35, 1.3]], links: [['cable', [0, 0.35, 1.3], 'hands']],
     poses: {
       start: { d: 0, pelvis: 6, spine: 14, chest: 18, head: 10, thigh: -84, shin: -64, foot: -60, hOut: 0.04, hUp: -0.12, hFwd: 0.58, fPitch: 90, palm: 90 },
       end: { d: 1, pelvis: -8, spine: -8, chest: -6, head: 0, thigh: -84, shin: -64, foot: -60, hOut: 0.1, hUp: -0.34, hFwd: 0.1, fPitch: 90, palm: 90 },
@@ -143,21 +148,23 @@ export const UPPER = [
     },
   }),
   motion('band-row', {
-    repSeconds: 3, hands: 'both',
+    repSeconds: 3, hands: 'both', load: 'handles', view: 'three', framing: [0, 1, 0.4],
+    kit: [['anchorPost', 0, 1.05, 1.2]], links: [['band', [0, 1.05, 1.16], 'L'], ['band', [0, 1.05, 1.16], 'R']],
     poses: {
       start: { d: 0, ...torso(4), thighL: -12, thighR: 8, hOut: 0.04, hUp: -0.24, hFwd: 0.56, fPitch: 90, palm: 90 },
       end: { d: 1, ...torso(0), thighL: -12, thighR: 8, hOut: 0.12, hUp: -0.36, hFwd: 0.06, fPitch: 90, palm: 90 },
     },
   }),
   motion('face-pull', {
-    repSeconds: 3, hands: 'both', elbows: 'out',
+    repSeconds: 3, hands: 'both', elbows: 'out', load: 'ropeGrip', view: 'three', framing: [0, 1.2, 0.4],
+    kit: [['cableTower', 0, 1.6, 1.25]], links: [['cable', [0, 1.6, 1.25], 'hands']],
     poses: {
       start: { d: 0, hOut: 0.04, hUp: 0.06, hFwd: 0.58, fPitch: 90, palm: 90 },
       end: { d: 1, hOut: 0.26, hUp: 0.16, hFwd: 0.02, fPitch: 160, palm: 90 },
     },
   }),
   motion('band-pull-apart', {
-    repSeconds: 2.8, hands: 'both', elbows: 'out', view: 'front',
+    repSeconds: 2.8, hands: 'both', elbows: 'out', view: 'front', links: [['band', 'L', 'R']],
     poses: {
       start: { d: 0, hOut: 0.06, hUp: -0.02, hFwd: 0.6, fPitch: 90, palm: 0 },
       end: { d: 1, hOut: 0.56, hUp: -0.02, hFwd: 0.08, fPitch: 90, fYaw: 75, palm: 0 },
@@ -167,6 +174,7 @@ export const UPPER = [
     motion(id, {
       repSeconds: 3.6, view: 'three', anchor: { point: 'hips', at: [0, 1.05, 0] }, hands: 'both', frame: 'room', elbows: 'out',
       framing: [0, 1.5, 0], kit: [['bar', PULL_BAR_Y, 0.04]],
+      ...(id === 'assisted-pull-up' ? { links: [['band', [0.06, PULL_BAR_Y, 0.04], ['off', 'ankleL', [0, -0.04, 0.03]]], ['band', [-0.06, PULL_BAR_Y, 0.04], ['off', 'ankleL', [0, -0.04, 0.03]]]] } : {}),
       poses: {
         start: { d: 0, ...hanging, ...hangBar(PULL_BAR_Y, palm, out) },
         end: { d: 1, ...hanging, ...torso(-8), lift: 0.48, ...hangBar(PULL_BAR_Y, palm, out) },
@@ -174,7 +182,8 @@ export const UPPER = [
     }),
   ),
   motion('straight-arm-pulldown', {
-    repSeconds: 3.4, timeline: ARC, hands: 'both', view: 'side',
+    repSeconds: 3.4, timeline: ARC, hands: 'both', view: 'side', load: 'cableBar', framing: [0, 1.1, 0.4],
+    kit: [['cableTower', 0, 2.05, 1.05]], links: [['cable', [0, 2.05, 1.05], 'hands']],
     poses: {
       start: { d: 0, ...torso(20), hOut: 0.12, hUp: 0.26, hFwd: 0.5, fPitch: 120, palm: 0 },
       mid: { d: 0.6, ...torso(20), hOut: 0.12, hUp: -0.2, hFwd: 0.56, fPitch: 80, palm: 0 },
@@ -183,7 +192,8 @@ export const UPPER = [
   }),
   ...[['hammer-curl', 90, 'dumbbells'], ['band-curl', 180, null]].map(([id, palm, load]) =>
     motion(id, {
-      repSeconds: 3.4, hands: 'both', load, timeline: ARC,
+      repSeconds: 3.4, hands: 'both', load: load ?? 'handles', timeline: ARC,
+      ...(load ? {} : { links: ['L', 'R'].map((s) => ['band', ['floor', ['mix', 'ankle' + s, 'toe' + s, 0.5], 0.02], s]) }),
       poses: {
         start: { ...STAND, ...sides(palm) },
         mid: { d: 0.6, ...sides(palm, { hUp: -0.42, hFwd: 0.3, fPitch: 80 }) },
@@ -199,7 +209,8 @@ export const UPPER = [
     },
   }),
   motion('tricep-pushdown', {
-    repSeconds: 3, hands: 'both', view: 'side',
+    repSeconds: 3, hands: 'both', view: 'side', load: 'cableBar', framing: [0, 1.15, 0.2],
+    kit: [['cableTower', 0, 2.05, 0.5]], links: [['cable', [0, 2.05, 0.5], 'hands']],
     poses: {
       start: { d: 0, ...torso(10), hOut: 0.06, hUp: -0.26, hFwd: 0.28, fPitch: 100, palm: 0 },
       end: { d: 1, ...torso(10), hOut: 0.08, hUp: -0.56, hFwd: 0.12, fPitch: 10, palm: 0 },

@@ -49,7 +49,7 @@ export const MOBILITY = [
     },
   }),
   motion('shoulder-dislocate', {
-    repSeconds: 4, timeline: ARC, hands: 'both', grip: 'power', view: 'side',
+    repSeconds: 4, timeline: ARC, hands: 'both', grip: 'power', view: 'side', links: [['band', 'L', 'R']],
     poses: {
       start: { d: 0.2, hOut: 0.44, hUp: -0.54, hFwd: 0.14, fPitch: 10, palm: 0 },
       mid: { d: 0.6, hOut: 0.5, hUp: 0.44, hFwd: 0.04, fPitch: 175, palm: 0 },
@@ -59,6 +59,7 @@ export const MOBILITY = [
   hold('deep-squat-hold', { ...STAND }, { ...squatBottom(30), thigh: -112, shin: 38, uarm: -60, farm: -150 }),
   motion('foam-roll-quads', {
     repSeconds: 3, timeline: CYCLE, anchor: { point: 'front', at: [0, 0.2, 0] }, view: 'side', framing: [0, 0.3, 0], kit: mat,
+    links: [['roller', ['floor', ['off', ['mix', 'hipL', 'kneeL', 0.5], [0.16, 0, 0]], 0.085], ['floor', ['off', ['mix', 'hipR', 'kneeR', 0.5], [-0.16, 0, 0]], 0.085]]],
     poses: {
       a: { d: 0.4, ...prone({ chest: 74, spine: 82, head: 60, uarm: 0, farm: -90 }), shift: -0.14 },
       b: { d: 0.4, ...prone({ chest: 74, spine: 82, head: 60, uarm: 0, farm: -90 }), shift: 0.14 },
@@ -66,6 +67,7 @@ export const MOBILITY = [
   }),
   motion('foam-roll-back', {
     repSeconds: 3, timeline: CYCLE, anchor: { point: 'heels', at: [0, 0.02, 0.5] }, view: 'side', framing: [0, 0.35, 0], kit: mat,
+    links: [['roller', ['floor', ['off', ['mix', 'hipL', 'shoulderL', 0.7], [0.2, 0, 0]], 0.085], ['floor', ['off', ['mix', 'hipR', 'shoulderR', 0.7], [-0.2, 0, 0]], 0.085]]],
     poses: {
       a: { d: 0.4, pelvis: -100, spine: -100, chest: -96, head: -70, thigh: -112, shin: -14, foot: 0, ...temples(), uarm: -150, farm: -190 },
       b: { d: 0.4, pelvis: -92, spine: -96, chest: -96, head: -70, thigh: -128, shin: -30, foot: 0, uarm: -150, farm: -190 },
@@ -85,7 +87,7 @@ export const MOBILITY = [
     },
   }),
   motion('doorway-chest-stretch', {
-    repSeconds: 8, timeline: HOLD, hands: 'both', grip: 'flat', elbows: 'out', view: 'three',
+    repSeconds: 8, timeline: HOLD, hands: 'both', grip: 'flat', elbows: 'out', view: 'three', kit: [['doorway', -0.06, 0.58]],
     poses: {
       start: { d: 0.2, hOut: 0.44, hUp: 0.22, hFwd: 0.06, fPitch: 180, palm: 180 },
       end: { d: 0.8, thighL: -18, thighR: 10, ...torso(12), hOut: 0.46, hUp: 0.22, hFwd: -0.12, fPitch: 180, palm: 180 },
@@ -167,6 +169,7 @@ export const MOBILITY = [
   }),
   motion('clamshell', {
     repSeconds: 2.6, anchor: { point: 'hips', at: [0, 0.16, 0] }, view: 'side', framing: [0, 0.3, 0.1], kit: mat,
+    links: [['band', ['mix', 'hipL', 'kneeL', 0.85], ['mix', 'hipR', 'kneeR', 0.85]]],
     poses: {
       start: { d: 0, turn: 90, roll: 90, thigh: -46, shin: 46, foot: 30, uarmR: 160, farmR: 200, uarmL: -6, farmL: -20 },
       end: { d: 1, turn: 90, roll: 90, thigh: -46, shin: 46, foot: 30, hipOutL: 40, uarmR: 160, farmR: 200, uarmL: -6, farmL: -20 },

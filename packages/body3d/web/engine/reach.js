@@ -12,6 +12,7 @@
 // and forward overhead, as an overhand grip does. A motion's `frame: 'world'` measures the hand
 // from the shoulder in the room instead of the torso (rows, carries, anything that hangs).
 import { SIZES } from './props.js';
+import { createGymKit } from './gym-kit.js';
 
 const DEG = Math.PI / 180;
 const SIDES = [['L', 1], ['R', -1]];
@@ -23,17 +24,22 @@ const POLES = {
   forward: [0.2, -0.3, 1], // front raises, hugging a load
   up: [0.2, 1, 0.3], // overhead extensions, elbows pointing at the ceiling
 };
-const RADIUS = { dumbbells: SIZES.dumbbell.handleR, dumbbell: SIZES.dumbbell.handleR, kettlebell: SIZES.bell.handleR, barbell: SIZES.bar.r, bar: 0.016, handle: 0.017 };
+const RADIUS = { dumbbells: SIZES.dumbbell.handleR, dumbbell: SIZES.dumbbell.handleR, kettlebell: SIZES.bell.handleR, barbell: SIZES.bar.r, bar: 0.016, handle: 0.017,
+  handles: 0.017, cableBar: 0.014, ropeGrip: 0.02, abWheel: 0.014, medBall: 0.07 };
 const PULL_UP_BAR_R = 0.016;
+/** Loads held in both hands (or one): placed at the middle of the grips, along the line between them. */
+const BETWEEN_HANDS = new Set(['barbell', 'kettlebell', 'cableBar', 'ropeGrip', 'medBall', 'abWheel']);
 
 export function createReach(THREE, scene, body, props, machines) {
   const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
   const B = body.B;
+  const gym = createGymKit(THREE, scene, body, props.kitParts);
   const loads = { dumbbellL: props.dumbbell(), dumbbellR: props.dumbbell(), kettlebell: props.kettlebell(), barbell: props.barbell() };
   Object.values(loads).forEach((o) => {
     o.visible = false;
     scene.add(o);
   });
+  Object.assign(loads, gym.makeLoads());
   const statics = new Map();
   let current = null;
 
@@ -83,7 +89,7 @@ export function createReach(THREE, scene, body, props, machines) {
       if (name === 'bench') return machines.bench({ top: a, fromZ: b, toZ: c }).group;
       if (name === 'bar') return pullUpBar(a, b);
       if (name === 'dipBars') return dipBars(a, b);
-      return null;
+      return gym.build(piece);
     }).filter(Boolean);
     made.forEach((g) => scene.add(g));
     statics.set(motion.id, made);
@@ -114,6 +120,7 @@ export function createReach(THREE, scene, body, props, machines) {
     current = motion;
     planted.clear();
     for (const k in loads) loads[k].visible = false;
+    gym.updateLinks([], grips, 0);
     if (!motion) return;
     staticsFor(motion).forEach((g) => (g.visible = true));
   }
@@ -135,10 +142,15 @@ export function createReach(THREE, scene, body, props, machines) {
     return { grip: { at: planted.get(id), fingers, palm: V(0, -1, 0), curl: 'flat', radius: 0.004 }, pole };
   }
 
-  /** Puts the hands (and the load in them) where the pose says. Call after applyPose. */
-  function update(pose) {
+  /** Puts the hands (and the load in them) where the pose says, then the moving kit. Call after applyPose. */
+  function update(pose, t = 0) {
     const motion = current;
-    if (!motion?.hands) return;
+    if (!motion) return;
+    if (!motion.hands) {
+      body.root.updateMatrixWorld(true);
+      gym.updateLinks(motion.links, grips, t);
+      return;
+    }
     const sides = motion.hands === 'both' ? SIDES : SIDES.filter(([s]) => s === motion.hands);
     body.root.updateMatrixWorld(true);
     for (const [s, sg] of sides) {
@@ -147,18 +159,19 @@ export function createReach(THREE, scene, body, props, machines) {
       body.reachArm(s, grips[s], pole);
     }
     placeLoad(motion.load, sides);
+    gym.updateLinks(motion.links, grips, t);
   }
 
   function placeLoad(load, sides) {
-    if (load === 'dumbbells' || load === 'dumbbell') {
+    if (load === 'dumbbells' || load === 'dumbbell' || load === 'handles') {
       for (const [s] of sides) {
-        const obj = loads['dumbbell' + s], g = grips[s];
+        const obj = loads[(load === 'handles' ? 'handle' : 'dumbbell') + s], g = grips[s];
         obj.visible = true;
         obj.position.copy(g.at);
         // The handle runs across the palm.
         aim(obj, along.crossVectors(g.fingers, g.palm), g.fingers.clone().negate());
       }
-    } else if (load === 'barbell' || load === 'kettlebell') {
+    } else if (BETWEEN_HANDS.has(load)) {
       const obj = loads[load];
       obj.visible = true;
       const both = sides.length === 2;

@@ -217,7 +217,7 @@ export function createPlayer({
         base[2] + (pose.shift ?? 0),
       ];
       engine.body.applyPose(pose, { point: lib.anchor.point, at }, false, lib.armGrip || 'soft');
-      engine.reach.update(pose);
+      engine.reach.update(pose, t);
       return pose;
     }
     const pose = sampleRep(clip.ex.timeline, clip.poses, t);

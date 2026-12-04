@@ -13,14 +13,19 @@ export const LOWER = [
     },
   }),
   motion('hack-squat', {
-    repSeconds: 4.2, hands: 'both', grip: 'power',
+    repSeconds: 4.2, hands: 'both', grip: 'power', view: 'side', kit: [['hackSquat', 4, 0.12]],
+    links: [
+      ['pad', ['off', ['mix', 'hipL', 'hipR', 0.5], [0, 0.05, -0.15]], ['off', ['mix', 'shoulderL', 'shoulderR', 0.5], [0, -0.05, -0.15]]],
+      ['pad', ['off', 'shoulderL', [0.02, 0.07, 0.08]], ['off', 'shoulderL', [0.02, 0.07, -0.12]]],
+      ['pad', ['off', 'shoulderR', [-0.02, 0.07, 0.08]], ['off', 'shoulderR', [-0.02, 0.07, -0.12]]],
+    ],
     poses: {
       start: { ...STAND, ...torso(-8), ...sides(90, { hUp: -0.5, hFwd: 0.08 }) },
       end: { ...squatBottom(4), ...sides(90, { hUp: -0.5, hFwd: 0.08 }) },
     },
   }),
   motion('wall-sit', {
-    repSeconds: 6, timeline: HOLD, view: 'side', anchor: { point: 'toes', at: [0.094, 0.02, 0.35] },
+    repSeconds: 6, timeline: HOLD, view: 'side', anchor: { point: 'toes', at: [0.094, 0.02, 0.35] }, kit: [['wall', -0.3]],
     poses: {
       start: { d: 0.6, thigh: -70, shin: 5, uarm: -4, farm: -6 },
       end: { d: 1, thigh: -90, shin: 2, uarm: -4, farm: -6 },
@@ -69,7 +74,7 @@ export const LOWER = [
     },
   }),
   motion('back-extension', {
-    repSeconds: 3.4, view: 'side', anchor: { point: 'front', at: [0, 0.92, 0] }, framing: [0, 0.7, 0.2], kit: [['bench', 0.88, -0.75, 0.05]],
+    repSeconds: 3.4, view: 'side', anchor: { point: 'front', at: [0, 0.92, 0] }, framing: [0, 0.7, 0.2], kit: [['hyperBench', [0.86, 0.04], [0.68, -0.8]]],
     poses: {
       start: { d: 0.2, pelvis: 150, spine: 162, chest: 168, head: 170, thigh: 70, shin: 66, foot: 160, uarm: 175, farm: 175 },
       end: { d: 1, pelvis: 92, spine: 88, chest: 84, head: 74, thigh: 70, shin: 66, foot: 160, uarm: 160, farm: 20 },
@@ -129,14 +134,22 @@ export const LOWER = [
     poses: { start: { ...STAND }, end: { d: 1, foot: 48, uarm: -6, farm: -10 } },
   }),
   motion('seated-calf-raise', {
-    repSeconds: 2.6, view: 'side', kit: [['box', 0.4, 0.05]],
+    repSeconds: 2.6, view: 'side', kit: [['machineSeat', 0.42, -0.2, 0]],
+    links: [
+      ['roller', ['off', ['mix', 'hipL', 'kneeL', 0.85], [0.12, 0.1, 0]], ['off', ['mix', 'hipR', 'kneeR', 0.85], [-0.12, 0.1, 0]]],
+      ['lever', ['off', ['mix', 'hipL', 'kneeL', 0.85], [0.2, 0.1, 0]], ['floor', ['off', 'kneeL', [0.2, 0, 0.1]], 0.05]],
+    ],
     poses: {
       start: { d: 0, ...seated(), uarm: -30, farm: -70 },
       end: { d: 1, ...seated({ foot: 40 }), uarm: -30, farm: -70 },
     },
   }),
   motion('leg-extension', {
-    repSeconds: 3.2, view: 'side', anchor: { point: 'seat', at: [0, 0.5, 0] }, kit: [['box', 0.48, 0.05]],
+    repSeconds: 3.2, view: 'side', anchor: { point: 'seat', at: [0, 0.5, 0] }, kit: [['machineSeat', 0.5, -0.2, 8]],
+    links: [
+      ['pad', ['off', ['mix', 'kneeL', 'ankleL', 0.85], [0.1, 0.045, 0.045]], ['off', ['mix', 'kneeR', 'ankleR', 0.85], [-0.1, 0.045, 0.045]]],
+      ['lever', ['off', 'kneeL', [0.2, 0, 0]], ['off', ['mix', 'kneeL', 'ankleL', 0.85], [0.2, 0.045, 0.045]]],
+    ],
     poses: {
       start: { d: 0, ...torso(-8), ...seated({ shin: 10 }), uarm: 10, farm: -10 },
       end: { d: 1, ...torso(-8), ...seated({ shin: -88, foot: -30 }), uarm: 10, farm: -10 },
@@ -144,6 +157,10 @@ export const LOWER = [
   }),
   motion('leg-curl', {
     repSeconds: 3.2, view: 'side', anchor: { point: 'front', at: [0, 0.56, 0] }, framing: [0, 0.6, 0], kit: [['bench', 0.5, -0.35, 0.9]],
+    links: [
+      ['pad', ['off', ['mix', 'kneeL', 'ankleL', 0.85], [0.1, 0.045, -0.03]], ['off', ['mix', 'kneeR', 'ankleR', 0.85], [-0.1, 0.045, -0.03]]],
+      ['lever', ['off', 'kneeL', [0.2, 0, 0]], ['off', ['mix', 'kneeL', 'ankleL', 0.85], [0.2, 0.045, -0.03]]],
+    ],
     poses: {
       start: { d: 0, ...prone({ uarm: 0, farm: 0 }) },
       end: { d: 1, ...prone({ uarm: 0, farm: 0, shin: 175, foot: 220 }) },
@@ -151,13 +168,15 @@ export const LOWER = [
   }),
   motion('banded-lateral-walk', {
     repSeconds: 1.6, timeline: CYCLE, anchor: HIPS, view: 'front',
+    links: [['band', ['mix', 'hipL', 'kneeL', 0.8], ['mix', 'hipR', 'kneeR', 0.8]]],
     poses: {
       a: { d: 0.8, ...torso(20), thigh: -40, shin: 22, hipOutL: 16, hipOutR: 5, lift: -0.08, side: 0.05, uarm: -30, farm: -70 },
       b: { d: 0.8, ...torso(20), thigh: -40, shin: 22, hipOutL: 5, hipOutR: 16, lift: -0.08, side: -0.05, uarm: -30, farm: -70 },
     },
   }),
   motion('hip-abduction', {
-    repSeconds: 3, view: 'three', anchor: { point: 'seat', at: [0, 0.5, 0] }, kit: [['box', 0.48, -0.02]],
+    repSeconds: 3, view: 'three', anchor: { point: 'seat', at: [0, 0.5, 0] }, kit: [['machineSeat', 0.5, -0.27, 8]],
+    links: ['L', 'R'].map((s) => ['pad', ['off', 'knee' + s, [(s === 'L' ? 1 : -1) * 0.08, -0.12, 0]], ['off', 'knee' + s, [(s === 'L' ? 1 : -1) * 0.08, 0.08, 0]]]),
     poses: {
       start: { d: 0, ...seated(), uarm: 10, farm: -10 },
       end: { d: 1, ...seated(), hipOut: 30, uarm: 10, farm: -10 },

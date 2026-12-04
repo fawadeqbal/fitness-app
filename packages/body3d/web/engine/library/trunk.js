@@ -75,6 +75,10 @@ export const TRUNK = [
   }),
   motion('ab-wheel', {
     repSeconds: 4, view: 'side', anchor: { point: 'knees', at: [0.074, 0.05, -0.1] }, framing: [0, 0.35, 0.3], kit: mat,
+    links: [
+      ['wheel', ['floor', ['off', ['mix', 'wristL', 'wristR', 0.5], [0.035, 0, 0.05]], 0.11], ['floor', ['off', ['mix', 'wristL', 'wristR', 0.5], [-0.035, 0, 0.05]], 0.11]],
+      ['lever', ['off', 'wristL', [0, -0.02, 0.05]], ['off', 'wristR', [0, -0.02, 0.05]]],
+    ],
     poses: {
       start: { d: 0.2, thigh: 14, shin: 90, foot: 160, ...torso(70), uarm: -12, farm: -12 },
       end: { d: 1, thigh: 66, shin: 90, foot: 160, pelvis: 70, spine: 76, chest: 80, head: 70, uarm: -76, farm: -76 },
@@ -88,14 +92,16 @@ export const TRUNK = [
     },
   }),
   motion('pallof-press', {
-    repSeconds: 3.4, hands: 'both', view: 'front', anchor: HIPS,
+    repSeconds: 3.4, hands: 'both', view: 'front', anchor: HIPS, load: 'ropeGrip',
+    kit: [['anchorPost', -1.1, 1.15, 0.35]], links: [['band', [-1.06, 1.15, 0.35], 'hands']],
     poses: {
       start: { d: 0.4, thigh: -16, shin: 10, lift: -0.02, hOut: -0.12, hUp: -0.2, hFwd: 0.14, fPitch: 120, palm: 90 },
       end: { d: 1, thigh: -16, shin: 10, lift: -0.02, hOut: -0.14, hUp: -0.12, hFwd: 0.6, fPitch: 90, palm: 90 },
     },
   }),
   motion('cable-woodchop', {
-    repSeconds: 3, hands: 'both', view: 'front', anchor: HIPS,
+    repSeconds: 3, hands: 'both', view: 'three', anchor: HIPS, load: 'ropeGrip', framing: [0, 1.1, 0],
+    kit: [['cableTower', -0.95, 2.05, 0.35]], links: [['cable', [-0.95, 2.05, 0.35], 'hands']],
     poses: {
       start: { d: 0.2, twist: 44, turn: 10, hOut: -0.14, hUp: 0.28, hFwd: 0.42, fPitch: 140, palm: 90, hipOutL: 12, hipOutR: 12 },
       end: { d: 1, twist: -44, turn: -10, ...torso(18), thigh: -24, shin: 16, lift: -0.06, hOut: -0.14, hUp: -0.42, hFwd: 0.4, fPitch: 50, palm: 90, hipOutL: 12, hipOutR: 12 },

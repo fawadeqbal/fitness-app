@@ -19,6 +19,8 @@ const gait = (id, k, repSeconds, extra = {}) =>
     },
     ...(extra.motion || {}),
   });
+/** Hands on a bike's bars (room metres). */
+const BARS = { hOut: 0.2, hUp: 1.06, hFwd: 0.58, fPitch: 90, palm: 0 };
 const PLANK_TOES = { point: 'toes', at: [0, 0.02, -0.72] };
 const mat = [['mat', -0.95, 0.95]];
 const crouch = (extra = {}) => ({ d: 0.7, ...squatBottom(30), thigh: -78, shin: 26, uarm: 30, farm: 20, ...extra });
@@ -28,10 +30,14 @@ export const CONDITIONING = [
   gait('brisk-walk', 0.5, 1.1),
   gait('running', 1, 0.72),
   gait('sprint-intervals', 1.3, 0.56),
-  gait('incline-walk', 0.6, 1.2, { a: { ...torso(12), thighL: -36 }, b: { ...torso(12), thighR: -36 } }),
+  gait('incline-walk', 0.6, 1.2, {
+    a: { ...torso(12), thighL: -36 },
+    b: { ...torso(12), thighR: -36 },
+    motion: { anchor: { point: 'hips', at: [0, 0.97, 0] }, framing: [0, 1, 0], kit: [['treadmill']] },
+  }),
   gait('heel-to-toe-walk', 0.3, 2.2, { a: { armOut: 40 }, b: { armOut: 40 }, motion: { view: 'front' } }),
   motion('stair-climb', {
-    repSeconds: 1.4, timeline: CYCLE, anchor: HIPS, view: 'side',
+    repSeconds: 1.4, timeline: CYCLE, anchor: HIPS, view: 'three', kit: [['stairs', 3, 0.17, 0.28, 0.16]],
     poses: {
       a: { d: 0.8, ...torso(10), thighL: -64, shinL: 8, lift: -0.08, uarmL: 24, farmL: -60, uarmR: -24, farmR: -90 },
       b: { d: 0.8, ...torso(10), thighR: -64, shinR: 8, lift: -0.08, uarmR: 24, farmR: -60, uarmL: -24, farmL: -90 },
@@ -52,23 +58,34 @@ export const CONDITIONING = [
     },
   }),
   motion('jump-rope', {
-    repSeconds: 0.5, timeline: CYCLE, anchor: HIPS, hands: 'both', grip: 'power', view: 'front',
+    repSeconds: 0.5, timeline: CYCLE, anchor: HIPS, hands: 'both', grip: 'power', view: 'front', load: 'handles',
+    links: [['skip', 'L', 'R', { swing: 0.95 }]],
     poses: {
       a: { d: 0.6, foot: 24, shin: 6, thigh: -6, lift: 0.0, hOut: 0.2, hUp: -0.46, hFwd: 0.12, fPitch: 30, palm: 90 },
       b: { d: 0.8, foot: 36, lift: 0.06, hOut: 0.22, hUp: -0.42, hFwd: 0.06, fPitch: 50, palm: 90 },
     },
   }),
   motion('cycling', {
-    repSeconds: 1, timeline: FLOW('p1', 'p2', 'p3', 'p4'), anchor: HIPS, frame: 'world', hands: 'both', view: 'side', framing: [0, 0.8, 0.2],
+    repSeconds: 1, timeline: FLOW('p1', 'p2', 'p3', 'p4'), anchor: { point: 'hips', at: [0, 0.95, 0] }, hands: 'both', frame: 'room',
+    view: 'side', framing: [0, 0.75, 0.2], kit: [['bike', 0.83, [0.33, 0.2], [1.06, 0.58]]],
+    links: [
+      ['lever', [0.11, 0.33, 0.2], ['mix', 'ankleL', 'toeL', 0.6]],
+      ['lever', [-0.11, 0.33, 0.2], ['mix', 'ankleR', 'toeR', 0.6]],
+    ],
     poses: {
-      p1: { d: 0.8, ...torso(42), thighL: -78, shinL: -6, thighR: -18, shinR: 24, hOut: 0.1, hUp: -0.32, hFwd: 0.42, fPitch: 90, palm: 0 },
-      p2: { d: 0.8, ...torso(42), thighL: -58, shinL: 26, thighR: -50, shinR: -8, hOut: 0.1, hUp: -0.32, hFwd: 0.42, fPitch: 90, palm: 0 },
-      p3: { d: 0.8, ...torso(42), thighR: -78, shinR: -6, thighL: -18, shinL: 24, hOut: 0.1, hUp: -0.32, hFwd: 0.42, fPitch: 90, palm: 0 },
-      p4: { d: 0.8, ...torso(42), thighR: -58, shinR: 26, thighL: -50, shinL: -8, hOut: 0.1, hUp: -0.32, hFwd: 0.42, fPitch: 90, palm: 0 },
+      p1: { d: 0.8, ...torso(40), thighL: -68, shinL: 47, footL: 25, thighR: -10, shinR: -8, footR: 5, ...BARS },
+      p2: { d: 0.8, ...torso(40), thighL: -57, shinL: 8, footL: 15, thighR: -33, shinR: 50, footR: 15, ...BARS },
+      p3: { d: 0.8, ...torso(40), thighL: -10, shinL: -8, footL: 5, thighR: -68, shinR: 47, footR: 25, ...BARS },
+      p4: { d: 0.8, ...torso(40), thighL: -33, shinL: 50, footL: 15, thighR: -57, shinR: 8, footR: 15, ...BARS },
     },
   }),
   motion('rowing', {
     repSeconds: 2.2, anchor: { point: 'heels', at: [0, 0.16, 0.62] }, hands: 'both', view: 'side', framing: [0, 0.6, 0.2],
+    load: 'cableBar', kit: [['rower']],
+    links: [
+      ['cable', [0, 0.36, 0.9], 'hands'],
+      ['pad', ['off', 'hipL', [0.04, -0.1, -0.03]], ['off', 'hipR', [-0.04, -0.1, -0.03]]],
+    ],
     poses: {
       start: { d: 0.4, thigh: -150, shin: -30, foot: -20, ...torso(24), hOut: 0.12, hUp: -0.2, hFwd: 0.56, fPitch: 90, palm: 0 },
       end: { d: 1, thigh: -92, shin: -88, foot: -60, ...torso(-22), hOut: 0.14, hUp: -0.34, hFwd: 0.1, fPitch: 90, palm: 0 },
@@ -83,7 +100,9 @@ export const CONDITIONING = [
     },
   }),
   motion('battle-ropes', {
-    repSeconds: 0.6, timeline: CYCLE, anchor: HIPS, hands: 'both', view: 'three',
+    repSeconds: 0.6, timeline: CYCLE, anchor: HIPS, hands: 'both', view: 'three', load: 'handles',
+    kit: [['anchorPost', 0, 0.12, 2.6]],
+    links: [['rope', [0.08, 0.12, 2.55], 'L', { wave: 0.09 }], ['rope', [-0.08, 0.12, 2.55], 'R', { wave: 0.09 }]],
     poses: {
       a: { d: 1, ...torso(20), thigh: -40, shin: 22, lift: -0.08, hOut: 0.06, hFwd: 0.46, fPitch: 90, palm: 90, hUpL: -0.18, hUpR: -0.5 },
       b: { d: 1, ...torso(20), thigh: -40, shin: 22, lift: -0.08, hOut: 0.06, hFwd: 0.46, fPitch: 90, palm: 90, hUpL: -0.5, hUpR: -0.18 },
@@ -153,7 +172,7 @@ export const CONDITIONING = [
     },
   }),
   motion('med-ball-slam', {
-    repSeconds: 1.8, framing: [0, 1.0, 0], timeline: BURST, hands: 'both', view: 'side',
+    repSeconds: 1.8, framing: [0, 1.0, 0], timeline: BURST, hands: 'both', view: 'side', load: 'medBall', grip: 'wide',
     poses: {
       start: { d: 0.3, foot: 20, hOut: -0.1, hUp: 0.58, hFwd: 0.1, fPitch: 180, palm: 90 },
       load: { d: 1, ...squatBottom(60), thigh: -70, shin: 24, hOut: -0.1, hUp: -0.5, hFwd: 0.34, fPitch: 30, palm: 90 },
