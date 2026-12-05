@@ -75,7 +75,6 @@ export const ur: TranslationShape = {
     setLogged: 'سیٹ محفوظ ہو گیا',
     rest: 'آرام',
     restA11y: 'آرام کے {{seconds}} سیکنڈ باقی',
-    upNext: 'اگلی ورزش: {{name}}',
     addRest: '+{{seconds}} سیکنڈ',
     skipRest: 'آرام چھوڑیں',
     end: 'ورزش ختم کریں',

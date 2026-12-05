@@ -76,7 +76,6 @@ export const en = {
     setLogged: 'Set saved',
     rest: 'Rest',
     restA11y: '{{seconds}} seconds of rest left',
-    upNext: 'Up next: {{name}}',
     addRest: '+{{seconds}} s',
     skipRest: 'Skip rest',
     end: 'End workout',
