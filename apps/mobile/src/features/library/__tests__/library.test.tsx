@@ -1,5 +1,5 @@
 import { filterExercises } from '@fitness/core';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 
 import { createTestRepositories, renderWithApp } from '@/test-utils/render';
 
@@ -18,7 +18,6 @@ const count = (filter: Parameters<typeof filterExercises>[1]) =>
 
 beforeEach(() => {
   useLibraryFilterStore.setState({
-    view: 'body',
     browseBy: 'category',
     filter: {},
     isShowingAll: false,
@@ -26,17 +25,25 @@ beforeEach(() => {
   mockPush.mockClear();
 });
 
-describe('Train: body', () => {
-  it('lists the moves for a muscle picked on the body, turning it to show the muscle', async () => {
+describe('Train: muscle map', () => {
+  it('opens a body area from the map or its chip, and closes the sheet before navigating', async () => {
     await renderWithApp(<TrainScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: 'All muscles as a list' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Hamstrings' }));
-    expect(screen.getByLabelText(/Back view of the body. Selected: Hamstrings/)).toBeOnTheScreen();
-    expect(screen.getByRole('header', { name: 'Moves for Hamstrings' })).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: /^Romanian deadlift, 3D/ }));
+    expect(await screen.findByRole('header', { name: 'Your body map' })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('muscle-quads'));
+    const legs = screen.getByTestId('area-sheet');
+    expect(within(legs).getByRole('header', { name: 'Legs' })).toBeOnTheScreen();
+    const [close] = within(legs).getAllByRole('button', { name: 'Close' });
+    if (close) await fireEvent.press(close);
+    expect(screen.queryByTestId('area-sheet')).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+    const back = screen.getByTestId('area-sheet');
+    await fireEvent.press(within(back).getByRole('button', { name: '3D' }));
+    await fireEvent.press(within(back).getByRole('button', { name: /^Lat pulldown,/ }));
+    expect(screen.queryByTestId('area-sheet')).toBeNull();
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/exercise/[exerciseId]',
-      params: { exerciseId: 'rdl' },
+      params: { exerciseId: 'lat-pulldown' },
     });
   });
 });
@@ -44,7 +51,7 @@ describe('Train: body', () => {
 describe('Train: library', () => {
   it('browses by type, narrows by place and level, and clears back to browsing', async () => {
     await renderWithApp(<TrainScreen />);
-    await fireEvent.press(await screen.findByRole('radio', { name: 'Library' }));
+    await screen.findByRole('header', { name: 'Common gym exercises' });
     expect(
       screen.getByPlaceholderText(`Search ${EXERCISE_CATALOGUE.length} moves`),
     ).toBeOnTheScreen();
@@ -66,7 +73,7 @@ describe('Train: library', () => {
 
   it('browses by equipment and shows a kind empty state with a way out', async () => {
     await renderWithApp(<TrainScreen />);
-    await fireEvent.press(await screen.findByRole('radio', { name: 'Library' }));
+    await screen.findByRole('header', { name: 'Common gym exercises' });
     await fireEvent.press(screen.getByRole('button', { name: 'More exercises' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Equipment' }));
     await fireEvent.press(

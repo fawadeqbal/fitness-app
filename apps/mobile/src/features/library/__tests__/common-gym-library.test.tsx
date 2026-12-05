@@ -47,12 +47,11 @@ const withProfile = async (gymKit: KitItem[] | null) => {
 };
 
 const openLibrary = async () => {
-  await fireEvent.press(await screen.findByRole('radio', { name: 'Library' }));
+  await screen.findByRole('header', { name: 'Common gym exercises' });
 };
 
 beforeEach(() => {
   useLibraryFilterStore.setState({
-    view: 'body',
     browseBy: 'category',
     filter: {},
     isShowingAll: false,

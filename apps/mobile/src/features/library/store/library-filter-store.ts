@@ -2,16 +2,13 @@ import type { ExerciseFilter } from '@fitness/core';
 import { create } from 'zustand';
 
 export type BrowseBy = 'category' | 'muscle' | 'pattern' | 'kit';
-export type TrainView = 'body' | 'library';
 
-/** UI state only: the Train tab's view and the library's filters, kept between tabs. */
+/** UI state only: the library's filters, kept between tabs. */
 interface LibraryFilterState {
-  view: TrainView;
   browseBy: BrowseBy;
   filter: ExerciseFilter;
-  /** The library opens on the common gym moves; the rest are under "More exercises". */
+  /** The Train tab opens on the body map and common moves; the rest are under "More exercises". */
   isShowingAll: boolean;
-  setView: (view: TrainView) => void;
   setBrowseBy: (browseBy: BrowseBy) => void;
   setShowingAll: (isShowingAll: boolean) => void;
   /** Merges into the filter; `undefined` removes a facet. */
@@ -21,11 +18,9 @@ interface LibraryFilterState {
 }
 
 export const useLibraryFilterStore = create<LibraryFilterState>((set) => ({
-  view: 'body',
   browseBy: 'category',
   filter: {},
   isShowingAll: false,
-  setView: (view) => set({ view }),
   setShowingAll: (isShowingAll) => set({ isShowingAll }),
   setBrowseBy: (browseBy) => set({ browseBy }),
   patch: (changes) => set((state) => ({ filter: { ...state.filter, ...changes } })),

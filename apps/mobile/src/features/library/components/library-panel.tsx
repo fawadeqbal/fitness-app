@@ -1,18 +1,17 @@
 import { EXERCISE_PLACES, type ExercisePlace, type LibraryExercise } from '@fitness/core';
-import { Button, ChipGroup, SearchField, Segmented, Stack } from '@fitness/ui';
+import { Button, ChipGroup, Segmented, Stack } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
 import { isBrowsing, useLibraryFilterStore, type BrowseBy } from '../store/library-filter-store';
 import { BrowseGrid } from './browse-grid';
-import { CommonGymList } from './common-gym-list';
 import { LibraryResults } from './library-results';
 
 const BROWSE_BY: readonly BrowseBy[] = ['category', 'muscle', 'pattern', 'kit'];
 type PlaceOption = ExercisePlace | 'any';
 
 /**
- * The library: common gym moves first; under "More exercises", browse everything by type,
- * muscle, movement or kit. Narrow by place and level; search covers the whole library.
+ * Search results, or "More exercises": browse everything by type, muscle, movement or kit.
+ * Narrow by place. The Train home (map and common moves) shows when neither is active.
  */
 export function LibraryPanel({ exercises }: { exercises: readonly LibraryExercise[] }) {
   const { t } = useTranslation();
@@ -20,12 +19,6 @@ export function LibraryPanel({ exercises }: { exercises: readonly LibraryExercis
     useLibraryFilterStore();
   return (
     <Stack gap="md">
-      <SearchField
-        label={t('library.search')}
-        placeholder={t('library.searchMoves', { count: exercises.length })}
-        value={filter.query ?? ''}
-        onChangeText={(query) => patch({ query })}
-      />
       <Segmented<PlaceOption>
         label={t('library.place')}
         options={[
@@ -63,9 +56,7 @@ export function LibraryPanel({ exercises }: { exercises: readonly LibraryExercis
             onPick={(facet) => patch(facet)}
           />
         </>
-      ) : (
-        <CommonGymList exercises={exercises} />
-      )}
+      ) : null}
     </Stack>
   );
 }
