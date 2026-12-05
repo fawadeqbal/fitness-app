@@ -64,6 +64,7 @@ export const libraryTermsEn = {
     battleRope: 'Battle rope',
     treadmill: 'Treadmill',
     bike: 'Bike',
+    elliptical: 'Elliptical',
     rower: 'Rowing machine',
     foamRoller: 'Foam roller',
     suspension: 'Suspension straps',

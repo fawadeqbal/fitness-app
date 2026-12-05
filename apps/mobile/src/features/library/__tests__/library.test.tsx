@@ -17,7 +17,12 @@ const count = (filter: Parameters<typeof filterExercises>[1]) =>
   filterExercises(EXERCISE_CATALOGUE, filter, 'en').length;
 
 beforeEach(() => {
-  useLibraryFilterStore.setState({ view: 'body', browseBy: 'category', filter: {} });
+  useLibraryFilterStore.setState({
+    view: 'body',
+    browseBy: 'category',
+    filter: {},
+    isShowingAll: false,
+  });
   mockPush.mockClear();
 });
 
@@ -43,6 +48,7 @@ describe('Train: library', () => {
     expect(
       screen.getByPlaceholderText(`Search ${EXERCISE_CATALOGUE.length} moves`),
     ).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'More exercises' }));
     await fireEvent.press(
       screen.getByRole('button', {
         name: `Yoga, Poses, breath and flow · ${count({ category: 'yoga' })} moves`,
@@ -61,6 +67,7 @@ describe('Train: library', () => {
   it('browses by equipment and shows a kind empty state with a way out', async () => {
     await renderWithApp(<TrainScreen />);
     await fireEvent.press(await screen.findByRole('radio', { name: 'Library' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'More exercises' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Equipment' }));
     await fireEvent.press(
       screen.getByRole('button', { name: `No equipment, ${count({ kit: 'none' })} moves` }),

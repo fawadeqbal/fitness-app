@@ -42,6 +42,7 @@ const profile: TrainingProfile = {
   experience: 'new',
   place: 'both',
   equipment: [],
+  gymKit: null,
   trainingDays: [0, 2, 4],
   sessionMinutes: 30,
   focusMuscles: [],

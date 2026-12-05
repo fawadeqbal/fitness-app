@@ -40,6 +40,9 @@ select tests.assert_fails($$insert into public.training_profiles (id, goal, birt
 select tests.assert_fails($$update public.training_profiles set training_days = '{}'$$, 'a plan needs at least one day');
 select tests.assert_fails($$update public.training_profiles set training_days = '{7}'$$, 'weekdays run 0 to 6');
 select tests.assert_fails($$update public.training_profiles set equipment = '{rocket}'$$, 'unknown equipment is rejected');
+update public.training_profiles set gym_kit = '{dumbbell,cable,elliptical}';
+select tests.assert_equals((select cardinality(gym_kit) from public.training_profiles), 3, 'A saves their gym kit');
+select tests.assert_fails($$update public.training_profiles set gym_kit = '{jetpack}'$$, 'unknown gym kit is rejected');
 select tests.assert_fails($$insert into public.daily_checkins (id, day, mood)
   values ('80000000-0000-4000-8000-000000000002', '2026-12-03', 2)$$, 'one check-in per day');
 select tests.assert_fails($$insert into public.daily_checkins (id, day, mood)
@@ -50,7 +53,7 @@ select tests.assert_fails($$select public.admin_analytics(now(), 6)$$, 'a normal
 select tests.authenticate_as('00000000-0000-4000-8000-00000000000b');
 select tests.assert_equals((select count(*) from public.training_profiles), 0, 'B cannot read A''s profile');
 select tests.assert_equals((select count(*) from public.daily_checkins), 0, 'B cannot read A''s check-ins');
-update public.training_profiles set goal = 'loseFat';
+update public.training_profiles set goal = 'loseFat', gym_kit = '{}';
 delete from public.daily_checkins;
 select tests.assert_fails($$insert into public.daily_checkins (id, day, mood)
   values ('80000000-0000-4000-8000-000000000001', '2026-12-03', 0)
@@ -76,6 +79,7 @@ select tests.as_anon();
 select tests.assert_fails($$select public.delete_my_account()$$, 'anon cannot call delete_my_account');
 reset role;
 select tests.assert_equals((select count(*) from public.training_profiles), 1, 'A''s profile is untouched by B');
+select tests.assert_equals((select cardinality(gym_kit) from public.training_profiles), 3, 'B cannot change A''s gym kit');
 select tests.authenticate_as('00000000-0000-4000-8000-00000000000a');
 select public.delete_my_account();
 reset role;

@@ -2,6 +2,7 @@ import { libraryTermsEn } from './library-terms/en';
 import { onboardingEn, checkInEn, todayExtrasEn, youEn, shareEn, previewEn } from './parity/en';
 import { coachEn } from './coach/en';
 import { planAheadEn } from './plan-ahead/en';
+import { gymLibraryEn } from './gym-library/en';
 /**
  * English copy. Tone: a friendly coach. Kind, never shaming (rulebook, UI/UX).
  * Interpolation uses i18next syntax: {{name}}. Plurals use the _one / _other suffixes.
@@ -522,6 +523,7 @@ export const en = {
   share: shareEn,
   preview: previewEn,
   planAhead: planAheadEn,
+  gymLibrary: gymLibraryEn,
   errors: {
     network: 'No connection right now. We saved your work and will retry.',
     auth: 'Please sign in again to continue.',

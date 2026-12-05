@@ -23,6 +23,7 @@ const PROFILE: TrainingProfile = {
   experience: 'new',
   place: 'both',
   equipment: [],
+  gymKit: null,
   // Every day, so today and tomorrow both have a workout whatever day the test runs.
   trainingDays: [0, 1, 2, 3, 4, 5, 6],
   sessionMinutes: 30,

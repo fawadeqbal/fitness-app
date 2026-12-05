@@ -65,6 +65,7 @@ const profile = (overrides: Partial<TrainingProfile> = {}): TrainingProfile => (
   experience: 'new',
   place: 'home',
   equipment: ['dumbbells'],
+  gymKit: null,
   trainingDays: [0, 2, 4],
   sessionMinutes: 30,
   focusMuscles: [],
