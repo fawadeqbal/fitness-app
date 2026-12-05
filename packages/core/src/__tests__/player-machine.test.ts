@@ -1,11 +1,14 @@
 import {
+  currentExerciseLogged,
   currentItem,
   cursorAt,
+  finishedItem,
   initialPlayerState,
   isLastSet,
   loggedCount,
   playerReducer,
   restRemainingSec,
+  toClock,
   totalSets,
   type PlayerEvent,
   type PlayerState,
@@ -169,5 +172,29 @@ describe('selectors', () => {
         log(1),
       ),
     ).toThrow(RangeError);
+  });
+});
+
+describe('muscle map player selectors', () => {
+  it("lists the current exercise's logged sets and resets on the next exercise", () => {
+    expect(currentExerciseLogged(initialPlayerState)).toEqual([]);
+    expect(currentExerciseLogged(run([start]))).toEqual([]);
+    const afterOne = run([start, log(1), { type: 'SKIP_REST' }]);
+    expect(currentExerciseLogged(afterOne).map((set) => set.id)).toEqual(['set-1']);
+    const atPlank = run([start, log(1), { type: 'SKIP_REST' }, log(2)]);
+    expect(currentExerciseLogged(atPlank)).toEqual([]);
+  });
+
+  it('names the exercise just finished only in the rest that follows its last set', () => {
+    expect(finishedItem(workout, run([start, log(1)]))).toBeNull();
+    const done = run([start, log(1), { type: 'SKIP_REST' }, log(2)]);
+    expect(finishedItem(workout, done)?.exercise.id).toBe('squat');
+    expect(finishedItem(workout, run([start]))).toBeNull();
+  });
+
+  it('formats seconds as m:ss', () => {
+    expect(toClock(75)).toBe('1:15');
+    expect(toClock(5)).toBe('0:05');
+    expect(toClock(-3)).toBe('0:00');
   });
 });

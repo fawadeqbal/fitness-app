@@ -1,28 +1,44 @@
 import {
-  motionFor,
   STEP_BY_KIND,
   toDisplayWeight,
   WEIGHT_STEP,
+  type LoggedSet,
   type PlannedExercise,
   type SetDraft,
 } from '@fitness/core';
 import type { Locale } from '@fitness/i18n';
-import { Card, Stack, Stepper, Text } from '@fitness/ui';
+import { BodyMap, Card, MUSCLE_SIDE, SetChips, Stack, Stepper, Text } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
-import { Body3D } from '@/features/body3d';
+import { useSetChips } from '../hooks/use-set-chips';
 
 interface SetPanelProps {
   item: PlannedExercise;
   setNumber: number;
   draft: SetDraft;
+  /** Sets already logged for this exercise, oldest first. */
+  logged: readonly LoggedSet[];
   onAdjustValue: (delta: number) => void;
   onAdjustWeight: (deltaKg: number) => void;
 }
 
-/** The working view: what to do now, and two big steppers. Nothing else (heuristic 8). */
-export function SetPanel({ item, setNumber, draft, onAdjustValue, onAdjustWeight }: SetPanelProps) {
+/**
+ * The working view: the move and its muscles, this exercise's sets, and two big steppers.
+ * Nothing else (heuristic 8).
+ */
+export function SetPanel({
+  item,
+  setNumber,
+  draft,
+  logged,
+  onAdjustValue,
+  onAdjustWeight,
+}: SetPanelProps) {
   const { t, i18n } = useTranslation();
+  const chips = useSetChips(item, setNumber, logged);
+  const { primaryMuscles, secondaryMuscles } = item.exercise;
+  const main = primaryMuscles[0];
+  const side = main === undefined ? 'front' : MUSCLE_SIDE[main];
   const locale = i18n.language as Locale;
   const valueLabel = item.kind === 'timed' ? t('player.seconds') : t('player.reps');
   const valueStep = STEP_BY_KIND[item.kind];
@@ -39,29 +55,30 @@ export function SetPanel({ item, setNumber, draft, onAdjustValue, onAdjustWeight
   return (
     <Stack gap="lg">
       <Card padding="md">
-        <Body3D
-          side="front"
-          size="md"
-          scene={{
-            kind: 'exercise',
-            motionId: motionFor(item.exercise),
-            primary: item.exercise.primaryMuscles,
-            secondary: item.exercise.secondaryMuscles,
-          }}
-          accessibilityLabel={item.exercise.name[locale]}
-        />
-      </Card>
-      <Stack gap="xs">
-        <Text variant="labelStrong" tone="move">
-          {t('player.setOf', { current: setNumber, total: item.sets })}
-        </Text>
-        <Text variant="headline" accessibilityRole="header">
-          {item.exercise.name[locale]}
-        </Text>
+        <Stack direction="row" gap="md" align="center">
+          <BodyMap
+            side={side}
+            size="xs"
+            mode={{ kind: 'highlight', primary: primaryMuscles, secondary: secondaryMuscles }}
+            accessibilityLabel={t('library.detail.bodyA11y', {
+              primary: primaryMuscles.map((m) => t(`library.muscles.${m}`)).join(', '),
+              secondary: secondaryMuscles.map((m) => t(`library.muscles.${m}`)).join(', '),
+            })}
+          />
+          <Stack grow gap="xxs">
+            <Text variant="labelStrong" tone="move">
+              {t('player.setOf', { current: setNumber, total: item.sets })}
+            </Text>
+            <Text variant="headline" accessibilityRole="header">
+              {item.exercise.name[locale]}
+            </Text>
+          </Stack>
+        </Stack>
         <Text variant="label" tone="tertiary">
           {`${plannedLine} · ${item.exercise.tip[locale]}`}
         </Text>
-      </Stack>
+      </Card>
+      <SetChips sets={chips.sets} accessibilityLabel={chips.accessibilityLabel} />
       <Stack direction="row" gap="md">
         <Stepper
           label={valueLabel}

@@ -51,6 +51,8 @@ describe('workout player', () => {
     const { repositories, onFinished } = await startWorkout();
     expect(screen.getByRole('header', { name: 'Goblet squat' })).toBeOnTheScreen();
     expect(screen.getByText('Set 1 of 2')).toBeOnTheScreen();
+    expect(screen.getByText('Exercise 1 of 2')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Set 1 of 2. Done: none yet')).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole('button', { name: 'More Weight' }));
     expect(screen.getByLabelText('Weight: 14.5 kg')).toBeOnTheScreen();
@@ -58,6 +60,9 @@ describe('workout player', () => {
 
     expect(screen.getByText('Rest')).toBeOnTheScreen();
     expect(screen.getByRole('image', { name: '30 seconds of rest left' })).toBeOnTheScreen();
+    expect(screen.getByText('0:30')).toBeOnTheScreen();
+    expect(screen.getByText('Up next')).toBeOnTheScreen();
+    expect(screen.queryByTestId('exercise-done')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: '+15 s' }));
     expect(screen.getByRole('image', { name: '45 seconds of rest left' })).toBeOnTheScreen();
     mockNowMs += 10_000;
@@ -71,8 +76,11 @@ describe('workout player', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Skip rest' }));
 
     expect(screen.getByText('Set 2 of 2')).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Set 2 of 2\. Done: 14\.5 × \d+$/)).toBeOnTheScreen();
     expect(screen.getByLabelText('Weight: 14.5 kg')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Log set' }));
+    expect(screen.getByRole('header', { name: 'Exercise complete' })).toBeOnTheScreen();
+    expect(screen.getByText('Exercise 2 of 2')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Skip rest' }));
 
     expect(screen.getByRole('header', { name: 'Push-up' })).toBeOnTheScreen();
