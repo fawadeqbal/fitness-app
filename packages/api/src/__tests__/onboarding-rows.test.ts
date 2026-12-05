@@ -19,6 +19,7 @@ const profile: TrainingProfile = {
   experience: 'new',
   place: 'home',
   equipment: ['dumbbells', 'bands'],
+  gymKit: null,
   trainingDays: [0, 2, 4],
   sessionMinutes: 30,
   focusMuscles: ['chest'],
@@ -43,6 +44,20 @@ describe('training profile rows', () => {
     const row = toTrainingProfileRow(profile);
     expect(() => parseTrainingProfileRow({ ...row, focus_muscles: ['wings'] })).toThrow();
     expect(() => parseTrainingProfileRow({ ...row, training_days: [] })).toThrow();
+  });
+  it('keeps the gym kit and rejects kit it does not know', () => {
+    const withKit = { ...profile, place: 'gym' as const, gymKit: ['dumbbell', 'cable'] as const };
+    expect(parseTrainingProfileRow(toTrainingProfileRow(withKit)).gymKit).toEqual([
+      'dumbbell',
+      'cable',
+    ]);
+    const row = toTrainingProfileRow(profile);
+    expect(() => parseTrainingProfileRow({ ...row, gym_kit: ['jetpack'] })).toThrow();
+  });
+  it('reads rows saved before the gym kit question as "not asked yet"', () => {
+    const older: Partial<ReturnType<typeof toTrainingProfileRow>> = toTrainingProfileRow(profile);
+    delete older.gym_kit;
+    expect(parseTrainingProfileRow(older).gymKit).toBeNull();
   });
 });
 

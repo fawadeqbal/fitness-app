@@ -1201,6 +1201,43 @@
     "is_published": true
   },
   {
+    "id": "pec-deck",
+    "name_en": "Pec deck (machine fly)",
+    "name_ur": "پیک ڈیک (مشین فلائی)",
+    "tip_en": "Squeeze your chest, not your hands.",
+    "tip_ur": "ہاتھ نہیں، سینہ بھینچیں۔",
+    "primary_muscles": ["chest"],
+    "secondary_muscles": ["shoulders"],
+    "equipment": "gym",
+    "category": "strength",
+    "pattern": "pushHorizontal",
+    "kit": ["machine"],
+    "places": ["gym"],
+    "level": "beginner",
+    "set_kind": "reps",
+    "steps_en": [
+      "Set the seat so the handles are at chest height.",
+      "Bring the handles together in front of you in a wide arc.",
+      "Open slowly until you feel a light stretch."
+    ],
+    "steps_ur": [
+      "سیٹ ایسے رکھیں کہ ہینڈل سینے کی اونچائی پر ہوں۔",
+      "ہینڈلز کو چوڑے دائرے میں سامنے لا کر ملائیں۔",
+      "آہستہ سے کھولیں جب تک ہلکا سا کھنچاؤ محسوس ہو۔"
+    ],
+    "mistakes": [
+      {
+        "title_en": "Arms open too far",
+        "title_ur": "بازو بہت پیچھے چلے جاتے ہیں",
+        "fix_en": "Stop when your hands are in line with your chest.",
+        "fix_ur": "جب ہاتھ سینے کی سیدھ میں آئیں تو رک جائیں۔"
+      }
+    ],
+    "family": null,
+    "motion_id": null,
+    "is_published": true
+  },
+  {
     "id": "dip",
     "name_en": "Parallel bar dip",
     "name_ur": "پیرلل بار ڈِپ",
@@ -1775,6 +1812,43 @@
     "is_published": true
   },
   {
+    "id": "barbell-curl",
+    "name_en": "Barbell curl",
+    "name_ur": "باربل کرل",
+    "tip_en": "Keep your elbows pinned to your sides.",
+    "tip_ur": "کہنیاں پہلوؤں سے لگی رکھیں۔",
+    "primary_muscles": ["biceps"],
+    "secondary_muscles": ["forearms"],
+    "equipment": "gym",
+    "category": "strength",
+    "pattern": "arms",
+    "kit": ["barbell"],
+    "places": ["gym"],
+    "level": "beginner",
+    "set_kind": "reps",
+    "steps_en": [
+      "Stand tall holding a barbell, hands shoulder-width apart, palms forward.",
+      "Curl the bar up to your shoulders.",
+      "Lower it slowly until your arms are straight."
+    ],
+    "steps_ur": [
+      "سیدھے کھڑے ہو کر باربل پکڑیں، ہاتھ کندھوں جتنے فاصلے پر، ہتھیلیاں آگے۔",
+      "بار کو کندھوں تک موڑ کر اٹھائیں۔",
+      "بازو سیدھے ہونے تک آہستہ نیچے لائیں۔"
+    ],
+    "mistakes": [
+      {
+        "title_en": "Leaning back to lift",
+        "title_ur": "اٹھاتے ہوئے پیچھے جھکنا",
+        "fix_en": "Brace your stomach and use a lighter bar.",
+        "fix_ur": "پیٹ سخت رکھیں اور ہلکا وزن لیں۔"
+      }
+    ],
+    "family": "curl",
+    "motion_id": null,
+    "is_published": true
+  },
+  {
     "id": "hammer-curl",
     "name_en": "Hammer curl",
     "name_ur": "ہیمر کرل",
@@ -1840,6 +1914,43 @@
     ],
     "steps_ur": [],
     "mistakes": [],
+    "family": null,
+    "motion_id": null,
+    "is_published": true
+  },
+  {
+    "id": "skull-crusher",
+    "name_en": "Skull crusher",
+    "name_ur": "اسکل کرشر",
+    "tip_en": "Move only at the elbows.",
+    "tip_ur": "صرف کہنیوں سے حرکت کریں۔",
+    "primary_muscles": ["triceps"],
+    "secondary_muscles": [],
+    "equipment": "gym",
+    "category": "strength",
+    "pattern": "arms",
+    "kit": ["barbell", "bench"],
+    "places": ["gym"],
+    "level": "intermediate",
+    "set_kind": "reps",
+    "steps_en": [
+      "Lie on a bench holding a bar (or dumbbells) above your chest.",
+      "Bend your elbows to lower the weight towards your forehead.",
+      "Straighten your arms to lift it back up."
+    ],
+    "steps_ur": [
+      "بینچ پر لیٹ کر بار (یا ڈمبل) سینے کے اوپر پکڑیں۔",
+      "کہنیاں موڑ کر وزن ماتھے کی طرف لائیں۔",
+      "بازو سیدھے کر کے واپس اوپر اٹھائیں۔"
+    ],
+    "mistakes": [
+      {
+        "title_en": "Elbows flare out",
+        "title_ur": "کہنیاں باہر کو کھل جاتی ہیں",
+        "fix_en": "Keep your elbows pointing at the ceiling.",
+        "fix_ur": "کہنیوں کا رخ چھت کی طرف رکھیں۔"
+      }
+    ],
     "family": null,
     "motion_id": null,
     "is_published": true
@@ -2198,6 +2309,43 @@
     "is_published": true
   },
   {
+    "id": "cable-crunch",
+    "name_en": "Cable crunch",
+    "name_ur": "کیبل کرنچ",
+    "tip_en": "Curl your ribs towards your hips.",
+    "tip_ur": "پسلیوں کو کولہوں کی طرف موڑیں۔",
+    "primary_muscles": ["abs"],
+    "secondary_muscles": [],
+    "equipment": "gym",
+    "category": "strength",
+    "pattern": "core",
+    "kit": ["cable"],
+    "places": ["gym"],
+    "level": "beginner",
+    "set_kind": "reps",
+    "steps_en": [
+      "Kneel facing a high cable, holding the rope beside your head.",
+      "Crunch down, bringing your elbows towards your knees.",
+      "Rise slowly, keeping your hips still."
+    ],
+    "steps_ur": [
+      "اونچی کیبل کی طرف منہ کر کے گھٹنوں کے بل بیٹھیں، رسی سر کے پاس پکڑیں۔",
+      "نیچے جھکیں اور کہنیاں گھٹنوں کی طرف لائیں۔",
+      "کولہے ساکن رکھتے ہوئے آہستہ اوپر آئیں۔"
+    ],
+    "mistakes": [
+      {
+        "title_en": "Pulling with the arms",
+        "title_ur": "بازوؤں سے کھینچنا",
+        "fix_en": "Keep your hands fixed by your head; your stomach does the work.",
+        "fix_ur": "ہاتھ سر کے پاس ٹکے رہیں؛ کام پیٹ کرے۔"
+      }
+    ],
+    "family": null,
+    "motion_id": null,
+    "is_published": true
+  },
+  {
     "id": "bicycle-crunch",
     "name_en": "Bicycle crunch",
     "name_ur": "بائیسکل کرنچ",
@@ -2490,6 +2638,43 @@
     ],
     "steps_ur": [],
     "mistakes": [],
+    "family": null,
+    "motion_id": null,
+    "is_published": true
+  },
+  {
+    "id": "elliptical",
+    "name_en": "Elliptical",
+    "name_ur": "ایلپٹیکل",
+    "tip_en": "Stand tall and push through your heels.",
+    "tip_ur": "سیدھے کھڑے رہیں اور ایڑیوں سے زور دیں۔",
+    "primary_muscles": ["quads", "glutes"],
+    "secondary_muscles": ["hamstrings", "calves"],
+    "equipment": "gym",
+    "category": "cardio",
+    "pattern": "locomotion",
+    "kit": ["elliptical"],
+    "places": ["gym"],
+    "level": "beginner",
+    "set_kind": "timed",
+    "steps_en": [
+      "Step on and hold the handles lightly.",
+      "Start a smooth stride at an easy pace.",
+      "Keep going for 20 to 30 minutes."
+    ],
+    "steps_ur": [
+      "مشین پر چڑھیں اور ہینڈل ہلکے سے پکڑیں۔",
+      "آرام دہ رفتار سے ہموار قدم شروع کریں۔",
+      "20 سے 30 منٹ تک جاری رکھیں۔"
+    ],
+    "mistakes": [
+      {
+        "title_en": "Leaning on the handles",
+        "title_ur": "ہینڈلز پر جھک جانا",
+        "fix_en": "Stand upright so your legs carry you.",
+        "fix_ur": "سیدھے کھڑے رہیں تاکہ ٹانگیں کام کریں۔"
+      }
+    ],
     "family": null,
     "motion_id": null,
     "is_published": true

@@ -110,6 +110,12 @@ export function YouScreen() {
           />
           <ListRow
             isFlat
+            icon="gym"
+            title={t('gymLibrary.kit.label')}
+            onPress={() => router.push('/gym-kit')}
+          />
+          <ListRow
+            isFlat
             icon="goal"
             title={t('account.goals')}
             onPress={() => router.push('/eat/goals')}

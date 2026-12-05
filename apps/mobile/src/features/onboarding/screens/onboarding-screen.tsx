@@ -1,9 +1,10 @@
-import { latestWeightKg, type TrainingProfile } from '@fitness/core';
+import { GYM_KIT_CHOICES, latestWeightKg, type TrainingProfile } from '@fitness/core';
 import { ErrorState, Screen, Skeleton, Text } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { GymKitPicker } from '@/features/library';
 import { useTrainingProfile } from '@/features/plan';
 import { useWeights } from '@/features/progress';
 import { now } from '@/lib/clock';
@@ -29,6 +30,7 @@ type StepId =
   | 'goal'
   | 'about'
   | 'experience'
+  | 'gym'
   | 'schedule'
   | 'limits'
   | 'food'
@@ -39,6 +41,7 @@ const STEPS: readonly StepId[] = [
   'goal',
   'about',
   'experience',
+  'gym',
   'schedule',
   'limits',
   'food',
@@ -46,8 +49,10 @@ const STEPS: readonly StepId[] = [
   'reveal',
 ];
 /** Steps after Experience can be skipped (keeping the defaults): the coach asks later, in context. */
-const SKIPPABLE: ReadonlySet<StepId> = new Set(['schedule', 'limits', 'food', 'devices']);
-const LAST_STEP = STEPS.length - 1;
+const SKIPPABLE: ReadonlySet<StepId> = new Set(['gym', 'schedule', 'limits', 'food', 'devices']);
+/** The gym kit question only matters to people who train at a gym. */
+const stepsFor = (answers: Answers): readonly StepId[] =>
+  answers.place === 'home' ? STEPS.filter((step) => step !== 'gym') : STEPS;
 
 const isReady = (step: StepId, answers: Answers): boolean => {
   if (step === 'goal') return answers.goal !== null;
@@ -104,7 +109,9 @@ function OnboardingFlow({ mode, existing, initial }: FlowProps) {
   const [isFirstWin, setIsFirstWin] = useState(false);
   const complete = useCompleteOnboarding(existing);
   const update = (patch: Partial<Answers>) => setAnswers((prev) => ({ ...prev, ...patch }));
-  const step = STEPS[index] ?? 'welcome';
+  const steps = stepsFor(answers);
+  const lastStep = steps.length - 1;
+  const step = steps[index] ?? 'welcome';
 
   if (isFirstWin) {
     return (
@@ -120,7 +127,7 @@ function OnboardingFlow({ mode, existing, initial }: FlowProps) {
   const at = now();
   const today = localIsoDate(at);
   const previewProfile = toProfile(answers, { userId, today, now: at, existing });
-  const next = () => setIndex((current) => Math.min(LAST_STEP, current + 1));
+  const next = () => setIndex((current) => Math.min(lastStep, current + 1));
   /** Skipping keeps the defaults, so a plan never ends up with no training days. */
   const skip = () => {
     if (answers.trainingDays.length === 0)
@@ -135,7 +142,7 @@ function OnboardingFlow({ mode, existing, initial }: FlowProps) {
 
   const frame = {
     stepNumber: index,
-    totalSteps: LAST_STEP,
+    totalSteps: lastStep,
     onBack: index > 0 ? back : undefined,
     onSkip: SKIPPABLE.has(step) ? skip : undefined,
   };
@@ -178,6 +185,27 @@ function OnboardingFlow({ mode, existing, initial }: FlowProps) {
       return (
         <OnboardingFrame {...frame} title={t('onboarding.experience.title')} cta={cta}>
           <ExperienceStep answers={answers} onChange={update} />
+        </OnboardingFrame>
+      );
+    case 'gym':
+      return (
+        <OnboardingFrame
+          {...frame}
+          title={t('gymLibrary.kit.title')}
+          hint={t('gymLibrary.kit.hint')}
+          cta={{
+            ...cta,
+            // Continuing without changes means "my gym has all of it", said out loud.
+            onPress: () => {
+              update({ gymKit: answers.gymKit ?? [...GYM_KIT_CHOICES] });
+              next();
+            },
+          }}
+        >
+          <GymKitPicker
+            value={answers.gymKit ?? GYM_KIT_CHOICES}
+            onChange={(gymKit) => update({ gymKit })}
+          />
         </OnboardingFrame>
       );
     case 'schedule':

@@ -69,6 +69,33 @@ describe('Onboarding', () => {
     });
   });
 
+  it('asks gym-goers what their gym has and saves it', async () => {
+    const repositories = createTestRepositories();
+    await renderWithApp(<OnboardingScreen mode="create" />, repositories);
+    await press("Let's go");
+    await screen.findByRole('header', { name: 'What brings you here?' });
+    await fireEvent.press(screen.getByText('Build muscle'));
+    await press('Continue');
+    await screen.findByRole('header', { name: 'A bit about you' });
+    await press('Continue');
+    await fireEvent.press(screen.getByRole('radio', { name: 'Gym' }));
+    await press('Continue'); // experience
+    expect(
+      await screen.findByRole('header', { name: 'What does your gym have?' }),
+    ).toBeOnTheScreen();
+    await press('Barbell');
+    await press('Continue'); // gym
+    await press('Skip'); // schedule
+    await press('Skip'); // limits
+    await press('Skip'); // food
+    await press('Continue'); // devices
+    await press('Looks good');
+    await screen.findByRole('header', { name: "Let's get your first win" });
+    const [profile] = await repositories.trainingProfiles.list();
+    expect(profile?.gymKit).toContain('dumbbell');
+    expect(profile?.gymKit).not.toContain('barbell');
+  });
+
   it('goes back a step, and leaves from the first step', async () => {
     await renderWithApp(<OnboardingScreen mode="create" />);
     await press("Let's go");

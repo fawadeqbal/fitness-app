@@ -1,18 +1,23 @@
 import { EXERCISE_PLACES, type ExercisePlace, type LibraryExercise } from '@fitness/core';
-import { ChipGroup, SearchField, Segmented, Stack } from '@fitness/ui';
+import { Button, ChipGroup, SearchField, Segmented, Stack } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
 import { isBrowsing, useLibraryFilterStore, type BrowseBy } from '../store/library-filter-store';
 import { BrowseGrid } from './browse-grid';
+import { CommonGymList } from './common-gym-list';
 import { LibraryResults } from './library-results';
 
 const BROWSE_BY: readonly BrowseBy[] = ['category', 'muscle', 'pattern', 'kit'];
 type PlaceOption = ExercisePlace | 'any';
 
-/** The library: browse by type, muscle, movement or kit; narrow by place and level; search. */
+/**
+ * The library: common gym moves first; under "More exercises", browse everything by type,
+ * muscle, movement or kit. Narrow by place and level; search covers the whole library.
+ */
 export function LibraryPanel({ exercises }: { exercises: readonly LibraryExercise[] }) {
   const { t } = useTranslation();
-  const { filter, browseBy, setBrowseBy, patch } = useLibraryFilterStore();
+  const { filter, browseBy, setBrowseBy, patch, isShowingAll, setShowingAll } =
+    useLibraryFilterStore();
   return (
     <Stack gap="md">
       <SearchField
@@ -33,8 +38,17 @@ export function LibraryPanel({ exercises }: { exercises: readonly LibraryExercis
         value={filter.place ?? 'any'}
         onChange={(place) => patch({ place: place === 'any' ? undefined : place })}
       />
-      {isBrowsing(filter) ? (
+      {!isBrowsing(filter) ? (
+        <LibraryResults exercises={exercises} />
+      ) : isShowingAll ? (
         <>
+          <Button
+            label={t('gymLibrary.backToCommon')}
+            variant="ghost"
+            size="sm"
+            leadingIcon="back"
+            onPress={() => setShowingAll(false)}
+          />
           <ChipGroup
             label={t('library.browseBy')}
             options={BROWSE_BY.map((value) => ({ value, label: t(`library.browse.${value}`) }))}
@@ -50,7 +64,7 @@ export function LibraryPanel({ exercises }: { exercises: readonly LibraryExercis
           />
         </>
       ) : (
-        <LibraryResults exercises={exercises} />
+        <CommonGymList exercises={exercises} />
       )}
     </Stack>
   );

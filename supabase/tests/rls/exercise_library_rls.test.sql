@@ -13,6 +13,9 @@ select tests.assert_equals((select count(distinct category) from public.exercise
 select tests.assert_equals((select count(*) from public.exercises where cardinality(steps_en) = 0), 0,
   'every seeded exercise has steps');
 select tests.assert_equals((select count(*) from public.exercises where not is_published), 0, 'the seed is published');
+select tests.assert_equals((select count(*) from public.exercises
+  where id in ('pec-deck', 'barbell-curl', 'skull-crusher', 'cable-crunch', 'elliptical')), 5,
+  'the common gym moves are seeded');
 
 -- ---------------------------------------------------------------------------
 -- An admin edits the library; the checks hold for them too

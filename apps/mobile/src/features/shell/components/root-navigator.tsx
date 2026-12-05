@@ -52,6 +52,7 @@ function AppStack({ isSignedIn, isOnboarded }: { isSignedIn: boolean; isOnboarde
         <Stack.Screen name="exercise/[exerciseId]" />
         <Stack.Screen name="challenges" />
         <Stack.Screen name="reminders" />
+        <Stack.Screen name="gym-kit" />
       </Stack.Protected>
       <Stack.Protected guard={isSignedIn}>
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />

@@ -8,6 +8,7 @@ import {
   type Diet,
   type ExperienceLevel,
   type FitnessGoal,
+  type KitItem,
   type MuscleId,
   type OwnedEquipment,
   type TrainingPlace,
@@ -31,6 +32,8 @@ export interface Answers {
   experience: ExperienceLevel;
   place: TrainingPlace;
   equipment: OwnedEquipment[];
+  /** null until the person says what their gym has. */
+  gymKit: KitItem[] | null;
   trainingDays: Weekday[];
   sessionMinutes: number;
   focusMuscles: MuscleId[];
@@ -53,6 +56,7 @@ export const START_ANSWERS: Answers = {
   experience: 'new',
   place: 'home',
   equipment: ['none'],
+  gymKit: null,
   trainingDays: [0, 2, 4],
   sessionMinutes: 30,
   focusMuscles: [],
@@ -138,6 +142,7 @@ export const toProfile = (answers: Answers, context: ProfileContext): TrainingPr
   experience: answers.experience,
   place: answers.place,
   equipment: answers.equipment,
+  gymKit: answers.place === 'home' ? null : answers.gymKit,
   trainingDays: [...answers.trainingDays].sort((a, b) => a - b),
   sessionMinutes: answers.sessionMinutes,
   focusMuscles: answers.focusMuscles,
@@ -164,6 +169,7 @@ export const fromProfile = (
   experience: profile.experience,
   place: profile.place,
   equipment: [...profile.equipment],
+  gymKit: profile.gymKit === null ? null : [...profile.gymKit],
   trainingDays: [...profile.trainingDays],
   sessionMinutes: profile.sessionMinutes,
   focusMuscles: [...profile.focusMuscles],

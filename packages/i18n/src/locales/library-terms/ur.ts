@@ -63,6 +63,7 @@ export const libraryTermsUr: typeof libraryTermsEn = {
     battleRope: 'بیٹل روپ',
     treadmill: 'ٹریڈمل',
     bike: 'سائیکل',
+    elliptical: 'ایلپٹیکل',
     rower: 'روئنگ مشین',
     foamRoller: 'فوم رولر',
     suspension: 'سسپنشن اسٹریپس',

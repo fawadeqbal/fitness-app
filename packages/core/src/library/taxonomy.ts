@@ -59,6 +59,7 @@ export const KIT_ITEMS = [
   'battleRope',
   'treadmill',
   'bike',
+  'elliptical',
   'rower',
   'foamRoller',
   'suspension',
@@ -80,6 +81,7 @@ export const GYM_ONLY_KIT: ReadonlySet<KitItem> = new Set<KitItem>([
   'battleRope',
   'treadmill',
   'bike',
+  'elliptical',
   'rower',
 ]);
 

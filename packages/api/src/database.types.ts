@@ -412,6 +412,7 @@ export type Database = {
           experience: string;
           focus_muscles: string[];
           goal: string;
+          gym_kit: string[] | null;
           height_cm: number;
           id: string;
           is_fasting: boolean;
@@ -434,6 +435,7 @@ export type Database = {
           experience: string;
           focus_muscles?: string[];
           goal: string;
+          gym_kit?: string[] | null;
           height_cm: number;
           id?: string;
           is_fasting?: boolean;
@@ -456,6 +458,7 @@ export type Database = {
           experience?: string;
           focus_muscles?: string[];
           goal?: string;
+          gym_kit?: string[] | null;
           height_cm?: number;
           id?: string;
           is_fasting?: boolean;

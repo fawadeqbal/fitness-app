@@ -6,6 +6,7 @@ import {
   type Sex,
   type WeightGoal,
 } from '../nutrition/targets';
+import type { KitItem } from '../library/taxonomy';
 import type { MuscleId } from '../workout/types';
 
 export type FitnessGoal = 'loseFat' | 'buildMuscle' | 'getFit' | 'feelBetter' | 'event';
@@ -54,6 +55,8 @@ export interface TrainingProfile {
   readonly experience: ExperienceLevel;
   readonly place: TrainingPlace;
   readonly equipment: readonly OwnedEquipment[];
+  /** What the person's gym has (see GYM_KIT_CHOICES); null until they say, so every move shows. */
+  readonly gymKit: readonly KitItem[] | null;
   readonly trainingDays: readonly Weekday[];
   readonly sessionMinutes: number;
   readonly focusMuscles: readonly MuscleId[];

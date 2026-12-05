@@ -9,8 +9,11 @@ interface LibraryFilterState {
   view: TrainView;
   browseBy: BrowseBy;
   filter: ExerciseFilter;
+  /** The library opens on the common gym moves; the rest are under "More exercises". */
+  isShowingAll: boolean;
   setView: (view: TrainView) => void;
   setBrowseBy: (browseBy: BrowseBy) => void;
+  setShowingAll: (isShowingAll: boolean) => void;
   /** Merges into the filter; `undefined` removes a facet. */
   patch: (changes: ExerciseFilter) => void;
   /** Clears every facet but the place, which is where the person trains. */
@@ -21,7 +24,9 @@ export const useLibraryFilterStore = create<LibraryFilterState>((set) => ({
   view: 'body',
   browseBy: 'category',
   filter: {},
+  isShowingAll: false,
   setView: (view) => set({ view }),
+  setShowingAll: (isShowingAll) => set({ isShowingAll }),
   setBrowseBy: (browseBy) => set({ browseBy }),
   patch: (changes) => set((state) => ({ filter: { ...state.filter, ...changes } })),
   clear: () => set((state) => ({ filter: { place: state.filter.place } })),
