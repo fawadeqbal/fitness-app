@@ -67,6 +67,7 @@ Seven ramps generated in OKLCH so each step has the same perceived lightness acr
 | `accent` | `move`, `eat`, `drink`, `xp` and each `…Soft` / `on…Soft` | coral 500, green 600, sky 600, amber 300 | coral 400, green 400, sky 400, amber 300 |
 | `status` | `success`, `warning`, `danger`, `info`, each with `…Soft` / `on…Soft`; `onDanger` | 700 steps on white | 200 to 300 steps on dark |
 | `heat` | 5 steps, 0 = not trained this week | slate 200, then coral 100 → 700 | slate 800, then coral 900 → 300 |
+| `spotlight` | `gradient`, `solid`, `text`, `textSoft`, `tint` | violet 700 → 900, white text, violet 100 soft text, 18% white tint | the same: the card stays deep violet in both themes |
 
 Dark mode is not inverted light mode: surfaces get lighter as they rise, and accents move up the ramp so they stay vivid without glowing.
 
@@ -154,6 +155,9 @@ Inputs and small tiles `md`; cards `lg`; sheets and modals `xl` on the top edge;
 | `aside` | 112 | Narrow column beside a form (`AsideLayout`) |
 | `border` | hairline 1, thick 2, focusRing 3 | Focus ring uses `border.focus` with a 2 dp offset |
 | `scrubThumb` | 20 | The handle on a scrubber; the whole 48 dp row takes the touch |
+| `bodyMap` | xs 52, card 132, sm 200, md 300, lg 340 | Heights of the 2D muscle map: xs in rows and the player, card in the guide and Today, md on the Train tab |
+| `dayDot` | 32 | One day in the `WeekStrip` |
+| `grabber` | 36 × 5 | The handle on top of a `BottomSheet` |
 
 Breakpoints (window width): `xs` 0, `sm` 360, `md` 600 (tablet), `lg` 1024, `xl` 1280 (web). Phones are the default.
 
@@ -226,7 +230,7 @@ Built in `packages/ui`, each with a story (all variants, light and dark, large t
 
 ### Fitness patterns (data-agnostic, plain props)
 
-`ExerciseCard`, `SetRow`, `RestTimer`, `WorkoutPlayerControls`, `MacroBar`, `WaterGlass`, `StreakBadge`, `XpBurst`, `LevelProgress`, `CoachBubble`, `QuickReplyChips`, `PlanChangeCard`, `CheckInSlider`, `MuscleHeatLegend`.
+`SpotlightCard` (Today's one main action, on `spotlight`; buttons use the `spotlight` and `spotlightTint` variants), `WeekStrip`, `SetChips`, `BottomSheet` (area lists over the muscle map), `BodyMap` in `area` mode (selected area filled and ringed, so it never relies on colour alone), `ExerciseCard`, `SetRow`, `RestTimer`, `WorkoutPlayerControls`, `MacroBar`, `WaterGlass`, `StreakBadge`, `XpBurst`, `LevelProgress`, `CoachBubble`, `QuickReplyChips`, `PlanChangeCard`, `CheckInSlider`, `MuscleHeatLegend`.
 
 ## Open items
 
