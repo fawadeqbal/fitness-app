@@ -13,6 +13,7 @@ export * from './library/from-entry';
 export * from './library/motions';
 export * from './library/taxonomy';
 export * from './library/common';
+export * from './library/body-areas';
 export * from './motivation/badges';
 export * from './motivation/challenges';
 export * from './motivation/reminders';
