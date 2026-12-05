@@ -5,35 +5,21 @@ import { useTranslation } from 'react-i18next';
 import { useLibraryLabels } from '../hooks/use-library-labels';
 import { CATEGORY_ART } from './library-art';
 
-interface ExerciseFactsProps {
-  exercise: LibraryExercise;
-  primaryNames: string;
-  secondaryNames: string;
-}
-
-function Fact({
-  label,
-  value,
-  isStrong = false,
-}: {
-  label: string;
-  value: string;
-  isStrong?: boolean;
-}) {
+function Fact({ label, value }: { label: string; value: string }) {
   return (
     <Stack direction="row" gap="lg">
       <Text variant="callout" tone="tertiary">
         {label}
       </Text>
       <Stack grow>
-        <Text variant={isStrong ? 'calloutStrong' : 'callout'}>{value}</Text>
+        <Text variant="callout">{value}</Text>
       </Stack>
     </Stack>
   );
 }
 
-/** Type, movement, level and how sets count; then what you need, where, and which muscles. */
-export function ExerciseFacts({ exercise, primaryNames, secondaryNames }: ExerciseFactsProps) {
+/** Type, movement, level and how sets count; then what you need and where. */
+export function ExerciseFacts({ exercise }: { exercise: LibraryExercise }) {
   const { t } = useTranslation();
   const { kitLabel, levelLabel } = useLibraryLabels();
   return (
@@ -54,10 +40,6 @@ export function ExerciseFacts({ exercise, primaryNames, secondaryNames }: Exerci
           label={t('library.detail.where')}
           value={exercise.places.map((place) => t(`library.terms.place.${place}`)).join(', ')}
         />
-        <Fact label={t('library.detail.primary')} value={primaryNames} isStrong />
-        {secondaryNames ? (
-          <Fact label={t('library.detail.helpers')} value={secondaryNames} />
-        ) : null}
       </Stack>
     </Stack>
   );

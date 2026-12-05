@@ -6,10 +6,15 @@ import { useTranslation } from 'react-i18next';
 import { ExerciseFacts } from '../components/exercise-facts';
 import { ExerciseHowTo } from '../components/exercise-how-to';
 import { ExerciseStage } from '../components/exercise-stage';
+import { ExerciseWorks } from '../components/exercise-works';
+import { KitSwapCard } from '../components/kit-swap-card';
 import { useExercises } from '../hooks/use-exercises';
 import { useLibraryLabels } from '../hooks/use-library-labels';
 
-/** One exercise: the 3D body doing it, what it needs and works, how to do it, and other versions. */
+/**
+ * One exercise: the 3D body doing it, swaps when the gym lacks the kit, what it works, what it
+ * needs, how to do it, and other versions.
+ */
 export function ExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -58,11 +63,13 @@ export function ExerciseScreen({ exerciseId }: { exerciseId: string }) {
         primaryNames={primaryNames}
         secondaryNames={secondaryNames}
       />
-      <ExerciseFacts
+      <KitSwapCard exercise={exercise} library={library} />
+      <ExerciseWorks
         exercise={exercise}
         primaryNames={primaryNames}
         secondaryNames={secondaryNames}
       />
+      <ExerciseFacts exercise={exercise} />
       <ExerciseHowTo exercise={exercise} variations={variationsOf(exercise, library)} />
       <Text variant="caption" tone="tertiary">
         {t('library.detail.credit')}

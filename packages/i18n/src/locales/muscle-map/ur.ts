@@ -25,7 +25,7 @@ export const muscleMapUr: TranslationShape['muscleMap'] = {
     helps: 'مدد کرتے ہیں',
     notInGym: 'آپ کے جم میں اس کا سامان نہیں ہے',
     notInGymBody: 'یہ متبادل آپ کے سامان سے اسی حصے پر کام کرتے ہیں۔',
-    swapFor: 'اس کی جگہ',
+    mapA11y: '{{side}} منظر۔ {{muscles}}',
     editKit: 'اپنے جم کا سامان بدلیں',
   },
   player: {

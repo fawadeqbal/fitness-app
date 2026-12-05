@@ -22,7 +22,7 @@ export const muscleMapEn = {
     helps: 'Helps',
     notInGym: 'Your gym does not have the kit for this',
     notInGymBody: 'These swaps work the same area with what you have.',
-    swapFor: 'Swap for',
+    mapA11y: '{{side}} view. {{muscles}}',
     editKit: 'Edit my gym equipment',
   },
   player: {

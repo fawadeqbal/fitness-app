@@ -94,6 +94,10 @@ describe('Exercise guide', () => {
     expect(
       screen.getByLabelText('Muscles worked: Quads, Glutes. Helpers: Abs, Hamstrings'),
     ).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'What it works' })).toBeOnTheScreen();
+    expect(screen.getByText('Quads, Glutes')).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Back view. Muscles worked: Quads, Glutes/)).toBeOnTheScreen();
+    expect(screen.queryByTestId('kit-swap')).toBeNull();
     expect(screen.getByText('Dumbbells')).toBeOnTheScreen();
     expect(screen.getByText('Keep your knees in line with your toes.')).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Common mistakes' })).toBeOnTheScreen();
