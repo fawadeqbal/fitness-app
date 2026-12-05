@@ -42,7 +42,11 @@ export const size = {
   /** Widest a week bar grows. */
   barMax: 28,
   /** Body map heights: thumbnails side by side, or the full explorer. */
-  bodyMap: { xs: 52, sm: 200, lg: 340 },
+  bodyMap: { xs: 52, card: 132, sm: 200, md: 300, lg: 340 },
+  /** Week strip day dot. */
+  dayDot: 32,
+  /** The grabber at the top of a bottom sheet. */
+  grabber: { width: 36, height: 5 },
   /** 3D body stage heights: a summary (finish), onboarding and progress, the explorer and guide. */
   body3d: { sm: 160, md: 240, lg: 340 },
   /** The body thumbnail well in an exercise row. */
