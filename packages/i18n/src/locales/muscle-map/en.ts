@@ -8,8 +8,6 @@ export const muscleMapEn = {
     mapA11y: '{{side}} view. Worked this week: {{list}}.',
     noneWorked: 'nothing yet',
     areas: 'Body areas',
-    popular: 'Popular at your gym',
-    filter: 'My gym equipment',
     close: 'Close',
     count_one: '{{count}} exercise',
     count_other: '{{count}} exercises',
@@ -39,7 +37,6 @@ export const muscleMapEn = {
     restOf: 'of {{total}}',
   },
   today: {
-    eyebrow: 'Today’s workout',
     targets: 'Works {{list}}',
     restEyebrow: 'Rest day',
     restTitle: 'Recovery is training too',

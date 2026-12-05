@@ -11,8 +11,6 @@ export const muscleMapUr: TranslationShape['muscleMap'] = {
     mapA11y: '{{side}} رخ۔ اس ہفتے کام ہوا: {{list}}۔',
     noneWorked: 'ابھی کچھ نہیں',
     areas: 'جسم کے حصے',
-    popular: 'آپ کے جم میں مقبول',
-    filter: 'اپنے جم کا سامان',
     close: 'بند کریں',
     count_one: '{{count}} ورزش',
     count_other: '{{count}} ورزشیں',
@@ -42,7 +40,6 @@ export const muscleMapUr: TranslationShape['muscleMap'] = {
     restOf: '{{total}} میں سے',
   },
   today: {
-    eyebrow: 'آج کی ورزش',
     targets: '{{list}} پر کام',
     restEyebrow: 'آرام کا دن',
     restTitle: 'آرام بھی ٹریننگ ہے',
