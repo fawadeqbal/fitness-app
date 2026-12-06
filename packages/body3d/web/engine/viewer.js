@@ -46,11 +46,14 @@ export function createViewer({ THREE, addons, container, body, muscles: initialM
   const cam = new THREE.PerspectiveCamera(FOV_WIDE, 1, 0.05, 50);
   const controls = new OrbitControls(cam, renderer.domElement);
   Object.assign(controls, { enableDamping: true, minDistance: 0.6, maxDistance: 7, autoRotateSpeed: 1.6 });
-  let target = V(0, 0.85, 0);
+  let target = V(0, 0.85, 0), zoom = 1;
   controls.target.copy(target);
   cam.position.copy(target).add(V(...PRESETS.side));
-  /** Frames an exercise: what the camera looks at and where the floor disc sits. */
-  function setFraming(t) { target = V(...t); floor.position.set(t[0], 0, t[2]); }
+  /**
+   * Frames an exercise: what the camera looks at, where the floor disc sits and how far back the
+   * camera stands (1 is the preset distance; more fits a long body, such as an ab wheel rollout).
+   */
+  function setFraming(t, scale = 1) { target = V(...t); zoom = scale; floor.position.set(t[0], 0, t[2]); }
   let tween = null;
   controls.addEventListener('start', () => { tween = null; });
   // Drawing is on demand: a drag or a damping step asks the owner for another frame.
@@ -123,7 +126,7 @@ export function createViewer({ THREE, addons, container, body, muscles: initialM
   }
 
   function setView(v) {
-    const tgt = target.clone(), to = tgt.clone().add(V(...PRESETS[v]));
+    const tgt = target.clone(), to = tgt.clone().add(V(...PRESETS[v]).multiplyScalar(zoom));
     controls.autoRotate = false;
     if (reduceMotion) { cam.position.copy(to); controls.target.copy(tgt); return; }
     tween = { from: cam.position.clone(), to, tf: controls.target.clone(), tt: tgt, t0: performance.now() };

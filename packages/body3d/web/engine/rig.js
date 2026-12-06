@@ -145,7 +145,8 @@ export function buildBody(THREE, { manifest: man, bin }) {
         // Arm sweep turns a raised arm across (+) or away from the body in the horizontal plane.
         B['uarm' + s].rotation.set(W('uarm', s) - W('chest'), -sg * W('armSweep', s), sg * W('armOut', s), 'YXZ');
         B['farm' + s].rotation.set(W('farm', s) - W('uarm', s), 0, 0);
-        B['hand' + s].rotation.set(0, 0, 0); hands.setGrip(s, grip);
+        // Wrist (-) bends the hand back, so a straight arm can rest its palm flat on the floor.
+        B['hand' + s].rotation.set(W('wrist', s), 0, 0); hands.setGrip(s, grip);
       }
       // hipOut swings the leg out to the side (abduction); valgus caves the knee in.
       B['thigh' + s].rotation.set(W('thigh', s) - W('pelvis'), 0, sg * W('hipOut', s) - sg * valgus);

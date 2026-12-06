@@ -141,4 +141,11 @@ describe('motionFor', () => {
     expect(motionFor({ id: 'new-move', motionId: null })).toBeNull();
     expect(motionFor({ id: 'plank', motionId: 'pro-only-plank' })).toBeNull();
   });
+
+  it('holds back the moves the body cannot shape yet, so they show the muscles instead', () => {
+    for (const id of ['hip-90-90', 'figure-four', 'pigeon', 'tree-pose']) {
+      expect(motionFor({ id, motionId: null })).toBeNull();
+    }
+    expect(motionFor({ id: 'warrior-two', motionId: null })).toBe('warrior-two');
+  });
 });

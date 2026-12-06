@@ -1,5 +1,5 @@
 // Mobility, stretching, yoga, Pilates and balance: slow flows and held positions.
-import { motion, ARC, CYCLE, CYCLE4, FLOW, HOLD, STAND, HIPS, BACK, FRONT, torso, plank, prone, supine, allFours, split, squatBottom, temples } from './patterns.js';
+import { motion, ARC, CYCLE, CYCLE4, FLOW, HOLD, STAND, HIPS, BACK, FRONT, torso, plank, prone, supine, allFours, squatBottom, sides } from './patterns.js';
 
 const mat = [['mat', -0.95, 0.95]];
 const onBack = { anchor: BACK, view: 'side', framing: [0, 0.3, 0.2], kit: mat };
@@ -13,6 +13,27 @@ const sitBack = { thigh: -62, shin: 90, foot: 170 };
 const dogHands = { hOut: 0.06, hFwd: 0.2 };
 /** Planted hands right under the shoulders. */
 const underShoulders = { hOut: 0.06, hFwd: 0 };
+/** A long lunge, left foot forward and right knee just off the floor (toes on the mat), chest low. */
+const longLunge = { thighL: -95, shinL: 22, footL: 0, thighR: 50, shinR: 86, footR: 23, pelvis: 60, spine: 78, chest: 85, head: 60 };
+/** Both hands flat on the floor inside the front foot, in the room (metres). */
+const lungeHands = { hOutL: 0, hOutR: 0.28, hUp: 0.02, hFwdL: 0.15, hFwdR: 0.17, fPitch: 90, palm: 0 };
+/**
+ * Lying on the right side, hips bent about 45 and knees about 90 degrees, knees stacked, the head
+ * on the outstretched bottom arm; the chest is lifted so the bottom shoulder rests on the mat.
+ */
+const sideLyingBent = { turn: 90, roll: 90, bend: -10, thigh: -46, shin: 46, foot: 30, armOutR: 160, uarmL: -6, farmL: -20 };
+/** Left heel on a low step in front, the leg straight and the toes pulled up; right leg standing. */
+const heelOnStep = { thighL: -45, shinL: -45, footL: -65 };
+/** Hinged forward from the hips `lean` degrees with a flat back (pelvis, spine and chest together). */
+const flatHinge = (lean) => ({ pelvis: lean, spine: lean + 2, chest: lean + 4, head: lean - 6 });
+/** Both hands resting on top of the left thigh, just above the knee (world frame, from each shoulder). */
+const handsOnThigh = { hOutL: -0.04, hOutR: -0.19, hUp: -0.55, hFwdL: -0.11, hFwdR: -0.06, fPitch: 60, palm: 0 };
+/** Hands cradling the back of the head, fingers up (torso frame, metres from each shoulder). */
+const behindHead = { hOut: -0.11, hUp: 0.24, hFwd: 0, fPitch: 180, palm: 0 };
+/** Back level across a foam roller, chin tucked, hips lifted in line with the shoulders. */
+const overRoller = { pelvis: -92, spine: -92, chest: -92, head: -70 };
+/** Lying on the right side with hips and knees bent to 90 degrees, knees stacked. */
+const sideLying = { turn: 90, roll: 90, thigh: -90, shin: 0, foot: -10 };
 
 export const MOBILITY = [
   // Cat-cow: hands planted under the shoulders and hips over the knees; only the spine moves. Cow
@@ -27,13 +48,19 @@ export const MOBILITY = [
       b: { d: 0.6, ...allFours({ pelvis: 74, spine: 68, chest: 104, head: 130 }), hOut: 0.02, hFwd: 0.085 },
     },
   }),
+  // World's greatest stretch: a long lunge, left foot forward, back knee just off the floor and both
+  // hands planted inside the front foot. The left elbow drops towards the front instep, then that arm
+  // opens to the sky as the chest turns towards the front knee, eyes on the hand; the right hand stays put.
   motion('worlds-greatest-stretch', {
-    repSeconds: 6, timeline: FLOW('lunge', 'elbow', 'lunge2', 'reach'), view: 'three', kit: mat,
+    repSeconds: 7, timeline: FLOW('lunge', 'elbow', 'lunge2', 'reach'), view: 'three', kit: mat,
+    hands: 'both', frame: 'room', grip: 'flat',
     poses: {
-      lunge: { d: 0.5, ...split('L'), ...torso(44), uarm: 0, farm: 0 },
-      elbow: { d: 0.7, ...split('L'), ...torso(62), uarmR: 0, farmR: 0, uarmL: 10, farmL: -60 },
-      lunge2: { d: 0.5, ...split('L'), ...torso(44), uarm: 0, farm: 0 },
-      reach: { d: 0.8, ...split('L'), ...torso(40), twist: 70, uarmR: 0, farmR: 0, armOutL: 150, uarmL: 0, farmL: 0, headTurn: 40 },
+      lunge: { d: 0.5, ...longLunge, ...lungeHands },
+      elbow: { d: 0.7, ...longLunge, thighL: -100, shinL: 25, thighR: 55, shinR: 90, footR: 28, pelvis: 62, spine: 80, chest: 88, head: 62,
+        ...lungeHands, hOutL: 0.03, hUpL: 0.22, hFwdL: 0.08 },
+      lunge2: { d: 0.5, ...longLunge, ...lungeHands },
+      reach: { d: 0.8, ...longLunge, pelvis: 58, spine: 72, chest: 76, twist: 62, headTurn: 45,
+        ...lungeHands, hOutL: 0.22, hUpL: 1.2, hFwdL: 0.12, fPitchL: 180 },
     },
   }),
   motion('hip-90-90', {
@@ -43,11 +70,15 @@ export const MOBILITY = [
       b: { d: 0.6, ...torso(-6), thigh: -84, shin: -8, foot: -20, hipOutL: -40, hipOutR: 58, uarm: 20, farm: 20 },
     },
   }),
+  // Open book: lying on the side, hips and knees bent to 90 degrees and stacked, arms together in front.
+  // The top arm sweeps up over the body and opens to the floor behind while the knees stay stacked;
+  // the head turns to follow the hand. It returns the same way, over the top.
   motion('open-book', {
-    repSeconds: 5, timeline: CYCLE, anchor: { point: 'hips', at: [0, 0.17, 0] }, view: 'three', framing: [0, 0.3, 0.1], kit: mat,
+    repSeconds: 6, timeline: CYCLE4, anchor: { point: 'hips', at: [0, 0.17, 0] }, view: 'three', framing: [0, 0.3, 0.1], kit: mat,
     poses: {
-      a: { d: 0.4, turn: 90, roll: 90, thigh: -90, shin: 0, foot: -10, uarm: -90, farm: -90, armOut: -22, headTurn: 0 },
-      b: { d: 0.8, turn: 90, roll: 90, thigh: -90, shin: 0, foot: -10, twist: 25, armOutR: -22, uarmL: -90, farmL: -90, uarmR: -90, farmR: -90, armSweepL: 170, headTurn: 50 },
+      a: { d: 0.4, ...sideLying, uarm: -90, farm: -90, armOut: -22, headTurn: 0 },
+      mid: { d: 0.6, ...sideLying, twist: 12, armOutR: -22, uarm: -90, farm: -90, armSweepL: -90, headTurn: 25 },
+      b: { d: 0.8, ...sideLying, twist: 25, armOutR: -22, uarm: -90, farm: -90, armSweepL: -190, headTurn: 50 },
     },
   }),
   // Knee-to-wall: half kneeling, front foot flat a hand-width from the wall. The knee drives forward
@@ -77,15 +108,24 @@ export const MOBILITY = [
       b: { d: 0.4, ...prone({ chest: 74, spine: 82, head: 60, uarm: 0, farm: -90 }), shift: 0.14 },
     },
   }),
+  // Foam roll, upper back: the roller stays put on the mat under the shoulder blades; hips lifted, feet
+  // flat, hands cradling the back of the head with the elbows wide. The legs slowly move the body over
+  // the roller, from the middle of the back to the top of the shoulder blades and back.
   motion('foam-roll-back', {
-    repSeconds: 3, timeline: CYCLE, anchor: { point: 'heels', at: [0, 0.02, 0.5] }, view: 'side', framing: [0, 0.35, 0], kit: mat,
-    links: [['roller', ['floor', ['off', ['mix', 'hipL', 'shoulderL', 0.7], [0.2, 0, 0]], 0.085], ['floor', ['off', ['mix', 'hipR', 'shoulderR', 0.7], [-0.2, 0, 0]], 0.085]]],
+    repSeconds: 3, timeline: CYCLE, anchor: { point: 'hips', at: [0, 0.29, 0.027] }, view: 'side', framing: [0, 0.35, 0], kit: mat,
+    hands: 'both', grip: 'soft', elbows: 'wide',
+    links: [['roller', [0.2, 0.085, -0.35], [-0.2, 0.085, -0.35]]],
     poses: {
-      a: { d: 0.4, pelvis: -100, spine: -100, chest: -96, head: -70, thigh: -112, shin: -14, foot: 0, ...temples(), uarm: -150, farm: -190 },
-      b: { d: 0.4, pelvis: -92, spine: -96, chest: -96, head: -70, thigh: -128, shin: -30, foot: 0, uarm: -150, farm: -190 },
+      a: { d: 0.4, ...overRoller, thigh: -112, shin: -8, foot: 3, ...behindHead },
+      b: { d: 0.4, ...overRoller, thigh: -112, shin: 7, foot: 3, shift: 0.09, ...behindHead },
     },
   }),
-  hold('hamstring-stretch', { ...STAND }, { ...fold }, { view: 'side', breathe: { chest: 122, head: 134 } }),
+  // Standing hamstring stretch: one heel on a low step, that leg straight with the toes up, then a
+  // hinge forward from the hips with a flat back, the hands resting on the front thigh.
+  hold('hamstring-stretch',
+    { ...heelOnStep, ...sides(90) },
+    { ...heelOnStep, ...flatHinge(45), ...handsOnThigh },
+    { anchor: HIPS, view: 'side', hands: 'both', frame: 'world', grip: 'flat', kit: [['box', 0.22, 0.6]], breathe: flatHinge(49) }),
   hold('hip-flexor-stretch',
     { thighR: -80, shinR: 6, thighL: 4, shinL: 90, footL: 170, uarm: -10, farm: -20 },
     { thighR: -86, shinR: -6, thighL: 26, shinL: 92, footL: 170, pelvis: -6, spine: -8, chest: -10, uarmL: -170, farmL: -170, uarmR: -10, farmR: -20 },
@@ -148,13 +188,15 @@ export const MOBILITY = [
     { anchor: HIPS, view: 'front', breathe: { armOut: 92 } }),
   motion('sun-salutation', {
     repSeconds: 12, timeline: FLOW('stand', 'reach', 'fold', 'plank', 'up', 'dog', 'fold2', 'reach2'), anchor: { point: 'toes', at: null }, view: 'side', framing: [0, 0.6, 0.3], kit: mat,
+    // Open hands; on the floor the wrists bend back so the palms lie flat on the mat.
+    armGrip: 'flat',
     poses: {
       stand: { ...STAND },
       reach: { d: 0.3, ...torso(-12), uarm: -176, farm: -176 },
       fold: { d: 0.5, ...fold },
-      plank: { d: 0.8, ...plank(72), uarm: 0, farm: 0, shift: -0.84 },
-      up: { d: 0.6, ...prone({ pelvis: 66, spine: 48, chest: 30, head: 14, thigh: 80, shin: 82, foot: 140, uarm: 2, farm: 0 }), shift: -0.84 },
-      dog: { d: 0.7, ...dog, shift: -0.7 },
+      plank: { d: 0.8, ...plank(72), uarm: 0, farm: 0, wrist: -86, shift: -0.84 },
+      up: { d: 0.6, ...prone({ pelvis: 66, spine: 48, chest: 30, head: 14, thigh: 80, shin: 82, foot: 140, uarm: 2, farm: 0 }), wrist: -88, shift: -0.84 },
+      dog: { d: 0.7, ...dog, wrist: -42, shift: -0.7 },
       fold2: { d: 0.5, ...fold },
       reach2: { d: 0.3, ...torso(-12), uarm: -176, farm: -176 },
     },
@@ -192,12 +234,15 @@ export const MOBILITY = [
       b: { d: 1, ...supine({ spine: -80, chest: -62, head: -44 }), thighR: -172, shinR: -50, footR: -40, thighL: -124, shinL: -124, footL: -100, uarm: -150, farm: -100 },
     },
   }),
+  // Clamshell: lying on the right side, head on the outstretched bottom arm, hips and knees bent and
+  // stacked. The top knee opens about 40 degrees against the band while the feet stay together: the
+  // top leg turns about the line from hip to ankle (solved for this rig, which has no thigh twist).
   motion('clamshell', {
     repSeconds: 2.6, anchor: { point: 'hips', at: [0, 0.16, 0] }, view: 'side', framing: [0, 0.3, 0.1], kit: mat,
     links: [['band', ['mix', 'hipL', 'kneeL', 0.85], ['mix', 'hipR', 'kneeR', 0.85]]],
     poses: {
-      start: { d: 0, turn: 90, roll: 90, thigh: -46, shin: 46, foot: 30, uarmR: 160, farmR: 200, uarmL: -6, farmL: -20 },
-      end: { d: 1, turn: 90, roll: 90, thigh: -46, shin: 46, foot: 30, hipOutL: 40, uarmR: 160, farmR: 200, uarmL: -6, farmL: -20 },
+      start: { d: 0, ...sideLyingBent },
+      end: { d: 1, ...sideLyingBent, thighL: -39, hipOutL: 6, shinL: 52.5, valgusL: -17.5, footL: 40.5 },
     },
   }),
   motion('swimming', {

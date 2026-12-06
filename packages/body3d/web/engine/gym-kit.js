@@ -21,6 +21,10 @@ const LINKS = {
 };
 const JOINT_BONE = { hip: 'pelvis', knee: 'shin', ankle: 'foot', toe: 'foot', shoulder: 'chest', elbow: 'farm', wrist: 'hand' };
 const SEGMENTS = 10;
+/** Where a treadmill's deck ends behind the body (m). */
+const TREADMILL_BACK_Z = -1.1;
+/** Length of an adjustable bench's back pad (m). */
+const BENCH_BACK_LEN_M = 0.8;
 
 export function createGymKit(THREE, scene, body, kitParts) {
   const { part, box, cyl, alongX, V, mats } = kitParts;
@@ -110,12 +114,47 @@ export function createGymKit(THREE, scene, body, kitParts) {
     frame(g, 0.6, 0.05, 0.9, 0, 0.025, backZ + 0.3);
     return g;
   }
-  function treadmill() {
+  /**
+   * An adjustable bench: a flat seat with its top at `seatY`, hinged at `hingeZ` to a back pad
+   * raised `deg` degrees from the floor behind it (incline presses).
+   */
+  function adjustableBench(seatY, hingeZ, deg) {
+    const g = new THREE.Group(), tilt = deg * DEG, half = BENCH_BACK_LEN_M / 2, thick = 0.07;
+    padBox(g, 0.3, thick, 0.42, 0, seatY - thick / 2, hingeZ + 0.21);
+    // The back pad's top face runs from the hinge up and back; `normal` is the way it faces.
+    const up = V(0, Math.sin(tilt), -Math.cos(tilt)), normal = V(0, Math.cos(tilt), Math.sin(tilt));
+    const mid = V(0, seatY, hingeZ).addScaledVector(up, half).addScaledVector(normal, -thick / 2);
+    padBox(g, 0.3, thick, BENCH_BACK_LEN_M, mid.x, mid.y, mid.z).rotation.x = tilt;
+    // Frame: a rail on the floor, a post under the seat and a strut under the back pad.
+    frame(g, 0.12, 0.05, 1.3, 0, 0.025, hingeZ - 0.3);
+    frame(g, 0.07, seatY - thick, 0.07, 0, (seatY - thick) / 2, hingeZ + 0.2);
+    const strut = mid.clone().addScaledVector(normal, -thick);
+    frame(g, 0.06, strut.y, 0.06, 0, strut.y / 2, strut.z);
+    return g;
+  }
+  /** Rack uprights `half` metres either side of the middle at `z`, with J-hooks for the bar at `hookY`. */
+  function uprights(half, hookY, z) {
     const g = new THREE.Group();
-    frame(g, 0.8, 0.12, 1.9, 0, 0.06, -0.15);
-    part(g, box(0.56, 0.02, 1.6), 'rubber', 0, 0.13, -0.15);
-    for (const sg of [1, -1]) frame(g, 0.05, 1.1, 0.05, sg * 0.38, 0.6, 0.72);
-    frame(g, 0.8, 0.3, 0.1, 0, 1.2, 0.72);
+    for (const sg of [1, -1]) {
+      frame(g, 0.07, hookY + 0.25, 0.07, sg * half, (hookY + 0.25) / 2, z);
+      frame(g, 0.05, 0.1, 0.1, sg * half, hookY - 0.05, z + 0.07);
+      frame(g, 0.3, 0.04, 0.4, sg * half, 0.02, z);
+    }
+    return g;
+  }
+  /** A treadmill whose deck (and console) tips up `inclineDeg` at the front, pivoting on its back end. */
+  function treadmill(inclineDeg = 0) {
+    const g = new THREE.Group(), deck = new THREE.Group(), backZ = TREADMILL_BACK_Z, tilt = inclineDeg * DEG;
+    frame(deck, 0.8, 0.12, 1.9, 0, 0.06, 0.95);
+    part(deck, box(0.56, 0.02, 1.6), 'rubber', 0, 0.13, 0.95);
+    for (const sg of [1, -1]) frame(deck, 0.05, 1.1, 0.05, sg * 0.38, 0.6, 1.82);
+    frame(deck, 0.8, 0.3, 0.1, 0, 1.2, 1.82);
+    deck.position.z = backZ;
+    deck.rotation.x = -tilt;
+    g.add(deck);
+    // The lift under the front end.
+    const lift = 1.9 * Math.sin(tilt);
+    if (lift > 0.01) frame(g, 0.7, lift, 0.08, 0, lift / 2, backZ + 1.9 * Math.cos(tilt) - 0.1);
     return g;
   }
   /** A spin bike: seat at height `seatY`, cranks at `crank` [y, z], bars at `bars` [y, z]. */
@@ -163,10 +202,26 @@ export function createGymKit(THREE, scene, body, kitParts) {
     part(g, box(half * 2 + 0.24, 0.12, 0.2), 'wood', 0, 2.16, z, 0);
     return g;
   }
-  /** Steps rising away from z = 0 towards +z: `n` steps of `rise` by `run`. */
-  function stairs(n = 4, rise = 0.17, run = 0.28, startZ = 0.15) {
-    const g = new THREE.Group();
-    for (let i = 0; i < n; i++) part(g, box(1, rise * (i + 1), run), 'wood', 0, (rise * (i + 1)) / 2, startZ + run * (i + 0.5));
+  /**
+   * Endless stairs for climbing in place: `n` steps of `rise` by `run`, the first starting `run` behind
+   * the body. Like a stair machine's, they sink one step every half rep (two steps a rep), so a foot
+   * standing on one rides down with it while the other foot climbs to the next.
+   */
+  function stairMachine(n = 5, rise = 0.18, run = 0.28) {
+    const g = new THREE.Group(), steps = [];
+    for (let i = 0; i < n; i++) {
+      const step = new THREE.Group();
+      part(step, box(0.9, 0.04, run), 'wood', 0, -0.02, run / 2);
+      part(step, box(0.9, rise, 0.03), 'wood', 0, -rise / 2, 0.015);
+      g.add(step);
+      steps.push(step);
+    }
+    for (const sg of [1, -1]) frame(g, 0.05, 0.05, n * run + 0.3, sg * 0.5, 0.025, (n * run) / 2 - run);
+    g.userData.animate = (t) => {
+      const f = (2 * t) % 1;
+      steps.forEach((step, i) => step.position.set(0, rise * (i + 1 - f), run * (i - 1 - f)));
+    };
+    g.userData.animate(0);
     return g;
   }
   /** A 45-degree back extension bench: hip pad at `hip` [y, z], ankle pad at `ankle` [y, z]. */
@@ -207,7 +262,7 @@ export function createGymKit(THREE, scene, body, kitParts) {
     return g;
   }
 
-  const BUILD = { cableTower, machineSeat, treadmill, bike, elliptical, rower, wall, doorway, stairs, hyperBench, hackSquat, anchorPost };
+  const BUILD = { cableTower, machineSeat, adjustableBench, uprights, treadmill, bike, elliptical, rower, wall, doorway, stairMachine, hyperBench, hackSquat, anchorPost };
   /** Builds one static piece from a kit tuple, or null when the name is not ours. */
   function build([name, ...args]) {
     return BUILD[name] ? BUILD[name](...args) : null;

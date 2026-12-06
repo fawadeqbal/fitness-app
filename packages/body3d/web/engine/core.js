@@ -7,6 +7,7 @@
 //   foot                            0 = flat, + = toes point down (heel up)
 //   valgus                          knees caving in (frontal plane)
 //   armOut                          arms raised out to the side (frontal plane)
+//   wrist                           - = hand bent back, so a straight arm rests a flat palm on the floor
 //   shrug                           shoulders lifted towards the ears, in metres
 // Any key can be given per side (thighL, shinR...) for one-sided moves such as lunges.
 // `d` is the effort progress of the rep: 0 at the start position, 1 at the hardest point.

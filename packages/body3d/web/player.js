@@ -177,7 +177,7 @@ export function createPlayer({
       clip.lib = LIBRARY[motionId];
       kit.setVariant('stand', {}, () => STAND);
       reach.setMotion(clip.lib);
-      viewer.setFraming(clip.lib.framing);
+      viewer.setFraming(clip.lib.framing, clip.lib.zoom);
       viewer.setMuscles(libraryMuscles());
       return;
     }

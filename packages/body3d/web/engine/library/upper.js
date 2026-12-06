@@ -3,11 +3,17 @@ import { motion, ARC, CYCLE, STAND, HIPS, torso, plank, seated, sides, racked, o
 
 const lying = { pelvis: -90, spine: -88, chest: -86, head: -90, thigh: -68, shin: 10, foot: 0 };
 const benchKit = [['bench', 0.45, -0.95, 0.35]];
+/** A flat bench with rack uprights at its head end, the bar's hooks just behind its start. */
+const benchRackKit = [...benchKit, ['uprights', 0.55, 1.03, -0.36]];
 const ON_BENCH = { point: 'back', at: [0, 0.47, 0.25] };
 const hangBar = (y, palm, out) => ({ hOut: out, hUp: y, hFwd: 0.04, fPitch: 180, palm });
 const PULL_BAR_Y = 2.15;
+/** Cable fly pulleys at chest height, so the handles travel level with the chest. */
+const FLY_PULLEY_Y = 1.32;
 /** Bent over a bench: left knee and left hand on it, right foot on the floor. */
 const oneArmRow = { ...torso(80), thighR: -8, shinR: 8, thighL: -4, shinL: 86, footL: 150, uarmL: 4, farmL: 4 };
+/** Reclined on a 30-degree bench, back flat on the pad and feet flat on the floor. */
+const onIncline = { pelvis: -56, spine: -58, chest: -60, head: -46, thigh: -70, shin: 0, foot: 0 };
 /** A bench with its back raised, for incline and seated presses: seat height, back z, tilt. */
 const inclineSeat = (tilt) => [['machineSeat', 0.48, -0.22, tilt]];
 const hanging = { thigh: -12, shin: 40, foot: 30 };
@@ -66,17 +72,21 @@ export const UPPER = [
   // Bench press: the bar starts over the shoulders and lowers on a slight diagonal to the lower chest,
   // elbows tucked about 45-60 degrees from the sides so the forearms stay vertical under the bar.
   motion('barbell-bench', {
-    repSeconds: 3.6, view: 'three', anchor: ON_BENCH, framing: [0, 0.75, -0.2], kit: benchKit, hands: 'both', load: 'barbell', elbows: 'tucked',
+    repSeconds: 3.6, view: 'three', anchor: ON_BENCH, framing: [0, 0.75, -0.2], kit: benchRackKit, hands: 'both', load: 'barbell', elbows: 'tucked',
     poses: {
       start: { d: 0, ...lying, hOut: 0.2, hUp: -0.06, hFwd: 0.58, fPitch: 90, palm: 0 },
       end: { d: 1, ...lying, hOut: 0.2, hUp: -0.17, hFwd: 0.13, fPitch: 90, palm: 0 },
     },
   }),
+  // Incline dumbbell press: the bench set to about 30 degrees and the feet flat on the floor. The
+  // dumbbells lower to the upper chest with the elbows about 45-60 degrees from the sides, then press
+  // back up over the upper chest.
   motion('incline-db-press', {
-    repSeconds: 3.6, anchor: { point: 'seat', at: [0, 0.5, 0] }, framing: [0, 0.9, -0.1], kit: inclineSeat(42), hands: 'both', load: 'dumbbells', elbows: 'out',
+    repSeconds: 3.6, anchor: { point: 'seat', at: [0, 0.505, 0] }, framing: [0, 0.85, -0.1], kit: [['adjustableBench', 0.48, -0.1, 30]],
+    hands: 'both', load: 'dumbbells', elbows: 'tucked',
     poses: {
-      start: { d: 0, pelvis: -30, spine: -40, chest: -45, head: -35, thigh: -88, shin: 4, hOut: 0.08, hUp: 0.02, hFwd: 0.6, fPitch: 90, palm: 0 },
-      end: { d: 1, pelvis: -30, spine: -40, chest: -45, head: -35, thigh: -88, shin: 4, hOut: 0.24, hUp: -0.1, hFwd: 0.12, fPitch: 90, palm: 0 },
+      start: { d: 0, ...onIncline, hOut: 0.08, hUp: 0.2, hFwd: 0.56, fPitch: 90, palm: 0 },
+      end: { d: 1, ...onIncline, hOut: 0.2, hUp: -0.08, hFwd: 0.1, fPitch: 90, palm: 0 },
     },
   }),
   motion('chest-press-machine', {
@@ -90,8 +100,8 @@ export const UPPER = [
   }),
   motion('cable-fly', {
     repSeconds: 3.6, timeline: ARC, hands: 'both', elbows: 'out', grip: 'wide', load: 'handles', view: 'three', framing: [0, 1.1, 0],
-    kit: [['cableTower', 0.95, 1.9, -0.15], ['cableTower', -0.95, 1.9, -0.15]],
-    links: [['cable', [0.95, 1.9, -0.15], 'L'], ['cable', [-0.95, 1.9, -0.15], 'R']],
+    kit: [['cableTower', 0.95, FLY_PULLEY_Y, -0.15], ['cableTower', -0.95, FLY_PULLEY_Y, -0.15]],
+    links: [['cable', [0.95, FLY_PULLEY_Y, -0.15], 'L'], ['cable', [-0.95, FLY_PULLEY_Y, -0.15], 'R']],
     poses: {
       start: { d: 0, ...torso(14), thighL: -14, thighR: 10, hOut: 0.6, hUp: 0.02, hFwd: 0.12, fPitch: 90, fYaw: 70, palm: 90 },
       mid: { d: 0.6, ...torso(14), thighL: -14, thighR: 10, hOut: 0.34, hUp: -0.08, hFwd: 0.42, fPitch: 90, fYaw: 30, palm: 90 },
@@ -233,11 +243,13 @@ export const UPPER = [
       },
     }),
   ),
+  // One dumbbell held upright in both hands, palms under its top head. The elbows point at the
+  // ceiling beside the head while the forearms lower it behind the head, then straighten.
   motion('overhead-tricep-extension', {
-    repSeconds: 3.4, framing: [0, 1.1, 0], hands: 'both', load: 'dumbbells', elbows: 'up', view: 'side',
+    repSeconds: 3.4, framing: [0, 1.1, 0], hands: 'both', load: 'cupped', grip: 'soft', elbows: 'up', view: 'side',
     poses: {
-      start: { d: 0, ...overhead(90, { hOut: 0.06 }) },
-      end: { d: 1, hOut: 0.06, hUp: 0.18, hFwd: -0.16, fPitch: 320, palm: 90 },
+      start: { d: 0, hOut: -0.13, hUp: 0.56, hFwd: 0.05, fPitch: 270, palm: 0 },
+      end: { d: 1, hOut: -0.13, hUp: 0.1, hFwd: -0.14, fPitch: 270, palm: 0 },
     },
   }),
   motion('skull-crusher', {
@@ -272,7 +284,7 @@ export const UPPER = [
     poses: { a: { d: 0.8, ...walk('L'), ...sides(90) }, b: { d: 0.8, ...walk('R'), ...sides(90) } },
   }),
   motion('suitcase-carry', {
-    repSeconds: 1.2, timeline: CYCLE, anchor: HIPS, hands: 'R', load: 'dumbbell', frame: 'world', view: 'front',
+    repSeconds: 1.2, timeline: CYCLE, anchor: HIPS, hands: 'R', load: 'kettlebell', frame: 'world', view: 'front',
     poses: {
       a: { d: 0.8, ...walk('L'), bend: 4, uarmL: -14, farmL: -24, ...sides(90) },
       b: { d: 0.8, ...walk('R'), bend: 4, uarmL: 12, farmL: -10, ...sides(90) },

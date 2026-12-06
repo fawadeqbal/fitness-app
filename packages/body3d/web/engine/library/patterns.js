@@ -10,6 +10,8 @@ export function motion(id, def) {
     repSeconds: 3.6,
     anchor: { point: 'toes', at: null },
     framing: [0, 0.9, 0],
+    // How far back the camera stands: 1 is the usual distance, more fits a long body in view.
+    zoom: 1,
     view: 'three',
     timeline: STANDARD_TIMELINE,
     hands: null,

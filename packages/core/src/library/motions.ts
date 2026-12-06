@@ -30,6 +30,20 @@ const MOTIONS: ReadonlySet<string> = new Set(BODY_MOTION_IDS);
 
 export const isBodyMotionId = (value: string): value is BodyMotionId => MOTIONS.has(value);
 
+/**
+ * Motions the player has but the app does not show yet: their shape needs the thigh to turn in
+ * and out (hip rotation), which the current body cannot do, so a demo would teach the wrong
+ * shape. Their exercises light the muscles instead until a body that can make them ships.
+ */
+export const HELD_BACK_MOTION_IDS: readonly BodyMotionId[] = [
+  'hip-90-90',
+  'figure-four',
+  'pigeon',
+  'tree-pose',
+];
+
+const HELD_BACK: ReadonlySet<string> = new Set(HELD_BACK_MOTION_IDS);
+
 /** The motion an exercise plays, or null when the body can only show its muscles. */
 export const motionFor = (exercise: {
   readonly id: string;
@@ -37,5 +51,5 @@ export const motionFor = (exercise: {
   readonly motionId?: string | null;
 }): BodyMotionId | null => {
   const id = exercise.motionId ?? exercise.id;
-  return isBodyMotionId(id) ? id : null;
+  return isBodyMotionId(id) && !HELD_BACK.has(id) ? id : null;
 };

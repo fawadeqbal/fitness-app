@@ -24,10 +24,15 @@ const POLES = {
   down: [0.3, -1, 0.1], // overhead work, elbows under the hands
   forward: [0.2, -0.3, 1], // front raises, hugging a load
   up: [0.2, 1, 0.3], // overhead extensions, elbows pointing at the ceiling
+  wide: [1, 0.3, 0.6], // hands behind the head, elbows opened wide to the sides
 };
 const RADIUS = { dumbbells: SIZES.dumbbell.handleR, dumbbell: SIZES.dumbbell.handleR, kettlebell: SIZES.bell.handleR, barbell: SIZES.bar.r, bar: 0.016, handle: 0.017,
-  handles: 0.017, cableBar: 0.014, ropeGrip: 0.02, abWheel: 0.014, medBall: 0.07 };
+  handles: 0.017, cableBar: 0.014, ropeGrip: 0.02, abWheel: 0.014, medBall: 0.07, cupped: 0.004 };
 const PULL_UP_BAR_R = 0.016;
+/** How far behind the bar its uprights stand (m). */
+const PULL_UP_POST_BACK_M = 0.45;
+/** A cupped dumbbell's handle centre sits this far under the palms: half its handle. */
+const CUPPED_DROP_M = SIZES.dumbbell.handleLen / 2;
 /** Loads held in both hands (or one): placed at the middle of the grips, along the line between them. */
 const BETWEEN_HANDS = new Set(['barbell', 'kettlebell', 'cableBar', 'ropeGrip', 'medBall', 'abWheel']);
 
@@ -44,7 +49,7 @@ export function createReach(THREE, scene, body, props, machines) {
   const statics = new Map();
   let current = null;
 
-  const q = new THREE.Quaternion(), sh = V(), x1 = V(1, 0, 0), along = V();
+  const q = new THREE.Quaternion(), sh = V(), along = V();
   const grips = { L: {}, R: {} };
   const key = (pose, k, s) => pose[k + s] ?? pose[k] ?? 0;
 
@@ -97,11 +102,17 @@ export function createReach(THREE, scene, body, props, machines) {
     return made;
   }
 
-  /** A fixed overhead bar at height `y`, `z` metres in front of the body's line. */
+  /**
+   * A fixed overhead bar at height `y`, `z` metres in front of the body's line. Its uprights stand
+   * behind the body, joined to the bar's ends by arms, so no post hides the body from the side.
+   */
   function pullUpBar(y, z) {
-    const g = new THREE.Group(), { part, cyl, alongX } = props.kitParts;
+    const g = new THREE.Group(), { part, cyl, alongX } = props.kitParts, postZ = z - PULL_UP_POST_BACK_M;
     part(g, alongX(cyl(PULL_UP_BAR_R, 1.3)), 'steel', 0, y, z, 0);
-    for (const sg of [1, -1]) part(g, cyl(0.03, y + 0.1), 'frame', sg * 0.65, (y + 0.1) / 2, z, sg);
+    for (const sg of [1, -1]) {
+      part(g, cyl(0.03, y + 0.1), 'frame', sg * 0.65, (y + 0.1) / 2, postZ, sg);
+      part(g, cyl(0.025, PULL_UP_POST_BACK_M).rotateX(Math.PI / 2), 'frame', sg * 0.65, y, (z + postZ) / 2, sg);
+    }
     return g;
   }
 
@@ -147,6 +158,8 @@ export function createReach(THREE, scene, body, props, machines) {
   function update(pose, t = 0) {
     const motion = current;
     if (!motion) return;
+    // Kit that moves through the rep (a stair machine's steps).
+    for (const g of staticsFor(motion)) g.userData.animate?.(t);
     if (!motion.hands) {
       body.root.updateMatrixWorld(true);
       gym.updateLinks(motion.links, grips, t);
@@ -159,11 +172,18 @@ export function createReach(THREE, scene, body, props, machines) {
       Object.assign(grips[s], grip);
       body.reachArm(s, grips[s], pole);
     }
-    placeLoad(motion.load, sides);
+    placeLoad(motion, sides);
     gym.updateLinks(motion.links, grips, t);
   }
 
-  function placeLoad(load, sides) {
+  /** The middle of the two shoulders, in the room. */
+  function shoulderMid() {
+    const a = B.uarmL.getWorldPosition(V()), b = B.uarmR.getWorldPosition(V());
+    return a.add(b).multiplyScalar(0.5);
+  }
+
+  function placeLoad(motion, sides) {
+    const { load } = motion;
     if (load === 'dumbbells' || load === 'dumbbell' || load === 'handles') {
       for (const [s] of sides) {
         const obj = loads[(load === 'handles' ? 'handle' : 'dumbbell') + s], g = grips[s];
@@ -172,13 +192,23 @@ export function createReach(THREE, scene, body, props, machines) {
         // The handle runs across the palm.
         aim(obj, along.crossVectors(g.fingers, g.palm), g.fingers.clone().negate());
       }
+    } else if (load === 'cupped') {
+      // One dumbbell hanging upright from both palms, which hold it under its top head.
+      const obj = loads.dumbbellL;
+      obj.visible = true;
+      obj.position.copy(grips.L.at).add(grips.R.at).multiplyScalar(0.5);
+      obj.position.y -= CUPPED_DROP_M;
+      aim(obj, V(0, 1, 0), V(0, 0, 1));
     } else if (BETWEEN_HANDS.has(load)) {
       const obj = loads[load];
       obj.visible = true;
-      const both = sides.length === 2;
-      obj.position.copy(both ? grips.L.at.clone().add(grips.R.at).multiplyScalar(0.5) : grips[sides[0][0]].at);
-      if (both) aim(obj, along.subVectors(grips.L.at, grips.R.at));
-      else aim(obj, x1.clone().applyQuaternion(B.chest.getWorldQuaternion(q)));
+      const both = sides.length === 2, one = grips[sides[0][0]];
+      obj.position.copy(both ? grips.L.at.clone().add(grips.R.at).multiplyScalar(0.5) : one.at);
+      // A swung load (a kettlebell swing) floats in line with the arms, away from the shoulders;
+      // everything else hangs straight down from the hands.
+      const up = motion.loadAlongArms ? shoulderMid().sub(obj.position) : V(0, 1, 0);
+      // Held in both hands it runs from hand to hand; in one hand, across the palm.
+      aim(obj, both ? along.subVectors(grips.L.at, grips.R.at) : along.crossVectors(one.fingers, one.palm), up);
     }
   }
 
