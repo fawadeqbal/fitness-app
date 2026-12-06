@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
+import { SpotlightScene, type SpotlightSceneName } from '../illustrations/spotlight-scene';
 import { Icon, type IconName } from '../primitives/icon';
 import { Text } from '../primitives/text';
 
@@ -14,6 +15,8 @@ export interface SpotlightCardProps {
   body?: string;
   /** Picture on the end side, such as the muscles today's workout trains. */
   art?: ReactNode;
+  /** A drawn backdrop behind everything: a night scene on rest days, sparkles when done. */
+  scene?: SpotlightSceneName;
   /** Actions under the text. Use `SpotlightButton`s or a full-width Button. */
   children?: ReactNode;
   testID?: string;
@@ -27,11 +30,13 @@ export function SpotlightCard({
   meta,
   body,
   art,
+  scene,
   children,
   testID,
 }: SpotlightCardProps) {
   return (
     <View style={styles.card} testID={testID}>
+      {scene ? <SpotlightScene name={scene} /> : null}
       <View style={styles.top}>
         <View style={styles.text}>
           <View style={styles.eyebrow}>

@@ -1,9 +1,18 @@
 import { useState } from 'react';
-import { View, type LayoutChangeEvent } from 'react-native';
-import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
+import { Animated, View, type LayoutChangeEvent } from 'react-native';
+import Svg, {
+  Circle,
+  Defs,
+  Line,
+  LinearGradient,
+  Path,
+  Stop,
+  Text as SvgText,
+} from 'react-native-svg';
 import { useUnistyles } from 'react-native-unistyles';
 
 import type { RingTone } from '../components/progress-ring';
+import { useEntrance } from '../motion/use-entrance';
 import { fontFamily } from '../tokens';
 
 export interface LinePoint {
@@ -40,7 +49,13 @@ const CHART = {
   xLabels: 4,
   tickOffset: 4,
   baseline: 6,
+  /** The soft wash under the trend line, strongest at the line. */
+  areaTopOpacity: 0.22,
+  /** The latest reading: a ring on the end of the line. */
+  endRadius: 5,
+  endStroke: 3,
 } as const;
+const AREA_ID = 'line-chart-area';
 
 /** Three round tick values inside [min, max]. */
 function niceTicks(min: number, max: number): number[] {
@@ -89,6 +104,15 @@ export function LineChart({
       : tone === 'success'
         ? theme.color.status.success
         : theme.color.accent[tone];
+  const enter = useEntrance();
+  const linePath = trend
+    .map((p, index) => `${index ? 'L' : 'M'}${scaleX(p.x)},${scaleY(p.y)}`)
+    .join('');
+  const first = trend[0];
+  const last = trend.at(-1);
+  const floor = CHART.pad.top + plotHeight;
+  const areaPath =
+    first && last ? `${linePath}L${scaleX(last.x)},${floor}L${scaleX(first.x)},${floor}Z` : '';
   const xLabelAt = points.filter(
     (_, index) => index % Math.max(1, Math.ceil(points.length / CHART.xLabels)) === 0,
   );
@@ -103,68 +127,85 @@ export function LineChart({
       onLayout={(event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width)}
     >
       {width > 0 && all.length > 0 ? (
-        <Svg width={width} height={height}>
-          {ticks.map((tick) => (
-            <Line
-              key={`g-${tick}`}
-              x1={start}
-              x2={width - CHART.pad.end}
-              y1={scaleY(tick)}
-              y2={scaleY(tick)}
-              stroke={theme.color.border.soft}
-            />
-          ))}
-          {ticks.map((tick) => (
-            <SvgText
-              key={`t-${tick}`}
-              x={start - CHART.baseline - 2}
-              y={scaleY(tick) + CHART.tickOffset}
-              textAnchor="end"
-              fontSize={CHART.tickFont}
-              fontFamily={fontFamily.textRegular}
-              fill={theme.color.text.tertiary}
-            >
-              {formatY(tick)}
-            </SvgText>
-          ))}
-          {formatX
-            ? xLabelAt.map((point) => (
-                <SvgText
-                  key={`x-${point.x}`}
-                  x={scaleX(point.x)}
-                  y={height - CHART.baseline}
-                  textAnchor="middle"
-                  fontSize={CHART.tickFont}
-                  fontFamily={fontFamily.textRegular}
-                  fill={theme.color.text.tertiary}
-                >
-                  {formatX(point.x)}
-                </SvgText>
-              ))
-            : null}
-          {points.map((point) => (
-            <Circle
-              key={`p-${point.x}`}
-              cx={scaleX(point.x)}
-              cy={scaleY(point.y)}
-              r={CHART.dotRadius}
-              fill={color}
-              opacity={CHART.dotOpacity}
-            />
-          ))}
-          {trend.length > 1 ? (
-            <Path
-              d={trend
-                .map((p, index) => `${index ? 'L' : 'M'}${scaleX(p.x)},${scaleY(p.y)}`)
-                .join('')}
-              fill="none"
-              stroke={color}
-              strokeWidth={CHART.lineWidth}
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            />
-          ) : null}
-        </Svg>
+        <Animated.View style={{ opacity: enter }}>
+          <Svg width={width} height={height}>
+            <Defs>
+              <LinearGradient id={AREA_ID} x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor={color} stopOpacity={CHART.areaTopOpacity} />
+                <Stop offset="1" stopColor={color} stopOpacity={0} />
+              </LinearGradient>
+            </Defs>
+            {ticks.map((tick) => (
+              <Line
+                key={`g-${tick}`}
+                x1={start}
+                x2={width - CHART.pad.end}
+                y1={scaleY(tick)}
+                y2={scaleY(tick)}
+                stroke={theme.color.border.soft}
+              />
+            ))}
+            {ticks.map((tick) => (
+              <SvgText
+                key={`t-${tick}`}
+                x={start - CHART.baseline - 2}
+                y={scaleY(tick) + CHART.tickOffset}
+                textAnchor="end"
+                fontSize={CHART.tickFont}
+                fontFamily={fontFamily.textRegular}
+                fill={theme.color.text.tertiary}
+              >
+                {formatY(tick)}
+              </SvgText>
+            ))}
+            {formatX
+              ? xLabelAt.map((point) => (
+                  <SvgText
+                    key={`x-${point.x}`}
+                    x={scaleX(point.x)}
+                    y={height - CHART.baseline}
+                    textAnchor="middle"
+                    fontSize={CHART.tickFont}
+                    fontFamily={fontFamily.textRegular}
+                    fill={theme.color.text.tertiary}
+                  >
+                    {formatX(point.x)}
+                  </SvgText>
+                ))
+              : null}
+            {points.map((point) => (
+              <Circle
+                key={`p-${point.x}`}
+                cx={scaleX(point.x)}
+                cy={scaleY(point.y)}
+                r={CHART.dotRadius}
+                fill={color}
+                opacity={CHART.dotOpacity}
+              />
+            ))}
+            {trend.length > 1 ? <Path d={areaPath} fill={`url(#${AREA_ID})`} /> : null}
+            {trend.length > 1 ? (
+              <Path
+                d={linePath}
+                fill="none"
+                stroke={color}
+                strokeWidth={CHART.lineWidth}
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+            ) : null}
+            {last && trend.length > 1 ? (
+              <Circle
+                cx={scaleX(last.x)}
+                cy={scaleY(last.y)}
+                r={CHART.endRadius}
+                fill={theme.color.bg.surface}
+                stroke={color}
+                strokeWidth={CHART.endStroke}
+              />
+            ) : null}
+          </Svg>
+        </Animated.View>
       ) : null}
     </View>
   );

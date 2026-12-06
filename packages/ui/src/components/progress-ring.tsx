@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { Animated, View } from 'react-native';
 import Svg, { Circle, G } from 'react-native-svg';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
+import { useEntrance } from '../motion/use-entrance';
 import type { AppTheme } from '../tokens';
 
 export type RingTone = 'move' | 'eat' | 'drink' | 'xp' | 'brand' | 'success';
@@ -36,6 +37,11 @@ const QUARTER_TURN = '-90';
 /** Space between nested rings, and the track's strength (the ring's own colour, faint). */
 const RING_GAP = 3;
 const TRACK_OPACITY = 0.16;
+/** Entrance: the rings sweep a little and grow in; a closed ring pops slightly past full size. */
+const ENTER_TURN = ['-50deg', '0deg'];
+const ENTER_SCALE = [0.9, 1];
+const CLOSED_POP_SCALE = [0.9, 1.06, 1];
+const CLOSED_POP_AT = [0, 0.75, 1];
 
 /**
  * One or more concentric rings (Move, Eat, Drink). Never colour alone: callers always show
@@ -49,7 +55,20 @@ export function ProgressRing({
   children,
 }: ProgressRingProps) {
   const { theme } = useUnistyles();
+  const enter = useEntrance();
   const centre = diameter / 2;
+  const isClosed = rings.some((ring) => ring.progress >= 1);
+  const motion = {
+    opacity: enter,
+    transform: [
+      { rotate: enter.interpolate({ inputRange: [0, 1], outputRange: ENTER_TURN }) },
+      {
+        scale: isClosed
+          ? enter.interpolate({ inputRange: CLOSED_POP_AT, outputRange: CLOSED_POP_SCALE })
+          : enter.interpolate({ inputRange: [0, 1], outputRange: ENTER_SCALE }),
+      },
+    ],
+  };
   return (
     <View
       accessible
@@ -57,37 +76,39 @@ export function ProgressRing({
       accessibilityLabel={accessibilityLabel}
       style={styles.box(diameter)}
     >
-      <Svg width={diameter} height={diameter}>
-        {rings.map((ring, index) => {
-          const radius = centre - strokeWidth / 2 - index * (strokeWidth + RING_GAP);
-          const circumference = 2 * Math.PI * radius;
-          return (
-            <G key={`${ring.tone}-${index}`}>
-              <Circle
-                cx={centre}
-                cy={centre}
-                r={radius}
-                stroke={ringColor(theme, ring.tone)}
-                strokeOpacity={TRACK_OPACITY}
-                strokeWidth={strokeWidth}
-                fill="none"
-              />
-              <Circle
-                cx={centre}
-                cy={centre}
-                r={radius}
-                stroke={ringColor(theme, ring.tone)}
-                strokeWidth={strokeWidth}
-                strokeLinecap="round"
-                fill="none"
-                strokeDasharray={`${circumference} ${circumference}`}
-                strokeDashoffset={circumference * (1 - clamp01(ring.progress))}
-                transform={`rotate(${QUARTER_TURN} ${centre} ${centre})`}
-              />
-            </G>
-          );
-        })}
-      </Svg>
+      <Animated.View style={motion}>
+        <Svg width={diameter} height={diameter}>
+          {rings.map((ring, index) => {
+            const radius = centre - strokeWidth / 2 - index * (strokeWidth + RING_GAP);
+            const circumference = 2 * Math.PI * radius;
+            return (
+              <G key={`${ring.tone}-${index}`}>
+                <Circle
+                  cx={centre}
+                  cy={centre}
+                  r={radius}
+                  stroke={ringColor(theme, ring.tone)}
+                  strokeOpacity={TRACK_OPACITY}
+                  strokeWidth={strokeWidth}
+                  fill="none"
+                />
+                <Circle
+                  cx={centre}
+                  cy={centre}
+                  r={radius}
+                  stroke={ringColor(theme, ring.tone)}
+                  strokeWidth={strokeWidth}
+                  strokeLinecap="round"
+                  fill="none"
+                  strokeDasharray={`${circumference} ${circumference}`}
+                  strokeDashoffset={circumference * (1 - clamp01(ring.progress))}
+                  transform={`rotate(${QUARTER_TURN} ${centre} ${centre})`}
+                />
+              </G>
+            );
+          })}
+        </Svg>
+      </Animated.View>
       {children ? <View style={styles.centre}>{children}</View> : null}
     </View>
   );
@@ -105,3 +126,26 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 });
+
+export interface MiniRingProps {
+  progress: number;
+  tone: RingTone;
+  accessibilityLabel: string;
+  /** The number inside the ring. */
+  children?: ReactNode;
+}
+
+/** One small ring at the `macroRing` token size, e.g. a macro under the calories gauge. */
+export function MiniRing({ progress, tone, accessibilityLabel, children }: MiniRingProps) {
+  const { theme } = useUnistyles();
+  return (
+    <ProgressRing
+      rings={[{ progress, tone }]}
+      diameter={theme.size.macroRing.diameter}
+      strokeWidth={theme.size.macroRing.stroke}
+      accessibilityLabel={accessibilityLabel}
+    >
+      {children}
+    </ProgressRing>
+  );
+}

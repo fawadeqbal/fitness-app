@@ -6,12 +6,14 @@ import { Text } from '../primitives/text';
 export interface StatTileProps {
   value: string;
   label: string;
+  /** The final number for screen readers when `value` is still rolling up. Defaults to `value`. */
+  spokenValue?: string;
 }
 
 /** One number and what it means, read together by screen readers. */
-export function StatTile({ value, label }: StatTileProps) {
+export function StatTile({ value, label, spokenValue = value }: StatTileProps) {
   return (
-    <View style={styles.tile} accessible accessibilityLabel={`${value} ${label}`}>
+    <View style={styles.tile} accessible accessibilityLabel={`${spokenValue} ${label}`}>
       <Text variant="numericM" align="center">
         {value}
       </Text>
