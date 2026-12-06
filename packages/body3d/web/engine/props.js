@@ -101,8 +101,11 @@ export function createProps(THREE) {
     }
     for (const dz of [-SMITH.frameZ, SMITH.frameZ]) part(g, box(SMITH.frameX * 2 + t, t, t), 'frame', 0, SMITH.h, zc + dz);
     const carriages = [1, -1].map(sg => { const c = part(g, box(0.07, 0.12, 0.07), 'frame', sg * SMITH.railX, 0, 0); c.rotation.x = tilt; return c; });
+    // Projects the traps onto the rails. Measure along the rails before moving p, or the bar
+    // stays at the bottom of the squat for the whole rep.
     function slide(p) {
-      p.copy(bottom).addScaledVector(u, p.clone().sub(bottom).dot(u));
+      const along = p.clone().sub(bottom).dot(u);
+      p.copy(bottom).addScaledVector(u, along);
       carriages.forEach(c => { c.position.y = p.y; c.position.z = p.z; });
     }
     return { group: g, slide };

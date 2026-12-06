@@ -7,6 +7,7 @@
 //   foot                            0 = flat, + = toes point down (heel up)
 //   valgus                          knees caving in (frontal plane)
 //   armOut                          arms raised out to the side (frontal plane)
+//   shrug                           shoulders lifted towards the ears, in metres
 // Any key can be given per side (thighL, shinR...) for one-sided moves such as lunges.
 // `d` is the effort progress of the rep: 0 at the start position, 1 at the hardest point.
 
@@ -35,7 +36,9 @@ export function sampleRep(timeline, poses, t, mistake = null) {
   let i = 0;
   while (i < timeline.length - 2 && t >= timeline[i + 1].t) i++;
   const a = timeline[i], b = timeline[i + 1];
-  const k = b.t > a.t ? easeInOut(Math.min(Math.max((t - a.t) / (b.t - a.t), 0), 1)) : 0;
+  const u = b.t > a.t ? Math.min(Math.max((t - a.t) / (b.t - a.t), 0), 1) : 0;
+  // A keyframe marked `linear` moves on at a steady speed (a crank) instead of easing into the next.
+  const k = a.linear ? u : easeInOut(u);
   const pose = mixPose(poses[a.pose], poses[b.pose], k);
   if (mistake) { const k = mistake.whole ? 1 : pose.d ?? 0; for (const key in mistake.delta) pose[key] = (pose[key] ?? 0) + mistake.delta[key] * k; }
   return pose;

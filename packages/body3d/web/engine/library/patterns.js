@@ -41,6 +41,8 @@ export const HOLD = [at(0, 'start'), at(0.2, 'end'), at(0.55, 'hold'), at(0.85, 
 export const SIDES = [at(0, 'start'), at(0.2, 'left'), at(0.35, 'left'), at(0.5, 'start'), at(0.7, 'right'), at(0.85, 'right'), at(1, 'start')];
 /** A sequence of named poses, evenly spaced, that loops back to the first. */
 export const FLOW = (...names) => [...names.map((n, i) => at(i / names.length, n)), at(1, names[0])];
+/** Like FLOW, but at a steady speed with no pause at each pose: pedalling, a crank, a wheel. */
+export const SPIN = (...names) => FLOW(...names).map((k) => ({ ...k, linear: true }));
 
 // Bodies. `d` is effort: 0 at rest, 1 at the hardest point.
 export const STAND = { d: 0, uarm: -6, farm: -10 };

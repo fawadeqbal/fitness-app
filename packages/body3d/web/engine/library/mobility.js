@@ -1,21 +1,30 @@
 // Mobility, stretching, yoga, Pilates and balance: slow flows and held positions.
-import { motion, ARC, CYCLE, FLOW, HOLD, STAND, HIPS, BACK, FRONT, torso, plank, prone, supine, allFours, split, squatBottom, temples } from './patterns.js';
+import { motion, ARC, CYCLE, CYCLE4, FLOW, HOLD, STAND, HIPS, BACK, FRONT, torso, plank, prone, supine, allFours, split, squatBottom, temples } from './patterns.js';
 
 const mat = [['mat', -0.95, 0.95]];
 const onBack = { anchor: BACK, view: 'side', framing: [0, 0.3, 0.2], kit: mat };
 const hold = (id, start, end, extra = {}) =>
   motion(id, { repSeconds: 8, timeline: HOLD, poses: { start: { d: 0.3, ...start }, end: { d: 0.8, ...end }, hold: { d: 0.8, ...end, ...(extra.breathe || {}) } }, ...extra });
 const KNEEL = { point: 'knees', at: [0.074, 0.05, 0] };
-const dog = { pelvis: 132, spine: 134, chest: 136, head: 150, thigh: 42, shin: 42, foot: 40, uarm: -48, farm: -48 };
+const dog = { pelvis: 132, spine: 134, chest: 136, head: 136, thigh: 42, shin: 42, foot: 40, uarm: -48, farm: -48 };
 const fold = { ...torso(0), pelvis: 74, spine: 100, chest: 118, head: 130, uarm: 4, farm: 4 };
 const sitBack = { thigh: -62, shin: 90, foot: 170 };
+/** Planted hands (reach.js plantFor): a little wider than the shoulders and a hand ahead of them. */
+const dogHands = { hOut: 0.06, hFwd: 0.2 };
+/** Planted hands right under the shoulders. */
+const underShoulders = { hOut: 0.06, hFwd: 0 };
 
 export const MOBILITY = [
+  // Cat-cow: hands planted under the shoulders and hips over the knees; only the spine moves. Cow
+  // tips the pelvis, lets the belly drop and lifts the chest and gaze; cat tucks the pelvis, rounds the
+  // mid-back towards the ceiling and drops the head. The shoulders stay over the hands throughout.
   motion('cat-cow', {
-    repSeconds: 5, timeline: CYCLE, anchor: { point: 'hips', at: [0, 0.5, 0] }, view: 'side', framing: [0, 0.45, 0.1], kit: mat,
+    repSeconds: 6, timeline: CYCLE4, anchor: { point: 'hips', at: [0, 0.5, 0] }, view: 'side', framing: [0, 0.45, 0.1], kit: mat,
+    hands: 'both', plant: true,
     poses: {
-      a: { d: 0.6, ...allFours({ pelvis: 98, spine: 80, chest: 76, head: 56 }) },
-      b: { d: 0.6, ...allFours({ pelvis: 84, spine: 104, chest: 110, head: 116 }) },
+      a: { d: 0.6, ...allFours({ pelvis: 102, spine: 106, chest: 76, head: 50 }), hOut: 0.02, hFwd: 0.085 },
+      mid: { d: 0.2, ...allFours(), hOut: 0.02, hFwd: 0.085 },
+      b: { d: 0.6, ...allFours({ pelvis: 74, spine: 68, chest: 104, head: 130 }), hOut: 0.02, hFwd: 0.085 },
     },
   }),
   motion('worlds-greatest-stretch', {
@@ -41,11 +50,14 @@ export const MOBILITY = [
       b: { d: 0.8, turn: 90, roll: 90, thigh: -90, shin: 0, foot: -10, twist: 25, armOutR: -22, uarmL: -90, farmL: -90, uarmR: -90, farmR: -90, armSweepL: 170, headTurn: 50 },
     },
   }),
+  // Knee-to-wall: half kneeling, front foot flat a hand-width from the wall. The knee drives forward
+  // over the toes until it touches the wall with the heel still down, then eases back. The back knee
+  // stays planted, so the hips travel forward with the front knee.
   motion('ankle-mobility', {
-    repSeconds: 3, timeline: CYCLE, anchor: { point: 'toes', at: [0.094, 0.02, 0.2] }, view: 'side', kit: mat,
+    repSeconds: 3, timeline: CYCLE, anchor: { point: 'toes', at: [0.094, 0.02, 0.2] }, view: 'side', kit: [['wall', 0.31]],
     poses: {
-      a: { d: 0.3, thighL: -64, shinL: 6, thighR: 4, shinR: 90, footR: 170, uarm: -20, farm: -60 },
-      b: { d: 0.7, thighL: -58, shinL: -30, footL: 0, thighR: 4, shinR: 90, footR: 170, uarm: -30, farm: -70 },
+      a: { d: 0.7, pelvis: 3, spine: 4, chest: 4, head: 2, thighL: -79, shinL: 30, footL: 0, thighR: 21, shinR: 90, footR: 170, uarm: -20, farm: -50 },
+      b: { d: 0.3, pelvis: 2, spine: 2, chest: 2, head: 0, thighL: -82, shinL: 5, footL: 0, thighR: 0, shinR: 90, footR: 170, uarm: -20, farm: -50 },
     },
   }),
   motion('shoulder-dislocate', {
@@ -98,10 +110,12 @@ export const MOBILITY = [
     { ...supine(), thigh: -135, shin: -40, foot: 0 },
     { ...supine(), thighL: -150, shinL: -96, footL: -60, thighR: -140, hipOutR: 46, shinR: -170, footR: -80, uarm: -150, farm: -120 },
     { ...onBack }),
+  // Wall calf stretch: palms on the wall at shoulder height, front knee bent, back leg straight with
+  // its heel pressed down.
   hold('calf-stretch',
-    { ...STAND },
-    { ...torso(24), thighL: -40, shinL: 22, thighR: 26, shinR: 26, footR: -26, uarm: -84, farm: -84 },
-    { view: 'side' }),
+    { ...STAND, hOut: 0.2, hUp: 0.78, hFwd: 0.06, fPitch: 0, palm: 90 },
+    { ...torso(24), thighL: -40, shinL: 22, thighR: 26, shinR: 26, footR: -26, hOut: 0.2, hUp: 1.2, hFwd: 0.565, fPitch: 180, palm: 0 },
+    { view: 'side', kit: [['wall', 0.585]], hands: 'both', frame: 'room', grip: 'flat' }),
   motion('cross-body-shoulder', {
     repSeconds: 8, timeline: HOLD, hands: 'both', grip: 'soft', view: 'front',
     poses: {
@@ -111,12 +125,23 @@ export const MOBILITY = [
     },
   }),
   hold('lat-stretch', { ...STAND }, { armOutL: 172, bend: -22, uarmR: -6, farmR: -10, hipOutL: 6 }, { view: 'front' }),
-  hold('downward-dog', { ...plank(70), uarm: 0, farm: 0 }, { ...dog }, { anchor: { point: 'toes', at: [0, 0.02, -0.55] }, view: 'side', framing: [0, 0.5, 0.2], kit: mat }),
-  hold('cobra', { ...prone({ uarm: 14, farm: -40 }) }, { ...prone({ spine: 62, chest: 34, head: 14, uarm: 8, farm: 0 }) }, { anchor: FRONT, view: 'side', framing: [0, 0.3, 0.1], kit: mat }),
+  // Downward dog from hands and knees: toes tucked, hands a little ahead of the shoulders and planted.
+  // The hips lift up and back until arms and back make one long line, head between the arms, legs
+  // long and heels lifting towards the floor. Angles are solved so the hands never leave the mat.
+  hold('downward-dog',
+    { ...allFours(), thigh: 12, foot: 8, ...dogHands },
+    { pelvis: 137, spine: 137, chest: 137, head: 140, thigh: 29, shin: 29, foot: 26, ...dogHands },
+    { anchor: { point: 'toes', at: [0, 0.02, -0.55] }, view: 'side', framing: [0, 0.45, 0], kit: mat, hands: 'both', plant: true }),
+  // Cobra: face down with the hands planted under the shoulders. The back muscles lift the chest while
+  // the hips stay down and the elbows stay bent and close to the ribs.
+  hold('cobra', { ...prone(), ...underShoulders }, { ...prone({ spine: 72, chest: 50, head: 36 }), ...underShoulders },
+    { anchor: FRONT, view: 'side', framing: [0, 0.3, 0.1], kit: mat, hands: 'both', plant: true }),
+  // Child's pose: sitting back on the heels, the chest folds down onto the thighs, forehead towards the
+  // mat, and the arms slide forward until the palms rest flat on the floor.
   hold('childs-pose',
-    { ...sitBack, ...torso(10), uarm: -10, farm: -10 },
-    { ...sitBack, pelvis: 118, spine: 124, chest: 118, head: 124, uarm: -96, farm: -96 },
-    { anchor: KNEEL, view: 'side', framing: [0, 0.3, 0.2], kit: mat }),
+    { ...sitBack, ...torso(10), hOut: 0.12, hUp: 0.3, hFwd: -0.12, fPitch: 90, palm: 0 },
+    { ...sitBack, pelvis: 100, spine: 104, chest: 104, head: 130, hOut: 0.2, hUp: 0.01, hFwd: 0.66, fPitch: 90, palm: 0 },
+    { anchor: KNEEL, view: 'side', framing: [0, 0.3, 0.2], kit: mat, hands: 'both', frame: 'room', grip: 'flat' }),
   hold('warrior-two',
     { hipOutL: 30, hipOutR: 30, uarm: -6, farm: -10 },
     { hipOutL: 40, thighL: -62, shinL: 18, hipOutR: 34, armOut: 90, headTurn: 70, lift: -0.2 },
@@ -128,7 +153,7 @@ export const MOBILITY = [
       reach: { d: 0.3, ...torso(-12), uarm: -176, farm: -176 },
       fold: { d: 0.5, ...fold },
       plank: { d: 0.8, ...plank(72), uarm: 0, farm: 0, shift: -0.84 },
-      up: { d: 0.6, ...prone({ pelvis: 76, spine: 50, chest: 30, head: 14, uarm: 6, farm: 0 }), shift: -0.84 },
+      up: { d: 0.6, ...prone({ pelvis: 66, spine: 48, chest: 30, head: 14, thigh: 80, shin: 82, foot: 140, uarm: 2, farm: 0 }), shift: -0.84 },
       dog: { d: 0.7, ...dog, shift: -0.7 },
       fold2: { d: 0.5, ...fold },
       reach2: { d: 0.3, ...torso(-12), uarm: -176, farm: -176 },

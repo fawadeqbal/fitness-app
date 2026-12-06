@@ -8,7 +8,7 @@ import { createProps, SIZES } from './props.js';
 import { createMachines } from './machines.js';
 
 // Where loads sit on the body in the rest pose (world metres).
-const TRAPS_REST = [0, 1.35, -0.105], HORNS_REST = [0, 1.23, 0.25], UPPER_CHEST_REST = [0, 1.31, 0.2];
+const TRAPS_REST = [0, 1.35, -0.105], HORNS_REST = [0, 1.33, 0.2], UPPER_CHEST_REST = [0, 1.31, 0.2];
 const GRIP_ALONG_M = 0.085, GRIP_OUT_M = 0.03, SEAT_SINK_M = 0.02, REACH_SLACK = 0.995;
 const OVERHEAD_REACH = 1.08, HAND_SPREAD_M = 0.07, PALM_ON_SURFACE_M = 0.02, PALM_AHEAD_M = 0.06, MAT_MARGIN_M = 0.25;
 
@@ -90,7 +90,8 @@ export function createEquipment(THREE, scene, body) {
     hang: { L: V(0.25, 0, -1).normalize(), R: V(-0.25, 0, -1).normalize() },
     push: { L: V(0.5, 0.6, -0.6).normalize(), R: V(-0.5, 0.6, -0.6).normalize() },
     pull: { L: V(1, -0.6, 0.1).normalize(), R: V(-1, -0.6, 0.1).normalize() },
-    press: { L: V(1, -0.7, 0.2).normalize(), R: V(-1, -0.7, 0.2).normalize() },
+    // Elbows out and towards the feet (about 45-60 degrees from the sides), not flared into a T.
+    press: { L: V(1, -0.7, 0.75).normalize(), R: V(-1, -0.7, 0.75).normalize() },
   };
   // Hand directions per hold: where the fingers point and which way the palm faces.
   const UP = V(0, 1, 0), DOWN = V(0, -1, 0), FWD = V(0, 0, 1), BACK = V(0, 0, -1);
@@ -110,10 +111,10 @@ export function createEquipment(THREE, scene, body) {
       return true;
     }
     if (kit.hold === 'press') {
-      // Dumbbells over the shoulders, palms towards the feet, lowered to the sides of the chest.
+      // Dumbbells over the shoulders, palms towards the feet, lowered to the sides of the lower chest.
       bothSides((s, sg) => {
         B['uarm' + s].getWorldPosition(sh);
-        set(s, sh.clone().add(V(sg * (0.03 + 0.17 * d), 0.6 - 0.39 * d, 0.03 + 0.05 * d)), UP, FWD, 'power', SIZES.dumbbell.handleR);
+        set(s, sh.clone().add(V(sg * (0.03 + 0.15 * d), 0.6 - 0.39 * d, 0.03 + 0.09 * d)), UP, FWD, 'power', SIZES.dumbbell.handleR);
       });
       body.reachArms(grips, POLES.press);
       load.dumbbellL.position.copy(grips.L.at); load.dumbbellR.position.copy(grips.R.at);

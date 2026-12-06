@@ -56,16 +56,20 @@ export const UPPER = [
       end: { d: 1, ...oneArmRow, twist: -8, hOut: 0.04, hUp: -0.22, hFwd: -0.12, fPitch: 0, palm: 90 },
     },
   }),
-  pushUp('decline-push-up', [96, 106], { anchor: { point: 'toes', at: [0, 0.47, -0.78] }, kit: [['box', 0.45, -0.85]] }),
+  // Feet on a 45 cm box: arms locked out puts the shoulders about level with the feet, so the
+  // body only tilts head-down as the chest lowers.
+  pushUp('decline-push-up', [90, 101], { anchor: { point: 'toes', at: [0, 0.47, -0.78] }, kit: [['box', 0.45, -0.85]] }),
   pushUp('clap-push-up', [71, 83], { repSeconds: 1.6 }),
   pushUp('diamond-push-up', [71, 83], {
     poses: { start: { d: 0, ...plank(71), hOut: -0.12, hFwd: 0.06, fYaw: -35 }, end: { d: 1, ...plank(83), hOut: -0.12, hFwd: 0.06, fYaw: -35 } },
   }),
+  // Bench press: the bar starts over the shoulders and lowers on a slight diagonal to the lower chest,
+  // elbows tucked about 45-60 degrees from the sides so the forearms stay vertical under the bar.
   motion('barbell-bench', {
-    repSeconds: 3.6, view: 'three', anchor: ON_BENCH, framing: [0, 0.75, -0.2], kit: benchKit, hands: 'both', load: 'barbell', elbows: 'out',
+    repSeconds: 3.6, view: 'three', anchor: ON_BENCH, framing: [0, 0.75, -0.2], kit: benchKit, hands: 'both', load: 'barbell', elbows: 'tucked',
     poses: {
-      start: { d: 0, ...lying, hOut: 0.24, hUp: -0.06, hFwd: 0.58, fPitch: 90, palm: 0 },
-      end: { d: 1, ...lying, hOut: 0.24, hUp: -0.12, hFwd: 0.14, fPitch: 90, palm: 0 },
+      start: { d: 0, ...lying, hOut: 0.2, hUp: -0.06, hFwd: 0.58, fPitch: 90, palm: 0 },
+      end: { d: 1, ...lying, hOut: 0.2, hUp: -0.17, hFwd: 0.13, fPitch: 90, palm: 0 },
     },
   }),
   motion('incline-db-press', {
@@ -111,11 +115,13 @@ export const UPPER = [
       end: { d: 1, ...torso(24), ...hanging, lift: 0.18, hOut: 0.26, hUp: 1.18, hFwd: 0.05, fPitch: 90, palm: 90 },
     },
   }),
+  // Bench dip: hands on the box edge behind you, fingers forward, legs out in front. The hips
+  // stay close to the box and drop straight down until the elbows reach about 90 degrees.
   motion('tricep-dip', {
-    repSeconds: 3.2, view: 'side', anchor: { point: 'heels', at: [0, 0.02, 0.35] }, hands: 'both', frame: 'room', framing: [0, 0.6, 0], kit: [['box', 0.44, -0.4]],
+    repSeconds: 3.2, view: 'side', anchor: { point: 'heels', at: [0, 0.02, 0.62] }, hands: 'both', frame: 'room', framing: [0, 0.6, 0], kit: [['box', 0.44, -0.4]],
     poses: {
-      start: { d: 0, thigh: -80, shin: -4, foot: 0, hOut: 0.2, hUp: 0.46, hFwd: -0.22, fPitch: 90, palm: 0 },
-      end: { d: 1, thigh: -100, shin: 2, foot: 0, ...torso(8), hOut: 0.2, hUp: 0.46, hFwd: -0.22, fPitch: 90, palm: 0 },
+      start: { d: 0, thigh: -66, shin: -50, foot: -10, ...torso(2), hOut: 0.2, hUp: 0.46, hFwd: -0.2, fPitch: 90, palm: 0 },
+      end: { d: 1, thigh: -92, shin: -50, foot: -10, ...torso(8), hOut: 0.2, hUp: 0.46, hFwd: -0.2, fPitch: 90, palm: 0 },
     },
   }),
   motion('shoulder-press', {
@@ -145,7 +151,7 @@ export const UPPER = [
     },
   }),
   motion('handstand-push-up', {
-    repSeconds: 3.6, view: 'side', anchor: { point: 'hips', at: [0, 1.16, 0] }, hands: 'both', frame: 'room', framing: [0, 0.9, 0],
+    repSeconds: 3.6, view: 'side', anchor: { point: 'hips', at: [0, 1.16, 0] }, hands: 'both', frame: 'room', framing: [0, 0.9, 0], kit: [['wall', 0.12]],
     poses: {
       start: { d: 0, pelvis: 180, spine: 180, chest: 180, head: 186, thigh: 180, shin: 180, foot: 180, hOut: 0.26, hUp: 0.02, hFwd: 0.04, fPitch: 90, palm: 0 },
       end: { d: 1, pelvis: 176, spine: 172, chest: 168, head: 176, thigh: 182, shin: 182, foot: 182, lift: -0.3, hOut: 0.26, hUp: 0.02, hFwd: 0.04, fPitch: 90, palm: 0 },
@@ -258,7 +264,8 @@ export const UPPER = [
   }),
   motion('shrug', {
     repSeconds: 2.6, hands: 'both', load: 'dumbbells', frame: 'world',
-    poses: { start: { d: 0, ...sides(90) }, end: { d: 1, ...sides(90, { hUp: -0.53 }), head: -4 } },
+    // The shoulders rise straight up towards the ears; the arms stay long, so the hands ride up with them.
+    poses: { start: { d: 0, ...sides(90) }, end: { d: 1, ...sides(90), shrug: 0.06 } },
   }),
   motion('farmer-carry', {
     repSeconds: 1.2, timeline: CYCLE, anchor: HIPS, hands: 'both', load: 'dumbbells', frame: 'world', view: 'side',

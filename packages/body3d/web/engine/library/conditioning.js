@@ -1,5 +1,5 @@
 // Cardio, HIIT and jumps: gaits and explosive moves, done in place so the body stays in view.
-import { motion, BURST, CYCLE, CYCLE4, FLOW, STAND, HIPS, torso, plank, squatBottom, split, racked, overhead, guard } from './patterns.js';
+import { motion, BURST, CYCLE, CYCLE4, FLOW, SPIN, STAND, HIPS, torso, plank, squatBottom, split, racked, overhead, guard } from './patterns.js';
 
 /** One stride of a gait: `s` leg forward. `k` scales it (walk 0.5, run 1, sprint 1.3). */
 const stride = (s, k) => {
@@ -21,6 +21,15 @@ const gait = (id, k, repSeconds, extra = {}) =>
   });
 /** Hands on a bike's bars (room metres). */
 const BARS = { hOut: 0.2, hUp: 1.06, hFwd: 0.58, fPitch: 90, palm: 0 };
+/**
+ * One turn of the cranks in eight steps from the top (12 o'clock) forwards: [thigh, shin, foot] for a
+ * leg whose pedal is at that point, solved for the bike below. The other leg is half a turn behind.
+ */
+const PEDAL = [[-73, 45, 18], [-77, 23, 20], [-64, 7, 25], [-44, 0, 30], [-32, 7, 32], [-34, 29, 30], [-41, 51, 25], [-55, 59, 20]];
+const pedal = (i) => {
+  const [tL, sL, fL] = PEDAL[i], [tR, sR, fR] = PEDAL[(i + PEDAL.length / 2) % PEDAL.length];
+  return { thighL: tL, shinL: sL, footL: fL, thighR: tR, shinR: sR, footR: fR };
+};
 /** Elliptical stride: `f` foot forward and low (k 1) or passing on the way up (k 0). */
 const ellipse = (f, b, k) => ({
   [`thigh${f}`]: -10 - 18 * k, [`shin${f}`]: 26 - 18 * k, [`foot${f}`]: 0,
@@ -76,19 +85,17 @@ export const CONDITIONING = [
       b: { d: 0.8, foot: 36, lift: 0.06, hOut: 0.22, hUp: -0.42, hFwd: 0.06, fPitch: 50, palm: 90 },
     },
   }),
+  // Cycling: sitting on the saddle, hands on the bars, the balls of the feet on the pedals going
+  // round a 16.5 cm crank half a turn apart. The saddle height leaves the knee about 35 degrees
+  // bent at the bottom of the stroke, and the toes point a little down all the way round.
   motion('cycling', {
-    repSeconds: 1, timeline: FLOW('p1', 'p2', 'p3', 'p4'), anchor: { point: 'hips', at: [0, 0.95, 0] }, hands: 'both', frame: 'room',
+    repSeconds: 1, timeline: SPIN('p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'), anchor: { point: 'hips', at: [0, 0.935, 0] }, hands: 'both', frame: 'room',
     view: 'side', framing: [0, 0.75, 0.2], kit: [['bike', 0.83, [0.33, 0.2], [1.06, 0.58]]],
     links: [
       ['lever', [0.11, 0.33, 0.2], ['mix', 'ankleL', 'toeL', 0.6]],
       ['lever', [-0.11, 0.33, 0.2], ['mix', 'ankleR', 'toeR', 0.6]],
     ],
-    poses: {
-      p1: { d: 0.8, ...torso(40), thighL: -68, shinL: 47, footL: 25, thighR: -10, shinR: -8, footR: 5, ...BARS },
-      p2: { d: 0.8, ...torso(40), thighL: -57, shinL: 8, footL: 15, thighR: -33, shinR: 50, footR: 15, ...BARS },
-      p3: { d: 0.8, ...torso(40), thighL: -10, shinL: -8, footL: 5, thighR: -68, shinR: 47, footR: 25, ...BARS },
-      p4: { d: 0.8, ...torso(40), thighL: -33, shinL: 50, footL: 15, thighR: -57, shinR: 8, footR: 15, ...BARS },
-    },
+    poses: Object.fromEntries(PEDAL.map((_, i) => [`p${i + 1}`, { d: 0.8, ...torso(40), ...pedal(i), ...BARS }])),
   }),
   motion('elliptical', {
     repSeconds: 1.4, timeline: FLOW('p1', 'p2', 'p3', 'p4'), anchor: { point: 'hips', at: [0, 1.2, 0] }, hands: 'both', load: 'handles',
@@ -143,18 +150,24 @@ export const CONDITIONING = [
       jump: { ...airborne(0.18) },
     },
   }),
+  // Mountain climber: a high plank with straight arms, hands planted under the shoulders and hips
+  // level at push-up height. One knee drives in under the chest with the foot hovering, returns, then
+  // the other, so the support leg's toes stay on the floor and no knee touches down.
   motion('mountain-climber', {
-    repSeconds: 0.8, timeline: CYCLE, anchor: { point: 'hips', at: [0, 0.5, -0.28] }, view: 'side', framing: [0, 0.4, 0.1], kit: mat,
+    repSeconds: 1.2, timeline: CYCLE4, anchor: { point: 'hips', at: [0, 0.365, 0.04] }, view: 'side', framing: [0, 0.35, 0.05], kit: mat,
+    hands: 'both', plant: true,
     poses: {
-      a: { d: 1, ...plank(72), uarm: 0, farm: 0, thighL: -30, shinL: 70, footL: 110 },
-      b: { d: 1, ...plank(72), uarm: 0, farm: 0, thighR: -30, shinR: 70, footR: 110 },
+      a: { d: 1, ...plank(71), hOut: 0.08, hFwd: 0.04, thighL: -58, shinL: 88, footL: 125 },
+      mid: { d: 0.6, ...plank(71), hOut: 0.08, hFwd: 0.04 },
+      b: { d: 1, ...plank(71), hOut: 0.08, hFwd: 0.04, thighR: -58, shinR: 88, footR: 125 },
     },
   }),
   motion('plank-jack', {
-    repSeconds: 1, timeline: CYCLE, anchor: { point: 'hips', at: [0, 0.5, -0.28] }, view: 'three', framing: [0, 0.4, 0.1], kit: mat,
+    repSeconds: 1, timeline: CYCLE, anchor: { point: 'hips', at: [0, 0.365, 0.04] }, view: 'three', framing: [0, 0.35, 0.05], kit: mat,
+    hands: 'both', plant: true,
     poses: {
-      a: { d: 0.8, ...plank(72), uarm: 0, farm: 0 },
-      b: { d: 1, ...plank(72), uarm: 0, farm: 0, hipOut: 16, lift: 0.02 },
+      a: { d: 0.8, ...plank(71), hOut: 0.08, hFwd: 0.04 },
+      b: { d: 1, ...plank(71), hOut: 0.08, hFwd: 0.04, hipOut: 16 },
     },
   }),
   motion('thruster', {
