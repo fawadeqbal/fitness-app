@@ -96,7 +96,7 @@ jobs:
         # Public endpoint for the marketing site (ADR-007): no sign-in, so no JWT check. It hashes
         # with TRACK_SALT_SECRET, else the service-role key; optional IPINFO_TOKEN and
         # TRACK_ALLOWED_ORIGINS are set with `supabase secrets set` (apps/site/README.md).
-        run: supabase functions deploy track --no-verify-jwt --project-ref "$SUPABASE_PROJECT_REF"
+        run: supabase functions deploy track --no-verify-jwt --yes --project-ref "$SUPABASE_PROJECT_REF"
       - name: Show deployed Edge Functions
         run: supabase functions list --project-ref "$SUPABASE_PROJECT_REF"
       - name: Upload new 3D body models
