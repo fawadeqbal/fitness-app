@@ -25,7 +25,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useExercises } from '@/features/library';
-import { useDoseLabel, usePlannedEntries, useSaveEntry } from '@/features/plan';
+import { useChangeWorkout, useDoseLabel, usePlannedEntries, useSaveEntry } from '@/features/plan';
 import { useUndoable } from '@/hooks/use-undoable';
 
 import { ExercisePickerSheet } from '../components/exercise-picker-sheet';
@@ -82,23 +82,27 @@ function Editor({ workout }: { workout: PlannedWorkout }) {
   const labels = useDayLabels();
   const { data: library = [] } = useExercises();
   const saveEntry = useSaveEntry();
+  const changeWorkout = useChangeWorkout(workout);
   const dose = useDoseLabel();
   const [name, setName] = useState(workout.name ?? '');
   const [isPicking, setPicking] = useState(false);
   const [dosing, setDosing] = useState<string | null>(null);
   const { toast, run } = useUndoable();
   const exerciseOf = (id: string) => library.find((exercise) => exercise.id === id);
+  /** Undo puts back the exact copy a change was built on. */
   const save = (next: PlannedWorkout) => saveEntry.mutate(next);
   const saveName = () => {
     const trimmed = name.trim();
-    save({ ...workout, name: trimmed === '' ? null : trimmed });
+    changeWorkout((current) => ({ ...current, name: trimmed === '' ? null : trimmed }));
   };
   const add = (exerciseId: string) => {
     const exercise = exerciseOf(exerciseId);
-    if (exercise) save(addMove(workout, defaultMove(exercise.id, exercise.setKind)));
+    if (exercise) {
+      changeWorkout((current) => addMove(current, defaultMove(exercise.id, exercise.setKind)));
+    }
   };
   const change = (exerciseId: string, moveChange: MoveChange) =>
-    save(updateMove(workout, exerciseId, moveChange));
+    changeWorkout((current) => updateMove(current, exerciseId, moveChange));
   const canStart = workout.moves.length > 0;
 
   return (
@@ -180,13 +184,16 @@ function Editor({ workout }: { workout: PlannedWorkout }) {
         move={workout.moves.find((move) => move.exerciseId === dosing) ?? null}
         exercise={dosing ? exerciseOf(dosing) : undefined}
         onChange={change}
-        onRemove={(exerciseId) =>
+        onRemove={(exerciseId) => {
+          let before = workout;
           run(
             t('planner.editor.moveRemoved'),
-            () => save(removeMove(workout, exerciseId)),
-            () => save(workout),
-          )
-        }
+            () => {
+              before = changeWorkout((current) => removeMove(current, exerciseId));
+            },
+            () => save(before),
+          );
+        }}
         onHowTo={(exerciseId) =>
           router.push({ pathname: '/exercise/[exerciseId]', params: { exerciseId } })
         }
