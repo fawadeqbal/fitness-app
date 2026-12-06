@@ -16,6 +16,7 @@ const ORDER_COLUMN: Readonly<Record<SyncedTable, string>> = {
   challenge_joins: 'joined_at',
   training_profiles: 'updated_at',
   daily_checkins: 'day',
+  planned_entries: 'day',
 };
 
 /**

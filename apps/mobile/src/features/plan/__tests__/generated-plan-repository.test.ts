@@ -1,4 +1,12 @@
-import { autoPlanId, quickPlanId, STARTER_PLAN_ID, type TrainingProfile } from '@fitness/core';
+import {
+  autoPlanId,
+  customPlanId,
+  defaultMove,
+  quickPlanId,
+  STARTER_PLAN_ID,
+  type PlannedWorkout,
+  type TrainingProfile,
+} from '@fitness/core';
 
 import { createTestRepositories } from '@/test-utils/render';
 import { testUuid } from '@/test-utils/test-ids';
@@ -35,6 +43,7 @@ const setup = async (clockAt: number) => {
   const plans = createGeneratedPlanRepository({
     profiles: repositories.trainingProfiles,
     checkIns: repositories.checkIns,
+    entries: repositories.plannedEntries,
     exercises: () => repositories.exercises.list(),
     clock: () => clockAt,
   });
@@ -68,6 +77,7 @@ describe('generated plans', () => {
       mood: null,
       movedWorkout: true,
       place: null,
+      isPlanOff: false,
     });
     await repositories.checkIns.save({
       id: testUuid(2),
@@ -75,6 +85,7 @@ describe('generated plans', () => {
       mood: 0,
       movedWorkout: false,
       place: null,
+      isPlanOff: false,
     });
     const tuesday = await plans.getToday(TUESDAY);
     expect(tuesday?.id).toBe(autoPlanId('2026-12-07'));
@@ -103,6 +114,7 @@ describe('generated plans', () => {
       mood: 0,
       movedWorkout: false,
       place: 'home',
+      isPlanOff: false,
     });
     const [, , wednesday] = await plans.getAhead(MONDAY, 7);
     expect(wednesday?.spot).toBe('home');
@@ -120,6 +132,7 @@ describe('generated plans', () => {
       mood: 0,
       movedWorkout: false,
       place: null,
+      isPlanOff: false,
     });
     const after = await plans.getAhead(MONDAY, 3);
     expect(after[0]?.plan?.items.length).toBeLessThan(before[0]?.plan?.items.length ?? 0);
@@ -134,5 +147,53 @@ describe('generated plans', () => {
     expect(legs?.id).toBe('quick-legs');
     expect(legs?.items.length).toBeGreaterThan(0);
     expect(await plans.getById('quick-elbows')).toBeNull();
+  });
+
+  it('plays a workout the person built, and offers it on a day with no plan', async () => {
+    const { repositories, plans } = await setup(TUESDAY);
+    await repositories.trainingProfiles.save(PROFILE);
+    const legDay: PlannedWorkout = {
+      id: testUuid(10),
+      day: '2026-12-08',
+      kind: 'workout',
+      name: 'Leg day',
+      addedAt: TUESDAY,
+      moves: [defaultMove('bodyweight-squat', 'reps'), defaultMove('glute-bridge', 'reps')],
+    };
+    await repositories.plannedEntries.save(legDay);
+    const today = await plans.getToday(TUESDAY);
+    expect(today?.id).toBe(customPlanId(legDay.id));
+    expect(today?.name.en).toBe('Leg day');
+    expect(await plans.getById(customPlanId(legDay.id))).toEqual(today);
+    expect(await plans.getById(customPlanId(testUuid(11)))).toBeNull();
+  });
+
+  it('puts the generated workout and added things on the calendar, and can take the plan off', async () => {
+    const { repositories, plans } = await setup(MONDAY);
+    await repositories.trainingProfiles.save(PROFILE);
+    await repositories.plannedEntries.save({
+      id: testUuid(12),
+      day: '2026-12-07',
+      kind: 'activity',
+      name: null,
+      addedAt: MONDAY,
+      activity: 'walk',
+      durationMin: 30,
+      doneAt: null,
+    });
+    const [monday] = await plans.getAgenda(['2026-12-07']);
+    expect(monday?.plan?.id).toBe(autoPlanId('2026-12-07'));
+    expect(monday?.entries.map(({ entry }) => entry.kind)).toEqual(['activity']);
+    await repositories.checkIns.save({
+      id: testUuid(13),
+      day: '2026-12-07',
+      mood: null,
+      movedWorkout: false,
+      place: null,
+      isPlanOff: true,
+    });
+    const [after] = await plans.getAgenda(['2026-12-07']);
+    expect(after?.plan).toBeNull();
+    expect(await plans.getToday(MONDAY)).toBeNull();
   });
 });

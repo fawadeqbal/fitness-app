@@ -37,3 +37,6 @@ export * from './onboarding/quick-plan';
 export * from './checkin/check-in';
 export * from './checkin/plan-ahead';
 export * from './motivation/quests';
+export * from './schedule/planned-entry';
+export * from './schedule/agenda';
+export * from './workout/free-log';

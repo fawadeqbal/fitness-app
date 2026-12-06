@@ -61,7 +61,7 @@ export function useTodayCheckIn() {
   return { ...query, data: query.data?.find((checkIn) => checkIn.day === today) ?? null };
 }
 
-type CheckInChange = Partial<Pick<DailyCheckIn, 'mood' | 'movedWorkout' | 'place'>>;
+type CheckInChange = Partial<Pick<DailyCheckIn, 'mood' | 'movedWorkout' | 'place' | 'isPlanOff'>>;
 
 /**
  * Updates one day's check-in (one row per day; today unless `day` is given), then refreshes
@@ -81,6 +81,7 @@ export function useUpdateCheckIn() {
         mood: existing?.mood ?? null,
         movedWorkout: existing?.movedWorkout ?? false,
         place: existing?.place ?? null,
+        isPlanOff: existing?.isPlanOff ?? false,
         ...change,
       });
     },

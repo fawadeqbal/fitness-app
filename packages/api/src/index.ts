@@ -8,3 +8,4 @@ export * from './exercise';
 export * from './meal-log';
 export * from './body-logs';
 export * from './onboarding';
+export * from './planned-entry';

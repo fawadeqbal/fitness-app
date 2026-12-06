@@ -35,6 +35,7 @@ import {
 import {
   createCheckInCollection,
   createGeneratedPlanRepository,
+  createPlannedEntryCollection,
   createTrainingProfileCollection,
 } from '@/features/plan';
 import { createWeightCollection } from '@/features/progress';
@@ -119,6 +120,7 @@ export function buildRepositories({
   const challengeJoins = createChallengeJoinCollection(deps);
   const trainingProfiles = createTrainingProfileCollection(deps);
   const checkIns = createCheckInCollection(deps);
+  const plannedEntries = createPlannedEntryCollection(deps);
   // The library is the same for everyone, so one device cache serves every account.
   const exercises = createCachedExerciseRepository({
     source: exerciseSource,
@@ -130,11 +132,13 @@ export function buildRepositories({
     plans: createGeneratedPlanRepository({
       profiles: trainingProfiles,
       checkIns,
+      entries: plannedEntries,
       exercises: () => exercises.list(),
       clock,
     }),
     trainingProfiles,
     checkIns,
+    plannedEntries,
     account,
     workoutLog,
     meals,
@@ -156,6 +160,7 @@ export function buildRepositories({
       challengeJoins,
       trainingProfiles,
       checkIns,
+      plannedEntries,
     ],
   };
 }

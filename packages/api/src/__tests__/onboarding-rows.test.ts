@@ -68,6 +68,7 @@ describe('check-in rows', () => {
     mood: 3 as const,
     movedWorkout: false,
     place: 'home' as const,
+    isPlanOff: true,
   };
   it('round-trips and rejects a bad mood or place', () => {
     expect(parseDailyCheckInRow(toDailyCheckInRow(checkIn))).toEqual(checkIn);
@@ -80,6 +81,11 @@ describe('check-in rows', () => {
     const older: Partial<ReturnType<typeof toDailyCheckInRow>> = toDailyCheckInRow(checkIn);
     delete older.training_place;
     expect(parseDailyCheckInRow(older).place).toBeNull();
+  });
+  it('reads rows saved before the weekly planner as keeping the generated workout', () => {
+    const older: Partial<ReturnType<typeof toDailyCheckInRow>> = toDailyCheckInRow(checkIn);
+    delete older.plan_off;
+    expect(parseDailyCheckInRow(older).isPlanOff).toBe(false);
   });
 });
 

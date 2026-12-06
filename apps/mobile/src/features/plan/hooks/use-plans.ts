@@ -1,9 +1,4 @@
-import {
-  applyPlanChanges,
-  PLAN_AHEAD_DAYS,
-  type PlannedDay,
-  type WorkoutPlan,
-} from '@fitness/core';
+import { applyPlanChanges, type WorkoutPlan } from '@fitness/core';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
@@ -41,17 +36,5 @@ export function usePlan(planId: string) {
     queryKey: planKeys.byId(planId),
     queryFn: () => plans.getById(planId),
     select: adapt,
-  });
-}
-
-/** Today, tomorrow and the rest of the week: each day's workout (or rest) and where. */
-export function usePlanAhead() {
-  const { plans } = useRepositories();
-  const adapt = useAdaptPlan();
-  const at = now();
-  return useQuery({
-    queryKey: planKeys.ahead(localIsoDate(at)),
-    queryFn: () => plans.getAhead(at, PLAN_AHEAD_DAYS),
-    select: (days: PlannedDay[]) => days.map((day) => ({ ...day, plan: adapt(day.plan) })),
   });
 }

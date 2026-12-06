@@ -12,16 +12,18 @@ export function useExportData() {
   const repositories = useRepositories();
   return useMutation({
     mutationFn: async (title: string) => {
-      const [profile, sessions, sets, meals, water, weights, goals, checkIns] = await Promise.all([
-        repositories.trainingProfiles.list(),
-        repositories.workoutLog.listSessionsSince(ALL_TIME),
-        repositories.workoutLog.listSetsSince(ALL_TIME),
-        repositories.meals.list(),
-        repositories.water.list(),
-        repositories.weights.list(),
-        repositories.goals.list(),
-        repositories.checkIns.list(),
-      ]);
+      const [profile, sessions, sets, meals, water, weights, goals, checkIns, planned] =
+        await Promise.all([
+          repositories.trainingProfiles.list(),
+          repositories.workoutLog.listSessionsSince(ALL_TIME),
+          repositories.workoutLog.listSetsSince(ALL_TIME),
+          repositories.meals.list(),
+          repositories.water.list(),
+          repositories.weights.list(),
+          repositories.goals.list(),
+          repositories.checkIns.list(),
+          repositories.plannedEntries.list(),
+        ]);
       const document = {
         exportedAt: new Date().toISOString(),
         units: { weight: 'kg', height: 'cm', water: 'ml', energy: 'kcal' },
@@ -35,6 +37,7 @@ export function useExportData() {
         water,
         weights,
         checkIns,
+        planned,
       };
       await shareText(title, JSON.stringify(document, null, JSON_INDENT));
     },
