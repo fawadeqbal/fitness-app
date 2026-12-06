@@ -108,6 +108,7 @@ export function WorkoutPlayer({ plan, onExit, onFinished }: WorkoutPlayerProps) 
             restSec={(finished ?? item).restSec}
             next={{
               name: item.exercise.name[locale],
+              exercise: item.exercise,
               setLabel: t('player.setOf', { current: state.cursor.setNumber, total: item.sets }),
             }}
             finished={

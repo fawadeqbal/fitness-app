@@ -14,6 +14,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { ChallengesCard } from '@/features/motivation';
+import { MuscleHeatCard } from '@/features/progress';
 import {
   useSetMood,
   useTodayCheckIn,
@@ -167,6 +168,7 @@ export function TodayScreen() {
           at={at}
         />
       ) : null}
+      {!summary.isPending && !summary.isError ? <MuscleHeatCard heat={summary.heat} /> : null}
       <ListRow
         icon="calendar"
         title={t('planAhead.open')}

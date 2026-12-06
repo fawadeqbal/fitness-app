@@ -3,3 +3,4 @@ export { useActivitySummary } from './hooks/use-activity-summary';
 export { useSaveWeight, useWeights } from './hooks/use-weights';
 export { LogWeightScreen } from './screens/log-weight-screen';
 export { ProgressScreen } from './screens/progress-screen';
+export { MuscleHeatCard } from './components/muscle-heat-card';

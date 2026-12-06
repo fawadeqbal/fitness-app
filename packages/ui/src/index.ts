@@ -79,7 +79,7 @@ export {
   type HeatLegendProps,
   type HeatLevel,
 } from './body/body-map';
-export { MUSCLE_SIDE, type BodyMuscle, type BodySide } from './body/body-shapes';
+export { MUSCLE_SIDE, sideForMuscles, type BodyMuscle, type BodySide } from './body/body-shapes';
 export { useBodyTones, type BodyTones } from './body/body-tones';
 export { BodyStage, type BodyStageProps, type BodyStageSize } from './body/body-stage';
 export {

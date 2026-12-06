@@ -93,3 +93,9 @@ export const MUSCLE_SIDE: Readonly<Record<BodyMuscle, BodySide>> = {
   lats: 'back',
   lowerBack: 'back',
 };
+
+/** The side that shows a move's main muscle, so the body faces the right way. */
+export const sideForMuscles = (muscles: readonly BodyMuscle[]): BodySide => {
+  const main = muscles[0];
+  return main === undefined ? 'front' : MUSCLE_SIDE[main];
+};

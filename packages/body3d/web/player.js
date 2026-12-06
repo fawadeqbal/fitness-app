@@ -3,7 +3,7 @@
 //   exercise  - plays the move's motion with muscles warming as they work (or lights them)
 //   highlight - main and helper muscles lit on a standing body
 //   select    - tap muscles to pick them (focus in brand colour, sore ones in amber)
-//   heat      - this week's training load per muscle
+//   heat      - this week's training load per muscle (tap a muscle to pick it)
 // The body comes from a model provider (free anatomy now, the Pro rigged body later) through
 // `loadModel`; exercises only name a motion, so swapping the provider changes no screen.
 // Rendering is on demand: frames run only while something moves, so a still body costs nothing.
@@ -356,7 +356,7 @@ export function createPlayer({
         muscles: [],
         reduceMotion,
         onPick: (g) => {
-          if (scene.kind === 'select' && PICK[g]) onPick(PICK[g]);
+          if ((scene.kind === 'select' || scene.kind === 'heat') && PICK[g]) onPick(PICK[g]);
         },
         onChange: request,
       });
