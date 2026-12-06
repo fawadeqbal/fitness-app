@@ -56,7 +56,9 @@ async function withHistory() {
 describe('Progress', () => {
   it('shows level, workouts, weight trend, muscles, bests and badges from the logs', async () => {
     await renderWithApp(<ProgressScreen />, await withHistory());
-    expect(await screen.findByLabelText('1 Workouts')).toBeOnTheScreen();
+    expect(await screen.findByText('1 workout')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Level 1' })).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Workouts 1/)).toBeOnTheScreen();
     expect(screen.getByText('81.7 kg')).toBeOnTheScreen();
     expect(screen.getByText(/-0.3 kg over 3 months/)).toBeOnTheScreen();
     expect(screen.getByLabelText(/Front view. Trained this week: Quads, Abs/)).toBeOnTheScreen();
@@ -72,7 +74,7 @@ describe('Progress', () => {
 
   it('is kind and useful with no history', async () => {
     await renderWithApp(<ProgressScreen />);
-    expect(await screen.findByText('Log a few weigh-ins to see your trend.')).toBeOnTheScreen();
+    expect(await screen.findByText('Your trend starts here')).toBeOnTheScreen();
     expect(screen.getByText('Finish a workout to set your first personal best.')).toBeOnTheScreen();
     expect(screen.getByLabelText(/Front view. Trained this week: nothing yet/)).toBeOnTheScreen();
   });
@@ -83,7 +85,7 @@ describe('Progress', () => {
     await renderWithApp(<ProgressScreen />, repositories);
     expect(await screen.findByText("We couldn't load your progress.")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('Log a few weigh-ins to see your trend.')).toBeOnTheScreen();
+    expect(await screen.findByText('Your trend starts here')).toBeOnTheScreen();
   });
 });
 

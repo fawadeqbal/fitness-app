@@ -161,6 +161,7 @@ Every pressable surface (buttons, chips, list rows, exercise rows) scales to `mo
 | `scrubThumb` | 20 | The handle on a scrubber; the whole 48 dp row takes the touch |
 | `bodyMap` | xs 52, card 132, sm 200, md 300, lg 340 | Heights of the 2D muscle map: xs in rows and the player, card in the guide and Today, md on the Train tab |
 | `tabBar` | height 64, item 54 | The floating glass tab bar: a capsule 16 dp from the sides, the current tab on a soft violet pill with a filled icon. Labels always show |
+| `playTile` | width 156, art 112 | A quick-workout tile in a `Rail`: the body well on top, name, length and a round play mark |
 | `dayDot` | 32 | One day in the `WeekStrip` |
 | `grabber` | 36 × 5 | The handle on top of a `BottomSheet` |
 

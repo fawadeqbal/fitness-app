@@ -4,8 +4,10 @@ import { StyleSheet } from 'react-native';
 import { BodyStage } from '../body/body-stage';
 import { FilterChip } from '../components/chip';
 import { NumberBadge } from '../components/number-badge';
+import { Rail } from '../components/rail';
 import { BrowseCard } from '../patterns/browse-card';
 import { ExerciseRow } from '../patterns/exercise-row';
+import { PlayTile } from '../patterns/play-tile';
 import { Text } from '../primitives/text';
 
 describe('library patterns', () => {
@@ -89,5 +91,30 @@ describe('BodyStage', () => {
     );
     const style = StyleSheet.flatten(screen.getByTestId('body-stage-live').props.style);
     expect(style.alignItems ?? 'stretch').toBe('stretch');
+  });
+
+  it('plays a quick workout from the whole tile, reading its badge', async () => {
+    const onPress = jest.fn();
+    await render(
+      <PlayTile
+        title="Quick legs"
+        meta="4 moves · 14 min"
+        muscles={['quads', 'hamstrings']}
+        badge="Fresh"
+        onPress={onPress}
+        testID="quick-legs"
+      />,
+    );
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Quick legs, 4 moves · 14 min, Fresh' }),
+    );
+    expect(onPress).toHaveBeenCalledTimes(1);
+    await render(
+      <Rail accessibilityLabel="Quick workouts">
+        <PlayTile title="Quick core" meta="3 moves" muscles={[]} onPress={jest.fn()} />
+      </Rail>,
+    );
+    expect(screen.getByLabelText('Quick workouts')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Quick core, 3 moves' })).toBeTruthy();
   });
 });

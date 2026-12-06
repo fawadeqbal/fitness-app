@@ -28,6 +28,7 @@ export { NumberBadge } from './components/number-badge';
 export { HeroCard, type HeroCardProps } from './patterns/hero-card';
 export { ExerciseRow, type ExerciseRowProps } from './patterns/exercise-row';
 export { BrowseCard, type BrowseCardProps } from './patterns/browse-card';
+export { PlayTile, type PlayTileProps } from './patterns/play-tile';
 export { SearchField, type SearchFieldProps } from './components/search-field';
 export { WaterGlass, type WaterGlassProps } from './patterns/water-glass';
 export { EmptyState, ErrorState, Skeleton } from './components/state-views';
@@ -63,6 +64,7 @@ export {
 } from './components/chip';
 export { ListRow, type ListRowProps } from './components/list-row';
 export { ListGroup } from './components/list-group';
+export { Rail, type RailProps } from './components/rail';
 export { DarkScope } from './components/dark-scope';
 export { ProgressBar, type ProgressBarProps } from './components/progress-bar';
 export { Scrubber, type ScrubberProps } from './components/scrubber';

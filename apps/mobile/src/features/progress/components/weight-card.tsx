@@ -9,6 +9,8 @@ import { daysAgo } from '@/lib/day';
 type Range = 'month' | 'quarter' | 'year';
 const RANGE_DAYS: Readonly<Record<Range, number>> = { month: 30, quarter: 90, year: 365 };
 const RANGES: readonly Range[] = ['month', 'quarter', 'year'];
+/** Fewer weigh-ins than this draw a lonely dot, not a trend: show what to do instead. */
+const MIN_TREND_POINTS = 3;
 const ONE_DECIMAL = { maximumFractionDigits: 1, minimumFractionDigits: 1 } as const;
 
 interface WeightCardProps {
@@ -26,6 +28,7 @@ export function WeightCard({ entries, onLog }: WeightCardProps) {
   const change = trendChangeKg(points);
   const unit = t('units.kg');
   const rangeName = t(`progress.weight.rangeNames.${range}`);
+  const hasTrend = entries.length >= MIN_TREND_POINTS;
 
   return (
     <Card>
@@ -42,37 +45,44 @@ export function WeightCard({ entries, onLog }: WeightCardProps) {
               </Text>
             ) : null}
           </Text>
-          <Stack direction="row" gap="xs" align="center">
-            {change !== null ? (
-              <Icon
-                name={change <= 0 ? 'trendingDown' : 'trendingUp'}
-                size="sm"
-                tone={change <= 0 ? 'success' : 'tertiary'}
-              />
-            ) : null}
-            <Text
-              variant="labelStrong"
-              tone={change !== null && change <= 0 ? 'success' : 'tertiary'}
-            >
-              {change === null
-                ? t('progress.weight.noChange')
-                : t('progress.weight.change', {
-                    value: `${change > 0 ? '+' : ''}${kg(change)}`,
-                    unit,
-                    range: rangeName,
-                  })}
-            </Text>
-          </Stack>
+          {hasTrend ? (
+            <Stack direction="row" gap="xs" align="center">
+              {change !== null ? (
+                <Icon
+                  name={change <= 0 ? 'trendingDown' : 'trendingUp'}
+                  size="sm"
+                  tone={change <= 0 ? 'success' : 'tertiary'}
+                />
+              ) : null}
+              <Text
+                variant="labelStrong"
+                tone={change !== null && change <= 0 ? 'success' : 'tertiary'}
+              >
+                {change === null
+                  ? t('progress.weight.noChange')
+                  : t('progress.weight.change', {
+                      value: `${change > 0 ? '+' : ''}${kg(change)}`,
+                      unit,
+                      range: rangeName,
+                    })}
+              </Text>
+            </Stack>
+          ) : null}
         </Stack>
-        <Segmented
-          label={t('progress.weight.rangeLabel')}
-          isCompact
-          options={RANGES.map((value) => ({ value, label: t(`progress.weight.ranges.${value}`) }))}
-          value={range}
-          onChange={setRange}
-        />
+        {hasTrend ? (
+          <Segmented
+            label={t('progress.weight.rangeLabel')}
+            isCompact
+            options={RANGES.map((value) => ({
+              value,
+              label: t(`progress.weight.ranges.${value}`),
+            }))}
+            value={range}
+            onChange={setRange}
+          />
+        ) : null}
       </Stack>
-      {points.length > 0 ? (
+      {hasTrend && points.length > 0 ? (
         <>
           <LineChart
             points={points.map((p) => ({ x: p.at, y: p.weightKg }))}
@@ -96,14 +106,17 @@ export function WeightCard({ entries, onLog }: WeightCardProps) {
           />
         </>
       ) : (
-        <Text variant="callout" tone="tertiary">
-          {t('progress.weight.emptyBody')}
-        </Text>
+        <Stack gap="xxs">
+          <Text variant="bodyStrong">{t('play.weight.fewTitle')}</Text>
+          <Text variant="callout" tone="tertiary">
+            {entries.length === 0 ? t('progress.weight.emptyBody') : t('play.weight.fewBody')}
+          </Text>
+        </Stack>
       )}
       <Button
         label={t('progress.weight.log')}
         leadingIcon="scale"
-        variant="secondary"
+        variant={hasTrend ? 'secondary' : 'primary'}
         onPress={onLog}
       />
     </Card>

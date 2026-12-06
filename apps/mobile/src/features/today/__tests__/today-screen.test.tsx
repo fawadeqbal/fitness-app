@@ -64,6 +64,23 @@ describe('Today', () => {
     expect(screen.getByText('REST DAY')).toBeOnTheScreen();
   });
 
+  it('offers quick workouts to play on a rest day', async () => {
+    const plans: PlanRepository = {
+      getToday: async () => null,
+      getById: async (planId) => (planId === 'quick-full' ? { ...FULL_BODY_B, id: planId } : null),
+      getAhead: async () => [],
+    };
+    await renderWithApp(<TodayScreen />, createTestRepositories({ plans }));
+    expect(
+      await screen.findByRole('header', { name: 'Feel like moving today?' }),
+    ).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByTestId('quick-full'));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/workout/[planId]',
+      params: { planId: 'quick-full' },
+    });
+  });
+
   it('shows loading, then an error with retry, and recovers', async () => {
     // The first load waits until the test fails it, so the loading state is checked deterministically.
     let failFirstLoad: (error: Error) => void = () => undefined;

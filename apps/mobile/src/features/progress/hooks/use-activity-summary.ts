@@ -1,5 +1,6 @@
 import {
   bestSets,
+  compareWeeks,
   daysMeetingGoal,
   durationMin,
   EARLY_BIRD_BEFORE_HOUR,
@@ -113,6 +114,7 @@ export function useActivitySummary() {
     plannedPerWeek,
     level: levelForXp(xp),
     workouts: finished.length,
+    week: compareWeeks(finished, allSets, weekStart, at),
     minutesByDay,
     heat,
     records,
