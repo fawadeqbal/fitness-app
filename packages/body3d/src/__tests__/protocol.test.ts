@@ -1,6 +1,6 @@
 import { BODY_MOTION_IDS } from '@fitness/core';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { FREE_BODY_MODEL, modelFileName } from '../models';
@@ -72,14 +72,16 @@ describe('player protocol', () => {
   });
 
   it('has a motion for every exercise in the library', () => {
-    const sql = readFileSync(
-      join(__dirname, '../../../../supabase/migrations/20261204120000_exercise_library.sql'),
-      'utf8',
-    );
+    // Every migration that seeds exercises, so moves added after the first library play too.
+    const dir = join(__dirname, '../../../../supabase/migrations');
+    const sql = readdirSync(dir)
+      .filter((file) => file.endsWith('.sql'))
+      .map((file) => readFileSync(join(dir, file), 'utf8'))
+      .join('\n');
     const rows = [
       ...sql.matchAll(/^ {2}\('([a-z0-9-]+)',.*, (null|'[a-z0-9-]+'), (?:true|false)\)/gm),
     ];
-    expect(rows.length).toBeGreaterThan(100);
+    expect(rows.length).toBeGreaterThan(140);
     const playable = new Set<string>(BODY_MOTION_IDS);
     const missing = rows
       .map(([, id, motion]) => (motion === 'null' ? id : motion?.slice(1, -1)))

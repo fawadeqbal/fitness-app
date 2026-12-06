@@ -1,11 +1,15 @@
 // Presses, pulls, arm isolation and carries.
-import { motion, ARC, CYCLE, STAND, HIPS, torso, plank, sides, racked, overhead, reachForward } from './patterns.js';
+import { motion, ARC, CYCLE, STAND, HIPS, torso, plank, seated, sides, racked, overhead, reachForward } from './patterns.js';
 
 const lying = { pelvis: -90, spine: -88, chest: -86, head: -90, thigh: -68, shin: 10, foot: 0 };
 const benchKit = [['bench', 0.45, -0.95, 0.35]];
 const ON_BENCH = { point: 'back', at: [0, 0.47, 0.25] };
 const hangBar = (y, palm, out) => ({ hOut: out, hUp: y, hFwd: 0.04, fPitch: 180, palm });
 const PULL_BAR_Y = 2.15;
+/** Bent over a bench: left knee and left hand on it, right foot on the floor. */
+const oneArmRow = { ...torso(80), thighR: -8, shinR: 8, thighL: -4, shinL: 86, footL: 150, uarmL: 4, farmL: 4 };
+/** A bench with its back raised, for incline and seated presses: seat height, back z, tilt. */
+const inclineSeat = (tilt) => [['machineSeat', 0.48, -0.22, tilt]];
 const hanging = { thigh: -12, shin: 40, foot: 30 };
 const walk = (s, k = 1) => {
   const o = s === 'L' ? 'R' : 'L';
@@ -28,6 +32,14 @@ export const UPPER = [
       end: { d: 1, ...sides(180, { hUp: -0.12, hFwd: 0.2, fPitch: 150 }) },
     },
   }),
+  motion('barbell-curl', {
+    repSeconds: 3.4, hands: 'both', load: 'barbell', timeline: ARC,
+    poses: {
+      start: { ...STAND, ...sides(180, { hOut: 0.06, hFwd: 0.08 }) },
+      mid: { d: 0.6, ...sides(180, { hOut: 0.06, hUp: -0.42, hFwd: 0.3, fPitch: 80 }) },
+      end: { d: 1, ...sides(180, { hOut: 0.06, hUp: -0.12, hFwd: 0.2, fPitch: 150 }) },
+    },
+  }),
   motion('lateral-raise', {
     repSeconds: 3.4, hands: 'both', load: 'dumbbells', elbows: 'out', timeline: ARC, view: 'front',
     poses: {
@@ -37,10 +49,11 @@ export const UPPER = [
     },
   }),
   motion('db-row', {
-    repSeconds: 3.4, hands: 'both', load: 'dumbbells', frame: 'world', view: 'side', framing: [0, 0.8, 0.15],
+    repSeconds: 3.4, hands: 'R', load: 'dumbbell', frame: 'world', view: 'three', framing: [0, 0.7, 0.2], armGrip: 'flat',
+    anchor: { point: 'hips', at: [0, 0.86, 0] }, kit: [['bench', 0.46, -0.45, 0.85, 0.16]],
     poses: {
-      start: { d: 0, ...torso(60), thigh: -24, shin: 14, hOut: 0.08, hUp: -0.58, hFwd: 0.12, fPitch: 0, palm: 90 },
-      end: { d: 1, ...torso(60), thigh: -24, shin: 14, hOut: 0.1, hUp: -0.3, hFwd: -0.08, fPitch: 0, palm: 90 },
+      start: { d: 0, ...oneArmRow, hOut: 0.02, hUp: -0.58, hFwd: 0.04, fPitch: 0, palm: 90 },
+      end: { d: 1, ...oneArmRow, twist: -8, hOut: 0.04, hUp: -0.22, hFwd: -0.12, fPitch: 0, palm: 90 },
     },
   }),
   pushUp('decline-push-up', [96, 106], { anchor: { point: 'toes', at: [0, 0.47, -0.78] }, kit: [['box', 0.45, -0.85]] }),
@@ -56,7 +69,7 @@ export const UPPER = [
     },
   }),
   motion('incline-db-press', {
-    repSeconds: 3.6, anchor: { point: 'seat', at: [0, 0.5, 0] }, framing: [0, 0.9, -0.1], kit: [['box', 0.48, 0.05]], hands: 'both', load: 'dumbbells', elbows: 'out',
+    repSeconds: 3.6, anchor: { point: 'seat', at: [0, 0.5, 0] }, framing: [0, 0.9, -0.1], kit: inclineSeat(42), hands: 'both', load: 'dumbbells', elbows: 'out',
     poses: {
       start: { d: 0, pelvis: -30, spine: -40, chest: -45, head: -35, thigh: -88, shin: 4, hOut: 0.08, hUp: 0.02, hFwd: 0.6, fPitch: 90, palm: 0 },
       end: { d: 1, pelvis: -30, spine: -40, chest: -45, head: -35, thigh: -88, shin: 4, hOut: 0.24, hUp: -0.1, hFwd: 0.12, fPitch: 90, palm: 0 },
@@ -81,6 +94,16 @@ export const UPPER = [
       end: { d: 1, ...torso(14), thighL: -14, thighR: 10, hOut: -0.1, hUp: -0.16, hFwd: 0.5, fPitch: 90, fYaw: -10, palm: 90 },
     },
   }),
+  motion('pec-deck', {
+    repSeconds: 3.6, timeline: ARC, anchor: { point: 'seat', at: [0, 0.5, 0] }, kit: inclineSeat(4), hands: 'both', elbows: 'out',
+    load: 'handles', view: 'three', framing: [0, 1, 0.1],
+    links: [['lever', [0.2, 1.62, -0.05], 'L'], ['lever', [-0.2, 1.62, -0.05], 'R']],
+    poses: {
+      start: { d: 0, ...seated(torso(-4)), hOut: 0.5, hUp: -0.06, hFwd: 0.1, fPitch: 90, fYaw: 70, palm: 90 },
+      mid: { d: 0.6, ...seated(torso(-4)), hOut: 0.3, hUp: -0.08, hFwd: 0.4, fPitch: 90, fYaw: 30, palm: 90 },
+      end: { d: 1, ...seated(torso(-4)), hOut: -0.06, hUp: -0.1, hFwd: 0.46, fPitch: 90, fYaw: -10, palm: 90 },
+    },
+  }),
   motion('dip', {
     repSeconds: 3.4, view: 'side', anchor: HIPS, hands: 'both', frame: 'room', framing: [0, 1.2, 0], kit: [['dipBars', 1.16, 0.26]],
     poses: {
@@ -96,8 +119,11 @@ export const UPPER = [
     },
   }),
   motion('shoulder-press', {
-    repSeconds: 3.4, framing: [0, 1.1, 0], hands: 'both', load: 'dumbbells', elbows: 'out',
-    poses: { start: { d: 0, ...racked(0, { hOut: 0.2 }) }, end: { d: 1, ...overhead(0, { hOut: 0.12 }) } },
+    repSeconds: 3.4, anchor: { point: 'seat', at: [0, 0.5, 0] }, framing: [0, 1, 0], kit: inclineSeat(6), hands: 'both', load: 'dumbbells', elbows: 'out',
+    poses: {
+      start: { d: 0, ...seated(torso(-5)), ...racked(0, { hOut: 0.2 }) },
+      end: { d: 1, ...seated(torso(-5)), ...overhead(0, { hOut: 0.12 }) },
+    },
   }),
   motion('overhead-press', {
     repSeconds: 3.6, framing: [0, 1.1, 0], hands: 'both', load: 'barbell', elbows: 'down',
@@ -206,6 +232,13 @@ export const UPPER = [
     poses: {
       start: { d: 0, ...overhead(90, { hOut: 0.06 }) },
       end: { d: 1, hOut: 0.06, hUp: 0.18, hFwd: -0.16, fPitch: 320, palm: 90 },
+    },
+  }),
+  motion('skull-crusher', {
+    repSeconds: 3.4, view: 'three', anchor: ON_BENCH, framing: [0, 0.75, -0.2], kit: benchKit, hands: 'both', load: 'barbell', elbows: 'forward',
+    poses: {
+      start: { d: 0, ...lying, hOut: 0.06, hUp: 0.06, hFwd: 0.58, fPitch: 100, palm: 0 },
+      end: { d: 1, ...lying, hOut: 0.06, hUp: 0.3, hFwd: 0.2, fPitch: 200, palm: 0 },
     },
   }),
   motion('tricep-pushdown', {

@@ -77,8 +77,9 @@ export function createMachines(THREE, kp) {
   }
 
   /** Flat bench under the back, from the hips to past the head. */
-  function bench({ top, fromZ, toZ }) {
+  function bench({ top, fromZ, toZ, x = 0 }) {
     const g = new THREE.Group(), len = toZ - fromZ, zc = (fromZ + toZ) / 2;
+    g.position.x = x;
     part(g, box(0.3, PAD.t, len), 'rubber', 0, top - PAD.t / 2, zc);
     for (const z of [fromZ + 0.12, toZ - 0.12]) {
       part(g, box(0.08, top - PAD.t, 0.08), 'frame', 0, (top - PAD.t) / 2, z);

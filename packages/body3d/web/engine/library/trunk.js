@@ -8,6 +8,10 @@ const tabletop = { thigh: -180, shin: -90, foot: -60 };
 const extended = { thigh: -104, shin: -104, foot: -80 };
 const crunchTop = { spine: -72, chest: -50, head: -36 };
 const PULL_BAR_Y = 2.25;
+/** Kneeling tall: hips over the knees, shins along the floor. */
+const kneeling = { thigh: -6, shin: 90, foot: 160 };
+/** Rope ends held beside the head. */
+const ropeByHead = { hOut: -0.08, hUp: 0.1, hFwd: 0.14, fPitch: 170, palm: 90 };
 
 export const TRUNK = [
   motion('plank', {
@@ -53,6 +57,14 @@ export const TRUNK = [
     poses: {
       start: { d: 0, ...supine(), ...kneesUp, ...temples() },
       end: { d: 1, ...supine(crunchTop), ...kneesUp, ...temples() },
+    },
+  }),
+  motion('cable-crunch', {
+    repSeconds: 3.2, view: 'side', anchor: { point: 'knees', at: [0, 0.07, 0] }, framing: [0, 0.8, 0.3], kit: [...mat, ['cableTower', 0, 2.05, 0.75]],
+    hands: 'both', load: 'ropeGrip', grip: 'hook', elbows: 'forward', links: [['cable', [0, 2.05, 0.75], 'hands']],
+    poses: {
+      start: { d: 0, ...kneeling, ...torso(22), ...ropeByHead },
+      end: { d: 1, ...kneeling, pelvis: 16, spine: 62, chest: 100, head: 108, ...ropeByHead },
     },
   }),
   motion('bicycle-crunch', {
