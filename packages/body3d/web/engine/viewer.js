@@ -6,6 +6,10 @@ import { effort, easeInOut } from './core.js';
 
 // Camera offsets from the exercise's framing target.
 const PRESETS = { front: [0, 0.15, 3.2], side: [3.2, 0.15, 0.15], top: [0.001, 3.2, 0.25], three: [2.2, 0.55, 2.4], back: [2.2, 0.55, -2.4] };
+// Close-ups: the joint a bone starts at, looked at from the near three-quarter side.
+const CLOSE_UPS = { knee: 'shinL', hip: 'thighL', hand: 'handL' };
+const CLOSE_OFFSET = [0.8, 0.15, 0.85];
+const ZOOM_IN = 0.8, ZOOM_OUT = 1.25;
 const BONE_OF = { hip: 'thighL', knee: 'shinL', ankle: 'footL', shoulder: 'uarmL', elbow: 'farmL', wrist: 'handL' };
 const TAG_OFFSET_M = 0.14, MAX_ANGLES = 3;
 const ARC_POINTS = 20, ARC_RADIUS_M = 0.1, GUIDE_OFFSET_M = 0.12;
@@ -54,7 +58,7 @@ export function createViewer({ THREE, addons, container, body, muscles: initialM
    * camera stands (1 is the preset distance; more fits a long body, such as an ab wheel rollout).
    */
   function setFraming(t, scale = 1) { target = V(...t); zoom = scale; floor.position.set(t[0], 0, t[2]); }
-  let tween = null;
+  let tween = null, isOrbiting = false;
   controls.addEventListener('start', () => { tween = null; });
   // Drawing is on demand: a drag or a damping step asks the owner for another frame.
   controls.addEventListener('change', () => onChange());
@@ -125,13 +129,42 @@ export function createViewer({ THREE, addons, container, body, muscles: initialM
     });
   }
 
-  function setView(v) {
-    const tgt = target.clone(), to = tgt.clone().add(V(...PRESETS[v]).multiplyScalar(zoom));
-    controls.autoRotate = false;
-    if (reduceMotion) { cam.position.copy(to); controls.target.copy(tgt); return; }
+  function moveTo(tgt, to) {
+    if (reduceMotion) { cam.position.copy(to); controls.target.copy(tgt); onChange(); return; }
     tween = { from: cam.position.clone(), to, tf: controls.target.clone(), tt: tgt, t0: performance.now() };
     onChange();
   }
+  /** Looks from a preset angle around the framing, or close up at a joint (knee, hip, hand). */
+  function setView(v) {
+    if (CLOSE_UPS[v]) {
+      scene.updateMatrixWorld(true);
+      const tgt = body.B[CLOSE_UPS[v]].getWorldPosition(V());
+      const off = V(...CLOSE_OFFSET); off.x *= scene.scale.x;
+      moveTo(tgt, tgt.clone().add(off));
+      return;
+    }
+    const tgt = target.clone();
+    moveTo(tgt, tgt.clone().add(V(...PRESETS[v]).multiplyScalar(zoom)));
+  }
+  /** Steps the camera in or out along its line of sight, within the orbit's limits. */
+  function zoomStep(isIn) {
+    const tgt = controls.target.clone(), dir = cam.position.clone().sub(tgt);
+    const len = THREE.MathUtils.clamp(dir.length() * (isIn ? ZOOM_IN : ZOOM_OUT), controls.minDistance, controls.maxDistance);
+    moveTo(tgt, tgt.clone().add(dir.setLength(len)));
+  }
+  /**
+   * How the person drives the camera: locked (gestures do nothing), slowly orbiting, or mirrored
+   * (left and right swapped, for following along like a mirror). Reduce Motion never orbits.
+   */
+  function setCameraMode({ locked = false, orbiting = false, mirrored = false }) {
+    controls.enabled = !locked;
+    isOrbiting = orbiting && !reduceMotion;
+    controls.autoRotate = isOrbiting;
+    scene.scale.x = mirrored ? -1 : 1;
+    onChange();
+  }
+
+  const base = new Set(scene.children);
 
   // Tap to name a part.
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -167,7 +200,7 @@ export function createViewer({ THREE, addons, container, body, muscles: initialM
       cam.position.lerpVectors(tween.from, tween.to, e); controls.target.lerpVectors(tween.tf, tween.tt, e);
       if (k >= 1) tween = null;
     }
-    isSettling = controls.update() || tween !== null;
+    isSettling = controls.update() || tween !== null || isOrbiting;
     if (s.colourMode === 'effort' || s.paintNeeded) paint(s.colourMode, s.depth, s.rising, s.emphasis);
     for (const g in body.meshes) body.meshes[g].visible = g === 'bone' ? s.layers.bone : g === 'skin' ? s.layers.skin : s.layers.muscles;
     scene.updateMatrixWorld(true);
@@ -186,7 +219,7 @@ export function createViewer({ THREE, addons, container, body, muscles: initialM
       if (!on) return;
       setLine(set.arms, [a, v, b]); setLine(set.arc, ar.pts);
       const out = a.clone().sub(v).normalize().add(b.clone().sub(v).normalize()).normalize().multiplyScalar(-TAG_OFFSET_M);
-      set.tag.textContent = `${def.label} ${Math.round(ar.deg)}°`; place(set.tag, v.clone().add(out));
+      set.tag.textContent = `${def.label ? def.label + ' ' : ''}${Math.round(ar.deg)}°`; place(set.tag, v.clone().add(out));
     });
     body.B.footL.getWorldPosition(lp); toe.copy(body.joints.toeL).sub(body.joints.ankleL).applyQuaternion(body.B.footL.getWorldQuaternion(fq)).add(lp);
     plumb.visible = !!s.line;
@@ -199,7 +232,13 @@ export function createViewer({ THREE, addons, container, body, muscles: initialM
     if (s.focus && body.anchors[s.focus]) { body.anchors[s.focus].getWorldPosition(lp); tagFocus.textContent = s.focusLabel || s.focusName; place(tagFocus, lp.add(V(0, 0.12, 0))); }
     else if (s.focusLabel) { tagFocus.textContent = s.focusLabel; tagFocus.style.transform = 'translate(12px,56px)'; }
     muscles.forEach(m => { const mt = body.mats[m.id]; if (mt) mt.emissiveIntensity = s.focus === m.id ? 0.55 + 0.3 * Math.sin(now / 220) : 0; });
+    floor.visible = s.layers.floor !== false;
+    // Equipment is everything added after the viewer was built; hide it for this frame only,
+    // so the kit's own show-and-hide per exercise is left alone.
+    const hiddenKit = s.layers.kit === false ? scene.children.filter(c => c.visible && !base.has(c)) : [];
+    hiddenKit.forEach(c => { c.visible = false; });
     renderer.render(scene, cam);
+    hiddenKit.forEach(c => { c.visible = true; });
     const torsoV = P.shoulder.clone().sub(P.hip);
     read.lean = THREE.MathUtils.radToDeg(Math.atan2(Math.abs(torsoV.z), torsoV.y));
     return read;
@@ -228,5 +267,5 @@ export function createViewer({ THREE, addons, container, body, muscles: initialM
     leads.innerHTML = svg;
   }
 
-  return { frame, isMoving: () => isSettling, setView, setFraming, setTheme, setMuscles, paint, controls, scene, camera: cam, canvas: renderer.domElement };
+  return { frame, isMoving: () => isSettling, setView, zoomStep, setCameraMode, setFraming, setTheme, setMuscles, paint, controls, scene, camera: cam, canvas: renderer.domElement };
 }

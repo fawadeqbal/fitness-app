@@ -44,6 +44,7 @@ const handlers = {
       onStatus: ({ state }) => send({ type: 'status', state }),
       onPick: (muscle) => send({ type: 'pick', muscle }),
       onProgress: ({ t, playing, speed }) => send({ type: 'progress', t, playing, speed }),
+      onClip: ({ hasAngles }) => send({ type: 'clip', hasAngles }),
     });
     player.setScene(command.scene);
     void player.load({ THREE, addons });
@@ -53,6 +54,20 @@ const handlers = {
   visible: (command) => player?.setVisible(command.visible),
   playback: (command) => player?.setPlayback(command),
   view: (command) => player?.setView(command.view),
+  camera: (command) => player?.moveCamera(command.move),
+  cameraMode: (command) =>
+    player?.setCameraMode({
+      locked: command.isLocked,
+      orbiting: command.isOrbiting,
+      mirrored: command.isMirrored,
+    }),
+  look: (command) =>
+    player?.setLook({
+      style: command.look.style,
+      angles: command.look.isAnglesShown,
+      kit: command.look.isKitShown,
+      floor: command.look.isFloorShown,
+    }),
 };
 
 window.body3d = {
