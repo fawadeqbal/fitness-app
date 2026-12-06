@@ -1,0 +1,187 @@
+/* Site kit. Values come from token variables and the layout tokens in styles/globals.css. */
+.wrap {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--page-pad);
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  padding-block: var(--section-pad);
+}
+.band {
+  background: var(--site-band);
+  --card-bg: var(--site-band-alt);
+}
+.bandAlt {
+  background: var(--site-band-alt);
+  --card-bg: var(--site-band);
+}
+.bandSpotlight {
+  background: var(--color-spotlight-solid);
+  color: var(--color-spotlight-text);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.625rem, 1cqi, 1rem);
+  max-width: 48.75rem;
+}
+.eyebrow {
+  color: var(--color-text-link);
+  font-size: var(--fluid-eyebrow);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.eyebrowHot {
+  color: var(--color-accent-on-move-soft);
+}
+.headline {
+  font-size: var(--fluid-headline);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.lead {
+  color: var(--color-text-secondary);
+  font-size: var(--fluid-lead);
+  line-height: 1.55;
+}
+.title {
+  font-size: var(--fluid-title);
+  line-height: 1.25;
+}
+.body {
+  color: var(--color-text-secondary);
+  font-size: var(--fluid-body);
+  line-height: 1.55;
+}
+:lang(ur) .headline,
+:lang(ur) .title {
+  letter-spacing: 0;
+  line-height: 1.8;
+}
+:lang(ur) .lead,
+:lang(ur) .body {
+  line-height: 2.1;
+}
+:lang(ur) .eyebrow {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: var(--fluid-button-height);
+  padding-inline: clamp(1.375rem, 2cqi, 2rem);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  font-size: clamp(1rem, 1.15cqi, 1.125rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition: transform var(--duration-fast) var(--easing-standard);
+}
+.button:active {
+  transform: scale(0.97);
+}
+.primary {
+  background: var(--color-gradient-brand);
+  color: var(--color-text-on-brand);
+  box-shadow: var(--color-glow-brand);
+}
+.secondary {
+  background: transparent;
+  color: var(--color-text-primary);
+  border-color: var(--color-border-subtle);
+}
+.secondary:hover {
+  background: var(--color-bg-tint-strong);
+}
+.onSpotlight {
+  background: var(--color-spotlight-text);
+  color: var(--color-spotlight-solid);
+}
+.compact {
+  min-height: var(--size-touch-min);
+  padding-inline: var(--space-lg);
+  font-size: var(--text-label-size);
+}
+@container (max-width: 37.5rem) {
+  .wide {
+    width: 100%;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 1.6cqi, 1.625rem);
+  padding: var(--card-pad);
+  border: 1px solid var(--site-line);
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
+}
+.cardCentered {
+  justify-content: center;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-control-sm);
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--site-band);
+  color: var(--color-text-primary);
+  font-size: var(--text-label-size);
+  font-weight: 600;
+}
+.chipSelected {
+  border-color: var(--color-bg-inverse);
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+}
+.chipBrand {
+  border-color: var(--color-brand-soft);
+  background: var(--color-brand-soft);
+  color: var(--color-brand-on-soft);
+}
+.chipMove {
+  border-color: var(--color-accent-move-soft);
+  background: var(--color-accent-move-soft);
+  color: var(--color-accent-on-move-soft);
+}
+.chipEat {
+  border-color: var(--color-accent-eat-soft);
+  background: var(--color-accent-eat-soft);
+  color: var(--color-accent-on-eat-soft);
+}
+.chipQuiet {
+  border-color: var(--color-bg-tint-strong);
+  background: var(--color-bg-tint-strong);
+  color: var(--color-text-secondary);
+}
+
+.phone {
+  width: var(--phone-width, 100%);
+  padding: clamp(0.3125rem, 0.55cqi, 0.5625rem);
+  border-radius: clamp(1.625rem, 2.6cqi, 2.75rem);
+  background: var(--color-bg-raised);
+  box-shadow:
+    var(--elevation-3),
+    0 0 0 1px var(--site-line);
+}
+.phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: clamp(1.3125rem, 2.1cqi, 2.25rem);
+}

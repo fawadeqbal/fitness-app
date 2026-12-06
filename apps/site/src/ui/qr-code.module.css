@@ -1,0 +1,11 @@
+.qr {
+  display: block;
+  width: 11rem;
+  height: 11rem;
+}
+.qrTile {
+  fill: var(--color-spotlight-text);
+}
+.qrModules {
+  fill: var(--color-spotlight-solid);
+}

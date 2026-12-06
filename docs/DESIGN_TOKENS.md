@@ -246,6 +246,12 @@ Built in `packages/ui`, each with a story (all variants, light and dark, large t
 
 `SpotlightCard` (Today's one main action, on `spotlight`; buttons use the `spotlight` and `spotlightTint` variants), `WeekStrip`, `SetChips`, `BottomSheet` (area lists over the muscle map), `BodyMap` in `area` mode (selected area filled and ringed, so it never relies on colour alone), `ExerciseCard`, `SetRow`, `RestTimer`, `WorkoutPlayerControls`, `MacroBar`, `WaterGlass`, `StreakBadge`, `XpBurst`, `LevelProgress`, `CoachBubble`, `QuickReplyChips`, `PlanChangeCard`, `CheckInSlider`, `MuscleHeatLegend`.
 
+## Web apps (admin panel, marketing site)
+
+The web apps read the same tokens as CSS custom properties from `packages/ui/src/tokens/css-variables.ts`: `--color-<group>-<name>`, `--color-heat-<n>`, `--space-<key>`, `--radius-<key>`, `--text-<style>-size|line`, `--duration-<key>`, `--easing-<key>` and `--elevation-<level>`. Features use CSS Modules with these variables and never hex colours or inline styles (ESLint).
+
+The marketing site adds layout tokens in `apps/site/src/styles/globals.css`: page width and padding, section rhythm, card padding and radius, and a fluid type scale (`--fluid-display`, `--fluid-headline`, `--fluid-title`, `--fluid-lead`, `--fluid-body`). They scale with the page width (container units) and are clamped in rem, so they also follow the browser's font size. Container breakpoints: 64rem (tablet), 56.25rem (menu folds), 37.5rem (phone).
+
 ## Open items
 
 - Validate Noto Nastaliq Urdu sizes and the 1.6 line-height multiplier with Urdu readers in the prototype; fall back to a Naskh face for dense UI only if testing shows clipping.

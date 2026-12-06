@@ -1,0 +1,109 @@
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+  width: 100%;
+  padding: 0;
+  list-style: none;
+}
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-tint-strong);
+  color: var(--color-text-secondary);
+  font-size: var(--fluid-label);
+  line-height: 1.45;
+  text-align: start;
+}
+.stepNumber {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: var(--radius-full);
+  background: var(--color-brand-solid);
+  color: var(--color-text-on-brand);
+  font-weight: 700;
+}
+.stepsSpotlight .step {
+  background: var(--color-spotlight-tint);
+  color: var(--color-spotlight-text);
+}
+.stepsSpotlight .stepNumber {
+  background: var(--color-spotlight-text);
+  color: var(--color-spotlight-solid);
+}
+:lang(ur) .step {
+  line-height: 2;
+}
+@container (max-width: 37.5rem) {
+  .steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+.screen {
+  display: flex;
+  justify-content: center;
+  padding: var(--section-pad) var(--page-pad);
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-lg);
+  width: 100%;
+  max-width: 48rem;
+  text-align: center;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--radius-full);
+  background: var(--color-brand-soft);
+  color: var(--color-brand-on-soft);
+}
+.title {
+  font-size: var(--fluid-headline);
+  line-height: 1.15;
+}
+:lang(ur) .title {
+  line-height: 1.8;
+}
+.body,
+.status {
+  color: var(--color-text-secondary);
+  font-size: var(--fluid-lead);
+  line-height: 1.55;
+}
+.note {
+  color: var(--color-text-tertiary);
+  font-size: var(--fluid-label);
+}
+.retry {
+  min-height: var(--size-touch-min);
+  padding-inline: var(--space-xl);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+.stepsTitle {
+  margin-top: var(--space-xl);
+  font-size: var(--fluid-title);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch-min);
+  font-weight: 600;
+}
