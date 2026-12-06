@@ -14,16 +14,16 @@ export function BrandLogo({ label, isSmall = false }: { label: string; isSmall?:
         className={`${size} ${styles.logoOnLight}`}
         src={withBase('/brand/logo-on-light.svg')}
         alt={label}
-        width={700}
-        height={220}
+        width={648}
+        height={269}
         loading="lazy"
       />
       <img
         className={`${size} ${styles.logoOnDark}`}
         src={withBase('/brand/logo-on-dark.svg')}
         alt={label}
-        width={700}
-        height={220}
+        width={648}
+        height={269}
         loading="lazy"
       />
     </>

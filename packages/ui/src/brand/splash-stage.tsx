@@ -5,7 +5,7 @@ import { StyleSheet } from 'react-native-unistyles';
 import { Text } from '../primitives/text';
 import { duration } from '../tokens';
 import { size } from '../tokens/space';
-import { BrandMark, brandMarkBox, type BrandMarkPart } from './brand-mark';
+import { BrandMark } from './brand-mark';
 
 /** What the stage shows. `still` is the first frame: identical to the native splash. */
 export type SplashPhase = 'still' | 'intro' | 'waiting' | 'exiting';
@@ -22,11 +22,10 @@ export interface SplashStageProps {
   onExitDone: () => void;
 }
 
-const SPARK_TWINKLE_SCALE = 1.2;
-const SPARK_TWINKLE_TURN = '18deg';
-const HALO_START_SCALE = 0.6;
-const HALO_PULSE_SCALE = 1.25;
-/** One heartbeat on the halo while waiting: three slow steps, about 50 a minute. */
+/** The intro heartbeat: the mark swells a little, then settles. */
+const BEAT_SCALE = 1.06;
+/** A softer beat while waiting: three slow steps, about 50 a minute. */
+const PULSE_SCALE = 1.03;
 const PULSE_MS = duration.slow * 3;
 const EXIT_SCALE = 1.08;
 
@@ -34,9 +33,9 @@ const timing = (value: Animated.Value, toValue: number, ms: number) =>
   Animated.timing(value, { toValue, duration: ms, useNativeDriver: true });
 
 /**
- * The launch splash: the logo on the brand violet, full screen. The spark twinkles and the
- * tracer halo appears (intro), the halo beats while loading (waiting), then the stage fades
- * away (exiting). Transform and opacity only; with Reduce Motion it only fades.
+ * The launch splash: the logo on the brand violet, full screen. The mark beats once (intro),
+ * beats softly while loading (waiting), then the stage fades away as the mark grows (exiting).
+ * Transform and opacity only; with Reduce Motion it only fades.
  */
 export function SplashStage({
   phase,
@@ -48,8 +47,7 @@ export function SplashStage({
   onExitDone,
 }: SplashStageProps) {
   const markSize = size.splashMark;
-  const [spark] = useState(() => new Animated.Value(0));
-  const [halo] = useState(() => new Animated.Value(0));
+  const [beat] = useState(() => new Animated.Value(0));
   const [pulse] = useState(() => new Animated.Value(0));
   const [exit] = useState(() => new Animated.Value(0));
   const introDone = useEffectEvent(onIntroDone);
@@ -59,18 +57,17 @@ export function SplashStage({
     let animation: Animated.CompositeAnimation | null = null;
     if (phase === 'intro') {
       if (isReduceMotion) {
-        halo.setValue(1);
         introDone();
         return;
       }
-      animation = Animated.parallel([
-        Animated.sequence([timing(spark, 1, duration.slow), timing(spark, 0, duration.base)]),
-        timing(halo, 1, duration.slow),
+      animation = Animated.sequence([
+        timing(beat, 1, duration.slow),
+        timing(beat, 0, duration.base),
       ]);
       animation.start(({ finished }) => finished && introDone());
     } else if (phase === 'waiting' && !isReduceMotion) {
       animation = Animated.loop(
-        Animated.sequence([timing(pulse, 1, PULSE_MS), timing(pulse, 0, 0)]),
+        Animated.sequence([timing(pulse, 1, PULSE_MS / 2), timing(pulse, 0, PULSE_MS / 2)]),
       );
       animation.start();
     } else if (phase === 'exiting') {
@@ -78,45 +75,23 @@ export function SplashStage({
       animation.start(({ finished }) => finished && exitDone());
     }
     return () => animation?.stop();
-  }, [phase, isReduceMotion, spark, halo, pulse, exit]);
+  }, [phase, isReduceMotion, beat, pulse, exit]);
 
-  const sparkStyle = {
-    transform: [
-      { scale: spark.interpolate({ inputRange: [0, 1], outputRange: [1, SPARK_TWINKLE_SCALE] }) },
-      {
-        rotate: spark.interpolate({
-          inputRange: [0, 1],
-          outputRange: ['0deg', SPARK_TWINKLE_TURN],
-        }),
-      },
-    ],
-  };
-  const haloStyle = {
-    opacity: Animated.multiply(
-      halo,
-      pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
-    ),
-    transform: [
-      {
-        scale: Animated.add(
-          halo.interpolate({ inputRange: [0, 1], outputRange: [HALO_START_SCALE, 1] }),
-          pulse.interpolate({ inputRange: [0, 1], outputRange: [0, HALO_PULSE_SCALE - 1] }),
-        ),
-      },
-    ],
-  };
   const markStyle = isReduceMotion
     ? null
     : {
         transform: [
-          { scale: exit.interpolate({ inputRange: [0, 1], outputRange: [1, EXIT_SCALE] }) },
+          {
+            scale: Animated.add(
+              Animated.add(
+                beat.interpolate({ inputRange: [0, 1], outputRange: [1, BEAT_SCALE] }),
+                pulse.interpolate({ inputRange: [0, 1], outputRange: [0, PULSE_SCALE - 1] }),
+              ),
+              exit.interpolate({ inputRange: [0, 1], outputRange: [0, EXIT_SCALE - 1] }),
+            ),
+          },
         ],
       };
-  const part = (name: BrandMarkPart, style: object | null) => (
-    <Animated.View style={[styles.part(brandMarkBox(name, markSize)), style]}>
-      <BrandMark size={markSize} part={name} />
-    </Animated.View>
-  );
 
   return (
     <Animated.View
@@ -134,9 +109,7 @@ export function SplashStage({
         accessibilityLabel={logoLabel}
         style={[styles.mark(markSize), markStyle]}
       >
-        {part('halo', haloStyle)}
-        {part('base', null)}
-        {part('spark', sparkStyle)}
+        <BrandMark size={markSize} />
       </Animated.View>
       <View style={styles.message}>
         {message ? (
@@ -158,10 +131,6 @@ const styles = StyleSheet.create((theme) => ({
     justifyContent: 'center',
   },
   mark: (size: number) => ({ width: size, height: size }),
-  part: (box: { left: number; top: number; width: number; height: number }) => ({
-    position: 'absolute',
-    ...box,
-  }),
   // Below the centred mark without moving it, so the handoff from the native splash stays still.
   message: {
     position: 'absolute',

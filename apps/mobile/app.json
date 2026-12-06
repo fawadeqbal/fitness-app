@@ -19,7 +19,7 @@
         "foregroundImage": "./assets/brand/adaptive-foreground.png",
         "backgroundImage": "./assets/brand/adaptive-background.png",
         "monochromeImage": "./assets/brand/adaptive-monochrome.png",
-        "backgroundColor": "#593EC7"
+        "backgroundColor": "#6E59E2"
       }
     },
     "web": {

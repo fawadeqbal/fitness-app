@@ -1,3 +1,4 @@
+export { BrandMark } from './brand-mark';
 export { Icon, type IconName, type IconSize } from './icon';
 export { BarChart, type BarDatum } from './bar-chart';
 export { Button, IconButton, type ButtonVariant } from './button';
