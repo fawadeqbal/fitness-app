@@ -71,6 +71,9 @@ export const size = {
   playTile: { width: 156, art: 112 },
   /** Linear progress bar thickness. */
   progressBar: { sm: 6, md: 8, lg: 10 },
+  /** The live-workout pill that docks above the tab bar, and the mark on each set-table row. */
+  miniPlayer: 56,
+  setMark: 36,
   /** The rest timer ring in the workout player, and its stroke. */
   restRing: { diameter: 200, stroke: 12 },
   /** The round handle on a scrubber track. */

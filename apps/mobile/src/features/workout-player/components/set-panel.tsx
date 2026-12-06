@@ -25,6 +25,7 @@ interface SetPanelProps {
   logged: readonly LoggedSet[];
   onAdjustValue: (delta: number) => void;
   onAdjustWeight: (deltaKg: number) => void;
+  onSwap: () => void;
 }
 
 /**
@@ -38,6 +39,7 @@ export function SetPanel({
   logged,
   onAdjustValue,
   onAdjustWeight,
+  onSwap,
 }: SetPanelProps) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -76,10 +78,18 @@ export function SetPanel({
             secondary: names(secondaryMuscles) || t('library.noMuscle'),
           })}
         />
-        <Stack direction="row" gap="sm" align="center" justify="between">
+        <Stack direction="row" gap="sm" align="center">
           <Text variant="labelStrong" tone="move">
             {t('player.setOf', { current: setNumber, total: item.sets })}
           </Text>
+          <Stack grow />
+          <Button
+            label={t('muscleMap.player.swap')}
+            variant="secondary"
+            size="sm"
+            leadingIcon="swap"
+            onPress={onSwap}
+          />
           <Button
             label={t('library.detail.steps')}
             variant="secondary"

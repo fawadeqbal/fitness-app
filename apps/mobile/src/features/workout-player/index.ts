@@ -6,6 +6,7 @@ export {
   type WorkoutLogRepository,
   type WorkoutSession,
 } from './api/workout-log-repository';
+export { ActiveWorkoutDock } from './components/active-workout-dock';
 export { SyncBadge } from './components/sync-badge';
 export { useConnectivityStore } from './hooks/connectivity-store';
 export { useSyncEngine, useSyncNow, useSyncStatus } from './hooks/use-sync';

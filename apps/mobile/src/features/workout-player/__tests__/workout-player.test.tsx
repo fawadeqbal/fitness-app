@@ -6,6 +6,7 @@ import { createTestRepositories, renderWithApp } from '@/test-utils/render';
 import { testUuid } from '@/test-utils/test-ids';
 
 import { WorkoutPlayer } from '../components/workout-player';
+import { useActiveWorkoutStore } from '../store/active-workout-store';
 
 let mockIdCounter = 0;
 jest.mock('@/lib/ids', () => ({
@@ -36,7 +37,7 @@ async function startWorkout() {
   const onFinished = jest.fn();
   const onExit = jest.fn();
   await renderWithApp(
-    <WorkoutPlayer plan={plan} onExit={onExit} onFinished={onFinished} />,
+    <WorkoutPlayer plan={plan} onExit={onExit} onHide={jest.fn()} onFinished={onFinished} />,
     repositories,
   );
   await fireEvent.press(screen.getByRole('button', { name: 'Start' }));
@@ -44,6 +45,7 @@ async function startWorkout() {
 }
 
 beforeEach(() => {
+  useActiveWorkoutStore.getState().clear();
   mockIdCounter = 0;
   mockNowMs = Date.parse('2026-12-03T06:00:00.000Z');
 });
@@ -143,7 +145,9 @@ describe('workout player', () => {
 
   it('exits straight away before starting, or ends without sets', async () => {
     const onExit = jest.fn();
-    await renderWithApp(<WorkoutPlayer plan={plan} onExit={onExit} onFinished={jest.fn()} />);
+    await renderWithApp(
+      <WorkoutPlayer plan={plan} onExit={onExit} onHide={jest.fn()} onFinished={jest.fn()} />,
+    );
     expect(screen.getByRole('header', { name: 'Full body B' })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'End workout' }));
     expect(onExit).toHaveBeenCalledTimes(1);

@@ -10,9 +10,9 @@ export interface BestSet {
 }
 
 /** Heavier wins; at equal weight (or bodyweight), more reps or seconds win; ties keep the first. */
-type Effort = Pick<BestSet, 'value' | 'weightKg'>;
+export type Effort = Pick<BestSet, 'value' | 'weightKg'>;
 
-const isBetter = (candidate: Effort, best: Effort): boolean => {
+export const isBetter = (candidate: Effort, best: Effort): boolean => {
   const candidateKg = candidate.weightKg ?? 0;
   const bestKg = best.weightKg ?? 0;
   if (candidateKg !== bestKg) return candidateKg > bestKg;
