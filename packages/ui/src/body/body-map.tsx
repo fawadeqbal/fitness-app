@@ -18,13 +18,19 @@ export type BodyMapMode =
   | { kind: 'heat'; levels: Partial<Record<BodyMuscle, HeatLevel>> }
   | { kind: 'highlight'; primary: readonly BodyMuscle[]; secondary: readonly BodyMuscle[] }
   | { kind: 'select'; selected: BodyMuscle | undefined }
+  /** Library: this week's heat, with the tapped area's muscles in brand and ringed. */
+  | {
+      kind: 'area';
+      levels: Partial<Record<BodyMuscle, HeatLevel>>;
+      selected: readonly BodyMuscle[];
+    }
   /** Onboarding: muscles to focus on (brand) and sore or injured ones (warning). */
   | { kind: 'mark'; focus: readonly BodyMuscle[]; avoid: readonly BodyMuscle[] };
 
 export interface BodyMapProps {
   side: BodySide;
   mode: BodyMapMode;
-  size?: 'xs' | 'sm' | 'lg';
+  size?: 'xs' | 'card' | 'sm' | 'md' | 'lg';
   /** Tapping a muscle. Callers must also offer a list of muscles: the screen-reader path. */
   onSelect?: (muscle: BodyMuscle) => void;
   /** Describes what the figure shows, e.g. "Front view. Trained this week: chest, quads". */
@@ -33,6 +39,8 @@ export interface BodyMapProps {
 
 const FRAME_OPACITY = 0.7;
 const OUTLINE_WIDTH = 1.5;
+/** The ring around a selected area: the selection never relies on colour alone. */
+const RING_WIDTH = 3;
 const MIRROR = `matrix(-1 0 0 1 ${BODY_VIEWBOX.width} 0)`;
 
 const fillFor = (theme: AppTheme, muscle: BodyMuscle, mode: BodyMapMode): string => {
@@ -44,6 +52,10 @@ const fillFor = (theme: AppTheme, muscle: BodyMuscle, mode: BodyMapMode): string
       return mode.secondary.includes(muscle) ? theme.color.heat[2] : theme.color.heat[0];
     case 'select':
       return mode.selected === muscle ? theme.color.brand.solid : theme.color.heat[0];
+    case 'area':
+      return mode.selected.includes(muscle)
+        ? theme.color.brand.solid
+        : theme.color.heat[mode.levels[muscle] ?? 0];
     case 'mark':
       if (mode.focus.includes(muscle)) return theme.color.brand.solid;
       return mode.avoid.includes(muscle) ? theme.color.status.warning : theme.color.heat[0];
@@ -71,6 +83,9 @@ export function BodyMap({ side, mode, size = 'lg', onSelect, accessibilityLabel 
         <Path d={BODY_FRAME} fill={theme.color.heat[0]} opacity={FRAME_OPACITY} />
         {(Object.keys(shapes) as BodyMuscle[]).map((muscle) => {
           const fill = fillFor(theme, muscle, mode);
+          const isRinged = mode.kind === 'area' && mode.selected.includes(muscle);
+          const stroke = isRinged ? theme.color.brand.solidPressed : theme.color.bg.surface;
+          const strokeWidth = isRinged ? RING_WIDTH : OUTLINE_WIDTH;
           return (
             <G
               key={muscle}
@@ -79,17 +94,12 @@ export function BodyMap({ side, mode, size = 'lg', onSelect, accessibilityLabel 
             >
               {(shapes[muscle] ?? []).map((d) => (
                 <G key={d}>
+                  <Path d={d} fill={fill} stroke={stroke} strokeWidth={strokeWidth} />
                   <Path
                     d={d}
                     fill={fill}
-                    stroke={theme.color.bg.surface}
-                    strokeWidth={OUTLINE_WIDTH}
-                  />
-                  <Path
-                    d={d}
-                    fill={fill}
-                    stroke={theme.color.bg.surface}
-                    strokeWidth={OUTLINE_WIDTH}
+                    stroke={stroke}
+                    strokeWidth={strokeWidth}
                     transform={MIRROR}
                   />
                 </G>

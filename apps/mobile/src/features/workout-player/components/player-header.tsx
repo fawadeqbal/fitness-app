@@ -1,17 +1,38 @@
-import { IconButton, SetProgress, Stack } from '@fitness/ui';
+import { IconButton, SetProgress, Stack, Text } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
+import { useSyncStatus } from '../hooks/use-sync';
+import { SyncBadge } from './sync-badge';
+
 interface PlayerHeaderProps {
+  planName: string;
+  /** "Exercise 2 of 5" once the workout has started. */
+  exerciseLine: string | null;
   done: number;
   total: number;
   onEnd: () => void;
 }
 
-export function PlayerHeader({ done, total, onEnd }: PlayerHeaderProps) {
+/** End button, the plan and where you are in it, and every set as progress. Offline shows. */
+export function PlayerHeader({ planName, exerciseLine, done, total, onEnd }: PlayerHeaderProps) {
   const { t } = useTranslation();
+  const isOffline = useSyncStatus().kind === 'offline';
   return (
-    <Stack direction="row" gap="md" align="center">
-      <IconButton icon="close" accessibilityLabel={t('player.end')} onPress={onEnd} />
+    <Stack gap="sm">
+      <Stack direction="row" gap="md" align="center">
+        <IconButton icon="close" accessibilityLabel={t('player.end')} onPress={onEnd} />
+        <Stack grow gap="xxs">
+          <Text variant="labelStrong" numberOfLines={1}>
+            {planName}
+          </Text>
+          {exerciseLine ? (
+            <Text variant="label" tone="tertiary">
+              {exerciseLine}
+            </Text>
+          ) : null}
+        </Stack>
+        {isOffline ? <SyncBadge /> : null}
+      </Stack>
       <SetProgress
         done={done}
         total={total}

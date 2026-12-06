@@ -36,6 +36,20 @@ export { SetProgress } from './patterns/set-progress';
 export { StatTile } from './patterns/stat-tile';
 export { Stepper, type StepperProps } from './patterns/stepper';
 export { Dialog, type DialogProps } from './components/dialog';
+export { BottomSheet, type BottomSheetProps } from './components/bottom-sheet';
+export {
+  WeekStrip,
+  type WeekDay,
+  type WeekDayState,
+  type WeekStripProps,
+} from './patterns/week-strip';
+export {
+  SetChips,
+  type SetChip,
+  type SetChipState,
+  type SetChipsProps,
+} from './patterns/set-chips';
+export { SpotlightCard, type SpotlightCardProps } from './patterns/spotlight-card';
 export { useNavigationColors } from './navigation-colors';
 export { TextField, type TextFieldProps } from './components/text-field';
 export {

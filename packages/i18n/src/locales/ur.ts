@@ -4,6 +4,7 @@ import type { TranslationShape } from '../types';
 import { coachUr } from './coach/ur';
 import { planAheadUr } from './plan-ahead/ur';
 import { gymLibraryUr } from './gym-library/ur';
+import { muscleMapUr } from './muscle-map/ur';
 
 /** Urdu copy (right to left). Numbers stay as Western digits, rendered in Inter. */
 export const ur: TranslationShape = {
@@ -74,8 +75,6 @@ export const ur: TranslationShape = {
     setLogged: 'سیٹ محفوظ ہو گیا',
     rest: 'آرام',
     restA11y: 'آرام کے {{seconds}} سیکنڈ باقی',
-    secondsUnit: 'سیکنڈ',
-    upNext: 'اگلی ورزش: {{name}}',
     addRest: '+{{seconds}} سیکنڈ',
     skipRest: 'آرام چھوڑیں',
     end: 'ورزش ختم کریں',
@@ -352,14 +351,10 @@ export const ur: TranslationShape = {
   },
   library: {
     title: 'ورزش',
-    explore: 'پٹھوں کے لحاظ سے دیکھیں',
-    exploreHint: 'جسم پر کسی پٹھے کو ٹیپ کریں، یا فہرست سے چنیں۔',
     front: 'سامنے',
     back: 'پیچھے',
     side: 'جسم کا رخ',
-    bodyA11y: 'جسم کا {{side}} رخ۔ منتخب: {{muscle}}',
     noMuscle: 'کوئی نہیں',
-    muscle: 'پٹھا',
     equipment: 'سامان',
     level: 'لیول',
     search: 'ورزش تلاش کریں',
@@ -371,11 +366,6 @@ export const ur: TranslationShape = {
     emptyBody: 'کوئی اور پٹھا آزمائیں یا فلٹر ہٹا دیں۔',
     clearFilters: 'فلٹر ہٹائیں',
     loadError: 'ہم ورزشوں کی لائبریری نہیں کھول سکے۔',
-    view: { label: 'ٹریننگ کا منظر', body: 'جسم', library: 'لائبریری' },
-    tapHint: 'کسی پٹھے کو ٹیپ کریں اور اس کی ورزشیں دیکھیں',
-    heatMap: 'ہیٹ میپ',
-    trainedThisWeek: 'اس ہفتے کی ٹریننگ',
-    musclesList: 'تمام پٹھے فہرست میں',
     searchMoves: '{{count}} ورزشیں تلاش کریں',
     place: 'آپ کہاں ٹریننگ کرتے ہیں',
     anywhere: 'کہیں بھی',
@@ -393,7 +383,6 @@ export const ur: TranslationShape = {
     rowMetaHelper: '{{kit}} · {{level}} · مددگار',
     kitJoin: ' + ',
     badge3d: '3D',
-    musclesFor: '{{muscle}} کی ورزشیں',
     terms: libraryTermsUr,
     muscles: {
       chest: 'سینہ',
@@ -525,6 +514,7 @@ export const ur: TranslationShape = {
   preview: previewUr,
   planAhead: planAheadUr,
   gymLibrary: gymLibraryUr,
+  muscleMap: muscleMapUr,
   errors: {
     network: 'ابھی کنکشن نہیں ہے۔ ہم نے آپ کا کام محفوظ کر لیا ہے اور دوبارہ کوشش کریں گے۔',
     auth: 'جاری رکھنے کے لیے دوبارہ سائن ان کریں۔',

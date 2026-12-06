@@ -245,3 +245,25 @@ export const currentItem = (plan: WorkoutPlan, state: PlayerState): PlannedExerc
 
 export const isLastSet = (plan: WorkoutPlan, state: PlayerState): boolean =>
   state.status === 'working' && nextCursor(plan, state.cursor) === null;
+
+/** The sets already logged for the exercise under the cursor, oldest first (plan order). */
+export const currentExerciseLogged = (state: PlayerState): readonly LoggedSet[] =>
+  state.status === 'working' || state.status === 'resting'
+    ? state.logged.slice(state.logged.length - (state.cursor.setNumber - 1))
+    : [];
+
+/** During the rest after an exercise's last set, that exercise: the "complete" moment. */
+export const finishedItem = (plan: WorkoutPlan, state: PlayerState): PlannedExercise | null =>
+  state.status === 'resting' && state.cursor.setNumber === 1 && state.cursor.exerciseIndex > 0
+    ? itemAt(plan, state.cursor.exerciseIndex - 1)
+    : null;
+
+const SEC_PER_MIN = 60;
+const CLOCK_PAD = 2;
+
+/** Whole seconds as a clock, e.g. 75 -> "1:15". */
+export const toClock = (sec: number): string => {
+  const whole = Math.max(0, Math.round(sec));
+  const seconds = String(whole % SEC_PER_MIN).padStart(CLOCK_PAD, '0');
+  return `${Math.floor(whole / SEC_PER_MIN)}:${seconds}`;
+};

@@ -11,6 +11,8 @@ interface LibraryExerciseRowProps {
   highlight?: MuscleId | undefined;
   /** One of the moves almost everyone does: tagged "Popular". */
   isTop?: boolean;
+  /** Runs before the guide opens, e.g. to close the sheet the row sits in. */
+  onOpen?: () => void;
 }
 
 /**
@@ -21,6 +23,7 @@ export function LibraryExerciseRow({
   exercise,
   highlight,
   isTop = false,
+  onOpen,
 }: LibraryExerciseRowProps) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -39,9 +42,10 @@ export function LibraryExerciseRow({
       primary={exercise.primaryMuscles}
       secondary={exercise.secondaryMuscles}
       {...(badge === '' ? {} : { badge })}
-      onPress={() =>
-        router.push({ pathname: '/exercise/[exerciseId]', params: { exerciseId: exercise.id } })
-      }
+      onPress={() => {
+        onOpen?.();
+        router.push({ pathname: '/exercise/[exerciseId]', params: { exerciseId: exercise.id } });
+      }}
     />
   );
 }

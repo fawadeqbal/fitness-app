@@ -1,11 +1,21 @@
-import { currentItem, isLastSet, loggedCount, totalSets, type WorkoutPlan } from '@fitness/core';
+import {
+  currentExerciseLogged,
+  currentItem,
+  finishedItem,
+  isLastSet,
+  loggedCount,
+  totalSets,
+  type MuscleId,
+  type WorkoutPlan,
+} from '@fitness/core';
 import type { Locale } from '@fitness/i18n';
-import { Button, DarkScope, Dialog, Screen, Toast } from '@fitness/ui';
+import { DarkScope, Dialog, Screen } from '@fitness/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useKeepScreenAwake } from '@/lib/keep-awake';
 
+import { PlayerFooter } from './player-footer';
 import { PlayerHeader } from './player-header';
 import { ReadyPanel } from './ready-panel';
 import { RestPanel } from './rest-panel';
@@ -44,46 +54,37 @@ export function WorkoutPlayer({ plan, onExit, onFinished }: WorkoutPlayerProps) 
 
   const requestEnd = () => (state.status === 'ready' ? onExit() : setConfirmingEnd(true));
 
-  const footer =
-    state.status === 'ready' ? (
-      <Button
-        label={t('player.start')}
-        leadingIcon="play"
-        variant="move"
-        size="player"
-        onPress={player.start}
-      />
-    ) : state.status === 'working' ? (
-      <>
-        {toast ? (
-          <Toast
-            message={toast.message}
-            icon="check"
-            action={{ label: t('common.undo'), onPress: toast.onUndo }}
-          />
-        ) : null}
-        <Button
-          label={isLastSet(plan, state) ? t('player.logLastSet') : t('player.logSet')}
-          leadingIcon="check"
-          variant="move"
-          size="player"
-          onPress={player.logSet}
-        />
-      </>
-    ) : toast ? (
-      <Toast
-        message={toast.message}
-        icon="check"
-        action={{ label: t('common.undo'), onPress: toast.onUndo }}
-      />
-    ) : null;
+  const footer = (
+    <PlayerFooter
+      status={state.status}
+      isLastSet={isLastSet(plan, state)}
+      toast={toast}
+      onStart={player.start}
+      onLogSet={player.logSet}
+    />
+  );
 
-  const nextItem = state.status === 'resting' ? plan.items[state.cursor.exerciseIndex] : undefined;
+  const muscleNames = (muscles: readonly MuscleId[]) =>
+    muscles.map((muscle) => t(`library.muscles.${muscle}`)).join(', ');
+  const isActive = state.status === 'working' || state.status === 'resting';
+  const exerciseLine = isActive
+    ? t('muscleMap.player.exerciseOf', {
+        current: state.cursor.exerciseIndex + 1,
+        total: plan.items.length,
+      })
+    : null;
+  const finished = finishedItem(plan, state);
 
   return (
     <DarkScope>
       <Screen isScrollable={false} footer={footer}>
-        <PlayerHeader done={done} total={total} onEnd={requestEnd} />
+        <PlayerHeader
+          planName={plan.name[locale]}
+          exerciseLine={exerciseLine}
+          done={done}
+          total={total}
+          onEnd={requestEnd}
+        />
         {state.status === 'ready' ? (
           <ReadyPanel
             planName={plan.name[locale]}
@@ -96,15 +97,27 @@ export function WorkoutPlayer({ plan, onExit, onFinished }: WorkoutPlayerProps) 
             item={item}
             setNumber={state.cursor.setNumber}
             draft={state.draft}
+            logged={currentExerciseLogged(state)}
             onAdjustValue={player.adjustValue}
             onAdjustWeight={player.adjustWeight}
           />
         ) : null}
-        {state.status === 'resting' && item && nextItem ? (
+        {state.status === 'resting' && item ? (
           <RestPanel
             secondsLeft={player.restLeftSec}
-            restSec={item.restSec}
-            nextName={nextItem.exercise.name[locale]}
+            restSec={(finished ?? item).restSec}
+            next={{
+              name: item.exercise.name[locale],
+              setLabel: t('player.setOf', { current: state.cursor.setNumber, total: item.sets }),
+            }}
+            finished={
+              finished
+                ? {
+                    name: finished.exercise.name[locale],
+                    muscles: muscleNames(finished.exercise.primaryMuscles),
+                  }
+                : null
+            }
             onExtend={player.extendRest}
             onSkip={player.skipRest}
           />

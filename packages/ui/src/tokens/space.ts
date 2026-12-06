@@ -42,7 +42,11 @@ export const size = {
   /** Widest a week bar grows. */
   barMax: 28,
   /** Body map heights: thumbnails side by side, or the full explorer. */
-  bodyMap: { xs: 52, sm: 200, lg: 340 },
+  bodyMap: { xs: 52, card: 132, sm: 200, md: 300, lg: 340 },
+  /** Week strip day dot. */
+  dayDot: 32,
+  /** The grabber at the top of a bottom sheet. */
+  grabber: { width: 36, height: 5 },
   /** 3D body stage heights: a summary (finish), onboarding and progress, the explorer and guide. */
   body3d: { sm: 160, md: 240, lg: 340 },
   /** The body thumbnail well in an exercise row. */
@@ -57,7 +61,8 @@ export const size = {
   control: { sm: 40, pill: 28 },
   /** Primary pill heights: 56 standard, 64 in the workout player. */
   buttonLarge: 56,
-  tabBar: 68,
+  /** The floating tab bar: the capsule, and each tab's pill inside it (54 > the 48 minimum). */
+  tabBar: { height: 64, item: 54 },
   /** Side margin of every screen. */
   gutter: 20,
   /** Side margin of focused full-screen flows (onboarding). */
@@ -68,8 +73,6 @@ export const size = {
   slider: { track: 6, thumb: 20 },
   /** A narrow column beside a form (the body next to the about-you sliders). */
   aside: 112,
-  /** The active tab's pill. */
-  tabPill: { width: 56, height: 32 },
 } as const;
 
 /** Layout breakpoints (dp, window width). Phones are the default; `md` and up is tablet and web. */

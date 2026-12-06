@@ -1,0 +1,60 @@
+import type { HeatLevel } from '../progress/muscle-load';
+import type { MuscleId } from '../workout/types';
+import { BODY_AREAS, COMMON_EXERCISES, hasGymKitFor, type BodyArea } from './common';
+import type { LibraryExercise } from './exercises';
+import type { KitItem } from './taxonomy';
+
+/** The body areas you can tap on the muscle map. Cardio has no muscles: it is a chip only. */
+export type MapArea = Exclude<BodyArea, 'cardio'>;
+
+/** Which muscles make up each area on the map. Every muscle sits in exactly one area. */
+export const AREA_MUSCLES: Readonly<Record<MapArea, readonly MuscleId[]>> = {
+  chest: ['chest'],
+  back: ['lats', 'traps', 'lowerBack'],
+  shoulders: ['shoulders'],
+  arms: ['biceps', 'triceps', 'forearms'],
+  legs: ['quads', 'hamstrings', 'glutes', 'calves'],
+  core: ['abs', 'obliques'],
+};
+
+const MAP_AREAS = BODY_AREAS.filter((area): area is MapArea => area !== 'cardio');
+
+/** The area a muscle belongs to, e.g. a tap on the biceps opens Arms. */
+export const areaOfMuscle = (muscle: MuscleId): MapArea =>
+  MAP_AREAS.find((area) => AREA_MUSCLES[area].includes(muscle)) ?? 'core';
+
+/** An area's heat is its hardest-worked muscle, so one trained muscle lights the area. */
+export const areaHeat = (heat: Partial<Record<MuscleId, HeatLevel>>, area: MapArea): HeatLevel =>
+  Math.max(0, ...AREA_MUSCLES[area].map((muscle) => heat[muscle] ?? 0)) as HeatLevel;
+
+/** True when nothing was trained yet: the map shows its first-run hint instead of a legend. */
+export const isHeatEmpty = (heat: Partial<Record<MuscleId, HeatLevel>>): boolean =>
+  Object.values(heat).every((level) => (level ?? 0) === 0);
+
+const DEFAULT_SWAPS = 3;
+
+/**
+ * Moves that work the same area with kit the gym has, for an exercise the gym can't do.
+ * Common moves that share a main muscle come first; the exercise itself never appears.
+ */
+export const swapsFor = <T extends LibraryExercise>(
+  exercise: LibraryExercise,
+  library: readonly T[],
+  gymKit: readonly KitItem[] | null,
+  limit = DEFAULT_SWAPS,
+): T[] => {
+  const main = exercise.primaryMuscles[0];
+  if (main === undefined) return [];
+  const area = areaOfMuscle(main);
+  const byId = new Map(library.map((item) => [item.id, item]));
+  const candidates = COMMON_EXERCISES.filter((entry) => entry.area === area)
+    .map((entry) => byId.get(entry.id))
+    .filter((item): item is T => item !== undefined && item.id !== exercise.id)
+    .filter((item) => hasGymKitFor(item, gymKit));
+  const sharesMain = (item: T) =>
+    item.primaryMuscles.some((m) => exercise.primaryMuscles.includes(m));
+  return [
+    ...candidates.filter(sharesMain),
+    ...candidates.filter((item) => !sharesMain(item)),
+  ].slice(0, limit);
+};

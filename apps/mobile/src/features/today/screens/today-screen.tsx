@@ -32,6 +32,7 @@ import { CoachTipCard } from '../components/coach-tip-card';
 import { DayRingsCard } from '../components/day-rings-card';
 import { QuestsCard } from '../components/quests-card';
 import { TodayWorkoutCard } from '../components/today-workout-card';
+import { WeekCard } from '../components/week-card';
 import { useTodayExtras } from '../hooks/use-today-extras';
 import { useTodayProgress } from '../hooks/use-today-progress';
 
@@ -157,6 +158,13 @@ export function TodayScreen() {
           }
           onMoveToTomorrow={moveToTomorrow}
           onUndoMove={() => updateCheckIn.mutate({ movedWorkout: false })}
+        />
+      ) : null}
+      {!summary.isPending && !summary.isError && profile.data ? (
+        <WeekCard
+          minutesByDay={summary.minutesByDay}
+          trainingDays={profile.data.trainingDays}
+          at={at}
         />
       ) : null}
       <ListRow

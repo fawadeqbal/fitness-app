@@ -1,6 +1,16 @@
 import type { MuscleId, WorkoutPlan } from '@fitness/core';
 import type { Locale } from '@fitness/i18n';
-import { Button, Card, EmptyState, HeroCard, IconBadge, Pill, Stack, Text } from '@fitness/ui';
+import {
+  BodyMap,
+  Button,
+  Card,
+  DarkScope,
+  IconBadge,
+  MUSCLE_SIDE,
+  SpotlightCard,
+  Stack,
+  Text,
+} from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
 const MAX_MUSCLE_TAGS = 5;
@@ -54,45 +64,52 @@ export function TodayWorkoutCard({
   }
   if (!plan) {
     return (
-      <Card>
-        <EmptyState icon="event" title={t('today.restDay.title')} body={t('today.restDay.body')} />
-      </Card>
+      <SpotlightCard
+        eyebrow={t('muscleMap.today.restEyebrow')}
+        eyebrowIcon="night"
+        title={t('muscleMap.today.restTitle')}
+        body={t('muscleMap.today.restBody')}
+        testID="today-rest"
+      />
     );
   }
   if (isDone) {
     return (
-      <Card>
-        <Stack direction="row" gap="lg" align="center">
-          <IconBadge icon="check" tone="success" size="lg" />
-          <Stack grow gap="xxs">
-            <Text variant="title">{t('today.workout.doneTitle')}</Text>
-            <Text variant="label" tone="tertiary">
-              {t('today.workout.doneBody')}
-            </Text>
-          </Stack>
-        </Stack>
-      </Card>
+      <SpotlightCard
+        eyebrow={t('muscleMap.today.doneEyebrow')}
+        eyebrowIcon="check"
+        title={t('today.workout.doneTitle')}
+        body={t('today.workout.doneBody')}
+        testID="today-done"
+      />
     );
   }
+  const muscles = mainMuscles(plan);
+  const first = muscles[0];
+  const names = muscles.map((muscle) => t(`library.muscles.${muscle}`)).join(', ');
   return (
-    <HeroCard
+    <SpotlightCard
       eyebrow={t('today.workout.eyebrow', { week: plan.programWeek, day: plan.programDay })}
       title={plan.name[locale]}
       meta={t('today.workout.meta', { minutes: plan.estimatedMinutes, count: plan.items.length })}
-      details={
-        <Stack direction="row" gap="xs" wrap>
-          {mainMuscles(plan).map((muscle) => (
-            <Pill key={muscle} tone="surface">
-              {t(`onboarding.muscles.${muscle}`)}
-            </Pill>
-          ))}
-        </Stack>
+      body={t('muscleMap.today.targets', { list: names })}
+      art={
+        <DarkScope>
+          <BodyMap
+            side={first === undefined ? 'front' : MUSCLE_SIDE[first]}
+            size="card"
+            mode={{ kind: 'highlight', primary: muscles, secondary: [] }}
+            accessibilityLabel={t('muscleMap.today.targets', { list: names })}
+          />
+        </DarkScope>
       }
+      testID="today-workout"
     >
       <Stack gap="sm">
         <Button
           label={t('today.workout.start')}
           leadingIcon="play"
+          variant="spotlight"
           onPress={() => onStart(plan.id)}
           testID="start-workout"
         />
@@ -100,7 +117,7 @@ export function TodayWorkoutCard({
           <Stack grow>
             <Button
               label={t('todayExtras.preview')}
-              variant="secondary"
+              variant="spotlightTint"
               leadingIcon="visibility"
               onPress={() => onPreview(plan.id)}
             />
@@ -108,13 +125,13 @@ export function TodayWorkoutCard({
           <Stack grow>
             <Button
               label={t('todayExtras.tomorrow')}
-              variant="secondary"
+              variant="spotlightTint"
               leadingIcon="event"
               onPress={onMoveToTomorrow}
             />
           </Stack>
         </Stack>
       </Stack>
-    </HeroCard>
+    </SpotlightCard>
   );
 }

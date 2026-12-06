@@ -11,6 +11,7 @@ const VIEW_BOX = '0 -960 960 960';
 /** The app's icon set (Material Symbols Rounded). Add a name in scripts/generate-icons.mjs. */
 export type IconName = keyof typeof ICON_PATHS;
 export type IconTone =
+  | 'spotlight'
   | 'primary'
   | 'secondary'
   | 'tertiary'
@@ -46,6 +47,8 @@ export interface IconProps {
 
 const toneColor = (theme: AppTheme, tone: IconTone): string => {
   switch (tone) {
+    case 'spotlight':
+      return theme.color.spotlight.solid;
     case 'primary':
     case 'secondary':
     case 'tertiary':

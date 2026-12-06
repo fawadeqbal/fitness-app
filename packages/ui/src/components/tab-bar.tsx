@@ -18,11 +18,19 @@ export interface TabBarProps {
   accessibilityLabel: string;
 }
 
-/** Bottom tabs: the active one gets a soft pill behind a filled icon and a bolder label. */
+/**
+ * Bottom tabs as a floating glass capsule above the home indicator. The current tab sits on a
+ * soft violet pill with a filled icon and a bolder label, so it never relies on colour alone.
+ * Labels always show.
+ */
 export function TabBar({ items, accessibilityLabel }: TabBarProps) {
   return (
-    <View style={styles.bar} accessibilityRole="tablist" accessibilityLabel={accessibilityLabel}>
-      <View style={styles.row}>
+    <View style={styles.dock}>
+      <View
+        style={styles.capsule}
+        accessibilityRole="tablist"
+        accessibilityLabel={accessibilityLabel}
+      >
         {items.map((item) => (
           <Pressable
             key={item.key}
@@ -30,18 +38,16 @@ export function TabBar({ items, accessibilityLabel }: TabBarProps) {
             accessibilityLabel={item.label}
             accessibilityState={{ selected: item.isActive }}
             onPress={item.onPress}
-            style={styles.item}
+            style={({ pressed }) => styles.item(item.isActive, pressed)}
           >
-            <View style={styles.pill(item.isActive)}>
-              <Icon
-                name={item.icon}
-                tone={item.isActive ? 'onBrandSoft' : 'tertiary'}
-                isFilled={item.isActive}
-              />
-            </View>
+            <Icon
+              name={item.icon}
+              tone={item.isActive ? 'onBrandSoft' : 'secondary'}
+              isFilled={item.isActive}
+            />
             <Text
               variant={item.isActive ? 'captionStrong' : 'caption'}
-              tone={item.isActive ? 'primary' : 'tertiary'}
+              tone={item.isActive ? 'onBrandSoft' : 'secondary'}
               numberOfLines={1}
             >
               {item.label}
@@ -54,25 +60,36 @@ export function TabBar({ items, accessibilityLabel }: TabBarProps) {
 }
 
 const styles = StyleSheet.create((theme, rt) => ({
-  bar: {
-    paddingBottom: rt.insets.bottom,
-    backgroundColor: theme.color.bg.bar,
-    borderTopWidth: theme.size.border.hairline,
-    borderTopColor: theme.color.border.soft,
+  // The dock matches the canvas, so the capsule looks like it floats over the screen.
+  dock: {
+    backgroundColor: theme.color.bg.canvas,
+    paddingHorizontal: theme.space.lg,
+    paddingTop: theme.space.xs,
+    paddingBottom: rt.insets.bottom + theme.space.sm,
   },
-  row: { flexDirection: 'row', height: theme.size.tabBar },
-  item: {
-    flex: 1,
+  capsule: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: theme.space.xs,
+    gap: theme.space.xxs,
+    height: theme.size.tabBar.height,
+    paddingHorizontal: theme.space.xs,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.color.bg.bar,
+    borderWidth: theme.size.border.hairline,
+    borderColor: theme.color.border.soft,
+    boxShadow: theme.elevation[3],
   },
-  pill: (isActive: boolean) => ({
-    width: theme.size.tabPill.width,
-    height: theme.size.tabPill.height,
+  item: (isActive: boolean, isPressed: boolean) => ({
+    flex: 1,
+    height: theme.size.tabBar.item,
     borderRadius: theme.radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: isActive ? theme.color.brand.soft : 'transparent',
+    gap: theme.space.xxs,
+    backgroundColor: isActive
+      ? theme.color.brand.soft
+      : isPressed
+        ? theme.color.bg.tintPressed
+        : 'transparent',
   }),
 }));

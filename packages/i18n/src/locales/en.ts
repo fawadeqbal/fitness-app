@@ -3,6 +3,7 @@ import { onboardingEn, checkInEn, todayExtrasEn, youEn, shareEn, previewEn } fro
 import { coachEn } from './coach/en';
 import { planAheadEn } from './plan-ahead/en';
 import { gymLibraryEn } from './gym-library/en';
+import { muscleMapEn } from './muscle-map/en';
 /**
  * English copy. Tone: a friendly coach. Kind, never shaming (rulebook, UI/UX).
  * Interpolation uses i18next syntax: {{name}}. Plurals use the _one / _other suffixes.
@@ -75,8 +76,6 @@ export const en = {
     setLogged: 'Set saved',
     rest: 'Rest',
     restA11y: '{{seconds}} seconds of rest left',
-    secondsUnit: 'seconds',
-    upNext: 'Up next: {{name}}',
     addRest: '+{{seconds}} s',
     skipRest: 'Skip rest',
     end: 'End workout',
@@ -352,14 +351,10 @@ export const en = {
   },
   library: {
     title: 'Train',
-    explore: 'Explore by muscle',
-    exploreHint: 'Tap a muscle on the body, or pick one from the list.',
     front: 'Front',
     back: 'Back',
     side: 'Body side',
-    bodyA11y: '{{side}} view of the body. Selected: {{muscle}}',
     noMuscle: 'none',
-    muscle: 'Muscle',
     equipment: 'Equipment',
     level: 'Level',
     search: 'Search exercises',
@@ -371,11 +366,6 @@ export const en = {
     emptyBody: 'Try another muscle or clear a filter.',
     clearFilters: 'Clear filters',
     loadError: "We couldn't load the exercise library.",
-    view: { label: 'Train view', body: 'Body', library: 'Library' },
-    tapHint: 'Tap a muscle to see its moves',
-    heatMap: 'Heat map',
-    trainedThisWeek: 'Trained this week',
-    musclesList: 'All muscles as a list',
     searchMoves: 'Search {{count}} moves',
     place: 'Where you train',
     anywhere: 'Anywhere',
@@ -393,7 +383,6 @@ export const en = {
     rowMetaHelper: '{{kit}} · {{level}} · helper',
     kitJoin: ' + ',
     badge3d: '3D',
-    musclesFor: 'Moves for {{muscle}}',
     terms: libraryTermsEn,
     muscles: {
       chest: 'Chest',
@@ -524,6 +513,7 @@ export const en = {
   preview: previewEn,
   planAhead: planAheadEn,
   gymLibrary: gymLibraryEn,
+  muscleMap: muscleMapEn,
   errors: {
     network: 'No connection right now. We saved your work and will retry.',
     auth: 'Please sign in again to continue.',

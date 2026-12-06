@@ -1,25 +1,36 @@
-import { ErrorState, Screen, ScreenHeader, Segmented, Skeleton } from '@fitness/ui';
+import { BODY_AREAS, type BodyArea, type LibraryExercise } from '@fitness/core';
+import {
+  ChipGroup,
+  ErrorState,
+  Screen,
+  ScreenHeader,
+  SearchField,
+  Skeleton,
+  Stack,
+} from '@fitness/ui';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { BodyExplorer } from '../components/body-explorer';
+import { AreaSheet } from '../components/area-sheet';
+import { CommonGymList } from '../components/common-gym-list';
 import { LibraryPanel } from '../components/library-panel';
+import { MuscleMapCard } from '../components/muscle-map-card';
 import { useExercises } from '../hooks/use-exercises';
-import { useLibraryFilterStore, type TrainView } from '../store/library-filter-store';
+import { useWeekHeat } from '../hooks/use-week-heat';
+import { isBrowsing, useLibraryFilterStore } from '../store/library-filter-store';
 
-const VIEWS: readonly TrainView[] = ['body', 'library'];
-
-/** Train tab: explore muscles on the 3D body, or browse every type of exercise. */
+/** Train tab: search, this week's muscle map, and the common gym moves by body area. */
 export function TrainScreen() {
   const { t } = useTranslation();
   const exercises = useExercises();
-  const { view, setView } = useLibraryFilterStore();
+  const { filter, patch, isShowingAll } = useLibraryFilterStore();
   return (
     <Screen header={<ScreenHeader title={t('library.title')} />}>
-      <Segmented
-        label={t('library.view.label')}
-        options={VIEWS.map((value) => ({ value, label: t(`library.view.${value}`) }))}
-        value={view}
-        onChange={setView}
+      <SearchField
+        label={t('library.search')}
+        placeholder={t('library.searchMoves', { count: exercises.data?.length ?? 0 })}
+        value={filter.query ?? ''}
+        onChangeText={(query) => patch({ query })}
       />
       {exercises.isPending ? <Skeleton accessibilityLabel={t('common.loading')} lines={5} /> : null}
       {exercises.isError ? (
@@ -30,12 +41,33 @@ export function TrainScreen() {
         />
       ) : null}
       {exercises.isSuccess ? (
-        view === 'body' ? (
-          <BodyExplorer exercises={exercises.data} />
+        isBrowsing(filter) && !isShowingAll ? (
+          <MuscleMapHome exercises={exercises.data} />
         ) : (
           <LibraryPanel exercises={exercises.data} />
         )
       ) : null}
     </Screen>
+  );
+}
+
+/** The map, the area chips (its screen-reader path) and the common list, with the area sheet. */
+function MuscleMapHome({ exercises }: { exercises: readonly LibraryExercise[] }) {
+  const { t } = useTranslation();
+  const heat = useWeekHeat();
+  const [area, setArea] = useState<BodyArea | undefined>(undefined);
+  return (
+    <Stack gap="md">
+      <MuscleMapCard heat={heat} selected={area} onSelect={setArea} />
+      <ChipGroup
+        label={t('muscleMap.library.areas')}
+        options={BODY_AREAS.map((value) => ({ value, label: t(`gymLibrary.areas.${value}`) }))}
+        value={area}
+        onChange={(value) => setArea(value ?? undefined)}
+        isScrollable
+      />
+      <CommonGymList exercises={exercises} />
+      <AreaSheet area={area} exercises={exercises} onClose={() => setArea(undefined)} />
+    </Stack>
   );
 }

@@ -26,7 +26,10 @@ export type ButtonVariant =
   | 'neutral'
   | 'brandSoft'
   | 'brandTonal'
-  | 'successTonal';
+  | 'successTonal'
+  /** On a SpotlightCard: white pill with violet text, and the quiet translucent one. */
+  | 'spotlight'
+  | 'spotlightTint';
 /** `sm` 40, `md` 48, `lg` 56, `player` 64 dp (the workout player's thumb zone). */
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'player';
 
@@ -56,6 +59,8 @@ const ICON_TONE: Readonly<Record<ButtonVariant, IconTone>> = {
   brandSoft: 'onBrandSoft',
   brandTonal: 'onBrandSoft',
   successTonal: 'onEatSoft',
+  spotlight: 'spotlight',
+  spotlightTint: 'onAccent',
 };
 
 const LABEL_VARIANT: Readonly<Record<ButtonSize, TextVariant>> = {
@@ -142,6 +147,10 @@ const labelTone = (variant: ButtonVariant) => {
       return 'onEatSoft';
     case 'primary':
       return 'onBrand';
+    case 'spotlight':
+      return 'spotlight';
+    case 'spotlightTint':
+      return 'onAccent';
   }
 };
 
@@ -184,6 +193,8 @@ const styles = StyleSheet.create((theme) => ({
       },
       brandTonal: { backgroundColor: theme.color.brand.soft },
       successTonal: { backgroundColor: theme.color.status.successSoft },
+      spotlight: { backgroundColor: theme.color.spotlight.text },
+      spotlightTint: { backgroundColor: theme.color.spotlight.tint },
     }[variant];
     return {
       minHeight: variant === 'ghost' ? theme.size.touchMin : height,

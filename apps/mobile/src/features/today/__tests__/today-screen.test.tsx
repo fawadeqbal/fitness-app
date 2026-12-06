@@ -18,6 +18,7 @@ describe('Today', () => {
     await renderWithApp(<TodayScreen />);
     expect(await screen.findByRole('header', { name: 'Full body B' })).toBeOnTheScreen();
     expect(screen.getByText('28 min · 5 moves')).toBeOnTheScreen();
+    expect(screen.getAllByText(/^Works /).length).toBeGreaterThan(0);
     expect(screen.getByLabelText(/Move 0 of 30 minutes/)).toBeOnTheScreen();
     expect(screen.getByLabelText('Everything saved')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Start workout' }));
@@ -47,6 +48,7 @@ describe('Today', () => {
     await renderWithApp(<TodayScreen />, repositories);
     expect(await screen.findByText('Workout done')).toBeOnTheScreen();
     expect(screen.getByText('20 / 30 min')).toBeOnTheScreen();
+    expect(screen.getByText('DONE TODAY')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Start workout' })).toBeNull();
   });
 
@@ -55,7 +57,10 @@ describe('Today', () => {
       <TodayScreen />,
       createTestRepositories({ plans: createMockPlanRepository([]) }),
     );
-    expect(await screen.findByRole('header', { name: 'Rest day' })).toBeOnTheScreen();
+    expect(
+      await screen.findByRole('header', { name: 'Recovery is training too' }),
+    ).toBeOnTheScreen();
+    expect(screen.getByText('REST DAY')).toBeOnTheScreen();
   });
 
   it('shows loading, then an error with retry, and recovers', async () => {

@@ -1,11 +1,14 @@
-import { REST_EXTEND_SEC } from '@fitness/core';
-import { Button, ProgressRing, Stack, Text } from '@fitness/ui';
+import { REST_EXTEND_SEC, toClock } from '@fitness/core';
+import { Button, Card, Icon, ProgressRing, Stack, Text } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
 interface RestPanelProps {
   secondsLeft: number;
   restSec: number;
-  nextName: string;
+  /** The next set: its exercise and set label, e.g. "Set 1". */
+  next: { name: string; setLabel: string };
+  /** After an exercise's last set: its name and the muscles it worked. */
+  finished: { name: string; muscles: string } | null;
   onExtend: (sec: number) => void;
   onSkip: () => void;
 }
@@ -13,27 +16,56 @@ interface RestPanelProps {
 const RING_DIAMETER = 220;
 const RING_STROKE = 12;
 
-export function RestPanel({ secondsLeft, restSec, nextName, onExtend, onSkip }: RestPanelProps) {
+export function RestPanel({
+  secondsLeft,
+  restSec,
+  next,
+  finished,
+  onExtend,
+  onSkip,
+}: RestPanelProps) {
   const { t } = useTranslation();
   return (
-    <Stack gap="xl" align="center" justify="center" grow>
-      <Text variant="bodyLargeStrong" tone="secondary">
-        {t('player.rest')}
-      </Text>
-      <ProgressRing
-        diameter={RING_DIAMETER}
-        strokeWidth={RING_STROKE}
-        rings={[{ progress: restSec > 0 ? secondsLeft / restSec : 0, tone: 'drink' }]}
-        accessibilityLabel={t('player.restA11y', { seconds: secondsLeft })}
-      >
-        <Text variant="numericXL">{String(secondsLeft)}</Text>
-        <Text variant="label" tone="tertiary">
-          {t('player.secondsUnit')}
+    <Stack gap="lg" justify="center" grow>
+      <Stack gap="lg" align="center">
+        {finished ? (
+          <Stack gap="xxs" align="center" testID="exercise-done">
+            <Stack direction="row" gap="xs" align="center">
+              <Icon name="check" size="md" tone="move" />
+              <Text variant="bodyLargeStrong" accessibilityRole="header">
+                {t('muscleMap.player.exerciseDone')}
+              </Text>
+            </Stack>
+            <Text variant="label" tone="secondary" align="center">
+              {`${finished.name} · ${t('muscleMap.player.exerciseDoneA11y', { list: finished.muscles })}`}
+            </Text>
+          </Stack>
+        ) : (
+          <Text variant="bodyLargeStrong" tone="secondary">
+            {t('player.rest')}
+          </Text>
+        )}
+        <ProgressRing
+          diameter={RING_DIAMETER}
+          strokeWidth={RING_STROKE}
+          rings={[{ progress: restSec > 0 ? secondsLeft / restSec : 0, tone: 'drink' }]}
+          accessibilityLabel={t('player.restA11y', { seconds: secondsLeft })}
+        >
+          <Text variant="numericXL">{toClock(secondsLeft)}</Text>
+          <Text variant="label" tone="tertiary">
+            {t('muscleMap.player.restOf', { total: toClock(restSec) })}
+          </Text>
+        </ProgressRing>
+      </Stack>
+      <Card padding="md">
+        <Text variant="labelStrong" tone="tertiary">
+          {t('muscleMap.player.upNext')}
         </Text>
-      </ProgressRing>
-      <Text variant="body" tone="secondary" align="center">
-        {t('player.upNext', { name: nextName })}
-      </Text>
+        <Text variant="bodyStrong">{next.name}</Text>
+        <Text variant="label" tone="secondary">
+          {next.setLabel}
+        </Text>
+      </Card>
       <Stack direction="row" gap="md">
         <Stack grow>
           <Button

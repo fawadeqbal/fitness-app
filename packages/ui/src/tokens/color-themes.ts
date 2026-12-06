@@ -17,7 +17,7 @@ export interface ColorTokens {
     tint: string;
     tintStrong: string;
     tintPressed: string;
-    /** The tab bar: the surface at 95% so content shows through faintly. */
+    /** The floating tab bar capsule: the surface at 95% so it reads as glass over the canvas. */
     bar: string;
   };
   text: {
@@ -72,6 +72,11 @@ export interface ColorTokens {
    * of the workout card.
    */
   gradient: { brand: string; move: string; xp: string; moveWash: string };
+  /**
+   * The deep violet card behind today's workout. Same in both themes so white text always
+   * passes; `solid` is the flat fallback and the colour contrast is checked against.
+   */
+  spotlight: { gradient: string; solid: string; text: string; textSoft: string; tint: string };
   /** Coloured glow under a gradient button (a `boxShadow` string). */
   glow: { brand: string; move: string };
   /**
@@ -170,6 +175,13 @@ export const lightColors: ColorTokens = {
     xp: `linear-gradient(135deg, ${p.amber[200]}, ${p.amber[300]})`,
     moveWash: `linear-gradient(160deg, ${p.coral[100]}, transparent 70%)`,
   },
+  spotlight: {
+    gradient: `linear-gradient(160deg, ${p.violet[700]}, ${p.violet[900]})`,
+    solid: p.violet[800],
+    text: p.slate[0],
+    textSoft: p.violet[100],
+    tint: 'rgba(255, 255, 255, 0.18)',
+  },
   glow: {
     brand: '0px 10px 32px -6px rgba(89, 62, 199, 0.45)',
     move: '0px 10px 28px -8px rgba(232, 84, 47, 0.45)',
@@ -243,6 +255,13 @@ export const darkColors: ColorTokens = {
     move: `linear-gradient(135deg, ${p.coral[400]}, ${p.coral[600]})`,
     xp: `linear-gradient(135deg, ${p.amber[200]}, ${p.amber[300]})`,
     moveWash: `linear-gradient(160deg, ${p.coral[900]}, transparent 70%)`,
+  },
+  spotlight: {
+    gradient: `linear-gradient(160deg, ${p.violet[700]}, ${p.violet[900]})`,
+    solid: p.violet[800],
+    text: p.slate[0],
+    textSoft: p.violet[100],
+    tint: 'rgba(255, 255, 255, 0.18)',
   },
   glow: {
     brand: '0px 10px 32px -6px rgba(156, 149, 255, 0.35)',

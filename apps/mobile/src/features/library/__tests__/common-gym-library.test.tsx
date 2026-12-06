@@ -5,11 +5,12 @@ import {
   type KitItem,
   type TrainingProfile,
 } from '@fitness/core';
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 
 import { createTestRepositories, renderWithApp } from '@/test-utils/render';
 
 import { EXERCISE_CATALOGUE } from '../api/exercise-catalogue';
+import { ExerciseScreen } from '../screens/exercise-screen';
 import { GymKitScreen } from '../screens/gym-kit-screen';
 import { TrainScreen } from '../screens/train-screen';
 import { useLibraryFilterStore } from '../store/library-filter-store';
@@ -47,12 +48,11 @@ const withProfile = async (gymKit: KitItem[] | null) => {
 };
 
 const openLibrary = async () => {
-  await fireEvent.press(await screen.findByRole('radio', { name: 'Library' }));
+  await screen.findByRole('header', { name: 'Common gym exercises' });
 };
 
 beforeEach(() => {
   useLibraryFilterStore.setState({
-    view: 'body',
     browseBy: 'category',
     filter: {},
     isShowingAll: false,
@@ -121,6 +121,24 @@ describe('Train: common gym exercises', () => {
     expect(screen.queryByRole('button', { name: /^Lat pulldown,/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Barbell bench press,/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Edit my gym equipment' })).toBeOnTheScreen();
+  });
+});
+
+describe('Exercise guide: missing kit', () => {
+  it("offers same-area swaps the person's gym can do, and a way to edit the kit", async () => {
+    await renderWithApp(
+      <ExerciseScreen exerciseId="lat-pulldown" />,
+      await withProfile(['dumbbell', 'bench']),
+    );
+    const card = await screen.findByTestId('kit-swap');
+    expect(
+      within(card).getByRole('header', { name: 'Your gym does not have the kit for this' }),
+    ).toBeOnTheScreen();
+    const swaps = within(card).getAllByRole('button', { name: /^(?!Edit)/ });
+    expect(swaps.length).toBeGreaterThan(0);
+    expect(within(card).queryByRole('button', { name: /^Lat pulldown,/ })).toBeNull();
+    await fireEvent.press(within(card).getByRole('button', { name: 'Edit my gym equipment' }));
+    expect(mockPush).toHaveBeenCalledWith('/gym-kit');
   });
 });
 
