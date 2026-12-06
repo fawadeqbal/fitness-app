@@ -44,7 +44,11 @@ function AppStack({ isSignedIn, isOnboarded }: { isSignedIn: boolean; isOnboarde
         />
         <Stack.Screen name="workout/finish" options={{ gestureEnabled: false }} />
         <Stack.Screen name="workout/preview/[planId]" />
-        <Stack.Screen name="plan" />
+        <Stack.Screen name="plan/index" />
+        <Stack.Screen name="plan/workout/[entryId]" />
+        <Stack.Screen name="plan/add/[exerciseId]" />
+        <Stack.Screen name="log/index" />
+        <Stack.Screen name="log/[exerciseId]" />
         <Stack.Screen name="account" />
         <Stack.Screen name="eat/log" />
         <Stack.Screen name="eat/goals" />

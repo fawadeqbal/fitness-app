@@ -184,10 +184,17 @@ export function TodayScreen() {
       {!summary.isPending && !summary.isError ? <MuscleHeatCard heat={summary.heat} /> : null}
       <ListRow
         icon="calendar"
-        title={t('planAhead.open')}
-        subtitle={t('planAhead.openBody')}
+        title={t('planner.open')}
+        subtitle={t('planner.openBody')}
         onPress={() => router.push('/plan')}
         testID="plan-ahead"
+      />
+      <ListRow
+        icon="add"
+        title={t('logAnytime.open')}
+        subtitle={t('logAnytime.openBody')}
+        onPress={() => router.push('/log')}
+        testID="log-anytime"
       />
       <CheckInCard
         mood={checkIn.data?.mood ?? null}

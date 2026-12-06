@@ -1,3 +1,3 @@
-import { PlanAheadScreen } from '@/features/plan';
+import { WeekPlannerScreen } from '@/features/planner';
 
-export default PlanAheadScreen;
+export default WeekPlannerScreen;
