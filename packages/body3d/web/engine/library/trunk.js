@@ -4,11 +4,12 @@ import { motion, CYCLE, CYCLE4, HOLD, BACK, HIPS, plank, supine, allFours, torso
 const mat = [['mat', -0.95, 0.95]];
 /** On all fours: palms flat on the mat under the shoulders, fingers forward (room frame). */
 const floorHands = { hOut: 0.17, hUp: 0.01, hFwd: 0.59, fPitch: 90, palm: 0 };
-const onBack = { anchor: BACK, view: 'side', framing: [0, 0.3, 0.2], kit: mat };
+const onBack = { anchor: BACK, view: 'side', framing: [0, 0.3, -0.14], zoom: 1.1, kit: mat };
 const kneesUp = { thigh: -135, shin: -40, foot: 0 };
 const tabletop = { thigh: -180, shin: -90, foot: -60 };
 const extended = { thigh: -104, shin: -104, foot: -80 };
-const crunchTop = { spine: -72, chest: -50, head: -36 };
+/** The top of a crunch: the shoulder blades curl off the mat while the lower back stays down. */
+const crunchTop = { spine: -87, chest: -60, head: -46 };
 const PULL_BAR_Y = 2.25;
 /** Kneeling tall: hips over the knees, shins along the floor. */
 const kneeling = { thigh: -6, shin: 90, foot: 160 };
@@ -98,7 +99,7 @@ export const TRUNK = [
     poses: { start: { d: 0.4, ...supine(), ...extended }, end: { d: 1, ...supine(), thigh: -176, shin: -176, foot: -150 } },
   }),
   motion('ab-wheel', {
-    repSeconds: 4, view: 'side', anchor: { point: 'knees', at: [0.074, 0.05, -0.1] }, framing: [0, 0.35, 0.3], kit: mat,
+    repSeconds: 4, view: 'side', anchor: { point: 'knees', at: [0.074, 0.05, -0.1] }, framing: [0, 0.35, 0.42], zoom: 1.2, kit: mat,
     links: [
       ['wheel', ['floor', ['off', ['mix', 'wristL', 'wristR', 0.5], [0.035, 0, 0.05]], 0.11], ['floor', ['off', ['mix', 'wristL', 'wristR', 0.5], [-0.035, 0, 0.05]], 0.11]],
       ['lever', ['off', 'wristL', [0, -0.02, 0.05]], ['off', 'wristR', [0, -0.02, 0.05]]],

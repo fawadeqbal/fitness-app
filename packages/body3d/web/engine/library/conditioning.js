@@ -41,8 +41,51 @@ const poles = (fwd, back, f = 1) => {
   return Object.fromEntries([...Object.entries(grip).flatMap(([k, v]) => [[k + fwd, v], [k + back, v]]),
     [`hFwd${fwd}`, 0.25 + 0.15 * f], [`hFwd${back}`, 0.25 - 0.13 * f]]);
 };
+/** Heel-to-toe: `f` heel just landed on the line in front of `b`'s toes, both legs drawn in to one line. */
+const tandem = (f, b) => ({
+  [`thigh${f}`]: -11, [`shin${f}`]: 0, [`foot${f}`]: -10, [`thigh${b}`]: 6, [`shin${b}`]: 14, [`foot${b}`]: 16,
+  hipOut: -5.5, armOut: 40, uarm: -4, farm: -8,
+});
+/** Heel-to-toe, mid-stride: `s` swings past the straight standing leg `st`, just outside it. */
+const tandemPass = (s, st) => ({
+  [`thigh${st}`]: 0, [`shin${st}`]: 0, [`foot${st}`]: 0, [`hipOut${st}`]: -5.5,
+  [`thigh${s}`]: -6, [`shin${s}`]: 26, [`foot${s}`]: 8, [`hipOut${s}`]: 1, armOut: 40, uarm: -4, farm: -8,
+});
+/**
+ * Stair climbing with the hips at 0.99 m (stairMachine steps of 0.18 by 0.28): `f` foot flat on the
+ * step at knee height, `b` foot pushing off the step below on its toes; arms swing opposite the legs.
+ */
+const climb = (f, b) => ({
+  d: 0.8, ...torso(8), [`thigh${f}`]: -47, [`shin${f}`]: 41, [`foot${f}`]: 0, [`thigh${b}`]: -5, [`shin${b}`]: 37, [`foot${b}`]: 29,
+  [`uarm${b}`]: -24, [`farm${b}`]: -80, [`uarm${f}`]: 26, [`farm${f}`]: -40,
+});
+/** Half a step later: `st` rides its step down, `s` drives its knee up past it to the next step. */
+const climbPass = (st, s) => ({
+  d: 0.8, ...torso(8), [`thigh${st}`]: -24, [`shin${st}`]: 41, [`foot${st}`]: 0, [`thigh${s}`]: -52, [`shin${s}`]: 64, [`foot${s}`]: 10,
+  uarm: 0, farm: -60,
+});
 const PLANK_TOES = { point: 'toes', at: [0, 0.02, -0.72] };
+/** A burpee: down to the squat, jump back through a tuck to the plank, jump in, then up. */
+const BURPEE = [
+  { t: 0, pose: 'stand' }, { t: 0.17, pose: 'squat' }, { t: 0.21, pose: 'tuck' }, { t: 0.26, pose: 'kick' }, { t: 0.31, pose: 'plank' },
+  { t: 0.43, pose: 'plank' }, { t: 0.48, pose: 'kick' }, { t: 0.53, pose: 'tuck' }, { t: 0.57, pose: 'squat' }, { t: 0.66, pose: 'squat' },
+  { t: 0.82, pose: 'jump' }, { t: 1, pose: 'stand' },
+];
+/** A burpee's squat: chest down over the knees so the hands reach the floor in front of the feet. */
+const BURPEE_SQUAT = { thigh: -98, shin: 32, pelvis: 60, spine: 76, chest: 84, head: 60 };
+/** Burpee hands in the room (metres): hanging, planted a little wider than the shoulders, overhead. */
+const BURPEE_HANDS = {
+  sides: { hOut: 0.22, hUp: 0.8, hFwd: 0.04, fPitch: 0, palm: 90 },
+  floor: { hOut: 0.2, hUp: 0.02, hFwd: 0.3, fPitch: 90, palm: 0 },
+  up: { hOut: 0.2, hUp: 2.12, hFwd: 0.08, fPitch: 180, palm: 90 },
+};
 const mat = [['mat', -0.95, 0.95]];
+/** Box height (m) and the box jump's rep: a quick load and jump, a pause on top, a slow step down. */
+const BOX_M = 0.45;
+const BOX_JUMP = [
+  { t: 0, pose: 'stand' }, { t: 0.14, pose: 'load' }, { t: 0.24, pose: 'fly' }, { t: 0.34, pose: 'land' }, { t: 0.46, pose: 'top' },
+  { t: 0.58, pose: 'top' }, { t: 0.78, pose: 'step' }, { t: 1, pose: 'stand' },
+];
 const crouch = (extra = {}) => ({ d: 0.7, ...squatBottom(30), thigh: -78, shin: 26, uarm: 30, farm: 20, ...extra });
 const airborne = (lift, extra = {}) => ({ d: 0.4, foot: 40, uarm: -150, farm: -160, lift, ...extra });
 
@@ -50,17 +93,35 @@ export const CONDITIONING = [
   gait('brisk-walk', 0.5, 1.1),
   gait('running', 1, 0.72),
   gait('sprint-intervals', 1.3, 0.56),
+  // Incline walk: the treadmill deck tips up about 6 degrees (10 percent), so the body walks a little
+  // higher and leans slightly into the hill from the ankles, arms swinging, hands off the rails.
   gait('incline-walk', 0.6, 1.2, {
-    a: { ...torso(12), thighL: -36 },
-    b: { ...torso(12), thighR: -36 },
-    motion: { anchor: { point: 'hips', at: [0, 0.97, 0] }, framing: [0, 1, 0], kit: [['treadmill']] },
+    a: { ...torso(8), thighL: -36, footL: -10 },
+    b: { ...torso(8), thighR: -36, footR: -10 },
+    motion: { anchor: { point: 'hips', at: [0, 1.08, 0] }, framing: [0, 1.05, -0.1], kit: [['treadmill', 7]] },
   }),
-  gait('heel-to-toe-walk', 0.3, 2.2, { a: { armOut: 40 }, b: { armOut: 40 }, motion: { view: 'front' } }),
-  motion('stair-climb', {
-    repSeconds: 1.4, timeline: CYCLE, anchor: HIPS, view: 'three', kit: [['stairs', 3, 0.17, 0.28, 0.16]],
+  // Heel-to-toe walk: each heel lands right in front of the other foot's toes on one line, arms out
+  // for balance, eyes ahead. The swinging foot passes just beside the standing one.
+  motion('heel-to-toe-walk', {
+    repSeconds: 2.4, timeline: FLOW('a', 'ma', 'b', 'mb'), anchor: HIPS, view: 'three', armGrip: 'relaxed',
     poses: {
-      a: { d: 0.8, ...torso(10), thighL: -64, shinL: 8, lift: -0.08, uarmL: 24, farmL: -60, uarmR: -24, farmR: -90 },
-      b: { d: 0.8, ...torso(10), thighR: -64, shinR: 8, lift: -0.08, uarmR: 24, farmR: -60, uarmL: -24, farmL: -90 },
+      a: { ...tandem('L', 'R'), d: 0.4, lift: -0.012 },
+      ma: { ...tandemPass('R', 'L'), d: 0.4, lift: -0.005 },
+      b: { ...tandem('R', 'L'), d: 0.4, lift: -0.012 },
+      mb: { ...tandemPass('L', 'R'), d: 0.4, lift: -0.005 },
+    },
+  }),
+  // Stair climbing, in place on stairs that sink a step every stride (a stair machine): the whole front
+  // foot lands on the next step and the body rises over it with an upright chest while the back foot
+  // pushes off its toes, arms swinging opposite the legs. The steps keep a steady pace.
+  motion('stair-climb', {
+    repSeconds: 1.6, timeline: SPIN('a', 'ma', 'b', 'mb'), anchor: { point: 'hips', at: [0, 0.99, 0] }, view: 'side',
+    framing: [0, 0.95, 0], kit: [['stairMachine']],
+    poses: {
+      a: climb('L', 'R'),
+      ma: climbPass('L', 'R'),
+      b: climb('R', 'L'),
+      mb: climbPass('R', 'L'),
     },
   }),
   motion('high-knees', {
@@ -140,14 +201,19 @@ export const CONDITIONING = [
       b: { d: 1, ...torso(20), thigh: -40, shin: 22, lift: -0.08, hOut: 0.06, hFwd: 0.46, fPitch: 90, palm: 90, hUpL: -0.5, hUpR: -0.18 },
     },
   }),
+  // Burpee: squat and plant the hands just in front of the feet, jump the feet back to a straight-arm
+  // plank with the hands where they landed, jump the feet back in, then stand and jump, arms up.
   motion('burpee', {
-    repSeconds: 3.2, timeline: FLOW('stand', 'squat', 'plank', 'squat2', 'jump'), anchor: { point: 'toes', at: null }, view: 'side', framing: [0, 0.6, 0.3],
+    repSeconds: 3.6, timeline: BURPEE, anchor: { point: 'toes', at: null }, view: 'side', framing: [0, 0.75, 0],
+    hands: 'both', frame: 'room', grip: 'flat',
     poses: {
-      stand: { ...STAND },
-      squat: { d: 0.6, ...squatBottom(60), uarm: 0, farm: 0 },
-      plank: { d: 1, ...plank(72), uarm: 0, farm: 0, shift: -0.84 },
-      squat2: { d: 0.6, ...squatBottom(60), uarm: 0, farm: 0 },
-      jump: { ...airborne(0.18) },
+      stand: { ...STAND, ...BURPEE_HANDS.sides },
+      squat: { d: 0.6, ...BURPEE_SQUAT, ...BURPEE_HANDS.floor },
+      // Mid-jump, knees tucked under the hips and the shoulders over the planted hands.
+      tuck: { d: 1, pelvis: 80, spine: 85, chest: 88, head: 75, thigh: -30, shin: 100, foot: 140, shift: -0.59, lift: 0.1, ...BURPEE_HANDS.floor },
+      kick: { d: 1, pelvis: 82, spine: 84, chest: 86, head: 74, thigh: 30, shin: 95, foot: 115, shift: -0.96, lift: 0.04, ...BURPEE_HANDS.floor },
+      plank: { d: 1, ...plank(72), shift: -1.03, ...BURPEE_HANDS.floor },
+      jump: { ...airborne(0.18), ...BURPEE_HANDS.up },
     },
   }),
   // Mountain climber: a high plank with straight arms, hands planted under the shoulders and hips
@@ -186,9 +252,18 @@ export const CONDITIONING = [
     repSeconds: 1.6, timeline: BURST, anchor: HIPS, view: 'side',
     poses: { start: { ...STAND }, load: { ...crouch(), lift: -0.26 }, end: { d: 0.6, thigh: -118, shin: -16, foot: 30, uarm: -60, farm: -100, lift: 0.4 } },
   }),
+  // Box jump: swing the arms back as the hips load, swing them up and jump, land softly on the whole
+  // foot, stand tall on the box, then step down one foot at a time (never jump down).
   motion('box-jump', {
-    repSeconds: 2.4, timeline: BURST, view: 'side', framing: [0, 0.8, 0.3], kit: [['box', 0.5, 0.62]],
-    poses: { start: { ...STAND }, load: { ...crouch() }, end: { ...crouch({ d: 0.5 }), lift: 0.5, shift: 0.5 } },
+    repSeconds: 4.4, timeline: BOX_JUMP, view: 'side', framing: [0, 1.1, 0.35], kit: [['box', BOX_M, 0.62]],
+    poses: {
+      stand: { ...STAND },
+      load: { ...crouch(), uarm: 60, farm: 30 },
+      fly: { d: 0.6, ...torso(20), thigh: -80, shin: 50, foot: 30, uarm: -150, farm: -160, lift: BOX_M + 0.14, shift: 0.3 },
+      land: { ...crouch({ d: 0.5 }), uarm: -60, farm: -80, lift: BOX_M, shift: 0.5 },
+      top: { ...STAND, lift: BOX_M, shift: 0.5 },
+      step: { d: 0.6, thighL: -90, shinL: 45, footL: 0, ...torso(25), thighR: 25, shinR: 25, footR: 50, uarm: -20, farm: -40, lift: BOX_M, shift: 0.5 },
+    },
   }),
   motion('broad-jump', {
     repSeconds: 2.4, timeline: BURST, view: 'side', framing: [0, 0.7, 0.4],

@@ -44,11 +44,13 @@ export const LOWER = [
       hold: { d: 1, thigh: -88, shin: 2, uarm: -4, farm: -6 },
     },
   }),
+  // Deadlift: each rep starts from the floor, bar over the midfoot, and stands up with the bar
+  // close; it pauses at lockout, then returns to the floor.
   motion('deadlift', {
     repSeconds: 4.4, hands: 'both', load: 'barbell', frame: 'room', view: 'three',
     poses: {
-      start: { d: 0, hOut: 0.24, hUp: 0.72, hFwd: 0.07, fPitch: 0, palm: 0 },
-      end: { d: 1, thigh: -70, shin: 24, ...torso(58), hOut: 0.24, hUp: 0.24, hFwd: 0.07, fPitch: 0, palm: 0 },
+      start: { d: 1, thigh: -70, shin: 24, ...torso(58), hOut: 0.24, hUp: 0.24, hFwd: 0.07, fPitch: 0, palm: 0 },
+      end: { d: 0.2, hOut: 0.24, hUp: 0.72, hFwd: 0.07, fPitch: 0, palm: 0 },
     },
   }),
   motion('single-leg-rdl', {
@@ -59,7 +61,7 @@ export const LOWER = [
     },
   }),
   motion('kettlebell-swing', {
-    repSeconds: 1.6, timeline: BURST, hands: 'both', load: 'kettlebell', frame: 'room', grip: 'hook', view: 'side',
+    repSeconds: 1.6, timeline: BURST, hands: 'both', load: 'kettlebell', loadAlongArms: true, frame: 'room', grip: 'hook', view: 'side',
     poses: {
       start: { d: 0.2, hOut: 0.03, hUp: 0.72, hFwd: 0.14, fPitch: 0, palm: 0 },
       load: { d: 1, thigh: -32, shin: 18, ...torso(62), hOut: 0.03, hUp: 0.5, hFwd: -0.12, fPitch: -30, palm: 0 },
@@ -124,11 +126,12 @@ export const LOWER = [
     },
   }),
   motion('bulgarian-split-squat', {
-    repSeconds: 4.2, hands: 'both', load: 'dumbbells', frame: 'world', view: 'side', kit: [['box', 0.45, -0.72]],
+    repSeconds: 4.2, hands: 'both', load: 'dumbbells', frame: 'world', view: 'side', kit: [['bench', 0.42, -1.6, -0.52]],
     anchor: { point: 'toes', at: [0.094, 0.02, 0.15] },
+    // The rear instep stays on the bench (ankle about 0.48 m up, 0.68 m behind) as the hips drop.
     poses: {
-      start: { d: 0, ...torso(6), thighL: -28, shinL: 6, thighR: 34, shinR: 104, footR: 150, ...sides(90) },
-      end: { d: 1, ...torso(12), thighL: -88, shinL: 16, thighR: 8, shinR: 118, footR: 160, ...sides(90) },
+      start: { d: 0, ...torso(6), thighL: -28, shinL: 6, thighR: 31, shinR: 94, footR: 160, ...sides(90) },
+      end: { d: 1, ...torso(12), thighL: -88, shinL: 16, thighR: 41, shinR: 162, footR: 160, ...sides(90) },
     },
   }),
   // Step-up: lead foot flat on a knee-height box, the other on the floor. Push through the lead foot
