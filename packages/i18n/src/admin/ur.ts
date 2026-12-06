@@ -73,6 +73,8 @@ export const adminUr: AdminTranslationShape = {
     users: 'صارفین',
     exercises: 'ورزشیں',
     challenges: 'چیلنج',
+    website: 'ویب سائٹ',
+    site: 'مارکیٹنگ سائٹ',
     openMenu: 'مینو کھولیں',
     closeMenu: 'مینو بند کریں',
     signedInAs: 'سائن ان بطور',
@@ -143,7 +145,7 @@ export const adminUr: AdminTranslationShape = {
       grant_admin: 'نے ایڈمن بنایا',
       revoke_admin: 'نے ایڈمن ہٹایا',
     },
-    target: { exercises: 'ورزش', challenges: 'چیلنج', user: 'صارف' },
+    target: { exercises: 'ورزش', challenges: 'چیلنج', user: 'صارف', site_settings: 'ویب سائٹ' },
     activityLine: 'کسی {{action}}: {{target}} {{id}}',
   },
   users: {
@@ -308,5 +310,26 @@ export const adminUr: AdminTranslationShape = {
     deletedToast: '{{title}} حذف ہو گیا',
     deleteConfirm: '{{title}} کو حذف کریں؟',
     deleteNote: 'جو لوگ شامل ہوئے ان کی فہرست سے یہ ہٹ جائے گا۔ آپ فوراً بعد اسے واپس کر سکتے ہیں۔',
+  },
+  site: {
+    title: 'مارکیٹنگ سائٹ',
+    description:
+      'عوامی ویب سائٹ کے ڈاؤن لوڈ بٹن پر کیا دکھے۔ محفوظ کرتے ہی سائٹ آپ کی تبدیلی استعمال کرتی ہے۔',
+    fields: {
+      url: 'ڈاؤن لوڈ لنک',
+      urlHint:
+        'ہر ڈاؤن لوڈ بٹن اور /download کا مختصر لنک یہیں جاتا ہے، مثلاً آپ کی تازہ ترین APK۔ خالی چھوڑیں تو سائٹ اپنا بنا ہوا لنک استعمال کرے گی۔',
+      urlInvalid: 'پورا https:// لنک لکھیں، مثلاً https://example.com/app.apk',
+      labelEn: 'بٹن کا متن (انگریزی)',
+      labelUr: 'بٹن کا متن (اردو)',
+      noteEn: 'بٹن کے نیچے کی سطر (انگریزی)',
+      noteUr: 'بٹن کے نیچے کی سطر (اردو)',
+      noteHint: 'اختیاری۔ مثلاً ورژن اور فائل کا سائز۔',
+    },
+    preview: 'پیش منظر',
+    openLink: 'ڈاؤن لوڈ لنک نئے ٹیب میں کھولیں',
+    notSet: 'کوئی لنک نہیں۔ سائٹ اپنا بنا ہوا لنک استعمال کرتی ہے۔',
+    lastChanged: 'آخری تبدیلی {{when}}',
+    savedToast: 'محفوظ ہو گیا۔ ویب سائٹ اب یہی لنک استعمال کرتی ہے۔',
   },
 };

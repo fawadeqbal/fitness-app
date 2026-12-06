@@ -5,7 +5,7 @@ import type {
   AuditEntry,
   DashboardStats,
 } from '@fitness/api';
-import type { ChallengeEntry, ExerciseEntry } from '@fitness/core';
+import type { ChallengeEntry, ExerciseEntry, SiteSettings } from '@fitness/core';
 
 import type { AuthUser } from '@/features/auth';
 import type { Services } from '@/providers/services';
@@ -61,6 +61,14 @@ export const makeChallenge = (overrides: Partial<ChallengeEntry> = {}): Challeng
   ...overrides,
 });
 
+export const makeSiteSettings = (overrides: Partial<SiteSettings> = {}): SiteSettings => ({
+  downloadUrl: 'https://github.com/example/pulse/releases/download/v1.4.0/pulse.apk',
+  downloadLabel: { en: 'Download for Android', ur: 'اینڈرائیڈ کے لیے ڈاؤن لوڈ کریں' },
+  downloadNote: { en: 'Version 1.4 · 38 MB', ur: '' },
+  updatedAt: Date.parse('2026-12-01T09:00:00Z'),
+  ...overrides,
+});
+
 export const makeStats = (overrides: Partial<DashboardStats> = {}): DashboardStats => ({
   totalUsers: 1280,
   newUsers7d: 64,
@@ -102,11 +110,13 @@ export function createFakeServices(
     stats?: DashboardStats;
     analytics?: AdminAnalytics;
     activity?: AuditEntry[];
+    siteSettings?: SiteSettings;
   } = {},
 ) {
   let users = options.users ?? [makeUser()];
   let exercises = options.exercises ?? [makeExercise()];
   let challenges = options.challenges ?? [makeChallenge()];
+  let siteSettings = options.siteSettings ?? makeSiteSettings();
   const page = (search: string): AdminUserPage => {
     const matching = users.filter(
       (u) => u.email.includes(search) || (u.displayName ?? '').includes(search),
@@ -169,6 +179,13 @@ export function createFakeServices(
       }),
       remove: jest.fn(async (id: string) => {
         challenges = challenges.filter((c) => c.id !== id);
+      }),
+    },
+    siteSettings: {
+      get: jest.fn(async () => siteSettings),
+      update: jest.fn(async (next: SiteSettings) => {
+        siteSettings = { ...next, updatedAt: NOW };
+        return siteSettings;
       }),
     },
     clock: () => NOW,

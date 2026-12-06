@@ -427,6 +427,36 @@ export type Database = {
         };
         Relationships: [];
       };
+      site_settings: {
+        Row: {
+          download_label_en: string;
+          download_label_ur: string;
+          download_note_en: string;
+          download_note_ur: string;
+          download_url: string;
+          id: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          download_label_en?: string;
+          download_label_ur?: string;
+          download_note_en?: string;
+          download_note_ur?: string;
+          download_url?: string;
+          id?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          download_label_en?: string;
+          download_label_ur?: string;
+          download_note_en?: string;
+          download_note_ur?: string;
+          download_url?: string;
+          id?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       staff_members: {
         Row: {
           created_at: string;

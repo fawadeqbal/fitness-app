@@ -74,6 +74,8 @@ export const adminEn = {
     users: 'Users',
     exercises: 'Exercises',
     challenges: 'Challenges',
+    website: 'Website',
+    site: 'Marketing site',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
     signedInAs: 'Signed in as',
@@ -144,7 +146,12 @@ export const adminEn = {
       grant_admin: 'made an admin:',
       revoke_admin: 'removed admin from',
     },
-    target: { exercises: 'exercise', challenges: 'challenge', user: 'user' },
+    target: {
+      exercises: 'exercise',
+      challenges: 'challenge',
+      user: 'user',
+      site_settings: 'the website',
+    },
     activityLine: 'Someone {{action}} {{target}} {{id}}',
   },
   users: {
@@ -309,5 +316,26 @@ export const adminEn = {
     deletedToast: '{{title}} was deleted',
     deleteConfirm: 'Delete {{title}}?',
     deleteNote: 'People who joined lose it from their list. You can undo this right after.',
+  },
+  site: {
+    title: 'Marketing site',
+    description:
+      'What the public website shows on its Download buttons. The site uses your changes as soon as you save.',
+    fields: {
+      url: 'Download link',
+      urlHint:
+        'Every Download button and the /download short link go here, for example your latest APK. Leave it empty to use the link built into the site.',
+      urlInvalid: 'Use a full https:// link, for example https://example.com/app.apk',
+      labelEn: 'Button text (English)',
+      labelUr: 'Button text (Urdu)',
+      noteEn: 'Line under the button (English)',
+      noteUr: 'Line under the button (Urdu)',
+      noteHint: 'Optional. For example the version and file size.',
+    },
+    preview: 'Preview',
+    openLink: 'Open the download link in a new tab',
+    notSet: 'No link set. The site uses its built-in link.',
+    lastChanged: 'Last changed {{when}}',
+    savedToast: 'Saved. The website now uses this link.',
   },
 } as const;

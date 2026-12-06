@@ -8,6 +8,7 @@ import {
 } from '@/features/challenges';
 import { createSupabaseExercisesRepository, type ExercisesRepository } from '@/features/exercises';
 import { createSupabaseStatsRepository, type StatsRepository } from '@/features/overview';
+import { createSupabaseSiteSettingsRepository, type SiteSettingsRepository } from '@/features/site';
 import { createSupabaseUsersRepository, type UsersRepository } from '@/features/users';
 import { now } from '@/lib/clock';
 import type { BackendConfig } from '@/lib/config';
@@ -24,6 +25,7 @@ export interface Services {
   users: UsersRepository;
   exercises: ExercisesRepository;
   challenges: ChallengesRepository;
+  siteSettings: SiteSettingsRepository;
   clock: () => number;
   newId: () => string;
 }
@@ -37,6 +39,7 @@ export function createServices(config: BackendConfig): Services {
     users: createSupabaseUsersRepository(client),
     exercises: createSupabaseExercisesRepository(client),
     challenges: createSupabaseChallengesRepository(client),
+    siteSettings: createSupabaseSiteSettingsRepository(client),
     clock: now,
     newId: () => crypto.randomUUID(),
   };
