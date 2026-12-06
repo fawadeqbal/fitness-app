@@ -7,6 +7,8 @@ import { isValidDownloadUrl } from '@fitness/core';
 export interface SiteConfig {
   /** Where the site is served, no trailing slash. Canonical links, sitemap, QR code. */
   siteUrl: string;
+  /** The path part of `siteUrl` ('' at a domain root, '/fitness-app' on GitHub Pages). */
+  basePath: string;
   /** Null when the backend is not configured: the site uses the fallback link, counts nothing. */
   backend: { url: string; anonKey: string } | null;
   /** Used when the admin panel has no link set, or the backend cannot be reached. */
@@ -50,8 +52,10 @@ export function readSiteConfig(
   const backendUrl = baseUrl(env.NEXT_PUBLIC_SUPABASE_URL);
   const anonKey = env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ?? '';
   const fallback = env.NEXT_PUBLIC_DOWNLOAD_FALLBACK_URL?.trim() ?? '';
+  const url = siteUrl ?? DEV_SITE_URL;
   return {
-    siteUrl: siteUrl ?? DEV_SITE_URL,
+    siteUrl: url,
+    basePath: new URL(url).pathname.replace(/\/+$/, ''),
     backend: backendUrl && anonKey ? { url: backendUrl, anonKey } : null,
     fallbackDownloadUrl: isValidDownloadUrl(fallback) ? fallback : '',
   };

@@ -5,7 +5,7 @@ import { otherLocale, pagePath } from '@/lib/routes';
 import { Wrap } from '@/ui';
 
 import { BrandLogo } from './brand-logo';
-import { SECTION_IDS } from './site-header';
+import { SECTION_IDS } from './section-ids';
 import styles from './shell.module.css';
 
 export function SiteFooter({ locale, year }: { locale: Locale; year: number }) {

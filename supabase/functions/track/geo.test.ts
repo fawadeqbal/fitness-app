@@ -62,19 +62,20 @@ Deno.test('falls back to ipinfo and degrades to unknown on errors', async () => 
   assertEquals(await limited('203.0.113.7', new Headers()), unknown);
 });
 
-Deno.test('without a token or an address there is no lookup', async () => {
-  let calls = 0;
-  const fetcher = () => {
-    calls += 1;
-    return Promise.resolve(jsonResponse({ country: 'US' }));
+Deno.test('looks up without a token (low volume) and never without an address', async () => {
+  const urls: string[] = [];
+  const fetcher = (input: string | URL | Request) => {
+    urls.push(String(input));
+    return Promise.resolve(jsonResponse({ country: 'AE', city: 'Dubai' }));
   };
   assertEquals(await createGeoLookup('', fetcher)('203.0.113.7', new Headers()), {
-    countryCode: null,
-    city: null,
+    countryCode: 'AE',
+    city: 'Dubai',
   });
+  assertEquals(urls, ['https://ipinfo.io/203.0.113.7/json']);
   assertEquals(await createGeoLookup('token', fetcher)('', new Headers()), {
     countryCode: null,
     city: null,
   });
-  assertEquals(calls, 0);
+  assertEquals(urls.length, 1);
 });

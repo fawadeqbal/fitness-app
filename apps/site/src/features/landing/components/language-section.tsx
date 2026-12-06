@@ -1,6 +1,6 @@
 import { siteCopy, type Locale } from '@fitness/i18n';
 
-import { otherLocale } from '@/lib/routes';
+import { otherLocale, withBase } from '@/lib/routes';
 import { Eyebrow, PhoneFrame, Section } from '@/ui';
 
 import styles from './sections.module.css';
@@ -22,8 +22,8 @@ export function LanguageSection({ locale }: { locale: Locale }) {
           <p className={styles.lead}>{copy.lead}</p>
         </div>
         <div className={styles.duo}>
-          <PhoneFrame src="/media/screens/today-ur.webp" alt={copy.urAlt} />
-          <PhoneFrame src="/media/screens/today-en.webp" alt={copy.enAlt} />
+          <PhoneFrame src={withBase('/media/screens/today-ur.webp')} alt={copy.urAlt} />
+          <PhoneFrame src={withBase('/media/screens/today-en.webp')} alt={copy.enAlt} />
         </div>
       </div>
     </Section>

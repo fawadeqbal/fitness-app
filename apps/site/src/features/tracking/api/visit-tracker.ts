@@ -1,8 +1,8 @@
 import type { Locale } from '@fitness/i18n';
 
-import type { SiteConfig } from '@/lib/config';
+import { siteConfig, type SiteConfig } from '@/lib/config';
 
-import { buildVisitEvent, type PageContext, type VisitKind } from './visit-event';
+import { buildVisitEvent, withoutBase, type PageContext, type VisitKind } from './visit-event';
 
 /** Counts a page view or a download. Fire and forget: tracking never breaks the page. */
 export interface VisitTracker {
@@ -18,7 +18,7 @@ interface TrackerDeps {
 }
 
 const browserPage = (): PageContext => ({
-  pathname: window.location.pathname,
+  pathname: withoutBase(window.location.pathname, siteConfig.basePath),
   search: window.location.search,
   host: window.location.host,
   referrer: document.referrer,

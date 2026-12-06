@@ -44,14 +44,19 @@ export function pageMetadata(
       locale: OG_LOCALE[locale],
       alternateLocale: OG_LOCALE[locale === 'en' ? 'ur' : 'en'],
       images: [
-        { url: OG_IMAGE.path, width: OG_IMAGE.width, height: OG_IMAGE.height, alt: copy.ogAlt },
+        {
+          url: `${siteUrl}${OG_IMAGE.path}`,
+          width: OG_IMAGE.width,
+          height: OG_IMAGE.height,
+          alt: copy.ogAlt,
+        },
       ],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: [{ url: OG_IMAGE.path, alt: copy.ogAlt }],
+      images: [{ url: `${siteUrl}${OG_IMAGE.path}`, alt: copy.ogAlt }],
     },
     formatDetection: { telephone: false },
   };

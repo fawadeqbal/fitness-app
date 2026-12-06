@@ -2,8 +2,8 @@
 // the site has no signed-in visitors. It stores coarse, anonymous counts only; the IP address
 // is used in memory for country/city and the daily visitor hash, then dropped.
 //
-// Secrets: TRACK_SALT_SECRET (falls back to the service-role key), IPINFO_TOKEN (optional,
-// city/country when the platform adds no geo headers), TRACK_ALLOWED_ORIGINS (comma separated,
+// Secrets: TRACK_SALT_SECRET (falls back to the service-role key), IPINFO_TOKEN (optional:
+// more country/city lookups a day than ipinfo.io allows without one), TRACK_ALLOWED_ORIGINS (comma separated,
 // e.g. "https://pulsepeak.app,https://www.pulsepeak.app"; empty allows any origin).
 import { createClient } from '@supabase/supabase-js';
 

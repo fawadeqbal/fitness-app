@@ -1,5 +1,6 @@
 import { siteCopy, type Locale } from '@fitness/i18n';
 
+import { withBase } from '@/lib/routes';
 import { Eyebrow, PhoneFrame, Section } from '@/ui';
 
 import styles from './sections.module.css';
@@ -22,8 +23,8 @@ export function KindSection({ locale }: { locale: Locale }) {
           <p className={styles.lead}>{copy.lead}</p>
         </div>
         <div className={styles.duo}>
-          <PhoneFrame src="/media/screens/progress.webp" alt={copy.progressAlt} />
-          <PhoneFrame src="/media/screens/finish.webp" alt={copy.finishAlt} />
+          <PhoneFrame src={withBase('/media/screens/progress.webp')} alt={copy.progressAlt} />
+          <PhoneFrame src={withBase('/media/screens/finish.webp')} alt={copy.finishAlt} />
         </div>
       </div>
     </Section>

@@ -1,3 +1,5 @@
+import { withBase } from '@/lib/routes';
+
 import styles from './shell.module.css';
 
 /**
@@ -10,7 +12,7 @@ export function BrandLogo({ label, isSmall = false }: { label: string; isSmall?:
     <>
       <img
         className={`${size} ${styles.logoOnLight}`}
-        src="/brand/logo-on-light.svg"
+        src={withBase('/brand/logo-on-light.svg')}
         alt={label}
         width={700}
         height={220}
@@ -18,7 +20,7 @@ export function BrandLogo({ label, isSmall = false }: { label: string; isSmall?:
       />
       <img
         className={`${size} ${styles.logoOnDark}`}
-        src="/brand/logo-on-dark.svg"
+        src={withBase('/brand/logo-on-dark.svg')}
         alt={label}
         width={700}
         height={220}

@@ -8,9 +8,8 @@ import { pagePath } from '@/lib/routes';
 import { Icon, Wrap } from '@/ui';
 
 import { BrandLogo } from './brand-logo';
+import { SECTION_IDS } from './section-ids';
 import styles from './shell.module.css';
-
-export const SECTION_IDS = { features: 'life', moves: 'moves', how: 'how', faq: 'faq' } as const;
 
 /**
  * Logo, section links, theme switch and Download. Below 900px the links fold into a menu.

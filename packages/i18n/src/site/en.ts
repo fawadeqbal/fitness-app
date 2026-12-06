@@ -168,7 +168,7 @@ export const siteEn = {
     eyebrow: 'FAQ',
     title: 'Questions, answered.',
     freeQ: 'Is it free?',
-    freeA: 'Yes. Pulse Peak is free to download and use.',
+    freeA: 'Yes. Pulse Peak is free to download.',
     installQ: 'How do I install it?',
     installA:
       'Tap Download for Android, open the file, and allow installs from your browser when Android asks. It takes under a minute.',
@@ -182,7 +182,7 @@ export const siteEn = {
     dataQ: 'What happens to my data?',
     dataA: 'It is yours. You can export it or delete your account from the app at any time.',
     iphoneQ: 'Is there an iPhone version?',
-    iphoneA: 'Pulse Peak is on Android first. An iPhone version is planned.',
+    iphoneA: 'Not yet. Pulse Peak is available for Android for now.',
   },
   get: {
     otherLine: 'آج سے شروع کریں',

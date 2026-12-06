@@ -34,6 +34,12 @@ function cleanPath(pathname: string): string {
   return path.startsWith('/') ? path : `/${path}`;
 }
 
+/** The page path without the base path the site is served under (GitHub Pages: /<repo>). */
+export function withoutBase(pathname: string, basePath: string): string {
+  if (!basePath || !pathname.startsWith(basePath)) return pathname;
+  return pathname.slice(basePath.length) || '/';
+}
+
 function referrerOrigin(referrer: string, ownHost: string): string {
   if (!referrer) return '';
   try {

@@ -1,5 +1,7 @@
 import type { SiteTranslationShape } from '@fitness/i18n';
 
+import { withBase } from '@/lib/routes';
+
 export type ShowcaseId = keyof SiteTranslationShape['moves']['exercises'];
 export type MuscleKey = keyof SiteTranslationShape['muscles'];
 
@@ -33,6 +35,6 @@ export const SHOWCASE: readonly ShowcaseExercise[] = [
 
 /** Animated clip while playing, a still frame while paused. */
 export const clipSrc = (media: string, isPlaying: boolean): string =>
-  `/media/3d/${media}${isPlaying ? '' : '-still'}.webp`;
+  withBase(`/media/3d/${media}${isPlaying ? '' : '-still'}.webp`);
 
 export const HERO_MEDIA = 'hero';

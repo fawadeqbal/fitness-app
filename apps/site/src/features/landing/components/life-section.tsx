@@ -1,5 +1,6 @@
 import { siteCopy, type Locale } from '@fitness/i18n';
 
+import { withBase } from '@/lib/routes';
 import { BodyText, Card, CardTitle, Chip, PhoneFrame, Section, SectionHead } from '@/ui';
 
 import styles from './sections.module.css';
@@ -49,7 +50,7 @@ export function LifeSection({ locale }: { locale: Locale }) {
                 <div className={styles.chips}>{card.chips}</div>
               </div>
               <div className={styles.shotPhone}>
-                <PhoneFrame src={`/media/screens/${card.screen}.webp`} alt={card.alt} />
+                <PhoneFrame src={withBase(`/media/screens/${card.screen}.webp`)} alt={card.alt} />
               </div>
             </Card>
           </div>

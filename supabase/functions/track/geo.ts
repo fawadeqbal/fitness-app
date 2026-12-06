@@ -43,18 +43,19 @@ export function placeFromHeaders(headers: Headers): Place {
 }
 
 /**
- * Headers first; otherwise ipinfo.io when IPINFO_TOKEN is set (free tier: 50,000 lookups a
- * month). A slow or failed lookup records the visit without a place rather than losing it.
+ * Headers first; otherwise ipinfo.io. It answers a small number of lookups a day without a
+ * token; IPINFO_TOKEN (free tier: 50,000 lookups a month) raises that. A slow, refused or failed
+ * lookup records the visit without a place rather than losing it.
  */
 export function createGeoLookup(ipinfoToken: string, fetchImpl: typeof fetch = fetch): GeoLookup {
   return async (ip, headers) => {
     const fromHeaders = placeFromHeaders(headers);
-    if (fromHeaders.countryCode || !ipinfoToken || !ip) return fromHeaders;
+    if (fromHeaders.countryCode || !ip) return fromHeaders;
+    const token = ipinfoToken ? `?token=${encodeURIComponent(ipinfoToken)}` : '';
     try {
-      const response = await fetchImpl(
-        `https://ipinfo.io/${encodeURIComponent(ip)}/json?token=${encodeURIComponent(ipinfoToken)}`,
-        { signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS) },
-      );
+      const response = await fetchImpl(`https://ipinfo.io/${encodeURIComponent(ip)}/json${token}`, {
+        signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS),
+      });
       if (!response.ok) return UNKNOWN;
       const body = (await response.json()) as { country?: string; city?: string; bogon?: boolean };
       if (body.bogon) return UNKNOWN;

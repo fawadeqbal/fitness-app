@@ -1,5 +1,5 @@
 import { readSiteConfig } from '../config';
-import { otherLocale, pagePath, pageUrl } from '../routes';
+import { otherLocale, pagePath, pageUrl, withBase } from '../routes';
 import { pageMetadata, structuredData, toJsonLdScript } from '../seo';
 import { fill } from '../text';
 
@@ -16,9 +16,16 @@ describe('readSiteConfig', () => {
       }),
     ).toEqual({
       siteUrl: SITE,
+      basePath: '',
       backend: { url: 'https://abc.supabase.co', anonKey: 'anon' },
       fallbackDownloadUrl: 'https://github.com/x/y/releases/latest',
     });
+  });
+
+  it('takes the base path from a site served under a folder (GitHub Pages)', () => {
+    const config = readSiteConfig({ NEXT_PUBLIC_SITE_URL: 'https://me.github.io/fitness-app/' });
+    expect(config.siteUrl).toBe('https://me.github.io/fitness-app');
+    expect(config.basePath).toBe('/fitness-app');
   });
 
   it('works without a backend and ignores an unsafe fallback link', () => {
@@ -43,6 +50,11 @@ describe('routes and text', () => {
     expect(pagePath('en', 'home')).toBe('/');
     expect(pagePath('ur', 'download')).toBe('/ur/download/');
     expect(pageUrl(SITE, 'ur', 'home')).toBe(`${SITE}/ur/`);
+    expect(pagePath('ur', 'download', '/fitness-app')).toBe('/fitness-app/ur/download/');
+    expect(withBase('/og.png', '/fitness-app')).toBe('/fitness-app/og.png');
+    expect(pageUrl('https://me.github.io/fitness-app', 'en', 'download')).toBe(
+      'https://me.github.io/fitness-app/download/',
+    );
     expect(otherLocale('en')).toBe('ur');
     expect(otherLocale('ur')).toBe('en');
   });

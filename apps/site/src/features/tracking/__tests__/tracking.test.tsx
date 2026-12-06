@@ -4,7 +4,7 @@ import { StrictMode } from 'react';
 import { createFakeSiteServices } from '@/test-utils/render';
 import { SiteServicesProvider } from '@/providers/site-services';
 
-import { buildVisitEvent, createBeaconTracker, noopTracker, PageView } from '../index';
+import { buildVisitEvent, createBeaconTracker, noopTracker, PageView, withoutBase } from '../index';
 
 const page = (overrides: Partial<Parameters<typeof buildVisitEvent>[2]> = {}) => ({
   pathname: '/ur/',
@@ -51,6 +51,14 @@ describe('buildVisitEvent', () => {
     expect(buildVisitEvent('view', 'en', page({ pathname: '/caf%C3%A9.x' })).path).toBe(
       '/cafc3a9x',
     );
+  });
+});
+
+describe('withoutBase', () => {
+  it('drops the GitHub Pages base path so pages count the same anywhere', () => {
+    expect(withoutBase('/fitness-app/ur/', '/fitness-app')).toBe('/ur/');
+    expect(withoutBase('/fitness-app', '/fitness-app')).toBe('/');
+    expect(withoutBase('/ur/', '')).toBe('/ur/');
   });
 });
 
