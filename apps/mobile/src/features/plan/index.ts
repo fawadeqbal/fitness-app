@@ -25,6 +25,7 @@ export { useQuickPlans, type QuickWorkout } from './hooks/use-quick-plans';
 export {
   newWorkout,
   useAgenda,
+  useChangeWorkout,
   useDetachPlan,
   usePlannedEntries,
   useRemoveEntry,

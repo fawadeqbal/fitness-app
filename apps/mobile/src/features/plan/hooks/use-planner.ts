@@ -2,6 +2,7 @@ import {
   applyPlanChanges,
   movesFromPlan,
   weekDates,
+  type PlannedEntry,
   type PlannedWorkout,
   type WorkoutPlan,
 } from '@fitness/core';
@@ -57,6 +58,30 @@ function useOnWritten() {
 export function useSaveEntry() {
   const { plannedEntries } = useRepositories();
   return useCollectionSave(planKeys.entries(), plannedEntries, useOnWritten());
+}
+
+/**
+ * Changes a workout starting from its newest copy, not the one the screen last rendered. The
+ * result goes into the cache at once, so a second quick tap (more sets, then more weight) builds
+ * on the first instead of undoing it. The save itself stays optimistic and offline first.
+ * Returns the copy it built on, for undo.
+ */
+export function useChangeWorkout(workout: PlannedWorkout) {
+  const queryClient = useQueryClient();
+  const saveEntry = useSaveEntry();
+  return (change: (current: PlannedWorkout) => PlannedWorkout): PlannedWorkout => {
+    const key = planKeys.entries();
+    const cached = queryClient
+      .getQueryData<readonly PlannedEntry[]>(key)
+      ?.find((entry) => entry.id === workout.id);
+    const current = cached?.kind === 'workout' ? cached : workout;
+    const next = change(current);
+    queryClient.setQueryData<readonly PlannedEntry[]>(key, (entries) =>
+      entries?.map((entry) => (entry.id === next.id ? next : entry)),
+    );
+    saveEntry.mutate(next);
+    return current;
+  };
 }
 
 export function useRemoveEntry() {
