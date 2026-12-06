@@ -1,4 +1,4 @@
-import { autoPlanId, STARTER_PLAN_ID, type TrainingProfile } from '@fitness/core';
+import { autoPlanId, quickPlanId, STARTER_PLAN_ID, type TrainingProfile } from '@fitness/core';
 
 import { createTestRepositories } from '@/test-utils/render';
 import { testUuid } from '@/test-utils/test-ids';
@@ -124,5 +124,15 @@ describe('generated plans', () => {
     const after = await plans.getAhead(MONDAY, 3);
     expect(after[0]?.plan?.items.length).toBeLessThan(before[0]?.plan?.items.length ?? 0);
     expect(after[2]?.plan).toEqual(before[2]?.plan);
+  });
+
+  it('builds a quick workout for an area any day, only after onboarding', async () => {
+    const { repositories, plans } = await setup(TUESDAY);
+    expect(await plans.getById(quickPlanId('legs'))).toBeNull();
+    await repositories.trainingProfiles.save(PROFILE);
+    const legs = await plans.getById(quickPlanId('legs'));
+    expect(legs?.id).toBe('quick-legs');
+    expect(legs?.items.length).toBeGreaterThan(0);
+    expect(await plans.getById('quick-elbows')).toBeNull();
   });
 });

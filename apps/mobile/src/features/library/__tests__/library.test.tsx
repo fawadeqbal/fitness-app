@@ -45,6 +45,14 @@ describe('Train: muscle map', () => {
       pathname: '/exercise/[exerciseId]',
       params: { exerciseId: 'lat-pulldown' },
     });
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Core' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Play a quick Core workout' }));
+    expect(screen.queryByTestId('area-sheet')).toBeNull();
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/workout/[planId]',
+      params: { planId: 'quick-core' },
+    });
   });
 });
 

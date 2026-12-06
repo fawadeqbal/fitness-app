@@ -58,3 +58,7 @@ export const swapsFor = <T extends LibraryExercise>(
     ...candidates.filter((item) => !sharesMain(item)),
   ].slice(0, limit);
 };
+
+/** The area worked least this week (first in map order on a tie): the one to train next. */
+export const freshestArea = (heat: Partial<Record<MuscleId, HeatLevel>>): MapArea =>
+  MAP_AREAS.reduce((best, area) => (areaHeat(heat, area) < areaHeat(heat, best) ? area : best));

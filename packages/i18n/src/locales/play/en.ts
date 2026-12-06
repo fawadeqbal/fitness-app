@@ -1,0 +1,57 @@
+/** Quick workouts you can play from any tab, and the richer Progress tab. */
+export const playEn = {
+  quick: {
+    title: 'Quick workouts',
+    hint: 'Pick one and press play. No planning needed.',
+    a11y: 'Quick workouts',
+    meta_one: '{{count}} move · {{minutes}} min',
+    meta_other: '{{count}} moves · {{minutes}} min',
+    fresh: 'Fresh',
+    names: {
+      full: 'Full body',
+      chest: 'Chest',
+      back: 'Back',
+      shoulders: 'Shoulders',
+      arms: 'Arms',
+      legs: 'Legs',
+      core: 'Core',
+    },
+    start: 'Play a quick {{area}} workout',
+    restTitle: 'Feel like moving today?',
+    restHint: 'Rest is great. If you have energy, a short session never hurts.',
+    doneTitle: 'Done for today. Fancy a bonus?',
+    doneHint: 'A few extra minutes on a fresh area.',
+  },
+  level: {
+    title: 'Level {{level}}',
+    xp: '{{xp}} XP to level {{next}}',
+    streak_one: '{{count}} week streak',
+    streak_other: '{{count}} week streak',
+    workouts_one: '{{count}} workout',
+    workouts_other: '{{count}} workouts',
+  },
+  week: {
+    title: 'This week',
+    hint: 'So far, next to last week',
+    workouts: 'Workouts',
+    minutes: 'Minutes',
+    sets: 'Sets',
+    volume: 'Weight moved',
+    volumeValue: '{{value}} kg',
+    last: 'Last week {{value}}',
+    up: 'Up on last week',
+    firstWeek: 'Your first week. Every set counts.',
+  },
+  fresh: {
+    title: 'Train what is fresh',
+    body: 'Your {{area}} rested the most this week. A quick session keeps things balanced.',
+  },
+  activity: {
+    emptyTitle: 'No active minutes yet this week',
+    emptyBody: 'Finish any workout and your bars start to fill.',
+  },
+  weight: {
+    fewTitle: 'Your trend starts here',
+    fewBody: 'Weigh in a few times this week and a calm trend line appears.',
+  },
+} as const;

@@ -53,6 +53,8 @@ export const size = {
   body3d: { sm: 160, md: 240, lg: 340 },
   /** The body thumbnail well in an exercise row. */
   thumb: { width: 48, height: 56 },
+  /** A quick-workout tile in a sideways row: wide enough for "Quick shoulders". */
+  playTile: { width: 156, art: 112 },
   /** Linear progress bar thickness. */
   progressBar: { sm: 6, md: 8, lg: 10 },
   /** The round handle on a scrubber track. */

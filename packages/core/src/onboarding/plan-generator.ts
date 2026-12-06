@@ -153,7 +153,8 @@ const hasKit = (
   });
 };
 
-const usableExercises = (
+/** Strength moves this person can do where they train, at their level, avoiding sore areas. */
+export const usableExercises = (
   catalogue: readonly LibraryExercise[],
   profile: TrainingProfile,
 ): LibraryExercise[] => {
@@ -171,7 +172,8 @@ const usableExercises = (
   );
 };
 
-const pickFor = (
+/** The preferred unused move for a muscle: machines and weights first, bodyweight last. */
+export const pickFor = (
   muscle: MuscleId,
   pool: readonly LibraryExercise[],
   taken: ReadonlySet<string>,
@@ -203,7 +205,7 @@ export const programWeekOf = (profile: TrainingProfile, isoDate: string): number
 const roundToHalf = (kg: number): number => Math.round(kg * 2) / 2;
 
 /** Sets, reps and load for one move, from the person's level, goal and week of the block. */
-const prescribe = (
+export const prescribe = (
   exercise: LibraryExercise,
   profile: TrainingProfile,
   week: number,

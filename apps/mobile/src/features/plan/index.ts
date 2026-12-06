@@ -19,3 +19,5 @@ export {
 } from './hooks/use-plan-settings';
 export { PlanAheadScreen } from './screens/plan-ahead-screen';
 export { WorkoutPreviewScreen } from './screens/workout-preview-screen';
+export { QuickStartRail, type QuickStartRailProps } from './components/quick-start-rail';
+export { useQuickPlans, type QuickWorkout } from './hooks/use-quick-plans';

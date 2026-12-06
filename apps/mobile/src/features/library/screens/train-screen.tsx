@@ -1,4 +1,4 @@
-import { BODY_AREAS, type BodyArea, type LibraryExercise } from '@fitness/core';
+import { BODY_AREAS, freshestArea, type BodyArea, type LibraryExercise } from '@fitness/core';
 import {
   ChipGroup,
   ErrorState,
@@ -11,6 +11,8 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { QuickStartRail } from '@/features/plan';
+
 import { AreaSheet } from '../components/area-sheet';
 import { CommonGymList } from '../components/common-gym-list';
 import { LibraryPanel } from '../components/library-panel';
@@ -19,7 +21,7 @@ import { useExercises } from '../hooks/use-exercises';
 import { useWeekHeat } from '../hooks/use-week-heat';
 import { isBrowsing, useLibraryFilterStore } from '../store/library-filter-store';
 
-/** Train tab: search, this week's muscle map, and the common gym moves by body area. */
+/** Train tab: search, quick workouts to play, this week's muscle map, and the common moves. */
 export function TrainScreen() {
   const { t } = useTranslation();
   const exercises = useExercises();
@@ -51,13 +53,18 @@ export function TrainScreen() {
   );
 }
 
-/** The map, the area chips (its screen-reader path) and the common list, with the area sheet. */
+/** Quick workouts, the map, the area chips (its screen-reader path) and the common list, with the area sheet. */
 function MuscleMapHome({ exercises }: { exercises: readonly LibraryExercise[] }) {
   const { t } = useTranslation();
   const heat = useWeekHeat();
   const [area, setArea] = useState<BodyArea | undefined>(undefined);
   return (
     <Stack gap="md">
+      <QuickStartRail
+        title={t('play.quick.title')}
+        hint={t('play.quick.hint')}
+        suggested={freshestArea(heat)}
+      />
       <MuscleMapCard heat={heat} onSelect={setArea} />
       <ChipGroup
         label={t('muscleMap.library.areas')}

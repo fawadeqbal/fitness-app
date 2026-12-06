@@ -1,8 +1,10 @@
 import {
   adaptPlanForMood,
   dateOfAutoPlan,
+  focusOfQuickPlan,
   planAhead,
   planForDate,
+  quickPlan,
   scheduledPlanDate,
   spotOfAutoPlan,
   STARTER_PLAN_ID,
@@ -82,6 +84,14 @@ export function createGeneratedPlanRepository({
     async getById(planId) {
       const data = await load();
       if (planId === STARTER_PLAN_ID) return starterPlan(data.catalogue, options);
+      const focus = focusOfQuickPlan(planId);
+      if (focus) {
+        if (!data.profile) return null;
+        const plan = quickPlan(data.profile, data.catalogue, focus, today(), options);
+        // A quick workout is always today's, so it follows today's mood like the plan does.
+        const mood = data.checkIns.find((checkIn) => checkIn.day === today())?.mood ?? null;
+        return plan ? adaptPlanForMood(plan, mood) : null;
+      }
       const date = dateOfAutoPlan(planId);
       if (!date || !data.profile) return null;
       const plan = planForDate(data.profile, data.catalogue, date, options, spotOfAutoPlan(planId));

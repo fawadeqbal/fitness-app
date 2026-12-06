@@ -1,4 +1,4 @@
-import type { QuestId } from '@fitness/core';
+import { freshestArea, type QuestId } from '@fitness/core';
 import {
   ErrorState,
   IconButton,
@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { ChallengesCard } from '@/features/motivation';
 import { MuscleHeatCard } from '@/features/progress';
 import {
+  QuickStartRail,
   useSetMood,
   useTodayCheckIn,
   useTodayPlan,
@@ -43,7 +44,10 @@ const EVENING_HOUR = 17;
 const greetingKey = (hour: number) =>
   hour < AFTERNOON_HOUR ? 'morning' : hour < EVENING_HOUR ? 'afternoon' : 'evening';
 
-/** Daily dashboard: greeting, rings, one primary action (start today's workout), check-in, quests. */
+/**
+ * Daily dashboard: greeting, rings, one primary action (start today's workout), quick workouts
+ * on rest days and after the plan is done, check-in, quests.
+ */
 export function TodayScreen() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -159,6 +163,15 @@ export function TodayScreen() {
           }
           onMoveToTomorrow={moveToTomorrow}
           onUndoMove={() => updateCheckIn.mutate({ movedWorkout: false })}
+        />
+      ) : null}
+      {plan.isSuccess && (plan.data === null || progress.isPlanDone || isMoved) ? (
+        <QuickStartRail
+          title={t(progress.isPlanDone ? 'play.quick.doneTitle' : 'play.quick.restTitle')}
+          hint={t(progress.isPlanDone ? 'play.quick.doneHint' : 'play.quick.restHint')}
+          {...(summary.isPending || summary.isError
+            ? {}
+            : { suggested: freshestArea(summary.heat) })}
         />
       ) : null}
       {!summary.isPending && !summary.isError && profile.data ? (

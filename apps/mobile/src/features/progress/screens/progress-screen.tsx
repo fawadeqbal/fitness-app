@@ -1,24 +1,30 @@
-import { DEFAULT_DAILY_GOALS } from '@fitness/core';
-import { ErrorState, Screen, ScreenHeader, Skeleton, Stack, StatTile, Text } from '@fitness/ui';
+import { DEFAULT_DAILY_GOALS, freshestArea } from '@fitness/core';
+import { ErrorState, Screen, ScreenHeader, Skeleton } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { BadgesSection } from '@/features/motivation';
+import { QuickStartRail } from '@/features/plan';
 
+import { LevelCard } from '../components/level-card';
 import { MuscleHeatCard } from '../components/muscle-heat-card';
 import { RecordsList } from '../components/records-list';
 import { WeekActivityCard } from '../components/week-activity-card';
+import { WeekCompareCard } from '../components/week-compare-card';
 import { WeightCard } from '../components/weight-card';
 import { useActivitySummary } from '../hooks/use-activity-summary';
 import { useWeights } from '../hooks/use-weights';
 
-/** Progress tab: streak and level, weight trend, this week's activity and muscles, bests, badges. */
+/**
+ * Progress tab: level and streak, this week next to last, weight trend, activity, muscles with a
+ * quick workout for the freshest area, bests and badges.
+ */
 export function ProgressScreen() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const router = useRouter();
   const summary = useActivitySummary();
   const weights = useWeights();
-  const format = (value: number) => value.toLocaleString(i18n.language);
+  const fresh = freshestArea(summary.heat);
 
   return (
     <Screen header={<ScreenHeader title={t('progress.title')} />}>
@@ -32,23 +38,19 @@ export function ProgressScreen() {
       ) : null}
       {!summary.isPending && !summary.isError ? (
         <>
-          <Stack direction="row" gap="sm">
-            <StatTile value={format(summary.streak)} label={t('progress.stats.streak')} />
-            <StatTile value={format(summary.level.level)} label={t('progress.stats.level')} />
-            <StatTile value={format(summary.workouts)} label={t('progress.stats.workouts')} />
-          </Stack>
-          <Text variant="caption" tone="tertiary" align="center">
-            {t('progress.stats.xpToNext', {
-              xp: format(summary.level.xpForNextLevel - summary.level.xpIntoLevel),
-              level: format(summary.level.level + 1),
-            })}
-          </Text>
+          <LevelCard level={summary.level} streak={summary.streak} workouts={summary.workouts} />
+          <WeekCompareCard week={summary.week} />
           <WeightCard entries={weights.data ?? []} onLog={() => router.push('/progress/weight')} />
           <WeekActivityCard
             minutesByDay={summary.minutesByDay}
             goalMin={DEFAULT_DAILY_GOALS.moveMin}
           />
           <MuscleHeatCard heat={summary.heat} />
+          <QuickStartRail
+            title={t('play.fresh.title')}
+            hint={t('play.fresh.body', { area: t(`play.quick.names.${fresh}`) })}
+            suggested={fresh}
+          />
           <RecordsList records={summary.records} nameOf={summary.exerciseName} />
           <BadgesSection stats={summary.badgeStats} />
         </>
