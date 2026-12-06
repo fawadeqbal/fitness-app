@@ -1,5 +1,4 @@
 import {
-  MS_PER_DAY,
   programWeekOf,
   sessionRecords,
   type BestSet,
@@ -10,12 +9,9 @@ import {
 import { useExercises } from '@/features/library';
 import { useTrainingProfile } from '@/features/plan';
 import { now } from '@/lib/clock';
-import { localIsoDate, startOfLocalDay } from '@/lib/day';
+import { localIsoDate } from '@/lib/day';
 
-import { useSetsSince } from './use-workout-log';
-
-/** Matches the Progress history window, so the same query is shared. */
-const HISTORY_DAYS = 400;
+import { useEarlierSets } from './use-earlier-sets';
 
 export interface SessionHighlights {
   records: readonly BestSet[];
@@ -32,11 +28,10 @@ export function useSessionHighlights(
   locale: 'en' | 'ur',
 ): SessionHighlights {
   const at = now();
-  const history = useSetsSince(startOfLocalDay(at) - HISTORY_DAYS * MS_PER_DAY);
+  const earlier = useEarlierSets(sessionId);
   const exercises = useExercises();
   const profile = useTrainingProfile();
 
-  const earlier = (history.data ?? []).filter((set) => set.sessionId !== sessionId);
   const lookup = (id: string) => exercises.data?.find((exercise) => exercise.id === id);
   const worked = [...new Set(sessionSets.map((set) => set.exerciseId))]
     .map(lookup)

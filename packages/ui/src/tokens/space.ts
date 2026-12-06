@@ -12,15 +12,25 @@ export const space = {
   '4xl': 64,
 } as const;
 
-/** Corner radii (dp). Buttons and chips are pills; cards and rows are `card`; sheets are `xl` on the top edge. */
+/**
+ * Corner radii (dp): one family, picked by element type (design system v2). Buttons, chips, pills
+ * and the tab bar are `full`; fields and small wells `md`; thumbnails `lg`; list rows and tiles
+ * `row`; cards and the 3D stage `card`; sheets and dialogs `sheet`. Drawn as iPhone-style
+ * continuous curves.
+ */
 export const radius = {
   none: 0,
   sm: 8,
-  md: 12,
+  md: 14,
   lg: 16,
-  /** Cards and list rows: a touch rounder than `lg`, drawn as an iPhone-style continuous curve. */
-  card: 20,
+  /** List rows, exercise rows, stat and choice tiles. */
+  row: 20,
+  /** Cards, the 3D stage, steppers. */
+  card: 24,
+  /** @deprecated Same as `card`; use `card` or `sheet`. */
   xl: 24,
+  /** Bottom sheets (top edge) and dialogs. */
+  sheet: 32,
   full: 9999,
 } as const;
 
@@ -30,6 +40,8 @@ export const size = {
   touchMin: 48,
   /** Primary actions in the workout player (thumb zone). */
   touchPlayer: 64,
+  /** The one hero action in the workout player (Log set, Start), across the thumb zone. */
+  buttonHero: 72,
   /** The logo on the launch splash. Must equal `imageWidth` of expo-splash-screen in app.json. */
   splashMark: 200,
   /** `button` is the glyph inside a primary pill. */
@@ -46,7 +58,7 @@ export const size = {
   /** Body map heights: thumbnails side by side, or the full explorer. */
   bodyMap: { xs: 52, card: 132, sm: 200, md: 300, lg: 340 },
   /** Week strip day dot. */
-  dayDot: 32,
+  dayDot: 40,
   /** Weekly planner: the date circle of each day, and the small marks for what is planned. */
   planDay: { date: 36, mark: 6 },
   /** The grabber at the top of a bottom sheet. */
@@ -59,6 +71,11 @@ export const size = {
   playTile: { width: 156, art: 112 },
   /** Linear progress bar thickness. */
   progressBar: { sm: 6, md: 8, lg: 10 },
+  /** The live-workout pill that docks above the tab bar, and the mark on each set-table row. */
+  miniPlayer: 56,
+  setMark: 36,
+  /** The rest timer ring in the workout player, and its stroke. */
+  restRing: { diameter: 200, stroke: 12 },
   /** The round handle on a scrubber track. */
   scrubThumb: 20,
   /** Badge tile icon well. */

@@ -11,10 +11,21 @@ interface PlayerHeaderProps {
   done: number;
   total: number;
   onEnd: () => void;
+  /** Once started: every set of this exercise, and leaving the player with the workout kept. */
+  onShowSets?: (() => void) | undefined;
+  onHide?: (() => void) | undefined;
 }
 
 /** End button, the plan and where you are in it, and every set as progress. Offline shows. */
-export function PlayerHeader({ planName, exerciseLine, done, total, onEnd }: PlayerHeaderProps) {
+export function PlayerHeader({
+  planName,
+  exerciseLine,
+  done,
+  total,
+  onEnd,
+  onShowSets,
+  onHide,
+}: PlayerHeaderProps) {
   const { t } = useTranslation();
   const isOffline = useSyncStatus().kind === 'offline';
   return (
@@ -32,6 +43,20 @@ export function PlayerHeader({ planName, exerciseLine, done, total, onEnd }: Pla
           ) : null}
         </Stack>
         {isOffline ? <SyncBadge /> : null}
+        {onShowSets ? (
+          <IconButton
+            icon="menu"
+            accessibilityLabel={t('muscleMap.player.setsOpen')}
+            onPress={onShowSets}
+          />
+        ) : null}
+        {onHide ? (
+          <IconButton
+            icon="back"
+            accessibilityLabel={t('muscleMap.player.hide')}
+            onPress={onHide}
+          />
+        ) : null}
       </Stack>
       <SetProgress
         done={done}

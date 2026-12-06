@@ -99,7 +99,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     alignItems: 'center',
     gap: theme.space.xs,
     minHeight: ROW_MIN_HEIGHT,
-    borderRadius: isFlat ? 0 : theme.radius.card,
+    borderRadius: isFlat ? 0 : theme.radius.row,
     borderCurve: 'continuous',
     backgroundColor: theme.color.bg.surface,
     boxShadow: isFlat ? theme.elevation[0] : theme.elevation[1],

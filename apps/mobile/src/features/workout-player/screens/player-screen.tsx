@@ -46,6 +46,7 @@ export function PlayerScreen({ planId }: { planId: string }) {
     <WorkoutPlayer
       plan={plan}
       onExit={() => router.back()}
+      onHide={() => (router.canGoBack() ? router.back() : router.replace('/'))}
       onFinished={(sessionId) =>
         router.replace({ pathname: '/workout/finish', params: { sessionId } })
       }

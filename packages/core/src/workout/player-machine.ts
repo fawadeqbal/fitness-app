@@ -9,6 +9,8 @@ import type { LoggedSet, PlannedExercise, WorkoutPlan } from './types';
  */
 
 export const REST_EXTEND_SEC = 15;
+/** The last seconds of rest: the ring turns orange so you know to get under the bar. */
+export const REST_ENDING_SEC = 10;
 /** Stepper increments: one rep, or 5 seconds for a timed set. */
 export const STEP_BY_KIND = { reps: 1, timed: 5 } as const;
 const MS_PER_SEC = 1000;
@@ -53,7 +55,9 @@ export type PlayerEvent =
   | { readonly type: 'EXTEND_REST'; readonly sec: number }
   | { readonly type: 'SKIP_REST' }
   | { readonly type: 'TICK'; readonly now: number }
-  | { readonly type: 'END'; readonly now: number };
+  | { readonly type: 'END'; readonly now: number }
+  /** After the exercise under the cursor was swapped in the plan: refill the steppers from it. */
+  | { readonly type: 'RESET_DRAFT' };
 
 export const initialPlayerState: PlayerState = { status: 'ready' };
 
@@ -182,6 +186,8 @@ export function playerReducer(
           return logCurrentSet(plan, state, event.setId, event.now);
         case 'UNDO_LAST_SET':
           return undoLastSet(plan, state);
+        case 'RESET_DRAFT':
+          return { ...state, draft: draftFor(itemAt(plan, state.cursor.exerciseIndex)) };
         case 'END':
           return finish(state, event.now);
         default:
@@ -196,6 +202,8 @@ export function playerReducer(
           return toWorking(state);
         case 'EXTEND_REST':
           return { ...state, restEndsAt: state.restEndsAt + event.sec * MS_PER_SEC };
+        case 'RESET_DRAFT':
+          return { ...state, draft: draftFor(itemAt(plan, state.cursor.exerciseIndex)) };
         case 'UNDO_LAST_SET':
           return undoLastSet(plan, state);
         case 'END':

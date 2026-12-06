@@ -30,8 +30,11 @@ export type ButtonVariant =
   /** On a SpotlightCard: white pill with violet text, and the quiet translucent one. */
   | 'spotlight'
   | 'spotlightTint';
-/** `sm` 40, `md` 48, `lg` 56, `player` 64 dp (the workout player's thumb zone). */
-export type ButtonSize = 'sm' | 'md' | 'lg' | 'player';
+/**
+ * `sm` 40, `md` 48, `lg` 56, `player` 64 dp (secondary actions in the workout player) and `hero`
+ * 72 dp (the one Log set or Start action, across the thumb zone).
+ */
+export type ButtonSize = 'sm' | 'md' | 'lg' | 'player' | 'hero';
 
 export interface ButtonProps {
   label: string;
@@ -68,6 +71,7 @@ const LABEL_VARIANT: Readonly<Record<ButtonSize, TextVariant>> = {
   md: 'calloutStrong',
   lg: 'bodyStrong',
   player: 'bodyLargeStrong',
+  hero: 'bodyLargeStrong',
 };
 
 const isFilled = (variant: ButtonVariant) =>
@@ -173,6 +177,7 @@ const styles = StyleSheet.create((theme) => ({
       md: theme.size.touchMin,
       lg: theme.size.buttonLarge,
       player: theme.size.touchPlayer,
+      hero: theme.size.buttonHero,
     }[size];
     const fill = {
       primary: { backgroundImage: theme.color.gradient.brand, boxShadow: theme.color.glow.brand },

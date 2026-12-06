@@ -120,7 +120,7 @@ Three open-source families (SIL Open Font License), loaded with `expo-font`:
 | `numericDisplay` | Jakarta ExtraBold, tabular | 24 / 30 | 1.5x | Slider readouts (age, height, weight) |
 | `numericM` | Inter Bold, tabular | 24 / 28 | 2x | Inline stats: reps, kg, kcal |
 | `numericL` | Inter Bold, tabular | 40 / 44 | 1.5x | Weight and reps in the workout player |
-| `numericXL` | Inter Bold, tabular | 64 / 68 | 1.25x | Rest timer and countdown |
+| `numericXL` | Inter Bold, tabular | 72 / 76 | 1.25x | Rest timer and countdown |
 
 - **Font scaling:** body styles reach 200% (WCAG 1.4.4). Display and numeric styles are already large, so they scale less to avoid clipping; layouts must still wrap at the largest system size.
 - **Urdu:** the `Text` primitive swaps to Nastaliq and multiplies line height by 1.6 (`scriptOverrides.ur`), because Nastaliq clips at Latin line heights. Numbers stay in Inter. Layouts use `start` / `end`, never `left` / `right`.
@@ -136,20 +136,22 @@ Three open-source families (SIL Open Font License), loaded with `expo-font`:
 - Screen gutter: `lg` (16). Gap between cards: `md` (12). Card padding: `lg`. Section gap: `xl` (24).
 - `xxs` is for hairline gaps (icon and badge) only.
 
-| Token | `none` | `sm` | `md` | `lg` | `card` | `xl` | `full` |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `radius` (dp) | 0 | 8 | 12 | 16 | 20 | 24 | 9999 |
+| Token | `none` | `sm` | `md` | `lg` | `row` | `card` | `sheet` | `full` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `radius` (dp) | 0 | 8 | 14 | 16 | 20 | 24 | 32 | 9999 |
 
-Inputs and small tiles `md`; cards, list rows, exercise rows and body stages `card`; sheets and modals `xl` on the top edge; buttons, chips and avatars `full`.
+One radius family (design system v2), picked by element type, never by eye: tags `sm`; fields, keys and small wells `md`; thumbnails `lg`; list rows, exercise rows, stat, choice, play and badge tiles `row`; cards, steppers, the 3D stage and state views `card`; bottom sheets (top edge) and dialogs `sheet`; buttons, chips, pills, avatars and the tab bar `full`. `xl` (24) is kept only as a deprecated alias of `card`.
 
-Every surface with `card` or `xl` corners also sets `borderCurve: 'continuous'` (squircle corners on iOS, ignored elsewhere) so large rounded shapes feel soft rather than drawn with a compass.
+Every surface with `row`, `card` or `sheet` corners also sets `borderCurve: 'continuous'` (squircle corners on iOS, ignored elsewhere) so large rounded shapes feel soft rather than drawn with a compass.
 
 Every pressable surface (buttons, chips, list rows, exercise rows) scales to `motion.pressScale` (0.97) while pressed, together with its pressed colour, so a tap always answers under the finger.
 
 | `size` token | Value (dp) | Rule |
 | --- | --- | --- |
 | `touchMin` | 48 | Every control, including icon buttons (use hit slop if the visual is smaller) |
-| `touchPlayer` | 64 | Primary actions in the workout player, in the bottom third of the screen |
+| `touchPlayer` | 64 | Secondary actions in the workout player (+15 s, Skip rest, steppers), in the bottom third of the screen |
+| `buttonHero` | 72 | The one hero action in the player (`Button size="hero"`: Start, Log set), across the thumb zone |
+| `restRing` | diameter 200, stroke 12 | `RestRing` in the player: blue while resting, orange with "Get ready" in the last `REST_ENDING_SEC` (10) seconds |
 | `icon` | sm 16, md 20, lg 24, tile 28, xl 32, hero 52, jumbo 56 | 24 is the default; `tile` for equipment squares |
 | `avatar` | sm 32, md 40, lg 56, xl 96, xxl 112, hero 120 | xl is the profile and evolving avatar; xxl the first-win badge; hero the welcome coach mark |
 | `iconWell` | 44 | Round icon well on a choice tile |
@@ -162,7 +164,7 @@ Every pressable surface (buttons, chips, list rows, exercise rows) scales to `mo
 | `bodyMap` | xs 52, card 132, sm 200, md 300, lg 340 | Heights of the 2D muscle map: xs in rows and the player, card in the guide and Today, md on the Train tab |
 | `tabBar` | height 64, item 54 | The floating glass tab bar: a capsule 16 dp from the sides, the current tab on a soft violet pill with a filled icon. Labels always show |
 | `playTile` | width 156, art 112 | A quick-workout tile in a `Rail`: the body well on top, name, length and a round play mark |
-| `dayDot` | 32 | One day in the `WeekStrip` |
+| `dayDot` | 40 | One day in the `WeekStrip` |
 | `planDay` | date 36, mark 6 | `WeekDayPicker`: the date circle and the planned marks under it |
 | `grabber` | 36 × 5 | The handle on top of a `BottomSheet` |
 

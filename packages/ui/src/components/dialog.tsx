@@ -50,7 +50,7 @@ const styles = StyleSheet.create((theme) => ({
   card: {
     gap: theme.space.md,
     padding: theme.space.xl,
-    borderRadius: theme.radius.xl,
+    borderRadius: theme.radius.sheet,
     backgroundColor: theme.color.bg.raised,
     boxShadow: theme.elevation[3],
   },

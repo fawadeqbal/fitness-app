@@ -1,18 +1,19 @@
 import {
-  initialPlayerState,
-  playerReducer,
   restRemainingSec,
+  type Exercise,
   type LoggedSet,
   type PlayerEvent,
   type PlayerState,
   type WorkoutPlan,
 } from '@fitness/core';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 
 import { MS_PER_SEC, now } from '@/lib/clock';
 import { haptics } from '@/lib/haptics';
 import { newId } from '@/lib/ids';
 
+import { selectSession, useActiveWorkoutStore } from '../store/active-workout-store';
 import { useRemoveSet, useSaveSession, useSaveSet } from './use-workout-log';
 
 interface Callbacks {
@@ -23,25 +24,23 @@ interface Callbacks {
 
 /**
  * Glue between the pure player machine (packages/core) and the outside world: time, ids,
- * haptics and the offline log. The machine decides; this hook only feeds it events.
+ * haptics and the offline log. The machine decides; this hook only feeds it events. The session
+ * lives in the active-workout store, so leaving the screen mid-workout keeps it (mini player).
  */
-export function useWorkoutPlayer(plan: WorkoutPlan, { onSetLogged, onFinished }: Callbacks) {
-  // A ref mirrors state so two quick taps never read the same stale state.
-  const stateRef = useRef<PlayerState>(initialPlayerState);
-  const [state, setState] = useState<PlayerState>(initialPlayerState);
+export function useWorkoutPlayer(savedPlan: WorkoutPlan, { onSetLogged, onFinished }: Callbacks) {
+  const { plan, state } = useActiveWorkoutStore(useShallow(selectSession(savedPlan)));
+  const dispatch = useActiveWorkoutStore((store) => store.dispatch);
+  const swapInStore = useActiveWorkoutStore((store) => store.swap);
+  const clear = useActiveWorkoutStore((store) => store.clear);
   const [clockMs, setClockMs] = useState(now);
   const saveSession = useSaveSession();
   const saveSet = useSaveSet();
   const removeSet = useRemoveSet();
 
+  // The store applies each event to its latest state, so two quick taps never read a stale one.
   const send = useCallback(
-    (event: PlayerEvent): PlayerState => {
-      const next = playerReducer(plan, stateRef.current, event);
-      stateRef.current = next;
-      setState(next);
-      return next;
-    },
-    [plan],
+    (event: PlayerEvent): PlayerState => dispatch(savedPlan, event),
+    [dispatch, savedPlan],
   );
 
   const finish = useCallback(
@@ -53,9 +52,10 @@ export function useWorkoutPlayer(plan: WorkoutPlan, { onSetLogged, onFinished }:
         startedAt: finished.startedAt,
         finishedAt: finished.finishedAt,
       });
+      clear();
       onFinished(finished.sessionId);
     },
-    [onFinished, plan.id, saveSession],
+    [clear, onFinished, plan.id, saveSession],
   );
 
   const start = useCallback(() => {
@@ -107,8 +107,20 @@ export function useWorkoutPlayer(plan: WorkoutPlan, { onSetLogged, onFinished }:
     return () => clearInterval(id);
   }, [isResting, send]);
 
+  const swap = useCallback(
+    (exercise: Exercise) => {
+      if (state.status !== 'working' && state.status !== 'resting') return;
+      swapInStore(state.cursor.exerciseIndex, exercise);
+    },
+    [state, swapInStore],
+  );
+
   return {
+    plan,
     state,
+    swap,
+    /** Leaving before the first set: nothing to keep. */
+    discard: clear,
     restLeftSec: restRemainingSec(state, clockMs),
     start,
     logSet,

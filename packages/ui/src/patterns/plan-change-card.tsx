@@ -98,7 +98,7 @@ const styles = StyleSheet.create((theme) => ({
   card: {
     gap: theme.space.md,
     padding: theme.space.lg,
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.card,
     backgroundColor: theme.color.bg.surface,
     borderWidth: theme.size.border.hairline,
     borderColor: theme.color.border.focus,

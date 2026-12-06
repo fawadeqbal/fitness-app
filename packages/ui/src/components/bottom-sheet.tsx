@@ -73,8 +73,8 @@ const styles = StyleSheet.create((theme, rt) => ({
   sheet: {
     maxHeight: SHEET_MAX_HEIGHT,
     paddingBottom: rt.insets.bottom + theme.space.lg,
-    borderTopStartRadius: theme.radius.xl,
-    borderTopEndRadius: theme.radius.xl,
+    borderTopStartRadius: theme.radius.sheet,
+    borderTopEndRadius: theme.radius.sheet,
     backgroundColor: theme.color.bg.canvas,
     boxShadow: theme.elevation[3],
   },

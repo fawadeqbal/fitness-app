@@ -5,6 +5,7 @@ import {
   isLastSet,
   loggedCount,
   totalSets,
+  type Exercise,
   type MuscleId,
   type WorkoutPlan,
 } from '@fitness/core';
@@ -20,23 +21,30 @@ import { PlayerHeader } from './player-header';
 import { ReadyPanel } from './ready-panel';
 import { RestPanel } from './rest-panel';
 import { SetPanel } from './set-panel';
+import { SetsSheet } from './sets-sheet';
+import { SwapSheet } from './swap-sheet';
 import { useUndoToast } from '../hooks/use-undo-toast';
 import { useWorkoutPlayer } from '../hooks/use-workout-player';
 
 export interface WorkoutPlayerProps {
   plan: WorkoutPlan;
   onExit: () => void;
+  /** Leaves the player with the workout still running (the mini player brings you back). */
+  onHide: () => void;
   onFinished: (sessionId: string) => void;
 }
 
+type Sheet = 'sets' | 'swap' | null;
+
 /** Guided workout: ready -> set -> rest -> ... -> finish. Works fully offline. */
-export function WorkoutPlayer({ plan, onExit, onFinished }: WorkoutPlayerProps) {
+export function WorkoutPlayer({ plan: savedPlan, onExit, onHide, onFinished }: WorkoutPlayerProps) {
   useKeepScreenAwake();
   const { t, i18n } = useTranslation();
   const locale = i18n.language as Locale;
   const { toast, show, clear } = useUndoToast();
   const [isConfirmingEnd, setConfirmingEnd] = useState(false);
-  const player = useWorkoutPlayer(plan, {
+  const [sheet, setSheet] = useState<Sheet>(null);
+  const player = useWorkoutPlayer(savedPlan, {
     onSetLogged: (_set, undo) =>
       show({
         message: t('player.setLogged'),
@@ -47,12 +55,24 @@ export function WorkoutPlayer({ plan, onExit, onFinished }: WorkoutPlayerProps) 
       }),
     onFinished,
   });
-  const { state } = player;
+  const { state, plan } = player;
   const item = currentItem(plan, state);
   const done = loggedCount(state);
   const total = totalSets(plan);
 
   const requestEnd = () => (state.status === 'ready' ? onExit() : setConfirmingEnd(true));
+  const pickSwap = (exercise: Exercise) => {
+    const before = item?.exercise;
+    player.swap(exercise);
+    setSheet(null);
+    show({
+      message: t('muscleMap.player.swapped', { name: exercise.name[locale] }),
+      onUndo: () => {
+        if (before) player.swap(before);
+        clear();
+      },
+    });
+  };
 
   const footer = (
     <PlayerFooter
@@ -84,6 +104,8 @@ export function WorkoutPlayer({ plan, onExit, onFinished }: WorkoutPlayerProps) 
           done={done}
           total={total}
           onEnd={requestEnd}
+          onShowSets={isActive ? () => setSheet('sets') : undefined}
+          onHide={isActive ? onHide : undefined}
         />
         {state.status === 'ready' ? (
           <ReadyPanel
@@ -100,6 +122,7 @@ export function WorkoutPlayer({ plan, onExit, onFinished }: WorkoutPlayerProps) 
             logged={currentExerciseLogged(state)}
             onAdjustValue={player.adjustValue}
             onAdjustWeight={player.adjustWeight}
+            onSwap={() => setSheet('swap')}
           />
         ) : null}
         {state.status === 'resting' && item ? (
@@ -123,6 +146,25 @@ export function WorkoutPlayer({ plan, onExit, onFinished }: WorkoutPlayerProps) 
             onSkip={player.skipRest}
           />
         ) : null}
+        {isActive && item ? (
+          <>
+            <SetsSheet
+              isOpen={sheet === 'sets'}
+              onClose={() => setSheet(null)}
+              sessionId={state.sessionId}
+              item={item}
+              name={item.exercise.name[locale]}
+              currentSet={state.cursor.setNumber}
+              logged={currentExerciseLogged(state)}
+            />
+            <SwapSheet
+              isOpen={sheet === 'swap'}
+              onClose={() => setSheet(null)}
+              exercise={item.exercise}
+              onPick={pickSwap}
+            />
+          </>
+        ) : null}
         <Dialog
           isOpen={isConfirmingEnd}
           title={t('player.endTitle')}
@@ -133,7 +175,10 @@ export function WorkoutPlayer({ plan, onExit, onFinished }: WorkoutPlayerProps) 
             onPress: () => {
               setConfirmingEnd(false);
               if (done > 0) player.end();
-              else onExit();
+              else {
+                player.discard();
+                onExit();
+              }
             },
           }}
         />

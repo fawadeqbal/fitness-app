@@ -19,7 +19,7 @@ export function ListGroup({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create((theme) => ({
   group: {
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.card,
     overflow: 'hidden',
     backgroundColor: theme.color.bg.surface,
     boxShadow: theme.elevation[1],

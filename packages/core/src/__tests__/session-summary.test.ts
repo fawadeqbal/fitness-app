@@ -1,4 +1,4 @@
-import { activeMinutes } from '../workout/daily-goals';
+import { activeMinutes, OPEN_SESSION_GRACE_MS } from '../workout/daily-goals';
 import { durationMin, findPersonalRecords, totalVolumeKg } from '../workout/session-summary';
 import type { LoggedSet } from '../workout/types';
 import { predictSessionXp, XP_SESSION_CAP } from '../workout/xp';
@@ -55,16 +55,32 @@ describe('session summary', () => {
 });
 
 describe('daily goals', () => {
-  it('adds up active minutes, counting an open session up to now', () => {
+  const MIN = 60_000;
+
+  it('adds up finished sessions and a live one up to now', () => {
+    const sets = [{ sessionId: 'live', completedAt: 8 * MIN }];
     expect(
       activeMinutes(
         [
-          { startedAt: 0, finishedAt: 20 * 60_000 },
-          { startedAt: 0, finishedAt: null },
+          { id: 'done', startedAt: 0, finishedAt: 20 * MIN },
+          { id: 'live', startedAt: 0, finishedAt: null },
         ],
-        10 * 60_000,
+        sets,
+        10 * MIN,
       ),
     ).toBe(30);
-    expect(activeMinutes([], 0)).toBe(0);
+    expect(activeMinutes([], [], 0)).toBe(0);
+  });
+
+  it('stops counting an unfinished workout once it goes quiet', () => {
+    const sessions = [{ id: 'left', startedAt: 0, finishedAt: null }];
+    const sets = [{ sessionId: 'left', completedAt: 12 * MIN }];
+    const quietAt = 12 * MIN + OPEN_SESSION_GRACE_MS;
+    expect(activeMinutes(sessions, sets, 3 * 60 * MIN)).toBe(quietAt / MIN);
+  });
+
+  it('ignores an unfinished workout with no sets once it goes quiet', () => {
+    const sessions = [{ id: 'empty', startedAt: 0, finishedAt: null }];
+    expect(activeMinutes(sessions, [], 2 * 60 * MIN)).toBe(0);
   });
 });

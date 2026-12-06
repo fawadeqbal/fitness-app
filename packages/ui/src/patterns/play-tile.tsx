@@ -67,7 +67,7 @@ const styles = StyleSheet.create((theme) => ({
     width: theme.size.playTile.width,
     gap: theme.space.sm,
     padding: theme.space.sm,
-    borderRadius: theme.radius.card,
+    borderRadius: theme.radius.row,
     borderCurve: 'continuous',
     backgroundColor: isPressed ? theme.color.bg.raised : theme.color.bg.surface,
     boxShadow: theme.elevation[1],

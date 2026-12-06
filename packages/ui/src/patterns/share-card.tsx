@@ -56,7 +56,7 @@ const styles = StyleSheet.create((theme) => ({
     aspectRatio: CARD_ASPECT,
     padding: theme.space.xl,
     gap: theme.space.sm,
-    borderRadius: theme.radius.xl,
+    borderRadius: theme.radius.card,
     backgroundImage: theme.color.gradient.brand,
     overflow: 'hidden',
   },

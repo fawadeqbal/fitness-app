@@ -66,7 +66,7 @@ const styles = StyleSheet.create((theme) => ({
     ...(isCard
       ? {
           padding: theme.space.lg,
-          borderRadius: theme.radius.lg,
+          borderRadius: theme.radius.row,
           borderWidth: theme.size.border.hairline,
           borderColor: theme.color.border.soft,
           backgroundColor: theme.color.bg.surface,

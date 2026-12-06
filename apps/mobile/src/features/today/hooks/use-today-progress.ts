@@ -2,7 +2,7 @@ import { activeMinutes, DEFAULT_DAILY_GOALS } from '@fitness/core';
 
 import { useDayIntake, useNutritionGoals } from '@/features/nutrition';
 import { usePlannedEntries } from '@/features/plan';
-import { useSessionsSince } from '@/features/workout-player';
+import { useSessionsSince, useSetsSince } from '@/features/workout-player';
 import { now } from '@/lib/clock';
 import { localIsoDate, startOfLocalDay } from '@/lib/day';
 
@@ -11,6 +11,7 @@ export function useTodayProgress(planId: string | undefined) {
   const at = now();
   const today = startOfLocalDay(at);
   const { data: sessions = [] } = useSessionsSince(today);
+  const { data: sets = [] } = useSetsSince(today);
   const intake = useDayIntake(today);
   const nutrition = useNutritionGoals();
   const goals = nutrition.data?.goals;
@@ -25,7 +26,7 @@ export function useTodayProgress(planId: string | undefined) {
     0,
   );
   return {
-    moveMin: activeMinutes(sessions, at) + activityMin,
+    moveMin: activeMinutes(sessions, sets, at) + activityMin,
     eatKcal: intake.eatKcal,
     drinkMl: intake.drinkMl,
     goals: {

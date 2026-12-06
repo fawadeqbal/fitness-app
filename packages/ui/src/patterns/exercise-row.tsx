@@ -18,6 +18,9 @@ export interface ExerciseRowProps {
   badge?: string;
 }
 
+/** Long names and kit lists wrap to a second line rather than being cut off mid-word. */
+export const EXERCISE_ROW_MAX_LINES = 2;
+
 /** One exercise in a list: a body thumbnail with its muscles lit, the name and its details. */
 export function ExerciseRow({
   title,
@@ -48,7 +51,7 @@ export function ExerciseRow({
       <View style={styles.text}>
         <View style={styles.titleRow}>
           <View style={styles.title}>
-            <Text variant="bodyStrong" numberOfLines={1}>
+            <Text variant="bodyStrong" numberOfLines={EXERCISE_ROW_MAX_LINES}>
               {title}
             </Text>
           </View>
@@ -60,7 +63,7 @@ export function ExerciseRow({
             </View>
           ) : null}
         </View>
-        <Text variant="label" tone="tertiary" numberOfLines={1}>
+        <Text variant="label" tone="tertiary" numberOfLines={EXERCISE_ROW_MAX_LINES}>
           {subtitle}
         </Text>
       </View>
@@ -81,7 +84,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     minHeight: ROW_MIN_HEIGHT,
     padding: theme.space.sm,
     paddingEnd: theme.space.md,
-    borderRadius: theme.radius.card,
+    borderRadius: theme.radius.row,
     borderCurve: 'continuous',
     backgroundColor: isPressed ? theme.color.bg.raised : theme.color.bg.surface,
     boxShadow: theme.elevation[1],
