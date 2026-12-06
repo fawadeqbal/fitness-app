@@ -21,6 +21,19 @@ pnpm --filter @fitness/site build                 # static files in apps/site/ou
 
 Admin panel → **Website → Marketing site**. Paste the APK link (for example the asset URL from the latest GitHub Release), adjust the button text in English and Urdu, add a note such as the version and size, and save. The site uses it on the next visit; there is nothing to redeploy.
 
+## Count visits (Website traffic in the admin panel)
+
+The site counts page views and downloads through the `track` Edge Function, without cookies and without storing IP addresses ([ADR-007](../../docs/adr/007-site-traffic-analytics.md)). Deploy it once per Supabase project:
+
+```sh
+supabase secrets set TRACK_SALT_SECRET="$(openssl rand -hex 32)"
+supabase secrets set TRACK_ALLOWED_ORIGINS="https://<domain>,https://www.<domain>"
+supabase secrets set IPINFO_TOKEN=<token>      # optional: country and city when the host adds no geo headers
+supabase functions deploy track --no-verify-jwt
+```
+
+Numbers then appear in the admin panel under **Insights → Website traffic**. Add `?utm_source=…&utm_medium=…&utm_campaign=…` to links you share (Instagram bio, WhatsApp, ads) to see each campaign separately.
+
 ## Before going live
 
 - Set `NEXT_PUBLIC_SITE_URL` to the real domain and submit `https://<domain>/sitemap.xml` in Google Search Console.
@@ -31,6 +44,6 @@ Admin panel → **Website → Marketing site**. Paste the APK link (for example 
 ## Where things are
 
 - `src/app`: thin routes. `(en)` and `(ur)` are separate root layouts so each page has the right `lang` and `dir`.
-- `src/features`: `landing` (sections), `download` (link, button, `/download/` screen), `shell` (header, menu, footer), `theme`.
+- `src/features`: `landing` (sections), `download` (link, button, `/download/` screen), `shell` (header, menu, footer), `theme`, `tracking` (anonymous visit counter).
 - `src/ui`: the site's small kit over the shared tokens. `src/lib`: config, routes, SEO.
 - `public/media/3d`: animated WebP clips rendered from the app's 3D player, each with a `-still` frame.

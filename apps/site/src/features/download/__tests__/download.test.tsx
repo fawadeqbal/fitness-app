@@ -56,6 +56,8 @@ describe('DownloadScreen', () => {
       expect(services.navigate).toHaveBeenCalledWith('https://downloads.example.com/pulse-1.4.apk'),
     );
     expect(services.navigate).toHaveBeenCalledTimes(1);
+    expect(services.tracker.track).toHaveBeenCalledWith('download', 'en');
+    expect(services.tracker.track).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('link', { name: /Download did not start/ })).toHaveAttribute(
       'href',
       'https://downloads.example.com/pulse-1.4.apk',
@@ -82,6 +84,7 @@ describe('DownloadScreen', () => {
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(services.get).toHaveBeenCalledTimes(2));
     expect(services.navigate).not.toHaveBeenCalled();
+    expect(services.tracker.track).not.toHaveBeenCalled();
   });
 });
 

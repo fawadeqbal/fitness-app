@@ -20,15 +20,16 @@ import { useDownloadLink } from '../hooks/use-download-link';
 export function DownloadScreen({ locale }: { locale: Locale }) {
   const copy = siteCopy[locale].downloadPage;
   const link = useDownloadLink(locale);
-  const { navigate } = useSiteServices();
+  const { navigate, tracker } = useSiteServices();
   const started = useRef<string | null>(null);
 
   useEffect(() => {
     // Navigating away is a side effect of the resolved link, once per link.
     if (link.isResolving || !link.url || started.current === link.url) return;
     started.current = link.url;
+    tracker.track('download', locale);
     navigate(link.url);
-  }, [link.isResolving, link.url, navigate]);
+  }, [link.isResolving, link.url, navigate, tracker, locale]);
 
   const isUnavailable = !link.isResolving && !link.url;
 

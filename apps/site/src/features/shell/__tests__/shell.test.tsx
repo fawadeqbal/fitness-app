@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 
-import { renderWithSite } from '@/test-utils/render';
+import { createFakeSiteServices, renderWithSite } from '@/test-utils/render';
 
 import { PageShell } from '../index';
 
@@ -8,6 +8,18 @@ describe('PageShell', () => {
   beforeEach(() => {
     delete document.documentElement.dataset.theme;
     localStorage.clear();
+  });
+
+  it('counts one view of the page', () => {
+    const services = createFakeSiteServices();
+    renderWithSite(
+      <PageShell locale="ur" year={2026}>
+        <main id="main" />
+      </PageShell>,
+      services,
+    );
+    expect(services.tracker.track).toHaveBeenCalledTimes(1);
+    expect(services.tracker.track).toHaveBeenCalledWith('view', 'ur');
   });
 
   it('folds the section links into a menu that opens and closes', async () => {

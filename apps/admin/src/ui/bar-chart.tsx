@@ -1,4 +1,5 @@
 import styles from './bar-chart.module.css';
+import { cx } from './cx';
 
 export interface BarDatum {
   key: string;
@@ -7,6 +8,8 @@ export interface BarDatum {
 }
 
 const PERCENT = 100;
+/** Above this many bars, narrow screens label every other bar so labels never overlap. */
+const DENSE_BARS = 7;
 
 /**
  * Single-series bar chart. The visible summary carries the headline in words, each bar has its
@@ -26,7 +29,7 @@ export function BarChart({
   return (
     <figure className={styles.details}>
       <figcaption className={styles.summary}>{summary}</figcaption>
-      <div className={styles.chart} aria-hidden>
+      <div className={cx(styles.chart, data.length > DENSE_BARS && styles.dense)} aria-hidden>
         {data.map((datum) => (
           <div key={datum.key} className={styles.column}>
             <span className={styles.value}>{valueLabel(datum.value)}</span>

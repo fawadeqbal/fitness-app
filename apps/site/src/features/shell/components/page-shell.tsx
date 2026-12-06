@@ -2,6 +2,7 @@ import { siteCopy, type Locale } from '@fitness/i18n';
 import type { ReactNode } from 'react';
 
 import { DownloadButton } from '@/features/download';
+import { PageView } from '@/features/tracking';
 
 import { SiteFooter } from './site-footer';
 import { SiteHeader } from './site-header';
@@ -18,6 +19,7 @@ export function PageShell({
 }) {
   return (
     <div className="page">
+      <PageView locale={locale} />
       <a className="skip-link" href="#main">
         {siteCopy[locale].nav.skip}
       </a>

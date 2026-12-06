@@ -9,6 +9,7 @@ import {
 import { createSupabaseExercisesRepository, type ExercisesRepository } from '@/features/exercises';
 import { createSupabaseStatsRepository, type StatsRepository } from '@/features/overview';
 import { createSupabaseSiteSettingsRepository, type SiteSettingsRepository } from '@/features/site';
+import { createSupabaseTrafficRepository, type TrafficRepository } from '@/features/traffic';
 import { createSupabaseUsersRepository, type UsersRepository } from '@/features/users';
 import { now } from '@/lib/clock';
 import type { BackendConfig } from '@/lib/config';
@@ -22,6 +23,7 @@ export interface Services {
   auth: AuthRepository;
   stats: StatsRepository;
   analytics: AnalyticsRepository;
+  traffic: TrafficRepository;
   users: UsersRepository;
   exercises: ExercisesRepository;
   challenges: ChallengesRepository;
@@ -36,6 +38,7 @@ export function createServices(config: BackendConfig): Services {
     auth: createSupabaseAuthRepository(client),
     stats: createSupabaseStatsRepository(client),
     analytics: createSupabaseAnalyticsRepository(client),
+    traffic: createSupabaseTrafficRepository(client),
     users: createSupabaseUsersRepository(client),
     exercises: createSupabaseExercisesRepository(client),
     challenges: createSupabaseChallengesRepository(client),

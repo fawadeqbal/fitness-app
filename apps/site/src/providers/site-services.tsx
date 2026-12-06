@@ -3,6 +3,7 @@
 import { createContext, use, type ReactNode } from 'react';
 
 import { createRestSiteSettingsRepository, type SiteSettingsRepository } from '@/features/download';
+import { createBeaconTracker, noopTracker, type VisitTracker } from '@/features/tracking';
 import type { SiteConfig } from '@/lib/config';
 
 /**
@@ -14,6 +15,8 @@ export interface SiteServices {
   fallbackDownloadUrl: string;
   /** Leaves the page for a URL (the APK). Injected so tests never navigate. */
   navigate: (url: string) => void;
+  /** Anonymous visit counter (ADR-007); a no-op without a backend. */
+  tracker: VisitTracker;
 }
 
 export function createSiteServices(config: SiteConfig): SiteServices {
@@ -21,6 +24,7 @@ export function createSiteServices(config: SiteConfig): SiteServices {
     siteSettings: config.backend ? createRestSiteSettingsRepository(config.backend) : null,
     fallbackDownloadUrl: config.fallbackDownloadUrl,
     navigate: (url) => window.location.assign(url),
+    tracker: config.backend ? createBeaconTracker(config.backend) : noopTracker,
   };
 }
 

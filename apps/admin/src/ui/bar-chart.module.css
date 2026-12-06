@@ -44,9 +44,12 @@
   color: var(--color-text-secondary);
 }
 .label {
+  max-width: 100%;
   font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
   color: var(--color-text-tertiary);
-  white-space: nowrap;
+  text-align: center;
+  overflow-wrap: break-word;
 }
 .summary {
   margin: 0;
@@ -54,4 +57,13 @@
 }
 .details {
   margin-block-start: var(--space-md);
+  container-type: inline-size;
+}
+/* Many bars in a narrow panel: every other value and label, so none overlap. The summary
+   and the data table still carry every number. */
+@container (max-width: 36rem) {
+  .dense .column:nth-child(even) .value,
+  .dense .column:nth-child(even) .label {
+    visibility: hidden;
+  }
 }

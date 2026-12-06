@@ -7,7 +7,7 @@ import { siteConfig } from '@/lib/config';
 
 import { createSiteServices, SiteServicesProvider, type SiteServices } from './site-services';
 
-/** Client providers. Pages are static HTML; only the download link and visit counter fetch. */
+/** Client providers. Pages are static HTML; only the download link and the visit counter talk to the backend. */
 export function AppProviders({
   services,
   queryClient,

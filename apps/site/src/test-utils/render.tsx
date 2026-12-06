@@ -27,6 +27,7 @@ export function createFakeSiteServices(
     siteSettings: options.settings === null ? null : { get },
     fallbackDownloadUrl: options.fallback ?? '',
     navigate: jest.fn(),
+    tracker: { track: jest.fn() },
     get,
   } satisfies SiteServices & { get: jest.Mock };
 }
