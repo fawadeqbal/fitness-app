@@ -163,6 +163,7 @@ Every pressable surface (buttons, chips, list rows, exercise rows) scales to `mo
 | `tabBar` | height 64, item 54 | The floating glass tab bar: a capsule 16 dp from the sides, the current tab on a soft violet pill with a filled icon. Labels always show |
 | `playTile` | width 156, art 112 | A quick-workout tile in a `Rail`: the body well on top, name, length and a round play mark |
 | `dayDot` | 32 | One day in the `WeekStrip` |
+| `planDay` | date 36, mark 6 | `WeekDayPicker`: the date circle and the planned marks under it |
 | `grabber` | 36 × 5 | The handle on top of a `BottomSheet` |
 
 Breakpoints (window width): `xs` 0, `sm` 360, `md` 600 (tablet), `lg` 1024, `xl` 1280 (web). Phones are the default.
