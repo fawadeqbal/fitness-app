@@ -81,9 +81,11 @@ const styles = StyleSheet.create((theme, rt) => ({
     minHeight: ROW_MIN_HEIGHT,
     padding: theme.space.sm,
     paddingEnd: theme.space.md,
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.card,
+    borderCurve: 'continuous',
     backgroundColor: isPressed ? theme.color.bg.raised : theme.color.bg.surface,
     boxShadow: theme.elevation[1],
+    transform: [{ scale: isPressed ? theme.motion.pressScale : 1 }],
   }),
   thumb: {
     width: theme.size.thumb.width,

@@ -136,11 +136,15 @@ Three open-source families (SIL Open Font License), loaded with `expo-font`:
 - Screen gutter: `lg` (16). Gap between cards: `md` (12). Card padding: `lg`. Section gap: `xl` (24).
 - `xxs` is for hairline gaps (icon and badge) only.
 
-| Token | `none` | `sm` | `md` | `lg` | `xl` | `full` |
-| --- | --- | --- | --- | --- | --- | --- |
-| `radius` (dp) | 0 | 8 | 12 | 16 | 24 | 9999 |
+| Token | `none` | `sm` | `md` | `lg` | `card` | `xl` | `full` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `radius` (dp) | 0 | 8 | 12 | 16 | 20 | 24 | 9999 |
 
-Inputs and small tiles `md`; cards `lg`; sheets and modals `xl` on the top edge; buttons, chips and avatars `full`.
+Inputs and small tiles `md`; cards, list rows, exercise rows and body stages `card`; sheets and modals `xl` on the top edge; buttons, chips and avatars `full`.
+
+Every surface with `card` or `xl` corners also sets `borderCurve: 'continuous'` (squircle corners on iOS, ignored elsewhere) so large rounded shapes feel soft rather than drawn with a compass.
+
+Every pressable surface (buttons, chips, list rows, exercise rows) scales to `motion.pressScale` (0.97) while pressed, together with its pressed colour, so a tap always answers under the finger.
 
 | `size` token | Value (dp) | Rule |
 | --- | --- | --- |
@@ -187,7 +191,7 @@ Motion explains or celebrates; it never delays a task. Animate only `transform` 
 | Level | Use | Light | Dark |
 | --- | --- | --- | --- |
 | 0 | Flat content on canvas | none | none |
-| 1 | Cards | soft 1 to 3 dp shadow | `bg.raised` surface, faint shadow |
+| 1 | Cards | a 1 dp contact shadow plus a wide, faint 16 dp ambient one | `bg.raised` surface, faint shadow |
 | 2 | Sticky bars, floating buttons | 4 to 8 dp shadow | lighter surface + shadow |
 | 3 | Sheets, menus, toasts | 12 to 24 dp shadow | lighter surface + shadow |
 

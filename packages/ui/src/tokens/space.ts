@@ -12,12 +12,14 @@ export const space = {
   '4xl': 64,
 } as const;
 
-/** Corner radii (dp). Buttons and chips are pills; cards are `lg`; sheets are `xl` on the top edge. */
+/** Corner radii (dp). Buttons and chips are pills; cards and rows are `card`; sheets are `xl` on the top edge. */
 export const radius = {
   none: 0,
   sm: 8,
   md: 12,
   lg: 16,
+  /** Cards and list rows: a touch rounder than `lg`, drawn as an iPhone-style continuous curve. */
+  card: 20,
   xl: 24,
   full: 9999,
 } as const;

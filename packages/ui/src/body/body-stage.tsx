@@ -45,7 +45,8 @@ const styles = StyleSheet.create((theme) => ({
   stage: (size: BodyStageSize) => ({
     height: theme.size.body3d[size],
     alignSelf: 'stretch',
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.card,
+    borderCurve: 'continuous',
     overflow: 'hidden',
     backgroundColor: theme.color.bg.sunken,
   }),

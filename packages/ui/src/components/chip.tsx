@@ -135,6 +135,7 @@ const styles = StyleSheet.create((theme) => ({
         ? theme.color.border.strong
         : theme.color.border.subtle,
     backgroundColor: isSelected ? theme.color.brand.soft : theme.color.bg.surface,
+    transform: [{ scale: isPressed ? theme.motion.pressScale : 1 }],
   }),
   filter: (isPressed: boolean) => ({
     height: theme.size.control.sm,
@@ -147,6 +148,7 @@ const styles = StyleSheet.create((theme) => ({
     borderWidth: theme.size.border.hairline,
     borderColor: isPressed ? theme.color.brand.solid : theme.color.brand.soft,
     backgroundColor: theme.color.brand.soft,
+    transform: [{ scale: isPressed ? theme.motion.pressScale : 1 }],
   }),
   row: { flexDirection: 'row', gap: theme.space.sm },
   wrap: { flexWrap: 'wrap' },

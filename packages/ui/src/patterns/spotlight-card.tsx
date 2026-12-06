@@ -66,6 +66,7 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.space.lg,
     padding: theme.space.lg + theme.space.xxs,
     borderRadius: theme.radius.xl,
+    borderCurve: 'continuous',
     backgroundColor: theme.color.spotlight.solid,
     backgroundImage: theme.color.spotlight.gradient,
     boxShadow: theme.color.glow.brand,
