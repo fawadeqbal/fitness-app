@@ -6,7 +6,7 @@ import { FilterChip } from '../components/chip';
 import { NumberBadge } from '../components/number-badge';
 import { Rail } from '../components/rail';
 import { BrowseCard } from '../patterns/browse-card';
-import { ExerciseRow } from '../patterns/exercise-row';
+import { EXERCISE_ROW_MAX_LINES, ExerciseRow } from '../patterns/exercise-row';
 import { PlayTile } from '../patterns/play-tile';
 import { Text } from '../primitives/text';
 
@@ -58,6 +58,24 @@ describe('library patterns', () => {
     expect(
       screen.getByRole('button', { name: 'Goblet squat, 3D, Kettlebell · Beginner' }),
     ).toBeTruthy();
+  });
+
+  it('wraps a long name and details instead of cutting them off', async () => {
+    const title = 'Single-arm dumbbell Romanian deadlift with pause';
+    const subtitle = 'Barbell + Bench + Squat rack · Intermediate';
+    await render(
+      <ExerciseRow
+        title={title}
+        subtitle={subtitle}
+        primary={['hamstrings']}
+        secondary={[]}
+        onPress={jest.fn()}
+      />,
+    );
+    const lines = (text: string) =>
+      screen.getByText(text, { includeHiddenElements: true }).props.numberOfLines;
+    expect(lines(title)).toBe(EXERCISE_ROW_MAX_LINES);
+    expect(lines(subtitle)).toBe(EXERCISE_ROW_MAX_LINES);
   });
 });
 
