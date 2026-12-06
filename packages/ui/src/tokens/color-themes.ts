@@ -17,7 +17,7 @@ export interface ColorTokens {
     tint: string;
     tintStrong: string;
     tintPressed: string;
-    /** The tab bar: the surface at 95% so content shows through faintly. */
+    /** The floating tab bar capsule: the surface at 95% so it reads as glass over the canvas. */
     bar: string;
   };
   text: {

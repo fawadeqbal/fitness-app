@@ -61,7 +61,8 @@ export const size = {
   control: { sm: 40, pill: 28 },
   /** Primary pill heights: 56 standard, 64 in the workout player. */
   buttonLarge: 56,
-  tabBar: 68,
+  /** The floating tab bar: the capsule, and each tab's pill inside it (54 > the 48 minimum). */
+  tabBar: { height: 64, item: 54 },
   /** Side margin of every screen. */
   gutter: 20,
   /** Side margin of focused full-screen flows (onboarding). */
@@ -72,8 +73,6 @@ export const size = {
   slider: { track: 6, thumb: 20 },
   /** A narrow column beside a form (the body next to the about-you sliders). */
   aside: 112,
-  /** The active tab's pill. */
-  tabPill: { width: 56, height: 32 },
 } as const;
 
 /** Layout breakpoints (dp, window width). Phones are the default; `md` and up is tablet and web. */
