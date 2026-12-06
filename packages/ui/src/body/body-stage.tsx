@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
-export type BodyStageSize = 'sm' | 'md' | 'lg';
+/** Fixed heights inside cards, or `full`: the whole screen (the full-screen viewer). */
+export type BodyStageSize = 'sm' | 'md' | 'lg' | 'full';
 
 export interface BodyStageProps {
   size: BodyStageSize;
@@ -42,14 +43,17 @@ export function BodyStage({ size, base, live, isLiveShown, footer, action }: Bod
 
 const styles = StyleSheet.create((theme) => ({
   // A soft rounded well, so the body sits on its own floor inside any card.
-  stage: (size: BodyStageSize) => ({
-    height: theme.size.body3d[size],
-    alignSelf: 'stretch',
-    borderRadius: theme.radius.card,
-    borderCurve: 'continuous',
-    overflow: 'hidden',
-    backgroundColor: theme.color.bg.sunken,
-  }),
+  stage: (size: BodyStageSize) =>
+    size === 'full'
+      ? { flex: 1, alignSelf: 'stretch', backgroundColor: theme.color.bg.canvas }
+      : {
+          height: theme.size.body3d[size],
+          alignSelf: 'stretch',
+          borderRadius: theme.radius.card,
+          borderCurve: 'continuous',
+          overflow: 'hidden',
+          backgroundColor: theme.color.bg.sunken,
+        },
   fill: {
     position: 'absolute',
     top: 0,
