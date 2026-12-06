@@ -29,12 +29,31 @@ describe('Today', () => {
     });
   });
 
-  it('opens plan ahead to pick home or gym and learn the moves', async () => {
+  it('opens the weekly planner, and logging any exercise', async () => {
     await renderWithApp(<TodayScreen />);
-    await fireEvent.press(
-      await screen.findByRole('button', { name: /Plan today, tomorrow and the week/ }),
-    );
+    await fireEvent.press(await screen.findByRole('button', { name: /Plan your week/ }));
     expect(mockPush).toHaveBeenCalledWith('/plan');
+    await fireEvent.press(screen.getByRole('button', { name: /Log an exercise/ }));
+    expect(mockPush).toHaveBeenCalledWith('/log');
+  });
+
+  it('counts activities ticked off today in the Move ring', async () => {
+    const repositories = createTestRepositories();
+    const now = Date.now();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const date = new Date(now);
+    await repositories.plannedEntries.save({
+      id: '90000000-0000-4000-8000-000000000001',
+      day: `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`,
+      kind: 'activity',
+      name: null,
+      addedAt: now,
+      activity: 'walk',
+      durationMin: 25,
+      doneAt: now,
+    });
+    await renderWithApp(<TodayScreen />, repositories);
+    expect(await screen.findByLabelText(/25 of 30/)).toBeOnTheScreen();
   });
 
   it('marks the workout done and counts the minutes once a session is finished today', async () => {
@@ -69,6 +88,7 @@ describe('Today', () => {
       getToday: async () => null,
       getById: async (planId) => (planId === 'quick-full' ? { ...FULL_BODY_B, id: planId } : null),
       getAhead: async () => [],
+      getAgenda: async () => [],
     };
     await renderWithApp(<TodayScreen />, createTestRepositories({ plans }));
     expect(
@@ -91,6 +111,7 @@ describe('Today', () => {
         .mockResolvedValue(FULL_BODY_B),
       getById: jest.fn(async () => null),
       getAhead: jest.fn(async () => []),
+      getAgenda: async () => [],
     };
     await renderWithApp(<TodayScreen />, createTestRepositories({ plans }));
     expect(screen.getByRole('progressbar', { name: 'Loading' })).toBeOnTheScreen();

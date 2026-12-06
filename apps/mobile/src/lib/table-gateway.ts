@@ -6,7 +6,8 @@ export type SyncedTable =
   | 'nutrition_goals'
   | 'challenge_joins'
   | 'training_profiles'
-  | 'daily_checkins';
+  | 'daily_checkins'
+  | 'planned_entries';
 
 /**
  * The server side of a synced table. Implementations throw an `AppError` so the queue can tell

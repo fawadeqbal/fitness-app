@@ -2,12 +2,14 @@ import { BODY_AREAS, freshestArea, type BodyArea, type LibraryExercise } from '@
 import {
   ChipGroup,
   ErrorState,
+  IconButton,
   Screen,
   ScreenHeader,
   SearchField,
   Skeleton,
   Stack,
 } from '@fitness/ui';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -25,9 +27,32 @@ import { isBrowsing, useLibraryFilterStore } from '../store/library-filter-store
 export function TrainScreen() {
   const { t } = useTranslation();
   const exercises = useExercises();
+  const router = useRouter();
   const { filter, patch, isShowingAll } = useLibraryFilterStore();
   return (
-    <Screen header={<ScreenHeader title={t('library.title')} />}>
+    <Screen
+      header={
+        <ScreenHeader
+          title={t('library.title')}
+          actions={
+            <>
+              <IconButton
+                icon="calendar"
+                accessibilityLabel={t('planner.open')}
+                onPress={() => router.push('/plan')}
+              />
+              <IconButton
+                icon="add"
+                isPrimary
+                accessibilityLabel={t('logAnytime.open')}
+                onPress={() => router.push('/log')}
+                testID="train-log"
+              />
+            </>
+          }
+        />
+      }
+    >
       <SearchField
         label={t('library.search')}
         placeholder={t('library.searchMoves', { count: exercises.data?.length ?? 0 })}

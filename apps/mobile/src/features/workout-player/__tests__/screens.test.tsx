@@ -32,6 +32,7 @@ describe('PlayerScreen', () => {
       getToday: jest.fn(async () => FULL_BODY_B),
       getById: jest.fn(() => new Promise<WorkoutPlan | null>((resolve) => (finishLoad = resolve))),
       getAhead: jest.fn(async () => []),
+      getAgenda: async () => [],
     };
     await renderWithApp(
       <PlayerScreen planId={FULL_BODY_B.id} />,

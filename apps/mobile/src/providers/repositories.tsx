@@ -13,7 +13,12 @@ import type {
   MealCollection,
   WaterCollection,
 } from '@/features/nutrition';
-import type { CheckInCollection, PlanRepository, TrainingProfileCollection } from '@/features/plan';
+import type {
+  CheckInCollection,
+  PlannedEntryCollection,
+  PlanRepository,
+  TrainingProfileCollection,
+} from '@/features/plan';
 import type { WeightCollection } from '@/features/progress';
 import type { WorkoutLogRepository } from '@/features/workout-player';
 import type { AccountRepository } from '@/lib/account';
@@ -31,6 +36,8 @@ export interface Repositories {
   plans: PlanRepository;
   trainingProfiles: TrainingProfileCollection;
   checkIns: CheckInCollection;
+  /** The weekly calendar: workouts the person built and other activities. */
+  plannedEntries: PlannedEntryCollection;
   /** Deletes the signed-in account and everything in it (server side). */
   account: AccountRepository;
   workoutLog: WorkoutLogRepository;

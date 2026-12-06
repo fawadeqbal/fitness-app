@@ -1,5 +1,5 @@
 import { variationsOf, type MuscleId } from '@fitness/core';
-import { EmptyState, ErrorState, Screen, Skeleton, Text } from '@fitness/ui';
+import { Button, EmptyState, ErrorState, Screen, Skeleton, Stack, Text } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -63,6 +63,33 @@ export function ExerciseScreen({ exerciseId }: { exerciseId: string }) {
         primaryNames={primaryNames}
         secondaryNames={secondaryNames}
       />
+      <Stack direction="row" gap="sm">
+        <Stack grow>
+          <Button
+            label={t('logAnytime.guideLog')}
+            variant="brandTonal"
+            leadingIcon="check"
+            onPress={() =>
+              router.push({ pathname: '/log/[exerciseId]', params: { exerciseId: exercise.id } })
+            }
+            testID="guide-log"
+          />
+        </Stack>
+        <Stack grow>
+          <Button
+            label={t('logAnytime.guideAdd')}
+            variant="secondary"
+            leadingIcon="calendar"
+            onPress={() =>
+              router.push({
+                pathname: '/plan/add/[exerciseId]',
+                params: { exerciseId: exercise.id },
+              })
+            }
+            testID="guide-add"
+          />
+        </Stack>
+      </Stack>
       <KitSwapCard exercise={exercise} library={library} />
       <ExerciseWorks
         exercise={exercise}

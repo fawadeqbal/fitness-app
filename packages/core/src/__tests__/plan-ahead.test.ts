@@ -60,6 +60,7 @@ const checkIn = (day: string, overrides: Partial<DailyCheckIn> = {}): DailyCheck
   mood: null,
   movedWorkout: false,
   place: null,
+  isPlanOff: false,
   ...overrides,
 });
 

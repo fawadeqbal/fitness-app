@@ -118,6 +118,8 @@ export const dailyCheckInRowSchema = z.object({
   moved_workout: z.boolean(),
   /** Missing on rows cached before plan-ahead shipped. */
   training_place: z.enum(['home', 'gym']).nullable().default(null),
+  /** Missing on rows cached before the weekly planner shipped. */
+  plan_off: z.boolean().default(false),
 });
 export type DailyCheckInRow = z.infer<typeof dailyCheckInRowSchema>;
 
@@ -127,6 +129,7 @@ export const toDailyCheckInRow = (checkIn: DailyCheckIn): DailyCheckInRow => ({
   mood: checkIn.mood,
   moved_workout: checkIn.movedWorkout,
   training_place: checkIn.place,
+  plan_off: checkIn.isPlanOff,
 });
 
 export const parseDailyCheckInRow = (input: unknown): DailyCheckIn => {
@@ -137,6 +140,7 @@ export const parseDailyCheckInRow = (input: unknown): DailyCheckIn => {
     mood: row.mood as Mood | null,
     movedWorkout: row.moved_workout,
     place: row.training_place,
+    isPlanOff: row.plan_off,
   };
 };
 

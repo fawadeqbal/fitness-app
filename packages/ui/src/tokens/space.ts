@@ -47,6 +47,8 @@ export const size = {
   bodyMap: { xs: 52, card: 132, sm: 200, md: 300, lg: 340 },
   /** Week strip day dot. */
   dayDot: 32,
+  /** Weekly planner: the date circle of each day, and the small marks for what is planned. */
+  planDay: { date: 36, mark: 6 },
   /** The grabber at the top of a bottom sheet. */
   grabber: { width: 36, height: 5 },
   /** 3D body stage heights: a summary (finish), onboarding and progress, the explorer and guide. */

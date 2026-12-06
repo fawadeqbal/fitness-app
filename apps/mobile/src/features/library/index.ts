@@ -8,6 +8,7 @@ export { createSupabaseExerciseSource } from './api/supabase-exercise-source';
 export { EXERCISE_CATALOGUE } from './api/exercise-catalogue';
 export { GymKitPicker } from './components/gym-kit-picker';
 export { useExercises } from './hooks/use-exercises';
+export { useExerciseSearch } from './hooks/use-exercise-search';
 export { useLibraryLabels } from './hooks/use-library-labels';
 export { ExerciseScreen } from './screens/exercise-screen';
 export { GymKitScreen } from './screens/gym-kit-screen';

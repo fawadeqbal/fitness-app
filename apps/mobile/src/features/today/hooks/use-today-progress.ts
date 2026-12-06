@@ -1,11 +1,12 @@
 import { activeMinutes, DEFAULT_DAILY_GOALS } from '@fitness/core';
 
 import { useDayIntake, useNutritionGoals } from '@/features/nutrition';
+import { usePlannedEntries } from '@/features/plan';
 import { useSessionsSince } from '@/features/workout-player';
 import { now } from '@/lib/clock';
-import { startOfLocalDay } from '@/lib/day';
+import { localIsoDate, startOfLocalDay } from '@/lib/day';
 
-/** Today's rings and whether today's plan is already done. Derived, never stored. */
+/** Today's rings (workouts plus activities ticked off) and whether today's plan is done. Derived. */
 export function useTodayProgress(planId: string | undefined) {
   const at = now();
   const today = startOfLocalDay(at);
@@ -13,8 +14,18 @@ export function useTodayProgress(planId: string | undefined) {
   const intake = useDayIntake(today);
   const nutrition = useNutritionGoals();
   const goals = nutrition.data?.goals;
+  const { data: entries = [] } = usePlannedEntries();
+  // Walks, runs and matches ticked off today count towards the Move ring too.
+  const day = localIsoDate(at);
+  const activityMin = entries.reduce(
+    (sum, entry) =>
+      entry.kind === 'activity' && entry.doneAt !== null && entry.day === day
+        ? sum + entry.durationMin
+        : sum,
+    0,
+  );
   return {
-    moveMin: activeMinutes(sessions, at),
+    moveMin: activeMinutes(sessions, at) + activityMin,
     eatKcal: intake.eatKcal,
     drinkMl: intake.drinkMl,
     goals: {

@@ -119,6 +119,20 @@ describe('Exercise guide', () => {
     expect(screen.getByText('Lie on your back, knees bent, feet flat.')).toBeOnTheScreen();
   });
 
+  it('logs a set or adds the move to a workout from the guide', async () => {
+    await renderWithApp(<ExerciseScreen exerciseId="goblet-squat" />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Log a set' }));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/log/[exerciseId]',
+      params: { exerciseId: 'goblet-squat' },
+    });
+    await fireEvent.press(screen.getByRole('button', { name: 'Add to a workout' }));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/plan/add/[exerciseId]',
+      params: { exerciseId: 'goblet-squat' },
+    });
+  });
+
   it('explains a missing exercise and offers a way back', async () => {
     await renderWithApp(<ExerciseScreen exerciseId="nope" />);
     await fireEvent.press(await screen.findByRole('button', { name: 'Back to library' }));

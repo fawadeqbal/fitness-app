@@ -112,3 +112,4 @@ export {
   type BrandMarkProps,
 } from './brand/brand-mark';
 export { SplashStage, type SplashPhase, type SplashStageProps } from './brand/splash-stage';
+export { WeekDayPicker, type PickerDay, type WeekDayPickerProps } from './patterns/week-day-picker';

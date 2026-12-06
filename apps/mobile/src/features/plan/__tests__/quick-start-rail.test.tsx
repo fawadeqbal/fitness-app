@@ -37,6 +37,7 @@ const setup = async (isOnboarded: boolean) => {
   const plans = createGeneratedPlanRepository({
     profiles: base.trainingProfiles,
     checkIns: base.checkIns,
+    entries: base.plannedEntries,
     exercises: () => base.exercises.list(),
     clock: Date.now,
   });

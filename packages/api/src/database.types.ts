@@ -155,6 +155,7 @@ export type Database = {
           id: string;
           mood: number | null;
           moved_workout: boolean;
+          plan_off: boolean;
           training_place: string | null;
           updated_at: string;
           user_id: string;
@@ -165,6 +166,7 @@ export type Database = {
           id: string;
           mood?: number | null;
           moved_workout?: boolean;
+          plan_off?: boolean;
           training_place?: string | null;
           updated_at?: string;
           user_id?: string;
@@ -175,6 +177,7 @@ export type Database = {
           id?: string;
           mood?: number | null;
           moved_workout?: boolean;
+          plan_off?: boolean;
           training_place?: string | null;
           updated_at?: string;
           user_id?: string;
@@ -349,6 +352,51 @@ export type Database = {
           sex?: string | null;
           updated_at?: string;
           water_ml?: number;
+        };
+        Relationships: [];
+      };
+      planned_entries: {
+        Row: {
+          activity: string | null;
+          added_at: string;
+          created_at: string;
+          day: string;
+          done_at: string | null;
+          duration_min: number | null;
+          id: string;
+          kind: string;
+          moves: Json;
+          name: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          activity?: string | null;
+          added_at: string;
+          created_at?: string;
+          day: string;
+          done_at?: string | null;
+          duration_min?: number | null;
+          id: string;
+          kind: string;
+          moves?: Json;
+          name?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          activity?: string | null;
+          added_at?: string;
+          created_at?: string;
+          day?: string;
+          done_at?: string | null;
+          duration_min?: number | null;
+          id?: string;
+          kind?: string;
+          moves?: Json;
+          name?: string | null;
+          updated_at?: string;
+          user_id?: string;
         };
         Relationships: [];
       };

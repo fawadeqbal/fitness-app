@@ -22,6 +22,8 @@ export interface DailyCheckIn {
   readonly movedWorkout: boolean;
   /** Home or gym for this day, or null for the person's usual place. */
   readonly place: TrainingSpot | null;
+  /** The person took the generated workout off this day (removed it, or edited or moved a copy). */
+  readonly isPlanOff: boolean;
 }
 
 const byDay = (checkIns: readonly DailyCheckIn[], day: string) =>
@@ -29,14 +31,16 @@ const byDay = (checkIns: readonly DailyCheckIn[], day: string) =>
 
 /**
  * Which day's planned workout to show on `today`. Moving today's workout makes today a rest day
- * and hands the workout to tomorrow, where it replaces whatever was planned.
+ * and hands the workout to tomorrow, where it replaces whatever was planned. A day whose
+ * generated workout the person took off shows none.
  */
 export const scheduledPlanDate = (
   trainingDays: readonly Weekday[],
   checkIns: readonly DailyCheckIn[],
   today: string,
 ): string | null => {
-  if (byDay(checkIns, today)?.movedWorkout) return null;
+  const checkIn = byDay(checkIns, today);
+  if (checkIn?.movedWorkout || checkIn?.isPlanOff) return null;
   const yesterday = addDays(today, -1);
   if (byDay(checkIns, yesterday)?.movedWorkout && trainingDays.includes(weekdayOf(yesterday))) {
     return yesterday;

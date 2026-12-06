@@ -1,10 +1,12 @@
 import {
   parseDailyCheckInRow,
+  parsePlannedEntryRow,
   parseTrainingProfileRow,
   toDailyCheckInRow,
+  toPlannedEntryRow,
   toTrainingProfileRow,
 } from '@fitness/api';
-import type { DailyCheckIn, TrainingProfile } from '@fitness/core';
+import type { DailyCheckIn, PlannedEntry, TrainingProfile } from '@fitness/core';
 
 import type { KeyValueStore } from '@/lib/key-value-store';
 import { createOfflineCollection, type OfflineCollection } from '@/lib/offline-collection';
@@ -20,6 +22,8 @@ interface Dependencies {
 export type TrainingProfileCollection = OfflineCollection<TrainingProfile>;
 /** One row per person per day: mood and "move to tomorrow". */
 export type CheckInCollection = OfflineCollection<DailyCheckIn>;
+/** What the person put on their weekly calendar: workouts they built and other activities. */
+export type PlannedEntryCollection = OfflineCollection<PlannedEntry>;
 
 export const createTrainingProfileCollection = (deps: Dependencies): TrainingProfileCollection =>
   createOfflineCollection({
@@ -35,4 +39,12 @@ export const createCheckInCollection = (deps: Dependencies): CheckInCollection =
     table: 'daily_checkins',
     toRow: toDailyCheckInRow,
     parseRow: parseDailyCheckInRow,
+  });
+
+export const createPlannedEntryCollection = (deps: Dependencies): PlannedEntryCollection =>
+  createOfflineCollection({
+    ...deps,
+    table: 'planned_entries',
+    toRow: toPlannedEntryRow,
+    parseRow: parsePlannedEntryRow,
   });

@@ -16,6 +16,7 @@ const checkIn = (day: string, overrides: Partial<DailyCheckIn> = {}): DailyCheck
   mood: null,
   movedWorkout: false,
   place: null,
+  isPlanOff: false,
   ...overrides,
 });
 
@@ -31,6 +32,16 @@ describe('moving a workout to tomorrow', () => {
     const moved = [checkIn('2026-12-02', { movedWorkout: true })];
     expect(scheduledPlanDate(DAYS, moved, '2026-12-02')).toBeNull();
     expect(scheduledPlanDate(DAYS, moved, '2026-12-03')).toBe('2026-12-02');
+  });
+  it('shows no generated workout on a day the person took it off', () => {
+    expect(
+      scheduledPlanDate(DAYS, [checkIn('2026-12-02', { isPlanOff: true })], '2026-12-02'),
+    ).toBe(null);
+    const movedThenOff = [
+      checkIn('2026-12-02', { movedWorkout: true }),
+      checkIn('2026-12-03', { isPlanOff: true }),
+    ];
+    expect(scheduledPlanDate(DAYS, movedThenOff, '2026-12-03')).toBeNull();
   });
 });
 

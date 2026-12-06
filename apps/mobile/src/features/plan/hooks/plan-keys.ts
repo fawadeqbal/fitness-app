@@ -6,4 +6,6 @@ export const planKeys = {
   byId: (planId: string) => [...planKeys.all, 'by-id', planId] as const,
   profile: () => [...planKeys.all, 'profile'] as const,
   checkIns: () => [...planKeys.all, 'check-ins'] as const,
+  agenda: (weekStart: string) => [...planKeys.all, 'agenda', weekStart] as const,
+  entries: () => [...planKeys.all, 'entries'] as const,
 };

@@ -12,6 +12,15 @@ export function createMockPlanRepository(
   return {
     getToday: async () => plans[0] ?? null,
     getById: async (planId) => plans.find((plan) => plan.id === planId) ?? null,
+    getAgenda: async (days) =>
+      days.map((day, offset) => ({
+        day,
+        spot: 'gym',
+        isSpotChosen: false,
+        isMoved: false,
+        plan: plans[offset] ?? null,
+        entries: [],
+      })),
     getAhead: async (now, days) =>
       Array.from({ length: days }, (_, offset): PlannedDay => ({
         day: addDays(localIsoDate(now), offset),
