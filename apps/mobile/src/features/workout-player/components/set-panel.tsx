@@ -76,15 +76,10 @@ export function SetPanel({
             secondary: names(secondaryMuscles) || t('library.noMuscle'),
           })}
         />
-        <Stack direction="row" gap="sm" align="center">
-          <Stack grow gap="xxs">
-            <Text variant="labelStrong" tone="move">
-              {t('player.setOf', { current: setNumber, total: item.sets })}
-            </Text>
-            <Text variant="headline" accessibilityRole="header">
-              {item.exercise.name[locale]}
-            </Text>
-          </Stack>
+        <Stack direction="row" gap="sm" align="center" justify="between">
+          <Text variant="labelStrong" tone="move">
+            {t('player.setOf', { current: setNumber, total: item.sets })}
+          </Text>
           <Button
             label={t('library.detail.steps')}
             variant="secondary"
@@ -98,6 +93,9 @@ export function SetPanel({
             }
           />
         </Stack>
+        <Text variant="headline" accessibilityRole="header">
+          {item.exercise.name[locale]}
+        </Text>
         <Text variant="label" tone="tertiary">
           {`${plannedLine} · ${item.exercise.tip[locale]}`}
         </Text>
