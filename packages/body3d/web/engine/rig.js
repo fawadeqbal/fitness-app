@@ -33,6 +33,7 @@ export function buildBody(THREE, { manifest: man, bin }) {
   defs.forEach(([n, p, w], i) => {
     const b = new THREE.Bone(); b.name = n; b.userData.rest = w; B[n] = b; BI[n] = i; bones.push(b);
     if (p) { B[p].add(b); b.position.copy(w).sub(B[p].userData.rest); } else b.position.copy(w);
+    b.userData.at = b.position.clone();
   });
   const root = new THREE.Group(); root.add(B.pelvis); root.updateMatrixWorld(true);
   const skeleton = new THREE.Skeleton(bones);
@@ -138,6 +139,8 @@ export function buildBody(THREE, { manifest: man, bin }) {
     B.head.rotation.set(W('head') - W('chest'), W('headTurn'), 0);
     for (const s of SIDES) {
       const sg = s === 'L' ? 1 : -1, valgus = W('valgus', s);
+      // Shoulder elevation (shrugs): the shoulder joint rides up the ribcage, in metres.
+      B['uarm' + s].position.copy(B['uarm' + s].userData.at).setY(B['uarm' + s].userData.at.y + (pose['shrug' + s] ?? pose.shrug ?? 0));
       if (!armsByIk) {
         // Arm sweep turns a raised arm across (+) or away from the body in the horizontal plane.
         B['uarm' + s].rotation.set(W('uarm', s) - W('chest'), -sg * W('armSweep', s), sg * W('armOut', s), 'YXZ');

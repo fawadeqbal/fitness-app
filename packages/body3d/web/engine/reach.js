@@ -20,6 +20,7 @@ const SIDES = [['L', 1], ['R', -1]];
 const POLES = {
   back: [0.25, -0.4, -1], // curls, rows, presses from the sides
   out: [1, -0.3, -0.2], // presses, pull-ups, flies
+  tucked: [0.85, -0.55, -0.3], // bench presses: elbows about 45-60 degrees from the sides, not flared to a T
   down: [0.3, -1, 0.1], // overhead work, elbows under the hands
   forward: [0.2, -0.3, 1], // front raises, hugging a load
   up: [0.2, 1, 0.3], // overhead extensions, elbows pointing at the ceiling

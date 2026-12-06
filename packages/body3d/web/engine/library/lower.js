@@ -1,27 +1,39 @@
 // Squats, hinges, lunges and leg isolation moves.
-import { motion, ARC, BURST, CYCLE, HOLD, STAND, HIPS, BACK, FRONT, torso, squatBottom, split, supine, prone, seated, sides, racked, temples } from './patterns.js';
+import { motion, ARC, BURST, CYCLE, HOLD, STAND, HIPS, BACK, FRONT, torso, squatBottom, split, supine, prone, seated, sides, racked, temples, atChest } from './patterns.js';
 
 const softKnees = { thigh: -24, shin: 14 };
+/** Bar on the front of the shoulders, fingers under it and palms up (front squat). */
+const frontRack = { hOut: 0.14, hUp: 0.06, hFwd: 0.09, fPitch: -45, palm: 0 };
+/** Back flat on a reclined pad (hack squat). */
+const sled = { pelvis: -41, spine: -41, chest: -41, head: -30 };
 const bridge = (lift) => ({ pelvis: -90 - 20 * lift, spine: -90 - 18 * lift, chest: -90 - 8 * lift, head: -86, thigh: -130 + 20 * lift, shin: -30 + 20 * lift, foot: 0, uarm: -90, farm: -90 });
 
 export const LOWER = [
+  // Front rack: the bar rests on the front of the shoulders with the fingers draped under it, palms
+  // up, so the wrists sit high and the elbows point forward instead of dropping towards the floor.
   motion('front-squat', {
     repSeconds: 4.2, hands: 'both', load: 'barbell', elbows: 'forward', grip: 'hook',
     poses: {
-      start: { ...STAND, ...racked(180, { hOut: 0.14, hUp: 0.02, hFwd: 0.1 }) },
-      end: { ...squatBottom(22), ...racked(180, { hOut: 0.14, hUp: 0.02, hFwd: 0.1 }) },
+      start: { ...STAND, ...frontRack },
+      end: { ...squatBottom(22), ...frontRack },
     },
   }),
+  // Hack squat: back flat on a pad reclined about 40 degrees, shoulders under the shoulder pads and
+  // feet on an angled plate in front. The hips ride down the sled line until the knees pass 90
+  // degrees, the knees travel forward over the feet, and the back never leaves the pad.
   motion('hack-squat', {
-    repSeconds: 4.2, hands: 'both', grip: 'power', view: 'side', kit: [['hackSquat', 4, 0.12]],
+    repSeconds: 4.2, view: 'side', anchor: { point: 'toes', at: [0.094, 0.3, 0.4] }, framing: [0, 0.75, -0.25],
+    hands: 'both', grip: 'power', elbows: 'down', kit: [['hackSquat', 40, 0.05, 0.226, 0.351, 30]],
     links: [
-      ['pad', ['off', ['mix', 'hipL', 'hipR', 0.5], [0, 0.05, -0.15]], ['off', ['mix', 'shoulderL', 'shoulderR', 0.5], [0, -0.05, -0.15]]],
-      ['pad', ['off', 'shoulderL', [0.02, 0.07, 0.08]], ['off', 'shoulderL', [0.02, 0.07, -0.12]]],
-      ['pad', ['off', 'shoulderR', [-0.02, 0.07, 0.08]], ['off', 'shoulderR', [-0.02, 0.07, -0.12]]],
+      ['pad', ['off', ['mix', 'hipL', 'hipR', 0.5], [0, -0.085, -0.094]], ['off', ['mix', 'shoulderL', 'shoulderR', 0.5], [0, -0.085, -0.094]]],
+      ['pad', ['off', 'shoulderL', [0.02, -0.015, -0.121]], ['off', 'shoulderL', [0.02, 0.106, 0.012]]],
+      ['pad', ['off', 'shoulderR', [-0.02, -0.015, -0.121]], ['off', 'shoulderR', [-0.02, 0.106, 0.012]]],
+      ['lever', ['off', 'L', [0, -0.045, -0.05]], ['off', 'L', [0, 0.045, 0.05]]],
+      ['lever', ['off', 'R', [0, -0.045, -0.05]], ['off', 'R', [0, 0.045, 0.05]]],
     ],
     poses: {
-      start: { ...STAND, ...torso(-8), ...sides(90, { hUp: -0.5, hFwd: 0.08 }) },
-      end: { ...squatBottom(4), ...sides(90, { hUp: -0.5, hFwd: 0.08 }) },
+      start: { d: 0, ...sled, thigh: -62.7, shin: -50.7, foot: -30, ...sides(90, { hOut: 0.1, hUp: -0.02, hFwd: 0.16 }) },
+      end: { d: 1, ...sled, thigh: -118, shin: -6, foot: -30, ...sides(90, { hOut: 0.1, hUp: -0.02, hFwd: 0.16 }) },
     },
   }),
   motion('wall-sit', {
@@ -33,7 +45,7 @@ export const LOWER = [
     },
   }),
   motion('deadlift', {
-    repSeconds: 4.4, hands: 'both', load: 'barbell', frame: 'room', view: 'side',
+    repSeconds: 4.4, hands: 'both', load: 'barbell', frame: 'room', view: 'three',
     poses: {
       start: { d: 0, hOut: 0.24, hUp: 0.72, hFwd: 0.07, fPitch: 0, palm: 0 },
       end: { d: 1, thigh: -70, shin: 24, ...torso(58), hOut: 0.24, hUp: 0.24, hFwd: 0.07, fPitch: 0, palm: 0 },
@@ -62,22 +74,26 @@ export const LOWER = [
     repSeconds: 3.4, view: 'side', anchor: { point: 'heels', at: [0, 0.02, 0.42] }, framing: [0, 0.45, -0.1],
     hands: 'both', load: 'barbell', kit: [['bench', 0.42, -0.8, -0.2]],
     poses: {
-      start: { d: 0, pelvis: -40, spine: -44, chest: -48, head: -40, thigh: -140, shin: -30, foot: 0, hOut: 0.3, hUp: -0.5, hFwd: 0.16, fPitch: 90, palm: 0 },
+      // Bottom: hips a hand above the floor, so the plates rest on it with the bar still in the hip crease.
+      start: { d: 0, pelvis: -66, spine: -68, chest: -70, head: -50, thigh: -125, shin: -25, foot: 0, hOut: 0.3, hUp: -0.5, hFwd: 0.16, fPitch: 90, palm: 0 },
       end: { d: 1, pelvis: -94, spine: -94, chest: -90, head: -60, thigh: -96, shin: -2, foot: 0, hOut: 0.3, hUp: -0.5, hFwd: 0.16, fPitch: 90, palm: 0 },
     },
   }),
   motion('good-morning', {
-    repSeconds: 4.2, hands: 'both', load: 'barbell', view: 'side',
+    repSeconds: 4.2, hands: 'both', load: 'barbell', view: 'three',
     poses: {
       start: { d: 0, hOut: 0.34, hUp: 0.06, hFwd: -0.12, fPitch: 150, palm: 180 },
       end: { d: 1, ...softKnees, ...torso(74), hOut: 0.34, hUp: 0.06, hFwd: -0.12, fPitch: 150, palm: 180 },
     },
   }),
+  // 45-degree back extension: legs locked at 45 degrees, arms crossed on the chest. Hinge down
+  // until the torso hangs, then rise only until the body is one straight line with the legs.
   motion('back-extension', {
-    repSeconds: 3.4, view: 'side', anchor: { point: 'front', at: [0, 0.92, 0] }, framing: [0, 0.7, 0.2], kit: [['hyperBench', [0.86, 0.04], [0.68, -0.8]]],
+    repSeconds: 3.4, view: 'side', anchor: { point: 'front', at: [0, 0.92, 0] }, framing: [0, 0.7, -0.1], kit: [['hyperBench', [0.86, 0.04], [0.42, -0.74]]],
+    hands: 'both', grip: 'flat', elbows: 'down',
     poses: {
-      start: { d: 0.2, pelvis: 150, spine: 162, chest: 168, head: 170, thigh: 70, shin: 66, foot: 160, uarm: 175, farm: 175 },
-      end: { d: 1, pelvis: 92, spine: 88, chest: 84, head: 74, thigh: 70, shin: 66, foot: 160, uarm: 160, farm: 20 },
+      start: { d: 0.2, pelvis: 150, spine: 158, chest: 164, head: 166, thigh: 45, shin: 45, foot: 135, ...atChest(90, { hOut: -0.14, hFwd: 0.14 }) },
+      end: { d: 1, pelvis: 45, spine: 45, chest: 45, head: 40, thigh: 45, shin: 45, foot: 135, ...atChest(90, { hOut: -0.14, hFwd: 0.14 }) },
     },
   }),
   motion('superman', {
@@ -115,11 +131,15 @@ export const LOWER = [
       end: { d: 1, ...torso(12), thighL: -88, shinL: 16, thighR: 8, shinR: 118, footR: 160, ...sides(90) },
     },
   }),
+  // Step-up: lead foot flat on a knee-height box, the other on the floor. Push through the lead foot
+  // to stand tall on top, the trailing foot lifting behind the box and landing beside it; step down
+  // the same way, trailing foot first.
   motion('step-up', {
-    repSeconds: 3.6, view: 'side', anchor: { point: 'toes', at: [0.094, 0.47, 0.3] }, kit: [['box', 0.45, 0.2]],
+    repSeconds: 4, timeline: ARC, view: 'side', anchor: { point: 'toes', at: [0.094, 0.47, 0.3] }, kit: [['box', 0.45, 0.2]],
     poses: {
-      start: { d: 0.3, ...torso(14), thighL: -78, shinL: 10, thighR: 14, shinR: 22, footR: 30, uarm: -10, farm: -20 },
-      end: { d: 1, thighL: 0, shinL: 0, thighR: -86, shinR: 2, uarmL: 20, farmL: -60, uarmR: -30, farmR: -90 },
+      start: { d: 0.4, pelvis: 8, spine: 10, chest: 11, head: 5, thighL: -96, shinL: 22, footL: 0, thighR: 6, shinR: 10, footR: 12, uarm: -6, farm: -10 },
+      mid: { d: 1, pelvis: 4, spine: 5, chest: 6, head: 3, thighL: -35, shinL: 6, footL: 0, thighR: -25, shinR: 90, footR: 60, uarm: -6, farm: -10 },
+      end: { d: 0.3, uarm: -6, farm: -10 },
     },
   }),
   motion('lateral-lunge', {
@@ -129,19 +149,25 @@ export const LOWER = [
       end: { d: 1, ...torso(32), hipOutL: 26, thighL: -74, shinL: 22, hipOutR: 32, uarm: -60, farm: -80, lift: -0.3, side: 0.18 },
     },
   }),
+  // Standing calf raise on the edge of a step: balls of the feet on the edge, heels dropping below it
+  // for the stretch, then rising as high as they go.
   motion('calf-raise', {
-    repSeconds: 2.6, view: 'side',
-    poses: { start: { ...STAND }, end: { d: 1, foot: 48, uarm: -6, farm: -10 } },
+    repSeconds: 2.8, view: 'side', anchor: { point: 'toes', at: [0.094, 0.14, 0.1] }, kit: [['box', 0.12, 0.3]],
+    poses: { start: { ...STAND, foot: -16 }, end: { d: 1, foot: 44, uarm: -6, farm: -10 } },
   }),
+  // Seated calf raise: sit on the seat with the pad on the lower thighs and the balls of the
+  // feet on a step, heels hanging off. The heels drop for a stretch, then rise as high as they go;
+  // the knees (and the pad) ride up as the ankles extend.
   motion('seated-calf-raise', {
-    repSeconds: 2.6, view: 'side', kit: [['machineSeat', 0.42, -0.2, 0]],
+    repSeconds: 2.8, view: 'side', anchor: { point: 'seat', at: [0, 0.52, 0] }, framing: [0, 0.6, 0.2],
+    kit: [['machineSeat', 0.52, -0.22, 0], ['box', 0.19, 0.76]],
     links: [
       ['roller', ['off', ['mix', 'hipL', 'kneeL', 0.85], [0.12, 0.1, 0]], ['off', ['mix', 'hipR', 'kneeR', 0.85], [-0.12, 0.1, 0]]],
       ['lever', ['off', ['mix', 'hipL', 'kneeL', 0.85], [0.2, 0.1, 0]], ['floor', ['off', 'kneeL', [0.2, 0, 0.1]], 0.05]],
     ],
     poses: {
-      start: { d: 0, ...seated(), uarm: -30, farm: -70 },
-      end: { d: 1, ...seated({ foot: 40 }), uarm: -30, farm: -70 },
+      start: { d: 0, ...seated({ foot: -16 }), uarm: -14, farm: -40 },
+      end: { d: 1, ...seated({ thigh: -100, shin: -2, foot: 26 }), uarm: -18, farm: -44 },
     },
   }),
   motion('leg-extension', {

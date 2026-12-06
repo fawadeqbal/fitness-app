@@ -181,16 +181,22 @@ export function createGymKit(THREE, scene, body, kitParts) {
     frame(g, 0.6, 0.05, 1.3, 0, 0.025, (hz + az) / 2);
     return g;
   }
-  /** Hack squat sled rails behind the body, leaning back `deg`, and a foot plate. */
-  function hackSquat(deg = 20, plateZ = 0.1) {
-    const g = new THREE.Group(), lean = deg * DEG, h = 2;
+  /**
+   * Hack squat: two rails leaning back `deg` from vertical that meet the floor at `railZ`, and a foot
+   * plate centred at [`plateY`, `plateZ`] tilted `plateTilt` degrees toes-up. The back and shoulder
+   * pads are links that ride on the body.
+   */
+  function hackSquat(deg = 20, railZ = -0.24, plateY = 0.06, plateZ = 0.1, plateTilt = 0) {
+    const g = new THREE.Group(), lean = deg * DEG, h = 1.9;
     for (const sg of [1, -1]) {
-      const r = frame(g, 0.06, h, 0.06, sg * 0.3, (h / 2) * Math.cos(lean), -0.24 - (h / 2) * Math.sin(lean));
+      const r = frame(g, 0.06, h, 0.06, sg * 0.3, (h / 2) * Math.cos(lean), railZ - (h / 2) * Math.sin(lean));
       r.rotation.x = -lean;
     }
-    const plate = part(g, box(0.7, 0.04, 0.5), 'steel', 0, 0.06, plateZ);
-    plate.rotation.x = 0.12;
-    frame(g, 0.9, 0.05, 1.4, 0, 0.025, -0.3);
+    const plate = part(g, box(0.7, 0.04, 0.5), 'steel', 0, plateY, plateZ);
+    plate.rotation.x = -plateTilt * DEG;
+    frame(g, 0.5, plateY, 0.06, 0, plateY / 2, plateZ);
+    const backZ = railZ - h * Math.sin(lean) - 0.05, frontZ = plateZ + 0.25;
+    frame(g, 0.9, 0.05, frontZ - backZ, 0, 0.025, (frontZ + backZ) / 2);
     return g;
   }
   /** A post (band or rope anchor) at [x, z] up to height `y`. */

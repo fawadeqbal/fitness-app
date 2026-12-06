@@ -1,7 +1,9 @@
 // Core: planks, crunches, leg raises, rotations and anti-rotation.
-import { motion, CYCLE, HOLD, BACK, HIPS, plank, supine, allFours, torso, temples } from './patterns.js';
+import { motion, CYCLE, CYCLE4, HOLD, BACK, HIPS, plank, supine, allFours, torso, temples } from './patterns.js';
 
 const mat = [['mat', -0.95, 0.95]];
+/** On all fours: palms flat on the mat under the shoulders, fingers forward (room frame). */
+const floorHands = { hOut: 0.17, hUp: 0.01, hFwd: 0.59, fPitch: 90, palm: 0 };
 const onBack = { anchor: BACK, view: 'side', framing: [0, 0.3, 0.2], kit: mat };
 const kneesUp = { thigh: -135, shin: -40, foot: 0 };
 const tabletop = { thigh: -180, shin: -90, foot: -60 };
@@ -30,18 +32,28 @@ export const TRUNK = [
       hold: { d: 1, turn: 90, roll: 76, armOutR: 76, farmR: -90, armOutL: 118, uarmL: 0, farmL: 0 },
     },
   }),
+  // Dead bug: start with both arms up and knees over hips (tabletop). Lower one arm overhead and the
+  // opposite leg long, both hovering, then return to the start before switching. Arms pointing
+  // up are 180 (not -180), so they swing over the head and never through the floor.
   motion('dead-bug', {
-    ...onBack, repSeconds: 3.6, timeline: CYCLE,
+    ...onBack, repSeconds: 4.4, timeline: CYCLE4,
     poses: {
-      a: { d: 1, ...supine(), uarmL: 110, farmL: 110, uarmR: -180, farmR: -180, thighL: -180, shinL: -90, ...{ thighR: -100, shinR: -100, footR: -80 } },
-      b: { d: 1, ...supine(), uarmR: 110, farmR: 110, uarmL: -180, farmL: -180, thighR: -180, shinR: -90, ...{ thighL: -100, shinL: -100, footL: -80 } },
+      mid: { d: 0.4, ...supine(), uarm: 180, farm: 180, thigh: -180, shin: -90, foot: -60 },
+      a: { d: 1, ...supine(), uarmL: 100, farmL: 100, uarmR: 180, farmR: 180, thighL: -180, shinL: -90, footL: -60, thighR: -100, shinR: -100, footR: -80 },
+      b: { d: 1, ...supine(), uarmR: 100, farmR: 100, uarmL: 180, farmL: 180, thighR: -180, shinR: -90, footR: -60, thighL: -100, shinL: -100, footL: -80 },
     },
   }),
+  // Bird dog: reach one arm and the opposite leg long, come back to all fours, then switch.
+  // Bird dog: from all fours, reach one arm forward at shoulder height (thumb up) and the opposite
+  // leg straight back at hip height, back flat, then return both to the floor and switch sides.
+  // Hands are placed in the room so the support hand stays flat under its shoulder.
   motion('bird-dog', {
-    repSeconds: 3.6, timeline: CYCLE, anchor: { point: 'hips', at: [0, 0.5, 0] }, view: 'side', framing: [0, 0.45, 0.1], kit: mat,
+    repSeconds: 5, timeline: CYCLE4, anchor: { point: 'hips', at: [0, 0.5, 0] }, view: 'side', framing: [0, 0.45, 0.1], kit: mat,
+    hands: 'both', frame: 'room', grip: 'flat',
     poses: {
-      a: { d: 1, ...allFours(), uarmL: -92, farmL: -92, thighR: 92, shinR: 92, footR: 170 },
-      b: { d: 1, ...allFours(), uarmR: -92, farmR: -92, thighL: 92, shinL: 92, footL: 170 },
+      mid: { d: 0.3, ...allFours(), ...floorHands },
+      a: { d: 1, ...allFours(), ...floorHands, hOutL: 0.13, hUpL: 0.56, hFwdL: 1.08, palmL: 90, thighR: 90, shinR: 90, footR: 170 },
+      b: { d: 1, ...allFours(), ...floorHands, hOutR: 0.13, hUpR: 0.56, hFwdR: 1.08, palmR: 90, thighL: 90, shinL: 90, footL: 170 },
     },
   }),
   motion('hollow-hold', {
