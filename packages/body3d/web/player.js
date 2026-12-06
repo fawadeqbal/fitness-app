@@ -113,7 +113,25 @@ const MAX_STEP_S = 0.1;
 /** How often the rep position is reported while playing. */
 const PROGRESS_EVERY_MS = 120;
 /** Camera angles the person can pick; 'auto' follows the move. */
-const VIEW_CHOICES = new Set(['auto', 'front', 'side', 'back']);
+const VIEW_CHOICES = new Set([
+  'auto',
+  'front',
+  'side',
+  'back',
+  'three',
+  'top',
+  'knee',
+  'hip',
+  'hand',
+]);
+/** Which meshes each body style draws. */
+const STYLE_LAYERS = {
+  muscles: { muscles: true, bone: true, skin: false },
+  skeleton: { muscles: false, bone: true, skin: false },
+  xray: { muscles: false, bone: true, skin: true },
+};
+const DEFAULT_LOOK = { style: 'muscles', angles: false, kit: true, floor: true };
+const ZOOMS = { zoomIn: true, zoomOut: false };
 
 /**
  * Creates the player inside `container`.
@@ -130,6 +148,7 @@ export function createPlayer({
   onStatus = () => {},
   onPick = () => {},
   onProgress = () => {},
+  onClip = () => {},
 }) {
   let engine = null;
   let loading = null;
@@ -143,6 +162,7 @@ export function createPlayer({
   // Playback, driven by the app's controls: play or pause, speed, and seeking within the rep.
   const playback = { playing: !reduceMotion, speed: 1 };
   let viewChoice = 'auto';
+  let look = DEFAULT_LOOK;
   let lastProgressAt = 0;
 
   const exercises = () => (engine.exercises ??= loadExercises('en'));
@@ -288,9 +308,13 @@ export function createPlayer({
         emphasis: clip.lib ? {} : clip.variant?.emphasis,
         colourMode: playing ? 'effort' : 'custom',
         paintNeeded: false,
-        layers: { muscles: true, bone: true, skin: false },
-        angleDefs: [],
-        showAngles: false,
+        layers: {
+          ...(STYLE_LAYERS[look.style] || STYLE_LAYERS.muscles),
+          kit: look.kit,
+          floor: look.floor,
+        },
+        angleDefs: angleDefs(),
+        showAngles: look.angles,
         line: null,
         showNames: false,
         showStance: false,
@@ -302,6 +326,13 @@ export function createPlayer({
     );
     // Keep going only while the move plays or the camera is settling; a still body draws once.
     if (isVisible && (isPlaying() || viewer.isMoving?.())) request();
+  }
+
+  /** The joint angles the current move can mark (the guided exercises define them). */
+  function angleDefs() {
+    if (!clip.ex) return [];
+    // Numbers only: the page has no translated joint names, and the degrees read in any language.
+    return (clip.variant?.angles || clip.ex.angles || []).map((a) => ({ ...a, label: '' }));
   }
 
   /** Tells the app where the rep is, a few times a second, for its scrubber. */
@@ -329,6 +360,7 @@ export function createPlayer({
     applyShape();
     engine.viewer.setView(cameraView());
     reportProgress(performance.now(), true);
+    onClip({ hasAngles: angleDefs().length > 0 });
     request();
   }
 
@@ -420,6 +452,26 @@ export function createPlayer({
     setView(view) {
       viewChoice = VIEW_CHOICES.has(view) ? view : 'auto';
       if (engine) engine.viewer.setView(cameraView());
+      request();
+    },
+    /** Back to the view's start, or a step in or out. */
+    moveCamera(move) {
+      if (!engine) return;
+      if (move === 'reset') engine.viewer.setView(cameraView());
+      else if (move in ZOOMS) engine.viewer.zoomStep(ZOOMS[move]);
+      request();
+    },
+    /** Lock, slow orbit and mirror: see viewer.setCameraMode. */
+    setCameraMode(mode) {
+      engine?.viewer.setCameraMode(mode);
+      request();
+    },
+    /**
+     * What is drawn: body style (muscles, skeleton, x-ray), joint angles, the equipment and the
+     * floor. Anything left out keeps its default.
+     */
+    setLook(next) {
+      look = { ...DEFAULT_LOOK, ...next };
       request();
     },
     /** Off screen or in the background: stop drawing entirely. */

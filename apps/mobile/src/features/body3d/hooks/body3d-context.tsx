@@ -4,15 +4,18 @@ import {
   useEffect,
   useId,
   useSyncExternalStore,
+  useState,
   type ReactNode,
 } from 'react';
 
 import type { BodyModelLoader, BodyModelState } from '../api/body-model-loader';
 import type { PlayerStage } from '../api/player-stage';
+import type { ViewerTips } from '../api/viewer-tips';
 
 export interface Body3DServices {
   loader: BodyModelLoader;
   stage: PlayerStage;
+  tips: ViewerTips;
 }
 
 const Body3DContext = createContext<Body3DServices | null>(null);
@@ -56,4 +59,17 @@ export function usePlayerSlot(isActive: boolean): boolean {
 export function useRetryBodyModel(): () => void {
   const { loader } = useBody3DServices();
   return loader.ensure;
+}
+
+/** The gesture guide shows the first time the full-screen viewer opens on this phone. */
+export function useGestureGuide(): { isShown: boolean; dismiss: () => void } {
+  const { tips } = useBody3DServices();
+  const [isShown, setShown] = useState(() => !tips.hasSeenGestures());
+  return {
+    isShown,
+    dismiss: () => {
+      tips.markGesturesSeen();
+      setShown(false);
+    },
+  };
 }

@@ -1,10 +1,15 @@
 import {
   commandScript,
+  DEFAULT_CAMERA_MODE,
+  DEFAULT_LOOK,
   parsePlayerEvent,
+  type BodyLook,
   type BodyProgress,
   type BodyScene,
   type BodyTones,
   type BodyView,
+  type CameraMode,
+  type CameraMove,
   type PlayerCommand,
   type PlayerState,
 } from '@fitness/body3d';
@@ -32,6 +37,12 @@ export interface PlayerWebViewProps {
   speed?: number;
   /** Where the move is, while it plays and after every change. */
   onProgress?: (progress: BodyProgress) => void;
+  /** What the stage draws: body style, joint angles, equipment and floor. */
+  look?: BodyLook;
+  /** Lock, slow orbit and mirror. */
+  cameraMode?: CameraMode;
+  /** Whether the current move can show joint angles, each time the move changes. */
+  onClip?: (clip: { hasAngles: boolean }) => void;
   /** Play, pause and seek: moments, not state, so the page stays the one source of truth. */
   controllerRef?: Ref<PlayerController>;
 }
@@ -40,6 +51,8 @@ export interface PlayerController {
   setPlaying: (isPlaying: boolean) => void;
   /** Jump to a point in the rep, 0 to 1. */
   seek: (t: number) => void;
+  /** Back to the view's start, or a step closer or further. */
+  moveCamera: (move: CameraMove) => void;
 }
 
 /**
@@ -58,6 +71,9 @@ export function PlayerWebView({
   view = 'auto',
   speed = 1,
   onProgress,
+  look = DEFAULT_LOOK,
+  cameraMode = DEFAULT_CAMERA_MODE,
+  onClip,
   controllerRef,
 }: PlayerWebViewProps) {
   const ref = useRef<PageView>(null);
@@ -92,11 +108,22 @@ export function PlayerWebView({
   useEffect(() => {
     if (isPageReady) send({ type: 'playback', speed });
   }, [speed, isPageReady]);
+  const lookKey = JSON.stringify(look);
+  useEffect(() => {
+    if (isPageReady) send({ type: 'look', look });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-send only when the look changes
+  }, [lookKey, isPageReady]);
+  const modeKey = JSON.stringify(cameraMode);
+  useEffect(() => {
+    if (isPageReady) send({ type: 'cameraMode', ...cameraMode });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-send only when the mode changes
+  }, [modeKey, isPageReady]);
   useImperativeHandle(
     controllerRef,
     () => ({
       setPlaying: (isPlaying) => send({ type: 'playback', playing: isPlaying }),
       seek: (t) => send({ type: 'playback', t }),
+      moveCamera: (move) => send({ type: 'camera', move }),
     }),
     [],
   );
@@ -140,6 +167,7 @@ export function PlayerWebView({
             scene,
           });
         } else if (message.type === 'status') onState(message.state);
+        else if (message.type === 'clip') onClip?.({ hasAngles: message.hasAngles });
         else if (message.type === 'progress') {
           onProgress?.({ t: message.t, isPlaying: message.isPlaying, speed: message.speed });
         } else onPick?.(message.muscle);

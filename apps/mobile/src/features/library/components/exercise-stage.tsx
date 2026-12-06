@@ -1,5 +1,6 @@
 import { motionFor, type LibraryExercise } from '@fitness/core';
 import { Card, DarkScope, IconButton, Pill, Stack, Text, type BodySide } from '@fitness/ui';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -18,6 +19,7 @@ interface ExerciseStageProps {
 
 export function ExerciseStage({ exercise, primaryNames, secondaryNames }: ExerciseStageProps) {
   const { t } = useTranslation();
+  const router = useRouter();
   const [side, setSide] = useState<BodySide>('front');
   const motionId = motionFor(exercise);
   return (
@@ -28,13 +30,26 @@ export function ExerciseStage({ exercise, primaryNames, secondaryNames }: Exerci
             <Pill icon="view3d">
               {t(motionId ? 'library.detail.moving' : 'library.detail.musclesOnly')}
             </Pill>
-            <IconButton
-              icon="repeat"
-              accessibilityLabel={t(
-                side === 'front' ? 'library.detail.showBack' : 'library.detail.showFront',
-              )}
-              onPress={() => setSide(side === 'front' ? 'back' : 'front')}
-            />
+            <Stack direction="row" gap="xs">
+              <IconButton
+                icon="repeat"
+                accessibilityLabel={t(
+                  side === 'front' ? 'library.detail.showBack' : 'library.detail.showFront',
+                )}
+                onPress={() => setSide(side === 'front' ? 'back' : 'front')}
+              />
+              <IconButton
+                icon="fullscreen"
+                accessibilityLabel={t('body3d.viewer.open')}
+                onPress={() =>
+                  router.push({
+                    pathname: '/exercise/view/[exerciseId]',
+                    params: { exerciseId: exercise.id },
+                  })
+                }
+                testID="open-viewer"
+              />
+            </Stack>
           </Stack>
           <Body3D
             scene={{

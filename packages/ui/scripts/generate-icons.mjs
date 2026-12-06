@@ -113,6 +113,23 @@ const ICON_SOURCES = {
   moodOkay: 'sentiment_neutral',
   moodGood: 'sentiment_satisfied',
   moodGreat: 'sentiment_very_satisfied',
+  fullscreen: 'fullscreen',
+  fullscreenExit: 'fullscreen_exit',
+  zoomIn: 'zoom_in',
+  zoomOut: 'zoom_out',
+  unlock: 'lock_open_right',
+  mirror: 'flip',
+  layers: 'layers',
+  orbit: '3d_rotation',
+  recenter: 'restart_alt',
+  angle: 'square_foot',
+  speed: 'speed',
+  swipe: 'swipe',
+  pinch: 'pinch',
+  panTool: 'pan_tool',
+  touch: 'touch_app',
+  frameBack: 'skip_previous',
+  frameNext: 'skip_next',
 };
 
 const pathOf = async (source, style) => {

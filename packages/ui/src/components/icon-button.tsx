@@ -19,6 +19,8 @@ export interface IconButtonProps {
   /** The brand gradient, for a primary icon action such as Send. */
   isPrimary?: boolean;
   isDisabled?: boolean;
+  /** A toggle that is on (camera locked, mirror): brand-soft fill, and screen readers hear "selected". */
+  isSelected?: boolean;
   testID?: string;
 }
 
@@ -33,6 +35,7 @@ export function IconButton({
   isQuiet = false,
   isPrimary = false,
   isDisabled = false,
+  isSelected,
   testID,
 }: IconButtonProps) {
   return (
@@ -42,16 +45,20 @@ export function IconButton({
       disabled={isDisabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled: isDisabled }}
+      accessibilityState={{
+        disabled: isDisabled,
+        ...(isSelected === undefined ? {} : { selected: isSelected }),
+      }}
       hitSlop={size === 'sm' ? SM_HIT_SLOP : 0}
       style={({ pressed }) => [
         styles.button(size, pressed, isQuiet, isDisabled),
         isPrimary ? styles.primary : undefined,
+        isSelected ? styles.selected : undefined,
       ]}
     >
       <Icon
         name={icon}
-        tone={isPrimary ? 'onBrand' : tone}
+        tone={isPrimary ? 'onBrand' : isSelected ? 'onBrandSoft' : tone}
         size={size === 'player' ? 'xl' : size === 'sm' ? 'md' : 'lg'}
         isFilled={isFilled}
       />
@@ -85,4 +92,5 @@ const styles = StyleSheet.create((theme) => ({
     };
   },
   primary: { backgroundImage: theme.color.gradient.brand },
+  selected: { backgroundColor: theme.color.brand.soft },
 }));

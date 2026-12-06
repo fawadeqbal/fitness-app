@@ -11,7 +11,8 @@ export type BodySpeed = 'half' | 'full';
 export const SPEED_RATE: Readonly<Record<BodySpeed, number>> = { half: 0.5, full: 1 };
 
 const SPEEDS: readonly BodySpeed[] = ['half', 'full'];
-const VIEWS: readonly BodyView[] = ['auto', 'front', 'side', 'back'];
+/** The compact bar keeps four angles; the full-screen view offers them all. */
+const VIEWS = ['auto', 'front', 'side', 'back'] as const satisfies readonly BodyView[];
 const PERCENT = 100;
 
 interface BodyPlayerBarProps {

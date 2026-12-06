@@ -54,6 +54,10 @@ function AppStack({ isSignedIn, isOnboarded }: { isSignedIn: boolean; isOnboarde
         <Stack.Screen name="eat/goals" />
         <Stack.Screen name="progress/weight" />
         <Stack.Screen name="exercise/[exerciseId]" />
+        <Stack.Screen
+          name="exercise/view/[exerciseId]"
+          options={{ presentation: 'fullScreenModal', animation: 'fade' }}
+        />
         <Stack.Screen name="challenges" />
         <Stack.Screen name="reminders" />
         <Stack.Screen name="gym-kit" />

@@ -95,6 +95,16 @@ export { MUSCLE_SIDE, sideForMuscles, type BodyMuscle, type BodySide } from './b
 export { useBodyTones, type BodyTones } from './body/body-tones';
 export { BodyStage, type BodyStageProps, type BodyStageSize } from './body/body-stage';
 export {
+  BodyViewerLayout,
+  ViewerPanel,
+  type BodyViewerLayoutProps,
+} from './body/body-viewer-layout';
+export {
+  BodyViewerTransport,
+  type BodyViewerTransportCopy,
+  type BodyViewerTransportProps,
+} from './body/body-viewer-transport';
+export {
   BodyPlayerControls,
   type BodyPlayerControlsCopy,
   type BodyPlayerControlsProps,

@@ -1,15 +1,13 @@
-import type { BodyProgress, BodyScene, BodySide, BodyView, PlayerState } from '@fitness/body3d';
+import type { BodyProgress, BodyScene, BodySide, BodyView } from '@fitness/body3d';
 import type { MuscleId } from '@fitness/core';
-import { BodyMap, BodyStage, Button, Pill, useBodyTones, type BodyMapMode } from '@fitness/ui';
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { BodyMap, BodyStage, Button, Pill, type BodyMapMode } from '@fitness/ui';
+import { useRef, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { useReduceMotionEnabled, useScreenReaderEnabled } from '@/lib/accessibility';
 import { PlayerWebView, type PlayerController } from '@/lib/body3d/player-web-view';
-import { useScreenFocused } from '@/lib/navigation-focus';
 
-import { useBodyModel, usePlayerSlot, useRetryBodyModel } from '../hooks/body3d-context';
+import { useBodyPlayer } from '../hooks/use-body-player';
 import { BodyPlayerBar, SPEED_RATE, type BodySpeed } from './body-player-bar';
 
 export type Body3DSize = 'sm' | 'md' | 'lg';
@@ -28,7 +26,7 @@ export interface Body3DProps {
   action?: ReactNode;
 }
 
-const BYTES_PER_MB = 1e6;
+export const BYTES_PER_MB = 1e6;
 /** The 2D map size that sits inside each 3D stage height. */
 const MAP_SIZE = { sm: 'sm', md: 'sm', lg: 'lg' } as const;
 
@@ -58,16 +56,8 @@ export function Body3D({
   action,
 }: Body3DProps) {
   const { t } = useTranslation();
-  const model = useBodyModel();
-  const retry = useRetryBodyModel();
-  const isScreenReader = useScreenReaderEnabled();
-  const isOwner = usePlayerSlot(useScreenFocused() && !isScreenReader);
-  const isReduceMotion = useReduceMotionEnabled();
-  const { isDark, tones } = useBodyTones();
-  const [playerState, setPlayerState] = useState<PlayerState>('idle');
-  const onState = useCallback((state: PlayerState) => setPlayerState(state), []);
-  const isLive = isOwner && model.kind === 'ready' && playerState !== 'error';
-  const isDrawn = isLive && playerState === 'ready';
+  const player = useBodyPlayer();
+  const { model, isDrawn } = player;
   const sceneWithSide = { ...scene, side };
   const controller = useRef<PlayerController>(null);
   const [progress, setProgress] = useState<BodyProgress | null>(null);
@@ -95,21 +85,17 @@ export function Body3D({
           })
         : null;
 
-  const footer =
-    model.kind === 'error' || playerState === 'error' ? (
-      <Button
-        label={t('body3d.retry')}
-        variant="secondary"
-        size="sm"
-        leadingIcon="retry"
-        onPress={() => {
-          setPlayerState('idle');
-          retry();
-        }}
-      />
-    ) : note ? (
-      <Pill icon="download">{note}</Pill>
-    ) : null;
+  const footer = player.isFailed ? (
+    <Button
+      label={t('body3d.retry')}
+      variant="secondary"
+      size="sm"
+      leadingIcon="retry"
+      onPress={player.retry}
+    />
+  ) : note ? (
+    <Pill icon="download">{note}</Pill>
+  ) : null;
 
   return (
     <>
@@ -132,14 +118,14 @@ export function Body3D({
           )
         }
         live={
-          isLive ? (
+          player.liveModelUri ? (
             <PlayerWebView
-              modelUri={model.uri}
+              modelUri={player.liveModelUri}
               scene={sceneWithSide}
-              isDark={isDark}
-              tones={tones}
-              isReduceMotion={isReduceMotion}
-              onState={onState}
+              isDark={player.isDark}
+              tones={player.tones}
+              isReduceMotion={player.isReduceMotion}
+              onState={player.onState}
               {...(onTap ? { onPick: onTap } : {})}
               view={view}
               speed={SPEED_RATE[speed]}

@@ -6,7 +6,9 @@ import { renderWithApp } from '@/test-utils/render';
 import { BodyPlayerBar } from '../components/body-player-bar';
 
 const renderBar = async (isPlaying: boolean) => {
-  const controller = { current: { setPlaying: jest.fn(), seek: jest.fn() } as PlayerController };
+  const controller = {
+    current: { setPlaying: jest.fn(), seek: jest.fn(), moveCamera: jest.fn() } as PlayerController,
+  };
   const onSpeed = jest.fn();
   const onView = jest.fn();
   await renderWithApp(

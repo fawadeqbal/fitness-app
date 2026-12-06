@@ -38,6 +38,10 @@ describe('player protocol', () => {
       isPlaying: true,
       speed: 1,
     });
+    expect(parsePlayerEvent('{"type":"clip","hasAngles":true}')).toEqual({
+      type: 'clip',
+      hasAngles: true,
+    });
   });
 
   it('ignores anything else', () => {
@@ -48,6 +52,7 @@ describe('player protocol', () => {
     expect(parsePlayerEvent('{"type":"other"}')).toBeNull();
     expect(parsePlayerEvent('{"type":"progress","t":2,"playing":true,"speed":1}')).toBeNull();
     expect(parsePlayerEvent('{"type":"progress","t":0.2,"playing":"yes","speed":1}')).toBeNull();
+    expect(parsePlayerEvent('{"type":"clip","hasAngles":"yes"}')).toBeNull();
   });
 
   it('wraps a command as a script that passes it as one escaped string', () => {

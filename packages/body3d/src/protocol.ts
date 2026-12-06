@@ -73,10 +73,55 @@ export type PlayerCommand =
       /** Jump to this point of the rep, 0 to 1. */
       readonly t?: number;
     }
-  | { readonly type: 'view'; readonly view: BodyView };
+  | { readonly type: 'view'; readonly view: BodyView }
+  | { readonly type: 'camera'; readonly move: CameraMove }
+  | ({ readonly type: 'cameraMode' } & CameraMode)
+  | { readonly type: 'look'; readonly look: BodyLook };
 
-/** Where the camera looks from; 'auto' is the angle the move is best seen from. */
-export type BodyView = 'auto' | 'front' | 'side' | 'back';
+/**
+ * Where the camera looks from. 'auto' is the angle the move is best seen from, 'three' is
+ * three-quarter, and knee, hip and hand are close-ups on that joint.
+ */
+export type BodyView =
+  'auto' | 'front' | 'side' | 'back' | 'three' | 'top' | 'knee' | 'hip' | 'hand';
+
+/** One-off camera moves: back to the view's start, or a step closer or further. */
+export type CameraMove = 'reset' | 'zoomIn' | 'zoomOut';
+
+/** How gestures drive the camera. */
+export interface CameraMode {
+  /** Gestures leave the camera where it is. */
+  readonly isLocked: boolean;
+  /** The camera slowly circles the body (never with Reduce Motion). */
+  readonly isOrbiting: boolean;
+  /** Left and right swapped, to follow along as in a mirror. */
+  readonly isMirrored: boolean;
+}
+
+/** How the body is drawn: muscles over bones, bones only, or bones in a faint skin. */
+export type BodyStyle = 'muscles' | 'skeleton' | 'xray';
+
+/** What the stage draws besides the body. */
+export interface BodyLook {
+  readonly style: BodyStyle;
+  /** Joint angles in degrees, on the moves that define them. */
+  readonly isAnglesShown: boolean;
+  readonly isKitShown: boolean;
+  readonly isFloorShown: boolean;
+}
+
+export const DEFAULT_LOOK: BodyLook = {
+  style: 'muscles',
+  isAnglesShown: false,
+  isKitShown: true,
+  isFloorShown: true,
+};
+
+export const DEFAULT_CAMERA_MODE: CameraMode = {
+  isLocked: false,
+  isOrbiting: false,
+  isMirrored: false,
+};
 
 /** Where the move is, reported while it plays and after every change. */
 export interface BodyProgress {
@@ -93,7 +138,9 @@ export type PlayerEvent =
   | { readonly type: 'page-ready' }
   | { readonly type: 'status'; readonly state: PlayerState }
   | { readonly type: 'pick'; readonly muscle: MuscleId }
-  | ({ readonly type: 'progress' } & BodyProgress);
+  | ({ readonly type: 'progress' } & BodyProgress)
+  /** Sent when the move changes: what the move can show. */
+  | { readonly type: 'clip'; readonly hasAngles: boolean };
 
 const STATES: ReadonlySet<string> = new Set<PlayerState>(['idle', 'loading', 'ready', 'error']);
 const MUSCLES: ReadonlySet<string> = new Set<MuscleId>(MUSCLE_IDS);
@@ -125,6 +172,9 @@ export function parsePlayerEvent(data: string): PlayerEvent | null {
   }
   if (value.type === 'pick' && typeof value.muscle === 'string' && isMuscle(value.muscle)) {
     return { type: 'pick', muscle: value.muscle };
+  }
+  if (value.type === 'clip' && typeof value.hasAngles === 'boolean') {
+    return { type: 'clip', hasAngles: value.hasAngles };
   }
   if (
     value.type === 'progress' &&
