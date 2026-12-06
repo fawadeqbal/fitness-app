@@ -29,3 +29,4 @@ export const resolveLocale = (preferred: readonly string[]): Locale => {
 export { en as defaultResource };
 
 export { adminDefaultResource, adminResources, type AdminTranslationShape } from './admin';
+export { siteCopy, type SiteTranslationShape } from './site';

@@ -1,0 +1,120 @@
+/*
+ * Base document styles and the site's layout tokens. Colours, spacing, radii and motion come
+ * from the shared design tokens (styles/theme-css.ts). The fluid sizes below scale with the
+ * page width (cqi, the page is the container) and are clamped in rem, so they also follow the
+ * visitor's font size setting. Container breakpoints: 64rem (tablet), 56.25rem (menu), 37.5rem
+ * (phone).
+ */
+:root {
+  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-text: 'Inter', system-ui, sans-serif;
+  --font-urdu: 'Noto Nastaliq Urdu', 'Inter', serif;
+
+  /* Page surfaces: bands alternate between canvas and surface; cards take the other one. */
+  --site-band: var(--color-bg-canvas);
+  --site-band-alt: var(--color-bg-surface);
+  --site-line: var(--color-border-soft);
+
+  --page-max: 85rem;
+  --page-pad: clamp(1.25rem, 4cqi, 4rem);
+  --section-pad: clamp(3rem, 6.4cqi, 7.5rem);
+  --section-gap: clamp(1.75rem, 3.4cqi, 3.5rem);
+  --grid-gap: clamp(1rem, 2cqi, 2rem);
+  --card-pad: clamp(1.375rem, 2.2cqi, 2.25rem);
+  --card-radius: clamp(1.25rem, 2cqi, 2rem);
+
+  --fluid-display: clamp(2.375rem, 6cqi, 6.25rem);
+  --fluid-display-ur: clamp(2rem, 4.6cqi, 5rem);
+  --fluid-headline: clamp(1.75rem, 3.8cqi, 3.75rem);
+  --fluid-title: clamp(1.125rem, 1.5cqi, 1.625rem);
+  --fluid-lead: clamp(1.0625rem, 1.4cqi, 1.4375rem);
+  --fluid-body: clamp(0.9375rem, 1.1cqi, 1.125rem);
+  --fluid-label: clamp(0.875rem, 1.05cqi, 1rem);
+  --fluid-eyebrow: clamp(0.75rem, 0.95cqi, 0.875rem);
+  --fluid-button-height: clamp(3.25rem, 4cqi, 3.75rem);
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--space-xl);
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+body {
+  margin: 0;
+  background: var(--site-band);
+  color: var(--color-text-primary);
+  font-family: var(--font-text);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
+}
+:lang(ur) {
+  font-family: var(--font-urdu);
+}
+p,
+h1,
+h2,
+h3,
+ul,
+ol {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+:lang(ur) h1,
+:lang(ur) h2,
+:lang(ur) h3 {
+  font-family: var(--font-urdu);
+}
+img {
+  max-width: 100%;
+}
+a {
+  color: var(--color-text-link);
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: var(--size-focus-ring) solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+.page {
+  container-type: inline-size;
+  overflow-x: clip;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip-link {
+  position: absolute;
+  inset-inline-start: var(--space-md);
+  top: var(--space-md);
+  z-index: var(--z-toast);
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+  font-weight: 700;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}

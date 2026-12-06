@@ -42,3 +42,4 @@ export * from './motivation/quests';
 export * from './schedule/planned-entry';
 export * from './schedule/agenda';
 export * from './workout/free-log';
+export * from './site/site-settings';

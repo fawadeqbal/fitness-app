@@ -1,0 +1,36 @@
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-touch-min);
+  height: var(--size-touch-min);
+  flex: none;
+  border: 1px solid var(--site-line);
+  border-radius: var(--radius-full);
+  background: var(--site-band);
+  color: var(--color-text-primary);
+}
+.toggle:hover {
+  background: var(--color-bg-tint-strong);
+}
+.moon,
+.sun {
+  display: inline-flex;
+}
+.sun {
+  display: none;
+}
+:global(:root[data-theme='dark']) .sun {
+  display: inline-flex;
+}
+:global(:root[data-theme='dark']) .moon {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) .sun {
+    display: inline-flex;
+  }
+  :global(:root:not([data-theme='light'])) .moon {
+    display: none;
+  }
+}

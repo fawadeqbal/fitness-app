@@ -427,6 +427,88 @@ export type Database = {
         };
         Relationships: [];
       };
+      site_settings: {
+        Row: {
+          download_label_en: string;
+          download_label_ur: string;
+          download_note_en: string;
+          download_note_ur: string;
+          download_url: string;
+          id: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          download_label_en?: string;
+          download_label_ur?: string;
+          download_note_en?: string;
+          download_note_ur?: string;
+          download_url?: string;
+          id?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          download_label_en?: string;
+          download_label_ur?: string;
+          download_note_en?: string;
+          download_note_ur?: string;
+          download_url?: string;
+          id?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      site_visits: {
+        Row: {
+          city: string | null;
+          country_code: string | null;
+          device: string;
+          id: number;
+          kind: string;
+          locale: string;
+          occurred_at: string;
+          os: string;
+          path: string;
+          referrer_host: string | null;
+          source: string;
+          utm_campaign: string | null;
+          utm_medium: string | null;
+          utm_source: string | null;
+          visitor_hash: string;
+        };
+        Insert: {
+          city?: string | null;
+          country_code?: string | null;
+          device?: string;
+          kind?: string;
+          locale?: string;
+          occurred_at?: string;
+          os?: string;
+          path?: string;
+          referrer_host?: string | null;
+          source?: string;
+          utm_campaign?: string | null;
+          utm_medium?: string | null;
+          utm_source?: string | null;
+          visitor_hash?: string;
+        };
+        Update: {
+          city?: string | null;
+          country_code?: string | null;
+          device?: string;
+          kind?: string;
+          locale?: string;
+          occurred_at?: string;
+          os?: string;
+          path?: string;
+          referrer_host?: string | null;
+          source?: string;
+          utm_campaign?: string | null;
+          utm_medium?: string | null;
+          utm_source?: string | null;
+          visitor_hash?: string;
+        };
+        Relationships: [];
+      };
       staff_members: {
         Row: {
           created_at: string;
@@ -704,11 +786,30 @@ export type Database = {
         Args: { reason?: string; suspended: boolean; target_user_id: string };
         Returns: undefined;
       };
+      admin_traffic: { Args: { as_of: string; days?: number }; Returns: Json };
       delete_my_account: { Args: never; Returns: undefined };
       exercise_mistakes_valid: { Args: { mistakes: Json }; Returns: boolean };
       is_admin: { Args: never; Returns: boolean };
       is_suspended: { Args: never; Returns: boolean };
       owns_session: { Args: { target_session_id: string }; Returns: boolean };
+      record_site_visit: {
+        Args: {
+          p_city: string;
+          p_country_code: string;
+          p_device: string;
+          p_kind: string;
+          p_locale: string;
+          p_os: string;
+          p_path: string;
+          p_referrer_host: string;
+          p_source: string;
+          p_utm_campaign: string;
+          p_utm_medium: string;
+          p_utm_source: string;
+          p_visitor_hash: string;
+        };
+        Returns: boolean;
+      };
       text_items_within: {
         Args: { items: string[]; max_length: number };
         Returns: boolean;

@@ -68,6 +68,11 @@ jobs:
         run: |
           deno check --config coach/deno.json coach/index.ts coach/prompts/evals.ts
           deno test --allow-env --config coach/deno.json coach/
+      - name: Typecheck and test the track function
+        working-directory: supabase/functions
+        run: |
+          deno check --config track/deno.json track/index.ts
+          deno test --allow-env --config track/deno.json track/
 
   secrets:
     runs-on: ubuntu-latest
