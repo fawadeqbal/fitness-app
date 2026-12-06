@@ -8,7 +8,9 @@ export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from '.
 export { Card, type CardProps, type CardVariant } from './components/card';
 export { IconButton, type IconButtonProps, type IconButtonSize } from './components/icon-button';
 export {
+  MiniRing,
   ProgressRing,
+  type MiniRingProps,
   type ProgressRingProps,
   type RingSpec,
   type RingTone,
@@ -28,7 +30,7 @@ export { NumberBadge } from './components/number-badge';
 export { HeroCard, type HeroCardProps } from './patterns/hero-card';
 export { ExerciseRow, type ExerciseRowProps } from './patterns/exercise-row';
 export { BrowseCard, type BrowseCardProps } from './patterns/browse-card';
-export { PlayTile, type PlayTileProps } from './patterns/play-tile';
+export { PlayTile, type PlayTileProps, type PlayTileTone } from './patterns/play-tile';
 export { RestRing, type RestRingProps } from './patterns/rest-ring';
 export { MiniPlayer, type MiniPlayerProps } from './patterns/mini-player';
 export {
@@ -121,3 +123,22 @@ export {
 } from './brand/brand-mark';
 export { SplashStage, type SplashPhase, type SplashStageProps } from './brand/splash-stage';
 export { WeekDayPicker, type PickerDay, type WeekDayPickerProps } from './patterns/week-day-picker';
+export { CalendarHeat, type CalendarHeatProps, type CalendarLevel } from './charts/calendar-heat';
+export { ArcGauge, type ArcGaugeProps } from './charts/arc-gauge';
+export {
+  canAnimate,
+  followReduceMotion,
+  primeReduceMotion,
+  setReduceMotionForTests,
+} from './motion/reduce-motion';
+export { useEntrance, type EntranceOptions } from './motion/use-entrance';
+export { useCountUp } from './motion/use-count-up';
+export {
+  Illustration,
+  type IllustrationName,
+  type IllustrationProps,
+} from './illustrations/illustration';
+export { SpotlightScene, type SpotlightSceneName } from './illustrations/spotlight-scene';
+export { Confetti, type ConfettiProps } from './illustrations/confetti';
+export { CelebrationMedal } from './patterns/celebration-medal';
+export { PopIn } from './motion/pop-in';

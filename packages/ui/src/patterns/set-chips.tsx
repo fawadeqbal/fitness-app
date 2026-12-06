@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
+import { PopIn } from '../motion/pop-in';
 import { Icon } from '../primitives/icon';
 import { Text } from '../primitives/text';
 
@@ -29,7 +30,11 @@ export function SetChips({ sets, accessibilityLabel }: SetChipsProps) {
     >
       {sets.map((set, index) => (
         <View key={`${set.label}-${index}`} style={styles.chip(set.state)}>
-          {set.state === 'done' ? <Icon name="check" size="sm" tone="onBrandSoft" /> : null}
+          {set.state === 'done' ? (
+            <PopIn>
+              <Icon name="check" size="sm" tone="onBrandSoft" />
+            </PopIn>
+          ) : null}
           <Text
             variant="captionStrong"
             tone={

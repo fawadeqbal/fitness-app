@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
+import { PopIn } from '../motion/pop-in';
 import { Icon } from '../primitives/icon';
 import { Text } from '../primitives/text';
 
@@ -74,7 +75,11 @@ export function SetTable({ rows, headers }: SetTableProps) {
           </View>
           <View style={styles.markCol}>
             <View style={styles.mark(row.state)}>
-              {row.state === 'done' ? <Icon name="check" size="sm" tone="onBrand" /> : null}
+              {row.state === 'done' ? (
+                <PopIn>
+                  <Icon name="check" size="sm" tone="onBrand" />
+                </PopIn>
+              ) : null}
               {row.state === 'best' ? <Icon name="star" size="sm" tone="onXp" isFilled /> : null}
             </View>
           </View>

@@ -69,6 +69,7 @@ export function ChallengesScreen() {
       {!isPending && !isError && views.length === 0 ? (
         <EmptyState
           icon="challenge"
+          illustration="medal"
           title={t('motivation.challenges.emptyTitle')}
           body={t('motivation.challenges.emptyBody')}
         />

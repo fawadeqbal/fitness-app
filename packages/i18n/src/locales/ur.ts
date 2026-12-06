@@ -6,6 +6,7 @@ import { planAheadUr } from './plan-ahead/ur';
 import { gymLibraryUr } from './gym-library/ur';
 import { muscleMapUr } from './muscle-map/ur';
 import { playUr } from './play/ur';
+import { visualsUr } from './visuals/ur';
 import { logAnytimeUr, plannerUr } from './planner/ur';
 
 /** Urdu copy (right to left). Numbers stay as Western digits, rendered in Inter. */
@@ -518,6 +519,7 @@ export const ur: TranslationShape = {
   gymLibrary: gymLibraryUr,
   muscleMap: muscleMapUr,
   play: playUr,
+  visuals: visualsUr,
   planner: plannerUr,
   logAnytime: logAnytimeUr,
   errors: {

@@ -167,6 +167,9 @@ Every pressable surface (buttons, chips, list rows, exercise rows) scales to `mo
 | `dayDot` | 40 | One day in the `WeekStrip` |
 | `planDay` | date 36, mark 6 | `WeekDayPicker`: the date circle and the planned marks under it |
 | `grabber` | 36 × 5 | The handle on top of a `BottomSheet` |
+| `gauge` | diameter 232, stroke 18 | The half-circle calories gauge on Eat (`ArcGauge`) |
+| `macroRing` | diameter 64, stroke 8 | One ring per macro under the gauge (`MiniRing`) |
+| `illustration` | md 150, hero 190 | Drawn scenes: empty states and cards (`md`), the finish-screen medal (`hero`) |
 
 Breakpoints (window width): `xs` 0, `sm` 360, `md` 600 (tablet), `lg` 1024, `xl` 1280 (web). Phones are the default.
 
@@ -189,6 +192,8 @@ Motion explains or celebrates; it never delays a task. Animate only `transform` 
 | `pressScale` | 0.97 | Pressed controls |
 
 **Reduce Motion:** movement becomes a `duration.fast` cross-fade, springs are skipped, the 3D body stops auto-rotating and confetti becomes a static badge. Haptics stay.
+
+**Entrances (`packages/ui/src/motion`):** rings sweep in and a closed ring pops slightly past full size, week bars grow up from the baseline one after another, charts fade in, the calories number and finish-screen stats roll up from zero, a logged set's check pops in, and the finish medal pops while confetti falls. Each plays once, on mount, with the native driver. The shell reads the Reduce Motion setting at launch (`primeReduceMotion`); until it is known to be off, and in tests, every component renders straight in its final state.
 
 ## Elevation and layering
 

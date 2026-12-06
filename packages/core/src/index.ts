@@ -21,6 +21,7 @@ export * from './motivation/reminders';
 export * from './nutrition/nutrients';
 export * from './nutrition/targets';
 export * from './nutrition/types';
+export * from './progress/calendar';
 export * from './progress/daily';
 export * from './progress/levels';
 export * from './progress/muscle-load';

@@ -69,6 +69,7 @@ export function TodayWorkoutCard({
         eyebrowIcon="night"
         title={t('muscleMap.today.restTitle')}
         body={t('muscleMap.today.restBody')}
+        scene="rest"
         testID="today-rest"
       />
     );
@@ -80,6 +81,7 @@ export function TodayWorkoutCard({
         eyebrowIcon="check"
         title={t('today.workout.doneTitle')}
         body={t('today.workout.doneBody')}
+        scene="done"
         testID="today-done"
       />
     );
@@ -92,6 +94,7 @@ export function TodayWorkoutCard({
       title={plan.name[locale]}
       meta={t('today.workout.meta', { minutes: plan.estimatedMinutes, count: plan.items.length })}
       body={t('muscleMap.today.targets', { list: names })}
+      scene="glow"
       art={
         <DarkScope>
           <BodyMap

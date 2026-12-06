@@ -58,6 +58,13 @@ describe('Progress', () => {
     await renderWithApp(<ProgressScreen />, await withHistory());
     expect(await screen.findByText('1 workout')).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Level 1' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Training calendar' })).toBeOnTheScreen();
+    expect(screen.getByText('1 active day in 12 weeks')).toBeOnTheScreen();
+    expect(
+      screen.getByRole('image', {
+        name: /Training calendar for the last 12 weeks: 1 active day\./,
+      }),
+    ).toBeOnTheScreen();
     expect(screen.getByLabelText(/^Workouts 1/)).toBeOnTheScreen();
     expect(screen.getByText('81.7 kg')).toBeOnTheScreen();
     expect(screen.getByText(/-0.3 kg over 3 months/)).toBeOnTheScreen();

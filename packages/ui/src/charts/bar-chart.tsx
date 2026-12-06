@@ -1,7 +1,10 @@
-import { View } from 'react-native';
+import type { ReactNode } from 'react';
+import { Animated, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
+import { useEntrance } from '../motion/use-entrance';
 import { Text } from '../primitives/text';
+import { duration } from '../tokens';
 import type { RingTone } from '../components/progress-ring';
 
 export interface Bar {
@@ -24,6 +27,8 @@ const PERCENT = 100;
 const MUTED_OPACITY = 0.55;
 /** Bars never vanish: an empty day still shows a 4% stub. */
 const MIN_SHARE = 0.04;
+/** Bars grow up from the baseline one after another, finishing within `duration.slow` + stagger. */
+const STAGGER_MS = 40;
 
 /** Daily bars (a week of minutes, water...). Labels are text; the summary is in the label. */
 export function BarChart({ bars, goal, tone = 'move', accessibilityLabel }: BarChartProps) {
@@ -34,7 +39,9 @@ export function BarChart({ bars, goal, tone = 'move', accessibilityLabel }: BarC
         {goal ? <View style={styles.goal(goal / max)} /> : null}
         {bars.map((bar, index) => (
           <View key={`${bar.label}-${index}`} style={styles.column}>
-            <View style={styles.bar(tone, bar.value / max, bar.isCurrent === true)} />
+            <GrowingBar delayMs={index * STAGGER_MS}>
+              <View style={styles.bar(tone, bar.value / max, bar.isCurrent === true)} />
+            </GrowingBar>
           </View>
         ))}
       </View>
@@ -55,7 +62,24 @@ export function BarChart({ bars, goal, tone = 'move', accessibilityLabel }: BarC
   );
 }
 
+/** Scales its bar up from the bottom edge on first show (transform only). */
+function GrowingBar({ delayMs, children }: { delayMs: number; children: ReactNode }) {
+  const grow = useEntrance({ ms: duration.slow, delayMs });
+  return (
+    <Animated.View style={[styles.grow, { transform: [{ scaleY: grow }] }]}>
+      {children}
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create((theme) => ({
+  grow: {
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    transformOrigin: 'bottom',
+  },
   plot: {
     height: theme.size.chart.bars,
     flexDirection: 'row',
@@ -67,9 +91,9 @@ const styles = StyleSheet.create((theme) => ({
     width: '100%',
     maxWidth: theme.size.barMax,
     height: `${Math.max(MIN_SHARE, Math.min(1, share)) * PERCENT}%`,
-    borderTopLeftRadius: theme.radius.sm / 2,
-    borderTopRightRadius: theme.radius.sm / 2,
+    borderRadius: theme.radius.sm,
     opacity: isCurrent ? 1 : MUTED_OPACITY,
+    backgroundImage: tone === 'brand' && isCurrent ? theme.color.gradient.brand : undefined,
     backgroundColor:
       tone === 'brand'
         ? theme.color.brand.solid

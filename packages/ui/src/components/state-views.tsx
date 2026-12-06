@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
+import { Illustration, type IllustrationName } from '../illustrations/illustration';
 import { type IconName } from '../primitives/icon';
 import { Stack } from '../primitives/stack';
 import { Text } from '../primitives/text';
@@ -9,6 +10,8 @@ import { IconBadge } from './icon-badge';
 
 export interface EmptyStateProps {
   icon: IconName;
+  /** A drawn scene in place of the icon, for the empty states people see most. */
+  illustration?: IllustrationName;
   title: string;
   body: string;
   /** Empty states lead to action (rulebook). Optional only for "coming soon" placeholders. */
@@ -16,10 +19,14 @@ export interface EmptyStateProps {
 }
 
 /** Teaches what will appear here and offers one way to get there. Never a blank screen. */
-export function EmptyState({ icon, title, body, action }: EmptyStateProps) {
+export function EmptyState({ icon, illustration, title, body, action }: EmptyStateProps) {
   return (
     <Stack gap="md" align="center" padding="xl">
-      <IconBadge icon={icon} tone="brand" size="lg" isFilled />
+      {illustration ? (
+        <Illustration name={illustration} />
+      ) : (
+        <IconBadge icon={icon} tone="brand" size="lg" isFilled />
+      )}
       <Text variant="title" align="center" accessibilityRole="header">
         {title}
       </Text>

@@ -53,6 +53,11 @@ export const size = {
   border: { hairline: 1, thick: 2, focusRing: 3 },
   /** Chart plot heights. */
   chart: { sm: 120, bars: 104, md: 180 },
+  /** Calories gauge on Eat (half circle) and the three macro rings under it. */
+  gauge: { diameter: 232, stroke: 18 },
+  macroRing: { diameter: 64, stroke: 8 },
+  /** Drawn scenes: empty states (`md`) and the finish-screen medal (`hero`). */
+  illustration: { md: 150, hero: 190 },
   /** Widest a week bar grows. */
   barMax: 28,
   /** Body map heights: thumbnails side by side, or the full explorer. */
