@@ -16,7 +16,7 @@ const KNOWN_ACTIONS = [
   'grant_admin',
   'revoke_admin',
 ] as const;
-const KNOWN_TARGETS = ['exercises', 'challenges', 'user'] as const;
+const KNOWN_TARGETS = ['exercises', 'challenges', 'user', 'site_settings'] as const;
 type Action = (typeof KNOWN_ACTIONS)[number];
 type Target = (typeof KNOWN_TARGETS)[number];
 

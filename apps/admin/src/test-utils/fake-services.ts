@@ -1,11 +1,12 @@
 import type {
   AdminAnalytics,
+  AdminTraffic,
   AdminUser,
   AdminUserPage,
   AuditEntry,
   DashboardStats,
 } from '@fitness/api';
-import type { ChallengeEntry, ExerciseEntry } from '@fitness/core';
+import type { ChallengeEntry, ExerciseEntry, SiteSettings } from '@fitness/core';
 
 import type { AuthUser } from '@/features/auth';
 import type { Services } from '@/providers/services';
@@ -61,6 +62,14 @@ export const makeChallenge = (overrides: Partial<ChallengeEntry> = {}): Challeng
   ...overrides,
 });
 
+export const makeSiteSettings = (overrides: Partial<SiteSettings> = {}): SiteSettings => ({
+  downloadUrl: 'https://github.com/example/pulse/releases/download/v1.4.0/pulse.apk',
+  downloadLabel: { en: 'Download for Android', ur: 'اینڈرائیڈ کے لیے ڈاؤن لوڈ کریں' },
+  downloadNote: { en: 'Version 1.4 · 38 MB', ur: '' },
+  updatedAt: Date.parse('2026-12-01T09:00:00Z'),
+  ...overrides,
+});
+
 export const makeStats = (overrides: Partial<DashboardStats> = {}): DashboardStats => ({
   totalUsers: 1280,
   newUsers7d: 64,
@@ -91,6 +100,57 @@ export const makeAnalytics = (overrides: Partial<AdminAnalytics> = {}): AdminAna
   ...overrides,
 });
 
+export const makeTraffic = (overrides: Partial<AdminTraffic> = {}): AdminTraffic => ({
+  totals: { views: 1840, visitors: 620, downloads: 160, downloaders: 124, signups: 62 },
+  daily: [
+    { day: '2026-11-27', views: 180, visitors: 60, downloads: 14, signups: 5 },
+    { day: '2026-11-28', views: 240, visitors: 80, downloads: 20, signups: 8 },
+    { day: '2026-11-29', views: 210, visitors: 70, downloads: 18, signups: 6 },
+    { day: '2026-11-30', views: 300, visitors: 100, downloads: 26, signups: 10 },
+    { day: '2026-12-01', views: 330, visitors: 110, downloads: 30, signups: 12 },
+    { day: '2026-12-02', views: 360, visitors: 120, downloads: 32, signups: 13 },
+    { day: '2026-12-03', views: 220, visitors: 80, downloads: 20, signups: 8 },
+  ],
+  countries: [
+    { code: 'PK', visitors: 480, downloads: 110 },
+    { code: 'AE', visitors: 60, downloads: 8 },
+    { code: '', visitors: 20, downloads: 0 },
+  ],
+  cities: [
+    { city: 'Lahore', code: 'PK', visitors: 210 },
+    { city: 'Karachi', code: 'PK', visitors: 150 },
+  ],
+  sources: [
+    { source: 'search', visitors: 280, downloads: 60 },
+    { source: 'social', visitors: 200, downloads: 50 },
+    { source: 'direct', visitors: 140, downloads: 14 },
+  ],
+  referrers: [
+    { host: 'google.com', visitors: 260 },
+    { host: 'instagram.com', visitors: 120 },
+  ],
+  campaigns: [
+    { campaign: 'launch', source: 'instagram', medium: 'story', visitors: 90, downloads: 30 },
+  ],
+  devices: [
+    { device: 'mobile', visitors: 540 },
+    { device: 'desktop', visitors: 80 },
+  ],
+  systems: [
+    { os: 'android', visitors: 500 },
+    { os: 'windows', visitors: 70 },
+  ],
+  languages: [
+    { locale: 'en', visitors: 260, signups: 22 },
+    { locale: 'ur', visitors: 360, signups: 40 },
+  ],
+  pages: [
+    { path: '/ur/', views: 900 },
+    { path: '/', views: 700 },
+  ],
+  ...overrides,
+});
+
 /** In-memory fakes for every repository, with jest spies so tests can assert calls. */
 export function createFakeServices(
   options: {
@@ -101,12 +161,15 @@ export function createFakeServices(
     challenges?: ChallengeEntry[];
     stats?: DashboardStats;
     analytics?: AdminAnalytics;
+    traffic?: AdminTraffic;
     activity?: AuditEntry[];
+    siteSettings?: SiteSettings;
   } = {},
 ) {
   let users = options.users ?? [makeUser()];
   let exercises = options.exercises ?? [makeExercise()];
   let challenges = options.challenges ?? [makeChallenge()];
+  let siteSettings = options.siteSettings ?? makeSiteSettings();
   const page = (search: string): AdminUserPage => {
     const matching = users.filter(
       (u) => u.email.includes(search) || (u.displayName ?? '').includes(search),
@@ -128,6 +191,9 @@ export function createFakeServices(
     },
     analytics: {
       load: jest.fn(async () => options.analytics ?? makeAnalytics()),
+    },
+    traffic: {
+      load: jest.fn(async () => options.traffic ?? makeTraffic()),
     },
     users: {
       list: jest.fn(async ({ search }: { search: string }) => page(search)),
@@ -169,6 +235,13 @@ export function createFakeServices(
       }),
       remove: jest.fn(async (id: string) => {
         challenges = challenges.filter((c) => c.id !== id);
+      }),
+    },
+    siteSettings: {
+      get: jest.fn(async () => siteSettings),
+      update: jest.fn(async (next: SiteSettings) => {
+        siteSettings = { ...next, updatedAt: NOW };
+        return siteSettings;
       }),
     },
     clock: () => NOW,

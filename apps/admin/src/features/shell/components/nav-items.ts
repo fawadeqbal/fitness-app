@@ -2,8 +2,9 @@ import type { Route } from 'next';
 
 import type { IconName } from '@/ui';
 
-export type NavLabel = 'overview' | 'analytics' | 'users' | 'exercises' | 'challenges';
-export type NavGroup = 'insights' | 'people' | 'content';
+export type NavLabel =
+  'overview' | 'analytics' | 'traffic' | 'users' | 'exercises' | 'challenges' | 'site';
+export type NavGroup = 'insights' | 'people' | 'content' | 'website';
 
 export interface NavItem {
   href: Route;
@@ -17,6 +18,7 @@ export const NAV: ReadonlyArray<{ group: NavGroup; items: readonly NavItem[] }> 
     items: [
       { href: '/', label: 'overview', icon: 'dashboard' },
       { href: '/analytics/', label: 'analytics', icon: 'progress' },
+      { href: '/traffic/', label: 'traffic', icon: 'trendingUp' },
     ],
   },
   { group: 'people', items: [{ href: '/users/', label: 'users', icon: 'group' }] },
@@ -27,6 +29,7 @@ export const NAV: ReadonlyArray<{ group: NavGroup; items: readonly NavItem[] }> 
       { href: '/challenges/', label: 'challenges', icon: 'trophy' },
     ],
   },
+  { group: 'website', items: [{ href: '/site/', label: 'site', icon: 'link' }] },
 ];
 
 /** `/users/` is current for `/users/` and anything under it; `/` only for itself. */

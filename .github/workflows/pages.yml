@@ -1,0 +1,89 @@
+name: Publish website and admin panel
+
+# GitHub Pages: the marketing site at https://<owner>.github.io/<repo>/ and the admin panel at
+# .../admin/. Both are static exports over Supabase (ADR-006, ADR-004).
+#
+# One-time setup: Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
+# Backend: the same repository secrets as the Android release, EXPO_PUBLIC_SUPABASE_URL and
+# EXPO_PUBLIC_SUPABASE_ANON_KEY. Both are public by design (the APK ships them too); access is
+# enforced by Row Level Security. Without them the site uses the fallback download link and
+# counts nothing, and the admin panel says it is not connected.
+# Optional repository variable SITE_URL: the site's address when it moves to its own domain.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - apps/site/**
+      - apps/admin/**
+      - packages/**
+      - pnpm-lock.yaml
+      - .github/workflows/pages.yml
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Work out the addresses
+        id: urls
+        env:
+          CUSTOM_SITE_URL: ${{ vars.SITE_URL }}
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
+        run: |
+          site_url="${CUSTOM_SITE_URL:-https://${OWNER,,}.github.io/$REPO}"
+          site_url="${site_url%/}"
+          base_path="$(node -e 'console.log(new URL(process.argv[1]).pathname.replace(/\/+$/, ""))' "$site_url")"
+          echo "site_url=$site_url" >> "$GITHUB_OUTPUT"
+          echo "admin_base_path=$base_path/admin" >> "$GITHUB_OUTPUT"
+          echo "Site: $site_url/  Admin: $site_url/admin/"
+      - name: Build the website
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ steps.urls.outputs.site_url }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_DOWNLOAD_FALLBACK_URL: https://github.com/${{ github.repository }}/releases/latest
+        run: pnpm --filter @fitness/site build
+      - name: Build the admin panel
+        env:
+          ADMIN_BASE_PATH: ${{ steps.urls.outputs.admin_base_path }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+        run: pnpm --filter @fitness/admin build
+      - name: Put both in one folder
+        run: |
+          mkdir -p _site/admin
+          cp -R apps/site/out/. _site/
+          cp -R apps/admin/out/. _site/admin/
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -2,8 +2,9 @@ name: Deploy database
 
 # Applies new SQL migrations to the hosted Supabase project, after CI has tested them, turns on
 # guest (anonymous) sign-in so people can start without an email code, makes sign-in emails show
-# the 6-digit code the app asks for, then uploads the free 3D body model to the public
-# body-models bucket (see packages/body3d/src/models.ts).
+# the 6-digit code the app asks for, deploys the website visit counter (Edge Function `track`),
+# then uploads the free 3D body model to the public body-models bucket (see
+# packages/body3d/src/models.ts).
 # Needs three repository secrets (Settings -> Secrets and variables -> Actions):
 #   SUPABASE_ACCESS_TOKEN  a personal access token (supabase.com/dashboard/account/tokens)
 #   SUPABASE_PROJECT_REF   the project's reference id (Project settings -> General)
@@ -16,6 +17,7 @@ on:
       - supabase/migrations/**
       - supabase/templates/**
       - packages/body3d/models/**
+      - supabase/functions/track/**
 
 concurrency:
   group: deploy-database
@@ -90,6 +92,11 @@ jobs:
           else
             echo "::warning::No custom email sender yet, so codes only reach the Supabase team's own addresses. See docs/RELEASING.md (Sign-in emails)."
           fi
+      - name: Deploy the website visit counter
+        # Public endpoint for the marketing site (ADR-007): no sign-in, so no JWT check. It hashes
+        # with TRACK_SALT_SECRET, else the service-role key; optional IPINFO_TOKEN and
+        # TRACK_ALLOWED_ORIGINS are set with `supabase secrets set` (apps/site/README.md).
+        run: supabase functions deploy track --no-verify-jwt --project-ref "$SUPABASE_PROJECT_REF"
       - name: Show deployed Edge Functions
         run: supabase functions list --project-ref "$SUPABASE_PROJECT_REF"
       - name: Upload new 3D body models

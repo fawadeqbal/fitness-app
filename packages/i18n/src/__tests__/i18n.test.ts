@@ -1,4 +1,4 @@
-import { adminResources, isRtl, resolveLocale, resources } from '../index';
+import { adminResources, isRtl, resolveLocale, resources, siteCopy } from '../index';
 
 const flatKeys = (value: object, prefix = ''): string[] =>
   Object.entries(value).flatMap(([key, child]) =>
@@ -10,6 +10,7 @@ const placeholders = (text: string) => [...text.matchAll(/{{(\w+)}}/g)].map((m) 
 describe.each([
   ['app', resources],
   ['admin', adminResources],
+  ['site', { en: { translation: siteCopy.en }, ur: { translation: siteCopy.ur } }],
 ] as const)('%s i18n resources', (_name, bundle) => {
   const en = bundle.en.translation;
   const ur = bundle.ur.translation;

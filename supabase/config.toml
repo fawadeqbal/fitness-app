@@ -38,3 +38,8 @@ content_path = "./supabase/templates/sign-in-code.html"
 # `supabase secrets set`; without ANTHROPIC_API_KEY the rule-based coach answers.
 [functions.coach]
 verify_jwt = true
+
+# Public analytics endpoint for the marketing site (ADR-007): visitors are not signed in.
+# Secrets: TRACK_SALT_SECRET, IPINFO_TOKEN (optional), TRACK_ALLOWED_ORIGINS.
+[functions.track]
+verify_jwt = false
