@@ -80,8 +80,9 @@ export interface ColorTokens {
   /** Coloured glow under a gradient button (a `boxShadow` string). */
   glow: { brand: string; move: string };
   /**
-   * The Pulse Peak logo and launch splash. Brand identity, so the same in both themes and in the
-   * native splash config (app.json).
+   * The Disc logo (drawn in `line` on `field`) and launch splash. Brand identity, so the same in
+   * both themes and in the native splash config (app.json). The spark and dot colours are kept for
+   * the spotlight illustrations.
    */
   brandMark: {
     field: string;

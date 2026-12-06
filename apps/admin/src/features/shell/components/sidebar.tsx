@@ -3,7 +3,7 @@ import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 
 import { useSession, useSignOut } from '@/features/auth';
-import { Button, Icon } from '@/ui';
+import { BrandMark, Button, Icon } from '@/ui';
 
 import { LocaleSwitch } from './locale-switch';
 import { NAV, isCurrent } from './nav-items';
@@ -21,7 +21,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     <>
       <div className={styles.brand}>
         <span className={styles.brandMark} aria-hidden>
-          <Icon name="bolt" isFilled />
+          <BrandMark />
         </span>
         <span className={styles.brandText}>
           <span className={styles.brandName}>{t('brand.name')}</span>

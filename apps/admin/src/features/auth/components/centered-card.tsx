@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Icon } from '@/ui';
+import { BrandMark } from '@/ui';
 
 import styles from './sign-in.module.css';
 
@@ -21,7 +21,7 @@ export function CenteredCard({
       <div className={styles.card}>
         <span className={styles.brand}>
           <span className={styles.brandMark} aria-hidden>
-            <Icon name="bolt" isFilled />
+            <BrandMark />
           </span>
           {t('brand.name')} · {t('brand.area')}
         </span>
