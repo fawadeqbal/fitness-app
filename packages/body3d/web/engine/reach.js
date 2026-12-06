@@ -83,10 +83,10 @@ export function createReach(THREE, scene, body, props, machines) {
     if (!motion.kit?.length) return [];
     if (statics.has(motion.id)) return statics.get(motion.id);
     const made = motion.kit.map((piece) => {
-      const [name, a = 0, b = 0, c = 0] = piece;
+      const [name, a = 0, b = 0, c = 0, e = 0] = piece;
       if (name === 'mat') return props.mat({ fromZ: a, toZ: b }).group;
       if (name === 'box') return props.plyoBox({ centre: V(0, a, b) }).group;
-      if (name === 'bench') return machines.bench({ top: a, fromZ: b, toZ: c }).group;
+      if (name === 'bench') return machines.bench({ top: a, fromZ: b, toZ: c, x: e }).group;
       if (name === 'bar') return pullUpBar(a, b);
       if (name === 'dipBars') return dipBars(a, b);
       return gym.build(piece);

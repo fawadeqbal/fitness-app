@@ -133,6 +133,15 @@ export function createGymKit(THREE, scene, body, kitParts) {
     part(g, alongX(cyl(0.03, 0.2)), 'steel', 0, crank[0], crank[1]);
     return g;
   }
+  /** An elliptical along z: console at the front, flywheel at the back; pedals and arms are links. */
+  function elliptical() {
+    const g = new THREE.Group();
+    frame(g, 0.5, 0.06, 1.6, 0, 0.03, 0);
+    frame(g, 0.1, 1.2, 0.1, 0, 0.6, 0.66);
+    frame(g, 0.36, 0.2, 0.08, 0, 1.24, 0.68).rotation.x = -0.4;
+    part(g, cyl(0.24, 0.14).rotateZ(Math.PI / 2), 'iron', 0, 0.36, -0.62);
+    return g;
+  }
   /** A rowing machine along z: flywheel at the front, rail behind. */
   function rower() {
     const g = new THREE.Group();
@@ -192,7 +201,7 @@ export function createGymKit(THREE, scene, body, kitParts) {
     return g;
   }
 
-  const BUILD = { cableTower, machineSeat, treadmill, bike, rower, wall, doorway, stairs, hyperBench, hackSquat, anchorPost };
+  const BUILD = { cableTower, machineSeat, treadmill, bike, elliptical, rower, wall, doorway, stairs, hyperBench, hackSquat, anchorPost };
   /** Builds one static piece from a kit tuple, or null when the name is not ours. */
   function build([name, ...args]) {
     return BUILD[name] ? BUILD[name](...args) : null;

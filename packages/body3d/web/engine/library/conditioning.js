@@ -21,6 +21,17 @@ const gait = (id, k, repSeconds, extra = {}) =>
   });
 /** Hands on a bike's bars (room metres). */
 const BARS = { hOut: 0.2, hUp: 1.06, hFwd: 0.58, fPitch: 90, palm: 0 };
+/** Elliptical stride: `f` foot forward and low (k 1) or passing on the way up (k 0). */
+const ellipse = (f, b, k) => ({
+  [`thigh${f}`]: -10 - 18 * k, [`shin${f}`]: 26 - 18 * k, [`foot${f}`]: 0,
+  [`thigh${b}`]: 4 + 12 * k, [`shin${b}`]: 18 + 10 * k, [`foot${b}`]: 14 + 14 * k,
+});
+/** Hands on the moving arms: `fwd` hand pushed forward, `back` pulled back; `f` 0.5 is halfway. */
+const poles = (fwd, back, f = 1) => {
+  const grip = { hOut: 0.16, hUp: -0.28, fPitch: 90, fYaw: -60, palm: 90 };
+  return Object.fromEntries([...Object.entries(grip).flatMap(([k, v]) => [[k + fwd, v], [k + back, v]]),
+    [`hFwd${fwd}`, 0.25 + 0.15 * f], [`hFwd${back}`, 0.25 - 0.13 * f]]);
+};
 const PLANK_TOES = { point: 'toes', at: [0, 0.02, -0.72] };
 const mat = [['mat', -0.95, 0.95]];
 const crouch = (extra = {}) => ({ d: 0.7, ...squatBottom(30), thigh: -78, shin: 26, uarm: 30, farm: 20, ...extra });
@@ -77,6 +88,20 @@ export const CONDITIONING = [
       p2: { d: 0.8, ...torso(40), thighL: -57, shinL: 8, footL: 15, thighR: -33, shinR: 50, footR: 15, ...BARS },
       p3: { d: 0.8, ...torso(40), thighL: -10, shinL: -8, footL: 5, thighR: -68, shinR: 47, footR: 25, ...BARS },
       p4: { d: 0.8, ...torso(40), thighL: -33, shinL: 50, footL: 15, thighR: -57, shinR: 8, footR: 15, ...BARS },
+    },
+  }),
+  motion('elliptical', {
+    repSeconds: 1.4, timeline: FLOW('p1', 'p2', 'p3', 'p4'), anchor: { point: 'hips', at: [0, 1.2, 0] }, hands: 'both', load: 'handles',
+    view: 'side', framing: [0, 0.95, 0.1], kit: [['elliptical']],
+    links: [
+      ['lever', [0.2, 0.7, 0.62], 'L'], ['lever', [-0.2, 0.7, 0.62], 'R'],
+      ['lever', ['off', 'ankleL', [0, -0.08, 0.02]], [0.13, 0.36, -0.62]], ['lever', ['off', 'ankleR', [0, -0.08, 0.02]], [-0.13, 0.36, -0.62]],
+    ],
+    poses: {
+      p1: { d: 0.7, ...torso(10), ...ellipse('L', 'R', 1), ...poles('R', 'L') },
+      p2: { d: 0.7, ...torso(10), ...ellipse('L', 'R', 0), ...poles('R', 'L', 0.5) },
+      p3: { d: 0.7, ...torso(10), ...ellipse('R', 'L', 1), ...poles('L', 'R') },
+      p4: { d: 0.7, ...torso(10), ...ellipse('R', 'L', 0), ...poles('L', 'R', 0.5) },
     },
   }),
   motion('rowing', {
