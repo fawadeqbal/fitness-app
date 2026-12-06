@@ -54,7 +54,7 @@ const styles = StyleSheet.create((theme) => ({
     minHeight: theme.size.buttonLarge,
     paddingHorizontal: theme.space.lg,
     paddingVertical: theme.space.sm,
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.row,
     backgroundColor: isPressed ? theme.color.bg.tintPressed : theme.color.bg.surface,
     boxShadow: theme.elevation[1],
   }),

@@ -28,7 +28,7 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.space.xxs,
     paddingVertical: theme.space.md,
     paddingHorizontal: theme.space.sm,
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.row,
     backgroundColor: theme.color.bg.surface,
     borderWidth: theme.size.border.hairline,
     borderColor: theme.color.border.soft,

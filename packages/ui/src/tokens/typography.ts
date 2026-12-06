@@ -92,7 +92,7 @@ export const textStyles = {
   /** Workout player weight and reps (rulebook: 32 pt or more). */
   numericL: style('textBold', 40, 44, { letterSpacing: -0.5, maxScale: 1.5, isTabular: true }),
   /** Rest timer and countdown, readable at arm's length. Already huge, so it scales less. */
-  numericXL: style('textBold', 64, 68, { letterSpacing: -1, maxScale: 1.25, isTabular: true }),
+  numericXL: style('textBold', 72, 76, { letterSpacing: -1.5, maxScale: 1.25, isTabular: true }),
 } as const;
 
 export type TextVariant = keyof typeof textStyles;

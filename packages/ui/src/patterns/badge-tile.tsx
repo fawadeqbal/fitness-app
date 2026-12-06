@@ -51,7 +51,7 @@ const styles = StyleSheet.create((theme) => ({
   well: (isEarned: boolean) => ({
     width: theme.size.badge,
     height: theme.size.badge,
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.row,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: isEarned ? theme.color.accent.xpSoft : theme.color.bg.sunken,

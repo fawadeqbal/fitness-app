@@ -28,7 +28,7 @@ export function PlayerFooter({ status, isLastSet, toast, onStart, onLogSet }: Pl
         label={t('player.start')}
         leadingIcon="play"
         variant="move"
-        size="player"
+        size="hero"
         onPress={onStart}
       />
     );
@@ -41,7 +41,7 @@ export function PlayerFooter({ status, isLastSet, toast, onStart, onLogSet }: Pl
         label={isLastSet ? t('player.logLastSet') : t('player.logSet')}
         leadingIcon="check"
         variant="move"
-        size="player"
+        size="hero"
         onPress={onLogSet}
       />
     </>

@@ -65,7 +65,7 @@ const styles = StyleSheet.create((theme) => ({
   card: {
     gap: theme.space.lg,
     padding: theme.space.lg + theme.space.xxs,
-    borderRadius: theme.radius.xl,
+    borderRadius: theme.radius.card,
     borderCurve: 'continuous',
     backgroundColor: theme.color.spotlight.solid,
     backgroundImage: theme.color.spotlight.gradient,

@@ -35,6 +35,7 @@ export const muscleMapEn = {
     exerciseDoneA11y: 'Worked: {{list}}',
     upNext: 'Up next',
     restOf: 'of {{total}}',
+    getReady: 'Get ready',
   },
   today: {
     heatHint: 'Brighter muscles worked harder this week',

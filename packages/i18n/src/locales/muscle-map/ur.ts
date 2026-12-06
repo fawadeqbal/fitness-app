@@ -38,6 +38,7 @@ export const muscleMapUr: TranslationShape['muscleMap'] = {
     exerciseDoneA11y: 'کام ہوا: {{list}}',
     upNext: 'اگلی',
     restOf: '{{total}} میں سے',
+    getReady: 'تیار ہو جائیں',
   },
   today: {
     heatHint: 'زیادہ روشن پٹھوں نے اس ہفتے زیادہ کام کیا',

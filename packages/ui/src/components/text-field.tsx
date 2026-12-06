@@ -92,7 +92,7 @@ const styles = StyleSheet.create((theme) => ({
     minHeight: theme.size.touchMin,
     paddingHorizontal: theme.space.lg,
     paddingVertical: isMultiline ? theme.space.sm + theme.space.xxs : 0,
-    borderRadius: isMultiline ? theme.radius.xl : theme.radius.full,
+    borderRadius: isMultiline ? theme.radius.row : theme.radius.full,
     borderWidth: hasError ? theme.size.border.thick : theme.size.border.hairline,
     borderColor: hasError
       ? theme.color.status.danger

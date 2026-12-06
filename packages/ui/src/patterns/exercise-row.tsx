@@ -81,7 +81,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     minHeight: ROW_MIN_HEIGHT,
     padding: theme.space.sm,
     paddingEnd: theme.space.md,
-    borderRadius: theme.radius.card,
+    borderRadius: theme.radius.row,
     borderCurve: 'continuous',
     backgroundColor: isPressed ? theme.color.bg.raised : theme.color.bg.surface,
     boxShadow: theme.elevation[1],

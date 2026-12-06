@@ -119,7 +119,7 @@ const styles = StyleSheet.create((theme) => ({
       layout === 'compact' ? theme.space.xs : layout === 'square' ? theme.space.sm : theme.space.md,
     minHeight: minHeightFor(theme, layout),
     padding: isCentred(layout) ? theme.space.sm : theme.space.lg,
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.row,
     borderWidth: theme.size.border.thick,
     borderColor: isSelected
       ? theme.color.brand.solid

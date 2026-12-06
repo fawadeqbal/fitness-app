@@ -9,6 +9,8 @@ import type { LoggedSet, PlannedExercise, WorkoutPlan } from './types';
  */
 
 export const REST_EXTEND_SEC = 15;
+/** The last seconds of rest: the ring turns orange so you know to get under the bar. */
+export const REST_ENDING_SEC = 10;
 /** Stepper increments: one rep, or 5 seconds for a timed set. */
 export const STEP_BY_KIND = { reps: 1, timed: 5 } as const;
 const MS_PER_SEC = 1000;

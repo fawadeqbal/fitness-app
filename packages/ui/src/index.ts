@@ -29,6 +29,7 @@ export { HeroCard, type HeroCardProps } from './patterns/hero-card';
 export { ExerciseRow, type ExerciseRowProps } from './patterns/exercise-row';
 export { BrowseCard, type BrowseCardProps } from './patterns/browse-card';
 export { PlayTile, type PlayTileProps } from './patterns/play-tile';
+export { RestRing, type RestRingProps } from './patterns/rest-ring';
 export { SearchField, type SearchFieldProps } from './components/search-field';
 export { WaterGlass, type WaterGlassProps } from './patterns/water-glass';
 export { EmptyState, ErrorState, Skeleton } from './components/state-views';

@@ -40,7 +40,7 @@ export function HeroCard({ eyebrow, title, meta, details, children }: HeroCardPr
 
 const styles = StyleSheet.create((theme) => ({
   card: {
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.card,
     overflow: 'hidden',
     backgroundColor: theme.color.bg.surface,
     boxShadow: theme.elevation[1],

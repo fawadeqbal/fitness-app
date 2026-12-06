@@ -79,7 +79,7 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.space.md,
     minHeight: CARD_MIN_HEIGHT,
     padding: theme.space.md,
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.row,
     backgroundColor: isPressed ? theme.color.bg.raised : theme.color.bg.surface,
     boxShadow: theme.elevation[1],
   }),

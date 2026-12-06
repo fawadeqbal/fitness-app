@@ -1,5 +1,11 @@
-import { motionFor, REST_EXTEND_SEC, toClock, type PlannedExercise } from '@fitness/core';
-import { Button, Card, Icon, ProgressRing, sideForMuscles, Stack, Text } from '@fitness/ui';
+import {
+  motionFor,
+  REST_ENDING_SEC,
+  REST_EXTEND_SEC,
+  toClock,
+  type PlannedExercise,
+} from '@fitness/core';
+import { Button, Card, Icon, RestRing, sideForMuscles, Stack, Text } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
 import { Body3D } from '@/features/body3d';
@@ -15,9 +21,6 @@ interface RestPanelProps {
   onSkip: () => void;
 }
 
-const RING_DIAMETER = 168;
-const RING_STROKE = 12;
-
 export function RestPanel({
   secondsLeft,
   restSec,
@@ -27,6 +30,8 @@ export function RestPanel({
   onSkip,
 }: RestPanelProps) {
   const { t } = useTranslation();
+  // Blue while resting; orange in the last seconds so you know to get under the bar.
+  const isEnding = secondsLeft > 0 && secondsLeft <= REST_ENDING_SEC;
   return (
     <Stack gap="lg" justify="center" grow>
       <Stack gap="lg" align="center">
@@ -47,17 +52,22 @@ export function RestPanel({
             {t('player.rest')}
           </Text>
         )}
-        <ProgressRing
-          diameter={RING_DIAMETER}
-          strokeWidth={RING_STROKE}
-          rings={[{ progress: restSec > 0 ? secondsLeft / restSec : 0, tone: 'drink' }]}
+        <RestRing
+          progress={restSec > 0 ? secondsLeft / restSec : 0}
+          isEnding={isEnding}
           accessibilityLabel={t('player.restA11y', { seconds: secondsLeft })}
         >
           <Text variant="numericXL">{toClock(secondsLeft)}</Text>
-          <Text variant="label" tone="tertiary">
-            {t('muscleMap.player.restOf', { total: toClock(restSec) })}
-          </Text>
-        </ProgressRing>
+          {isEnding ? (
+            <Text variant="labelStrong" tone="move">
+              {t('muscleMap.player.getReady')}
+            </Text>
+          ) : (
+            <Text variant="label" tone="tertiary">
+              {t('muscleMap.player.restOf', { total: toClock(restSec) })}
+            </Text>
+          )}
+        </RestRing>
       </Stack>
       <Card padding="md">
         <Stack direction="row" justify="between" align="center">
@@ -86,12 +96,12 @@ export function RestPanel({
           <Button
             label={t('player.addRest', { seconds: REST_EXTEND_SEC })}
             variant="secondary"
-            size="lg"
+            size="player"
             onPress={() => onExtend(REST_EXTEND_SEC)}
           />
         </Stack>
         <Stack grow>
-          <Button label={t('player.skipRest')} variant="secondary" size="lg" onPress={onSkip} />
+          <Button label={t('player.skipRest')} variant="secondary" size="player" onPress={onSkip} />
         </Stack>
       </Stack>
     </Stack>
