@@ -6,6 +6,7 @@ import { createTestRepositories, renderWithApp } from '@/test-utils/render';
 import { EXERCISE_CATALOGUE } from '../api/exercise-catalogue';
 import { createBundledExerciseRepository } from '../api/exercise-repository';
 import { ExerciseScreen } from '../screens/exercise-screen';
+import { ExerciseViewerScreen } from '../screens/exercise-viewer-screen';
 import { TrainScreen } from '../screens/train-screen';
 import { useLibraryFilterStore } from '../store/library-filter-store';
 
@@ -117,6 +118,26 @@ describe('Exercise guide', () => {
     expect(await screen.findByText('3D · moving')).toBeOnTheScreen();
     expect(screen.queryByText('3D · muscles')).toBeNull();
     expect(screen.getByText('Lie on your back, knees bent, feet flat.')).toBeOnTheScreen();
+  });
+
+  it('opens the move in the full-screen 3D view', async () => {
+    await renderWithApp(<ExerciseScreen exerciseId="goblet-squat" />);
+    await fireEvent.press(
+      await screen.findByRole('button', { name: 'Open the 3D view full screen' }),
+    );
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/exercise/view/[exerciseId]',
+      params: { exerciseId: 'goblet-squat' },
+    });
+  });
+
+  it('shows the move full screen, and a way back when it is not in the library', async () => {
+    await renderWithApp(<ExerciseViewerScreen exerciseId="goblet-squat" />);
+    expect(await screen.findByRole('header', { name: 'Goblet squat' })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Close the full-screen view' }));
+    expect(mockBack).toHaveBeenCalled();
+    await renderWithApp(<ExerciseViewerScreen exerciseId="no-such-move" />);
+    expect(await screen.findByText("We couldn't find that exercise.")).toBeOnTheScreen();
   });
 
   it('logs a set or adds the move to a workout from the guide', async () => {

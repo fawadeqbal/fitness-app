@@ -14,6 +14,7 @@ import {
   bodyModelUrl,
   createBodyModelLoader,
   createPlayerStage,
+  createViewerTips,
   type Body3DServices,
 } from '@/features/body3d';
 import {
@@ -49,7 +50,7 @@ import { now } from '@/lib/clock';
 import { readBackendConfig } from '@/lib/config';
 import { newId } from '@/lib/ids';
 import { createDeviceBodyModelFiles } from '@/lib/body3d/model-files';
-import { createDeviceStore, type KeyValueStore } from '@/lib/key-value-store';
+import { createDeviceStore, createMemoryStore, type KeyValueStore } from '@/lib/key-value-store';
 import { createDeviceNotifier, type Notifier } from '@/lib/notifications';
 import {
   createLocalAccountRepository,
@@ -76,6 +77,7 @@ export function createOfflineBody3D(): Body3DServices {
   return {
     loader: createBodyModelLoader({ files: createDeviceBodyModelFiles(), url: null }),
     stage: createPlayerStage(),
+    tips: createViewerTips(createMemoryStore()),
   };
 }
 
@@ -186,6 +188,7 @@ export function createServices(): Services {
     body3d: {
       loader: createBodyModelLoader({ files: createDeviceBodyModelFiles(), url: modelUrl }),
       stage: createPlayerStage(),
+      tips: createViewerTips(createDeviceStore('body-viewer')),
     },
     auth: client ? createSupabaseAuthRepository(client) : createLocalAuthRepository(),
     createRepositories: (userId) =>

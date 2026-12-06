@@ -12,5 +12,6 @@ export { useGymKit } from './hooks/use-gym-kit';
 export { useExerciseSearch } from './hooks/use-exercise-search';
 export { useLibraryLabels } from './hooks/use-library-labels';
 export { ExerciseScreen } from './screens/exercise-screen';
+export { ExerciseViewerScreen } from './screens/exercise-viewer-screen';
 export { GymKitScreen } from './screens/gym-kit-screen';
 export { TrainScreen } from './screens/train-screen';
