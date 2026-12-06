@@ -37,6 +37,7 @@ export const muscleMapEn = {
     restOf: 'of {{total}}',
   },
   today: {
+    heatHint: 'Brighter muscles worked harder this week',
     targets: 'Works {{list}}',
     restEyebrow: 'Rest day',
     restTitle: 'Recovery is training too',

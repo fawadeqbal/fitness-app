@@ -60,6 +60,14 @@ export function RestPanel({
         </ProgressRing>
       </Stack>
       <Card padding="md">
+        <Stack direction="row" justify="between" align="center">
+          <Text variant="labelStrong" tone="tertiary">
+            {t('muscleMap.player.upNext')}
+          </Text>
+          <Text variant="label" tone="secondary">
+            {next.setLabel}
+          </Text>
+        </Stack>
         <Body3D
           side={sideForMuscles(next.exercise.primaryMuscles)}
           size="sm"
@@ -71,13 +79,7 @@ export function RestPanel({
           }}
           accessibilityLabel={next.name}
         />
-        <Text variant="labelStrong" tone="tertiary">
-          {t('muscleMap.player.upNext')}
-        </Text>
         <Text variant="bodyStrong">{next.name}</Text>
-        <Text variant="label" tone="secondary">
-          {next.setLabel}
-        </Text>
       </Card>
       <Stack direction="row" gap="md">
         <Stack grow>

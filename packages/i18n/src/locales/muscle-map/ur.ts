@@ -40,6 +40,7 @@ export const muscleMapUr: TranslationShape['muscleMap'] = {
     restOf: '{{total}} میں سے',
   },
   today: {
+    heatHint: 'زیادہ روشن پٹھوں نے اس ہفتے زیادہ کام کیا',
     targets: '{{list}} پر کام',
     restEyebrow: 'آرام کا دن',
     restTitle: 'آرام بھی ٹریننگ ہے',

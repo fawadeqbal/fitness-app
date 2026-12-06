@@ -18,19 +18,15 @@ export function MuscleHeatCard({ heat }: { heat: Partial<Record<MuscleId, HeatLe
   const list = trained(side);
   return (
     <Card>
-      <Text variant="bodyStrong" accessibilityRole="header">
-        {t('progress.muscles.title')}
-      </Text>
-      <Body3D
-        side={side}
-        size="md"
-        scene={{ kind: 'heat', levels: heat }}
-        accessibilityLabel={t('progress.muscles.a11y', {
-          side: t(`progress.muscles.${side}`),
-          list: list.length > 0 ? list.join(', ') : t('progress.muscles.none'),
-        })}
-      />
-      <Stack align="center">
+      <Stack direction="row" justify="between" align="start" gap="md">
+        <Stack grow gap="xxs">
+          <Text variant="bodyStrong" accessibilityRole="header">
+            {t('progress.muscles.title')}
+          </Text>
+          <Text variant="label" tone="tertiary">
+            {t('muscleMap.today.heatHint')}
+          </Text>
+        </Stack>
         <Segmented
           label={t('library.side')}
           isCompact
@@ -39,6 +35,15 @@ export function MuscleHeatCard({ heat }: { heat: Partial<Record<MuscleId, HeatLe
           onChange={setSide}
         />
       </Stack>
+      <Body3D
+        side={side}
+        size="lg"
+        scene={{ kind: 'heat', levels: heat }}
+        accessibilityLabel={t('progress.muscles.a11y', {
+          side: t(`progress.muscles.${side}`),
+          list: list.length > 0 ? list.join(', ') : t('progress.muscles.none'),
+        })}
+      />
       <HeatLegend
         labels={[
           t('progress.muscles.heat.none'),
