@@ -14,7 +14,7 @@ export interface CardProps {
   testID?: string;
 }
 
-/** Surface card: 16 dp corners, a soft hairline and a soft shadow (light). */
+/** Surface card: 20 dp continuous corners, a soft hairline and a soft shadow (light). */
 export function Card({
   variant = 'elevated',
   padding = 'lg',
@@ -47,7 +47,8 @@ const styles = StyleSheet.create((theme) => ({
     const isSurface = variant === 'elevated' || variant === 'outlined';
     return {
       backgroundColor: tint,
-      borderRadius: theme.radius.lg,
+      borderRadius: theme.radius.card,
+      borderCurve: 'continuous',
       padding: padding === 'none' ? 0 : padding === 'md' ? theme.space.md : theme.space.lg,
       gap: theme.space.md,
       overflow: 'hidden',

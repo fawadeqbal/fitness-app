@@ -17,6 +17,8 @@ let mockNowMs = 0;
 const TICK_WAIT_MS = 2500;
 jest.mock('@/lib/clock', () => ({ MS_PER_SEC: 1000, now: () => mockNowMs }));
 jest.mock('@/lib/haptics', () => ({ haptics: { setLogged: jest.fn(), tap: jest.fn() } }));
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: jest.fn() }) }));
 jest.mock('@/lib/keep-awake', () => ({ useKeepScreenAwake: jest.fn() }));
 
 const [squat, pushUp] = FULL_BODY_B.items;
@@ -53,6 +55,11 @@ describe('workout player', () => {
     expect(screen.getByText('Set 1 of 2')).toBeOnTheScreen();
     expect(screen.getByText('Exercise 1 of 2')).toBeOnTheScreen();
     expect(screen.getByLabelText('Set 1 of 2. Done: none yet')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'How to do it' }));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/exercise/[exerciseId]',
+      params: { exerciseId: squat.exercise.id },
+    });
 
     await fireEvent.press(screen.getByRole('button', { name: 'More Weight' }));
     expect(screen.getByLabelText('Weight: 14.5 kg')).toBeOnTheScreen();

@@ -75,6 +75,7 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.space.sm,
     padding: theme.space.md,
     borderRadius: theme.radius.xl,
+    borderCurve: 'continuous',
     backgroundColor: theme.color.bg.surface,
     alignItems: 'center',
   },

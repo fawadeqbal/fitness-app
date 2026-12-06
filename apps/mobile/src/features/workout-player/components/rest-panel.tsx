@@ -1,19 +1,21 @@
-import { REST_EXTEND_SEC, toClock } from '@fitness/core';
-import { Button, Card, Icon, ProgressRing, Stack, Text } from '@fitness/ui';
+import { motionFor, REST_EXTEND_SEC, toClock, type PlannedExercise } from '@fitness/core';
+import { Button, Card, Icon, ProgressRing, sideForMuscles, Stack, Text } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
+
+import { Body3D } from '@/features/body3d';
 
 interface RestPanelProps {
   secondsLeft: number;
   restSec: number;
-  /** The next set: its exercise and set label, e.g. "Set 1". */
-  next: { name: string; setLabel: string };
+  /** The next set: its exercise, shown moving in 3D, and set label, e.g. "Set 1 of 3". */
+  next: { name: string; setLabel: string; exercise: PlannedExercise['exercise'] };
   /** After an exercise's last set: its name and the muscles it worked. */
   finished: { name: string; muscles: string } | null;
   onExtend: (sec: number) => void;
   onSkip: () => void;
 }
 
-const RING_DIAMETER = 220;
+const RING_DIAMETER = 168;
 const RING_STROKE = 12;
 
 export function RestPanel({
@@ -58,13 +60,26 @@ export function RestPanel({
         </ProgressRing>
       </Stack>
       <Card padding="md">
-        <Text variant="labelStrong" tone="tertiary">
-          {t('muscleMap.player.upNext')}
-        </Text>
+        <Stack direction="row" justify="between" align="center">
+          <Text variant="labelStrong" tone="tertiary">
+            {t('muscleMap.player.upNext')}
+          </Text>
+          <Text variant="label" tone="secondary">
+            {next.setLabel}
+          </Text>
+        </Stack>
+        <Body3D
+          side={sideForMuscles(next.exercise.primaryMuscles)}
+          size="sm"
+          scene={{
+            kind: 'exercise',
+            motionId: motionFor(next.exercise),
+            primary: next.exercise.primaryMuscles,
+            secondary: next.exercise.secondaryMuscles,
+          }}
+          accessibilityLabel={next.name}
+        />
         <Text variant="bodyStrong">{next.name}</Text>
-        <Text variant="label" tone="secondary">
-          {next.setLabel}
-        </Text>
       </Card>
       <Stack direction="row" gap="md">
         <Stack grow>

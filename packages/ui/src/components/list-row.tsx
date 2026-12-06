@@ -99,7 +99,8 @@ const styles = StyleSheet.create((theme, rt) => ({
     alignItems: 'center',
     gap: theme.space.xs,
     minHeight: ROW_MIN_HEIGHT,
-    borderRadius: isFlat ? 0 : theme.radius.lg,
+    borderRadius: isFlat ? 0 : theme.radius.card,
+    borderCurve: 'continuous',
     backgroundColor: theme.color.bg.surface,
     boxShadow: isFlat ? theme.elevation[0] : theme.elevation[1],
     paddingEnd: theme.space.xs,
@@ -117,6 +118,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   pressable: (isPressed: boolean) => ({
     backgroundColor: isPressed ? theme.color.bg.sunken : 'transparent',
+    transform: [{ scale: isPressed ? theme.motion.pressScale : 1 }],
   }),
   text: { flex: 1, gap: theme.space.xxs },
   // The chevron points toward the reading direction's end.

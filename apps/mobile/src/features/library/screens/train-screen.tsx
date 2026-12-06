@@ -58,7 +58,7 @@ function MuscleMapHome({ exercises }: { exercises: readonly LibraryExercise[] })
   const [area, setArea] = useState<BodyArea | undefined>(undefined);
   return (
     <Stack gap="md">
-      <MuscleMapCard heat={heat} selected={area} onSelect={setArea} />
+      <MuscleMapCard heat={heat} onSelect={setArea} />
       <ChipGroup
         label={t('muscleMap.library.areas')}
         options={BODY_AREAS.map((value) => ({ value, label: t(`gymLibrary.areas.${value}`) }))}

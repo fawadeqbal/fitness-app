@@ -18,7 +18,7 @@ export interface BodyStageProps {
 }
 
 /**
- * The fixed-height stage the body sits on. The live view mounts hidden and only covers the
+ * The fixed-height stage the body sits on: a rounded well in the sunken tone. The live view mounts hidden and only covers the
  * 2D body once it has drawn, so the stage never flashes empty or changes size.
  */
 export function BodyStage({ size, base, live, isLiveShown, footer, action }: BodyStageProps) {
@@ -41,9 +41,14 @@ export function BodyStage({ size, base, live, isLiveShown, footer, action }: Bod
 }
 
 const styles = StyleSheet.create((theme) => ({
+  // A soft rounded well, so the body sits on its own floor inside any card.
   stage: (size: BodyStageSize) => ({
     height: theme.size.body3d[size],
     alignSelf: 'stretch',
+    borderRadius: theme.radius.card,
+    borderCurve: 'continuous',
+    overflow: 'hidden',
+    backgroundColor: theme.color.bg.sunken,
   }),
   fill: {
     position: 'absolute',
@@ -58,5 +63,5 @@ const styles = StyleSheet.create((theme) => ({
   live: { position: 'absolute', top: 0, bottom: 0, start: 0, end: 0 },
   hidden: { opacity: 0 },
   footer: { position: 'absolute', bottom: theme.space.xs, alignSelf: 'center' },
-  action: { position: 'absolute', top: 0, end: 0 },
+  action: { position: 'absolute', top: theme.space.xs, end: theme.space.xs },
 }));

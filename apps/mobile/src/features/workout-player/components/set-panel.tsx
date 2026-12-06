@@ -1,14 +1,19 @@
 import {
+  motionFor,
   STEP_BY_KIND,
   toDisplayWeight,
   WEIGHT_STEP,
   type LoggedSet,
+  type MuscleId,
   type PlannedExercise,
   type SetDraft,
 } from '@fitness/core';
 import type { Locale } from '@fitness/i18n';
-import { BodyMap, Card, MUSCLE_SIDE, SetChips, Stack, Stepper, Text } from '@fitness/ui';
+import { Button, Card, SetChips, sideForMuscles, Stack, Stepper, Text } from '@fitness/ui';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+
+import { Body3D } from '@/features/body3d';
 
 import { useSetChips } from '../hooks/use-set-chips';
 
@@ -23,8 +28,8 @@ interface SetPanelProps {
 }
 
 /**
- * The working view: the move and its muscles, this exercise's sets, and two big steppers.
- * Nothing else (heuristic 8).
+ * The working view: the 3D body doing the move, a way into the full how-to guide, this
+ * exercise's sets, and two big steppers. Nothing else (heuristic 8).
  */
 export function SetPanel({
   item,
@@ -35,10 +40,12 @@ export function SetPanel({
   onAdjustWeight,
 }: SetPanelProps) {
   const { t, i18n } = useTranslation();
+  const router = useRouter();
   const chips = useSetChips(item, setNumber, logged);
+  const names = (muscles: readonly MuscleId[]) =>
+    muscles.map((muscle) => t(`library.muscles.${muscle}`)).join(', ');
   const { primaryMuscles, secondaryMuscles } = item.exercise;
-  const main = primaryMuscles[0];
-  const side = main === undefined ? 'front' : MUSCLE_SIDE[main];
+  const side = sideForMuscles(primaryMuscles);
   const locale = i18n.language as Locale;
   const valueLabel = item.kind === 'timed' ? t('player.seconds') : t('player.reps');
   const valueStep = STEP_BY_KIND[item.kind];
@@ -55,25 +62,40 @@ export function SetPanel({
   return (
     <Stack gap="lg">
       <Card padding="md">
-        <Stack direction="row" gap="md" align="center">
-          <BodyMap
-            side={side}
-            size="xs"
-            mode={{ kind: 'highlight', primary: primaryMuscles, secondary: secondaryMuscles }}
-            accessibilityLabel={t('library.detail.bodyA11y', {
-              primary: primaryMuscles.map((m) => t(`library.muscles.${m}`)).join(', '),
-              secondary: secondaryMuscles.map((m) => t(`library.muscles.${m}`)).join(', '),
-            })}
+        <Body3D
+          side={side}
+          size="sm"
+          scene={{
+            kind: 'exercise',
+            motionId: motionFor(item.exercise),
+            primary: primaryMuscles,
+            secondary: secondaryMuscles,
+          }}
+          accessibilityLabel={t('library.detail.bodyA11y', {
+            primary: names(primaryMuscles),
+            secondary: names(secondaryMuscles) || t('library.noMuscle'),
+          })}
+        />
+        <Stack direction="row" gap="sm" align="center" justify="between">
+          <Text variant="labelStrong" tone="move">
+            {t('player.setOf', { current: setNumber, total: item.sets })}
+          </Text>
+          <Button
+            label={t('library.detail.steps')}
+            variant="secondary"
+            size="sm"
+            leadingIcon="play"
+            onPress={() =>
+              router.push({
+                pathname: '/exercise/[exerciseId]',
+                params: { exerciseId: item.exercise.id },
+              })
+            }
           />
-          <Stack grow gap="xxs">
-            <Text variant="labelStrong" tone="move">
-              {t('player.setOf', { current: setNumber, total: item.sets })}
-            </Text>
-            <Text variant="headline" accessibilityRole="header">
-              {item.exercise.name[locale]}
-            </Text>
-          </Stack>
         </Stack>
+        <Text variant="headline" accessibilityRole="header">
+          {item.exercise.name[locale]}
+        </Text>
         <Text variant="label" tone="tertiary">
           {`${plannedLine} · ${item.exercise.tip[locale]}`}
         </Text>

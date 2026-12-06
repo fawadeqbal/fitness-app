@@ -6,7 +6,7 @@ import {
   Card,
   DarkScope,
   IconBadge,
-  MUSCLE_SIDE,
+  sideForMuscles,
   SpotlightCard,
   Stack,
   Text,
@@ -85,7 +85,6 @@ export function TodayWorkoutCard({
     );
   }
   const muscles = mainMuscles(plan);
-  const first = muscles[0];
   const names = muscles.map((muscle) => t(`library.muscles.${muscle}`)).join(', ');
   return (
     <SpotlightCard
@@ -96,7 +95,7 @@ export function TodayWorkoutCard({
       art={
         <DarkScope>
           <BodyMap
-            side={first === undefined ? 'front' : MUSCLE_SIDE[first]}
+            side={sideForMuscles(muscles)}
             size="card"
             mode={{ kind: 'highlight', primary: muscles, secondary: [] }}
             accessibilityLabel={t('muscleMap.today.targets', { list: names })}
