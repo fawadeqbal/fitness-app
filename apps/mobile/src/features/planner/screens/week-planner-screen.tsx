@@ -140,6 +140,7 @@ export function WeekPlannerScreen() {
       {profile.isSuccess && !profile.data ? (
         <EmptyState
           icon="calendar"
+          illustration="calendar"
           title={t('planAhead.emptyTitle')}
           body={t('planAhead.emptyBody')}
           action={{ label: t('planAhead.emptyAction'), onPress: () => router.push('/onboarding') }}

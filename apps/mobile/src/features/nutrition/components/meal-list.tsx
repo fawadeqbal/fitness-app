@@ -1,6 +1,22 @@
-import { groupByMeal, type MealEntry } from '@fitness/core';
-import { Card, IconBadge, IconButton, Stack, Text } from '@fitness/ui';
+import { groupByMeal, type MealEntry, type MealType } from '@fitness/core';
+import {
+  Card,
+  IconBadge,
+  IconButton,
+  Stack,
+  Text,
+  type IconBadgeTone,
+  type IconName,
+} from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
+
+/** Each meal has its own picture and colour, so the list reads at a glance (the name is beside it). */
+const MEAL_BADGE: Readonly<Record<MealType, { icon: IconName; tone: IconBadgeTone }>> = {
+  breakfast: { icon: 'earlyBird', tone: 'xp' },
+  lunch: { icon: 'eat', tone: 'eat' },
+  dinner: { icon: 'night', tone: 'brand' },
+  snack: { icon: 'bolt', tone: 'move' },
+};
 
 interface MealListProps {
   entries: readonly MealEntry[];
@@ -16,7 +32,11 @@ export function MealList({ entries, onRemove }: MealListProps) {
       {groupByMeal(entries).map((group) => (
         <Card key={group.mealType}>
           <Stack direction="row" gap="md" align="center">
-            <IconBadge icon="eat" tone="eat" isFilled />
+            <IconBadge
+              icon={MEAL_BADGE[group.mealType].icon}
+              tone={MEAL_BADGE[group.mealType].tone}
+              isFilled
+            />
             <Stack grow>
               <Text variant="bodyStrong" accessibilityRole="header">
                 {t(`eat.meals.${group.mealType}`)}

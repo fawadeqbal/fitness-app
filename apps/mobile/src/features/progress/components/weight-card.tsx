@@ -1,5 +1,15 @@
 import { pointsSince, trendChangeKg, weightTrend, type WeightEntry } from '@fitness/core';
-import { Button, Card, ChartLegend, Icon, LineChart, Segmented, Stack, Text } from '@fitness/ui';
+import {
+  Button,
+  Card,
+  ChartLegend,
+  Icon,
+  Illustration,
+  LineChart,
+  Segmented,
+  Stack,
+  Text,
+} from '@fitness/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -107,6 +117,9 @@ export function WeightCard({ entries, onLog }: WeightCardProps) {
         </>
       ) : (
         <Stack gap="xxs">
+          <Stack align="center">
+            <Illustration name="scale" />
+          </Stack>
           <Text variant="bodyStrong">{t('play.weight.fewTitle')}</Text>
           <Text variant="callout" tone="tertiary">
             {entries.length === 0 ? t('progress.weight.emptyBody') : t('play.weight.fewBody')}

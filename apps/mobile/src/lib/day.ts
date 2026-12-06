@@ -47,6 +47,17 @@ export const weekDayStarts = (at: number): number[] => {
   });
 };
 
+/** Local midnights from the Monday `weeks - 1` weeks ago to this Sunday, oldest first. */
+export const calendarDayStarts = (at: number, weeks: number): number[] => {
+  const monday = new Date(startOfLocalWeek(at));
+  monday.setDate(monday.getDate() - (weeks - 1) * DAYS_IN_WEEK);
+  return Array.from({ length: weeks * DAYS_IN_WEEK }, (_, index) => {
+    const date = new Date(monday);
+    date.setDate(date.getDate() + index);
+    return date.getTime();
+  });
+};
+
 const pad = (value: number) => String(value).padStart(2, '0');
 
 /** YYYY-MM-DD of the local day containing `at` (plans and check-ins are keyed by local day). */

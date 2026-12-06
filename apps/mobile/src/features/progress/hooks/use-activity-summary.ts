@@ -19,13 +19,21 @@ import { useCheckIns, useTrainingProfile } from '@/features/plan';
 import { useAllMeals, useAllWater, useNutritionGoals } from '@/features/nutrition';
 import { useSessionsSince, useSetsSince } from '@/features/workout-player';
 import { now } from '@/lib/clock';
-import { localHour, startOfLocalDay, startOfLocalWeek, weekDayStarts } from '@/lib/day';
+import {
+  calendarDayStarts,
+  localHour,
+  startOfLocalDay,
+  startOfLocalWeek,
+  weekDayStarts,
+} from '@/lib/day';
 
 import { useWeights } from './use-weights';
 
 /** Before onboarding: beginner programmes plan three sessions a week. */
 export const PLANNED_SESSIONS_PER_WEEK = 3;
 const STREAK_STRIP_WEEKS = 4;
+/** The training calendar on Progress: about three months. */
+export const CALENDAR_WEEKS = 12;
 /** Long enough for streaks, badges and records; older history stays on the server. */
 const HISTORY_DAYS = 400;
 
@@ -58,13 +66,12 @@ export function useActivitySummary() {
   const finished = (sessions.data ?? []).filter((session) => session.finishedAt !== null);
   const allSets = sets.data ?? [];
   const weekStart = startOfLocalWeek(at);
-  const minutesByDay = totalsByDay(
-    finished.map((s) => ({
-      at: s.startedAt,
-      value: durationMin(s.startedAt, s.finishedAt ?? s.startedAt),
-    })),
-    weekDayStarts(at),
-  );
+  const sessionMinutes = finished.map((s) => ({
+    at: s.startedAt,
+    value: durationMin(s.startedAt, s.finishedAt ?? s.startedAt),
+  }));
+  const minutesByDay = totalsByDay(sessionMinutes, weekDayStarts(at));
+  const calendarDays = totalsByDay(sessionMinutes, calendarDayStarts(at, CALENDAR_WEEKS));
   const lookup = (id: string) => exercises.data?.find((exercise) => exercise.id === id);
   const heat = muscleHeat(
     allSets.filter((set) => set.completedAt >= weekStart),
@@ -116,6 +123,7 @@ export function useActivitySummary() {
     workouts: finished.length,
     week: compareWeeks(finished, allSets, weekStart, at),
     minutesByDay,
+    calendarDays,
     heat,
     records,
     badgeStats,

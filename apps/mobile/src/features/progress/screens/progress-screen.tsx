@@ -9,10 +9,11 @@ import { QuickStartRail } from '@/features/plan';
 import { LevelCard } from '../components/level-card';
 import { MuscleHeatCard } from '../components/muscle-heat-card';
 import { RecordsList } from '../components/records-list';
+import { TrainingCalendarCard } from '../components/training-calendar-card';
 import { WeekActivityCard } from '../components/week-activity-card';
 import { WeekCompareCard } from '../components/week-compare-card';
 import { WeightCard } from '../components/weight-card';
-import { useActivitySummary } from '../hooks/use-activity-summary';
+import { CALENDAR_WEEKS, useActivitySummary } from '../hooks/use-activity-summary';
 import { useWeights } from '../hooks/use-weights';
 
 /**
@@ -44,6 +45,11 @@ export function ProgressScreen() {
           <WeekActivityCard
             minutesByDay={summary.minutesByDay}
             goalMin={DEFAULT_DAILY_GOALS.moveMin}
+          />
+          <TrainingCalendarCard
+            days={summary.calendarDays}
+            goalMin={DEFAULT_DAILY_GOALS.moveMin}
+            weeks={CALENDAR_WEEKS}
           />
           <MuscleHeatCard heat={summary.heat} />
           <QuickStartRail

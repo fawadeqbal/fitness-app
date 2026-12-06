@@ -73,6 +73,7 @@ export function LibraryResults({ exercises }: { exercises: readonly LibraryExerc
       {list.length === 0 ? (
         <EmptyState
           icon="searchOff"
+          illustration="search"
           title={t('library.noMatchTitle')}
           body={t('library.noMatchBody')}
           action={{ label: t('library.clearFilters'), onPress: clear }}

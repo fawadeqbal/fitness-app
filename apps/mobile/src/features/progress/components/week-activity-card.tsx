@@ -29,6 +29,18 @@ export function WeekActivityCard({ minutesByDay, goalMin }: WeekActivityCardProp
           </Text>
         ) : null}
       </Stack>
+      <BarChart
+        tone="move"
+        goal={goalMin}
+        bars={minutesByDay.map((day) => ({
+          label: dayName(day.dayStart),
+          value: day.total,
+          isCurrent: isSameLocalDay(day.dayStart, at),
+        }))}
+        accessibilityLabel={t('progress.activity.a11y', {
+          days: minutesByDay.map((day) => `${dayName(day.dayStart)} ${day.total}`).join(', '),
+        })}
+      />
       {total === 0 ? (
         <Stack gap="xxs">
           <Text variant="bodyStrong">{t('play.activity.emptyTitle')}</Text>
@@ -36,20 +48,7 @@ export function WeekActivityCard({ minutesByDay, goalMin }: WeekActivityCardProp
             {t('play.activity.emptyBody')}
           </Text>
         </Stack>
-      ) : (
-        <BarChart
-          tone="move"
-          goal={goalMin}
-          bars={minutesByDay.map((day) => ({
-            label: dayName(day.dayStart),
-            value: day.total,
-            isCurrent: isSameLocalDay(day.dayStart, at),
-          }))}
-          accessibilityLabel={t('progress.activity.a11y', {
-            days: minutesByDay.map((day) => `${dayName(day.dayStart)} ${day.total}`).join(', '),
-          })}
-        />
-      )}
+      ) : null}
     </Card>
   );
 }

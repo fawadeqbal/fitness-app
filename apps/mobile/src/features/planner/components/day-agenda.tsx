@@ -69,7 +69,12 @@ export function DayAgenda({ day, label, isToday, onPlace, run }: DayAgendaProps)
         />
       ) : null}
       {items.length === 0 ? (
-        <EmptyState icon="rest" title={t('planner.freeTitle')} body={t('planner.freeBody')} />
+        <EmptyState
+          icon="rest"
+          illustration="calendar"
+          title={t('planner.freeTitle')}
+          body={t('planner.freeBody')}
+        />
       ) : null}
       {items.map((item) => {
         const key = item.kind === 'plan' ? 'plan' : item.entry.id;

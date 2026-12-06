@@ -16,8 +16,8 @@ interface DayRingsCardProps {
   goals: { moveMin: number; eatKcal: number; drinkMl: number };
 }
 
-const RINGS_DIAMETER = 128;
-const RINGS_STROKE = 12;
+const RINGS_DIAMETER = 148;
+const RINGS_STROKE = 14;
 
 /** Move, Eat, Drink. Each ring is paired with its icon and numbers (never colour alone). */
 export function DayRingsCard({ moveMin, eatKcal, drinkMl, goals }: DayRingsCardProps) {

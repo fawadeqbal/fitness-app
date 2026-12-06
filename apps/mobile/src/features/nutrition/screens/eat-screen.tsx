@@ -114,7 +114,12 @@ export function EatScreen() {
           <Stack gap="xs">
             <SectionHeader title={t('eat.dayTitle')} />
             {meals.data.length === 0 ? (
-              <EmptyState icon="eat" title={t('eat.emptyTitle')} body={t('eat.emptyBody')} />
+              <EmptyState
+                icon="eat"
+                illustration="plate"
+                title={t('eat.emptyTitle')}
+                body={t('eat.emptyBody')}
+              />
             ) : (
               <MealList entries={meals.data} onRemove={removeEntry} />
             )}

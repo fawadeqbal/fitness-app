@@ -2,15 +2,16 @@ import { durationMin, predictSessionXp, totalVolumeKg } from '@fitness/core';
 import {
   Button,
   Card,
+  CelebrationMedal,
   EmptyState,
   ErrorState,
-  IconBadge,
   ProgressBar,
   Screen,
   Skeleton,
   Stack,
   StatTile,
   Text,
+  useCountUp,
 } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -86,6 +87,9 @@ function FinishSummary({ sessionId, data, onDone }: FinishSummaryProps) {
   const minutes = durationMin(session.startedAt, session.finishedAt ?? now());
   const volume = totalVolumeKg(sets);
   const xp = predictSessionXp(sets.length);
+  const shownMinutes = useCountUp(minutes);
+  const shownSets = useCountUp(sets.length);
+  const shownVolume = useCountUp(volume);
   return (
     <Screen
       footer={
@@ -103,7 +107,7 @@ function FinishSummary({ sessionId, data, onDone }: FinishSummaryProps) {
       }
     >
       <Stack gap="xs" align="center">
-        <IconBadge icon="trophy" tone="xpSolid" size="xl" isFilled />
+        <CelebrationMedal />
         <Text variant="display" align="center" accessibilityRole="header">
           {t('finish.title')}
         </Text>
@@ -124,9 +128,21 @@ function FinishSummary({ sessionId, data, onDone }: FinishSummaryProps) {
         />
       ) : null}
       <Stack direction="row" gap="sm">
-        <StatTile value={String(minutes)} label={t('finish.duration')} />
-        <StatTile value={String(sets.length)} label={t('finish.sets')} />
-        <StatTile value={String(volume)} label={t('finish.volume')} />
+        <StatTile
+          value={String(shownMinutes)}
+          spokenValue={String(minutes)}
+          label={t('finish.duration')}
+        />
+        <StatTile
+          value={String(shownSets)}
+          spokenValue={String(sets.length)}
+          label={t('finish.sets')}
+        />
+        <StatTile
+          value={String(shownVolume)}
+          spokenValue={String(volume)}
+          label={t('finish.volume')}
+        />
       </Stack>
       {record ? <RecordCard record={record} name={highlights.nameOf(record.exerciseId)} /> : null}
       <XpCard xp={xp} />

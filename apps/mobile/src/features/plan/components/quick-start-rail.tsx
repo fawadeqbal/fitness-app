@@ -1,11 +1,22 @@
 import { AREA_MUSCLES, quickPlanId, type QuickFocus } from '@fitness/core';
-import { ErrorState, PlayTile, Rail, Skeleton, Stack, Text } from '@fitness/ui';
+import { ErrorState, PlayTile, Rail, Skeleton, Stack, Text, type PlayTileTone } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { useQuickPlans } from '../hooks/use-quick-plans';
 
 const FULL_BODY_LIT = ['quads', 'chest', 'abs', 'shoulders'] as const;
+
+/** Each body area keeps one colour across the app's workout tiles. */
+const AREA_TONE: Readonly<Record<QuickFocus, PlayTileTone>> = {
+  full: 'brand',
+  chest: 'move',
+  back: 'brand',
+  shoulders: 'xp',
+  arms: 'drink',
+  legs: 'eat',
+  core: 'drink',
+};
 
 const litFor = (focus: QuickFocus) => (focus === 'full' ? FULL_BODY_LIT : AREA_MUSCLES[focus]);
 
@@ -58,6 +69,7 @@ export function QuickStartRail({ title, hint, suggested }: QuickStartRailProps) 
                 minutes: plan.estimatedMinutes,
               })}
               muscles={litFor(focus)}
+              tone={AREA_TONE[focus]}
               {...(focus === suggested ? { badge: t('play.quick.fresh') } : {})}
               onPress={() =>
                 router.push({
