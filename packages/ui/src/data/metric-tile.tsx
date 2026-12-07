@@ -36,6 +36,10 @@ export interface MetricTileProps {
   testID?: string;
 }
 
+const LABEL_LINES = 2;
+/** Past this font scale every tile is already one per row on a phone. */
+const MAX_TILE_SCALE = 2;
+
 /** Shown when there is no number yet; screen readers skip it and read the caption instead. */
 export const METRIC_EMPTY = '–';
 
@@ -77,22 +81,24 @@ export function MetricTile({
     <>
       <View style={styles.head}>
         <IconBadge icon={icon} tone={isEmpty ? 'neutral' : tone} size="sm" />
+        {/* Label and stamp share one column so neither squeezes the other to "We…" on a narrow
+            tile; a long label wraps to a second line. */}
         <View style={styles.label}>
-          <Text variant="label" tone="secondary" numberOfLines={1}>
+          <Text variant="label" tone="secondary" numberOfLines={LABEL_LINES}>
             {label}
           </Text>
+          {stamp ? (
+            <Text variant="caption" tone="tertiary" numberOfLines={1}>
+              {stamp}
+            </Text>
+          ) : null}
         </View>
-        {stamp ? (
-          <Text variant="caption" tone="tertiary" numberOfLines={1}>
-            {stamp}
-          </Text>
-        ) : null}
         {onPress ? <Icon name="forward" size="sm" tone="tertiary" /> : null}
       </View>
       {isEmpty ? null : (
         <View style={styles.valueRow}>
           <View style={styles.value}>
-            <Text variant="numericM" numberOfLines={1}>
+            <Text variant="numericM" isFit>
               {value}
               {unit ? (
                 <Text variant="labelStrong" tone="tertiary">
@@ -148,10 +154,13 @@ export function MetricGrid({ children }: { children: ReactNode }) {
   return <View style={styles.grid}>{children}</View>;
 }
 
-const styles = StyleSheet.create((theme) => ({
+const styles = StyleSheet.create((theme, rt) => ({
   tile: (isPressed: boolean) => ({
     flexGrow: 1,
     flexBasis: '40%',
+    // Grows with the system font size (to a cap), so large text gets a full-width tile instead of
+    // labels broken mid-word.
+    minWidth: theme.size.metricTileMin * Math.min(Math.max(rt.fontScale, 1), MAX_TILE_SCALE),
     gap: theme.space.xs,
     padding: theme.space.md,
     borderRadius: theme.radius.row,

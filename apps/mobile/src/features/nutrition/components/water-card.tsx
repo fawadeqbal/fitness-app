@@ -37,21 +37,25 @@ export function WaterCard({ drunkMl, goalMl, onAdd, onRemoveLast }: WaterCardPro
         >
           {isDone ? t('eat.water.goalReached') : t('eat.water.toGo', { count: glassesLeft })}
         </Text>
-        <Stack direction="row" gap="sm" isEqual>
-          <Button
-            label={t('eat.water.addMl', { ml: GLASS_ML })}
-            accessibilityLabel={t('eat.water.addGlass', { ml: GLASS_ML })}
-            leadingIcon="add"
-            variant="drink"
-            onPress={() => onAdd(GLASS_ML)}
-          />
-          <Button
-            label={t('common.undo')}
-            accessibilityLabel={t('eat.water.removeLast')}
-            variant="neutral"
-            isDisabled={!onRemoveLast}
-            onPress={() => onRemoveLast?.()}
-          />
+        <Stack direction="row" gap="sm">
+          <Stack isEqual>
+            <Button
+              label={t('eat.water.addMl', { ml: GLASS_ML })}
+              accessibilityLabel={t('eat.water.addGlass', { ml: GLASS_ML })}
+              leadingIcon="add"
+              variant="drink"
+              onPress={() => onAdd(GLASS_ML)}
+            />
+          </Stack>
+          <Stack isEqual>
+            <Button
+              label={t('common.undo')}
+              accessibilityLabel={t('eat.water.removeLast')}
+              variant="neutral"
+              isDisabled={!onRemoveLast}
+              onPress={() => onRemoveLast?.()}
+            />
+          </Stack>
         </Stack>
       </Stack>
     </Card>

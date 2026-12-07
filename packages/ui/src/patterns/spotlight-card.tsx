@@ -81,5 +81,6 @@ const styles = StyleSheet.create((theme) => ({
   text: { flex: 1, gap: theme.space.xs },
   eyebrow: { flexDirection: 'row', alignItems: 'center', gap: theme.space.xs },
   art: { justifyContent: 'center' },
-  actions: { flexDirection: 'row', gap: theme.space.sm },
+  // A column, so a single child (a stack of buttons) takes the card's width instead of its own.
+  actions: { gap: theme.space.sm },
 }));

@@ -117,13 +117,16 @@ export function Button({
               isFilled={isFilled(variant)}
             />
           ) : null}
-          <Text
-            variant={variant === 'ghost' ? 'calloutStrong' : LABEL_VARIANT[size]}
-            tone={labelTone(variant)}
-            numberOfLines={1}
-          >
-            {label}
-          </Text>
+          {/* On a narrow phone or with large text the label shrinks to fit the button. */}
+          <View style={styles.label}>
+            <Text
+              variant={variant === 'ghost' ? 'calloutStrong' : LABEL_VARIANT[size]}
+              tone={labelTone(variant)}
+              isFit
+            >
+              {label}
+            </Text>
+          </View>
         </View>
       )}
     </Pressable>
@@ -213,7 +216,9 @@ const styles = StyleSheet.create((theme) => ({
       transform: [{ scale: isPressed ? theme.motion.pressScale : 1 }],
     };
   },
+  label: { flexShrink: 1, minWidth: 0 },
   content: {
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.space.sm,

@@ -7,6 +7,7 @@ import { ActivityRings } from '../components/progress-ring';
 import { CardHeader } from '../data/card-header';
 import { MetricTile } from '../data/metric-tile';
 import { WaterCups } from '../data/water-cups';
+import { FIT_MIN_SCALE, Text } from '../primitives/text';
 
 describe('Sparkline', () => {
   it('draws bars or a line, hidden from screen readers', async () => {
@@ -88,5 +89,27 @@ describe('ListRow in a grouped list', () => {
     );
     expect(screen.getByRole('button', { name: 'Overhead press' })).toBeOnTheScreen();
     expect(screen.getByText('2', { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+});
+
+describe('Fitting text on small screens', () => {
+  it('shrinks a fitted number to one line instead of cutting it off', async () => {
+    await render(
+      <Text variant="numericM" isFit>
+        11,387
+      </Text>,
+    );
+    const number = screen.getByText('11,387');
+    expect(number.props.numberOfLines).toBe(1);
+    expect(number.props.adjustsFontSizeToFit).toBe(true);
+    expect(number.props.minimumFontScale).toBe(FIT_MIN_SCALE);
+  });
+
+  it('lets a metric label wrap to two lines with its stamp under it', async () => {
+    await render(
+      <MetricTile icon="train" label="Weight moved" value="0" unit="kg" stamp="This week" />,
+    );
+    expect(screen.getByText('Weight moved').props.numberOfLines).toBe(2);
+    expect(screen.getByText('This week')).toBeOnTheScreen();
   });
 });

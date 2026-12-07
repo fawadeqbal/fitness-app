@@ -46,11 +46,13 @@ export function WeekStrip({ days, accessibilityLabel }: WeekStripProps) {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
-  day: { alignItems: 'center', gap: theme.space.xs },
+  // Seven equal columns: on a narrow phone the dots shrink instead of running off the card.
+  row: { flexDirection: 'row', gap: theme.space.xxs },
+  day: { flex: 1, minWidth: 0, alignItems: 'center', gap: theme.space.xs },
   dot: (state: WeekDayState) => ({
-    width: theme.size.dayDot,
-    height: theme.size.dayDot,
+    width: '100%',
+    maxWidth: theme.size.dayDot,
+    aspectRatio: 1,
     borderRadius: theme.radius.full,
     alignItems: 'center',
     justifyContent: 'center',

@@ -76,7 +76,14 @@ export function ListRow({
           </Text>
         ) : null}
       </View>
-      {value ? <Text variant="numericS">{value}</Text> : null}
+      {value ? (
+        // The value wraps before the title does: the title always keeps half the row.
+        <View style={styles.value}>
+          <Text variant="numericS" align="end">
+            {value}
+          </Text>
+        </View>
+      ) : null}
     </>
   );
   if (!onPress) {
@@ -137,7 +144,8 @@ const styles = StyleSheet.create((theme, rt) => ({
     backgroundColor: isPressed ? theme.color.bg.sunken : 'transparent',
     transform: [{ scale: isPressed ? theme.motion.pressScale : 1 }],
   }),
-  text: { flex: 1, gap: theme.space.xxs },
+  text: { flex: 1, minWidth: '50%', gap: theme.space.xxs },
+  value: { flexShrink: 1 },
   // The chevron points toward the reading direction's end.
   chevron: { transform: [{ scaleX: rt.rtl ? -1 : 1 }] },
 }));

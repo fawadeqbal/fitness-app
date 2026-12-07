@@ -36,8 +36,16 @@ export interface TextProps extends Pick<
   variant?: TextVariant;
   tone?: TextTone;
   align?: 'start' | 'center' | 'end';
+  /**
+   * One line that shrinks to fit its box (down to `FIT_MIN_SCALE`) instead of being cut off:
+   * big numbers in tiles and rings on narrow phones or with large system fonts.
+   */
+  isFit?: boolean;
   children: ReactNode;
 }
+
+/** The smallest a fitted line may shrink to, as a share of its token size. */
+export const FIT_MIN_SCALE = 0.6;
 
 /** React Native mirrors left/right under RTL, so these behave as start/end. */
 const ALIGN = { start: 'left', center: 'center', end: 'right' } as const;
@@ -51,6 +59,7 @@ export function Text({
   variant = 'body',
   tone = 'primary',
   align = 'start',
+  isFit = false,
   children,
   ...rest
 }: TextProps) {
@@ -58,6 +67,9 @@ export function Text({
   return (
     <NativeText
       {...rest}
+      {...(isFit
+        ? { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: FIT_MIN_SCALE }
+        : {})}
       maxFontSizeMultiplier={textStyles[variant].maxScale}
       // The font family goes inline: Unistyles' web output drops fontFamily from its classes.
       style={[styles.text(variant, tone, align), { fontFamily: familyFor(variant, rt.rtl) }]}

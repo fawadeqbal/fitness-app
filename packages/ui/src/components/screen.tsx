@@ -71,7 +71,8 @@ export function Screen({
           ) : null}
         </View>
         <View style={styles.topTitle}>
-          <Text variant="tileTitle" align="center" accessibilityRole="header" numberOfLines={1}>
+          {/* A long title shrinks to fit the bar before it is cut off. */}
+          <Text variant="tileTitle" align="center" accessibilityRole="header" isFit>
             {title}
           </Text>
         </View>

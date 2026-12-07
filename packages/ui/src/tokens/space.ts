@@ -73,8 +73,10 @@ export const size = {
   barMax: 28,
   /** Body map heights: thumbnails side by side, or the full explorer. */
   bodyMap: { xs: 52, card: 132, sm: 200, md: 300, lg: 340 },
-  /** Week strip day dot. */
+  /** Week strip day dot: the largest it grows; on a narrow phone it shrinks to fit seven. */
   dayDot: 40,
+  /** Narrowest a metric tile may be; below it the grid drops to one tile per row. */
+  metricTileMin: 148,
   /** Weekly planner: the date circle of each day, and the small marks for what is planned. */
   planDay: { date: 36, mark: 6 },
   /** The grabber at the top of a bottom sheet. */

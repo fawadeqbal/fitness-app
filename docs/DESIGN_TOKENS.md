@@ -164,7 +164,8 @@ Every pressable surface (buttons, chips, list rows, exercise rows) scales to `mo
 | `bodyMap` | xs 52, card 132, sm 200, md 300, lg 340 | Heights of the 2D muscle map: xs in rows and the player, card in the guide and Today, md on the Train tab |
 | `tabBar` | height 68, item 56, indicator 56 × 30 | The floating tab bar: one card 12 dp from the sides, the current tab with a soft violet pill behind a filled icon and a bold label. Labels always show. A running workout joins the same card as a row on top |
 | `playTile` | width 156, art 112 | A quick-workout tile in a `Rail`: the body well on top, name, length and a round play mark |
-| `dayDot` | 40 | One day in the `WeekStrip` |
+| `dayDot` | 40 | One day in the `WeekStrip`, at most; shrinks to fit seven on narrow phones |
+| `metricTileMin` | 148 | Narrowest `MetricTile`; below it `MetricGrid` shows one tile per row |
 | `planDay` | date 36, mark 6 | `WeekDayPicker`: the date circle and the planned marks under it |
 | `grabber` | 36 × 5 | The handle on top of a `BottomSheet` |
 | `gauge` | diameter 232, stroke 18 | The half-circle calories gauge on Eat (`ArcGauge`) |
