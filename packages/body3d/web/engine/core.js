@@ -14,6 +14,9 @@
 
 export const DEG = Math.PI / 180;
 export const easeInOut = x => (x < 0.5 ? 2 * x * x : 1 - ((-2 * x + 2) ** 2) / 2);
+/** Minimum-jerk speed profile (Flash & Hogan, 1985): the bell-shaped speed curve measured in
+ *  human point-to-point movements. Softer starts and stops than easeInOut, so reps look lifted. */
+export const minJerk = x => x * x * x * (10 + x * (6 * x - 15));
 
 /** The usual rep: hold, lower, pause, return, lockout. Exercises can define their own. */
 export const STANDARD_TIMELINE = [
@@ -32,17 +35,43 @@ function mixPose(a, b, k) {
 }
 
 /** Pose and effort progress at rep time t (0..1). A mistake's delta grows with progress,
- *  or applies throughout when it is a `whole`-rep fault (such as sagging hips). */
-export function sampleRep(timeline, poses, t, mistake = null) {
+ *  or applies throughout when it is a `whole`-rep fault (such as sagging hips).
+ *  `arcs` bend a move between two keyframes without stopping on the way: each is
+ *  { from, delta } and adds `delta` at full strength halfway through the segment that starts
+ *  at time `from`, fading to nothing at both ends. Real lifts are not straight blends: the
+ *  hips rise a little ahead of the chest out of a squat, the knees straighten before the hips
+ *  in a deadlift. */
+export function sampleRep(timeline, poses, t, mistake = null, arcs = null) {
   let i = 0;
   while (i < timeline.length - 2 && t >= timeline[i + 1].t) i++;
   const a = timeline[i], b = timeline[i + 1];
   const u = b.t > a.t ? Math.min(Math.max((t - a.t) / (b.t - a.t), 0), 1) : 0;
   // A keyframe marked `linear` moves on at a steady speed (a crank) instead of easing into the next.
-  const k = a.linear ? u : easeInOut(u);
+  const k = a.linear ? u : minJerk(u);
   const pose = mixPose(poses[a.pose], poses[b.pose], k);
-  if (mistake) { const k = mistake.whole ? 1 : pose.d ?? 0; for (const key in mistake.delta) pose[key] = (pose[key] ?? 0) + mistake.delta[key] * k; }
+  const arc = arcs?.find(c => Math.abs(c.from - a.t) < 1e-6);
+  if (arc) addDelta(pose, arc.delta, Math.sin(Math.PI * k));
+  if (mistake) addDelta(pose, mistake.delta, mistake.whole ? 1 : pose.d ?? 0);
   return pose;
+}
+
+function addDelta(pose, delta, k) {
+  for (const key in delta) pose[key] = valueOf(pose, key) + delta[key] * k;
+}
+
+/**
+ * Side-view joint angles of a pose in degrees, for one side ('L' or 'R'), so a motion can be
+ * checked against measured ranges: knee and hip flexion (0 = straight), ankle dorsiflexion
+ * (shin forward of the foot; 0 = standing) and trunk lean (chest from vertical).
+ */
+export function jointAngles(pose, side = 'L') {
+  const v = key => valueOf(pose, key + side);
+  return {
+    knee: v('shin') - v('thigh'),
+    hip: valueOf(pose, 'pelvis') - v('thigh'),
+    ankle: v('shin') - v('foot'),
+    trunk: valueOf(pose, 'chest'),
+  };
 }
 
 export const phaseIndexAt = (phases, t) => phases.findIndex(p => t >= p.a && t < p.b + 1e-9);
