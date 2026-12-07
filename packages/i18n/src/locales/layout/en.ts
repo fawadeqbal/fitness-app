@@ -28,6 +28,10 @@ export const layoutEn = {
     mealsMeta_one: '{{count}} item',
     mealsMeta_other: '{{count}} items',
   },
+  charts: {
+    goal: 'Goal {{value}}',
+  },
+  noDataFor: 'No data yet: {{list}}',
   health: {
     steps: 'Steps',
     sleep: 'Sleep',

@@ -1,5 +1,5 @@
 import type { HealthHistory, HealthMetric, HealthSeriesSummary, HistoryRange } from '@fitness/core';
-import { MetricGrid, MetricTile } from '@fitness/ui';
+import { MetricGrid, MetricTile, Stack, Text } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
 import { useHealthFormat } from '../../hooks/use-health-format';
@@ -32,34 +32,47 @@ interface HealthSummaryGridProps {
 export function HealthSummaryGrid({ history, granted, range }: HealthSummaryGridProps) {
   const { t } = useTranslation();
   const format = useHealthFormat();
-  const tiles = TILES.filter((tile) => granted.includes(tile.metric));
-  if (tiles.length === 0) return null;
+  const shared = TILES.filter((tile) => granted.includes(tile.metric));
+  // Tiles with nothing in the range fold into one line, so the grid only holds real numbers.
+  const tiles = shared.filter((tile) => figure(history[tile.metric]?.summary, tile.pick) !== null);
+  const empty = shared.filter((tile) => !tiles.includes(tile));
+  const labelOf = (metric: HealthMetric) =>
+    metric === 'restingHeartRate'
+      ? t('healthHistory.tiles.restingHeartRateLabel')
+      : t(`healthHistory.metrics.${metric}`);
+  if (shared.length === 0) return null;
   return (
-    <MetricGrid>
-      {tiles.map(({ metric, pick, caption }) => {
-        const summary = history[metric]?.summary;
-        const amount = figure(summary, pick);
-        const unit = format.unit(metric);
-        // A total has no "previous average" to compare with; the change is on the daily average.
-        const delta = summary && amount !== null ? format.delta(metric, summary, range) : undefined;
-        return (
-          <MetricTile
-            key={metric}
-            icon={METRIC_ICON[metric]}
-            tone={toneFor(metric)}
-            label={
-              metric === 'restingHeartRate'
-                ? t('healthHistory.tiles.restingHeartRateLabel')
-                : t(`healthHistory.metrics.${metric}`)
-            }
-            value={format.value(metric, amount)}
-            caption={t(`healthHistory.tiles.${caption}`)}
-            testID={`health-tile-${metric}`}
-            {...(unit && amount !== null ? { unit } : {})}
-            {...(delta ? { delta } : {})}
-          />
-        );
-      })}
-    </MetricGrid>
+    <Stack gap="sm">
+      {tiles.length > 0 ? (
+        <MetricGrid>
+          {tiles.map(({ metric, pick, caption }) => {
+            const summary = history[metric]?.summary;
+            const amount = figure(summary, pick);
+            const unit = format.unit(metric);
+            // A total has no "previous average" to compare with; the change is on the daily average.
+            const delta =
+              summary && amount !== null ? format.delta(metric, summary, range) : undefined;
+            return (
+              <MetricTile
+                key={metric}
+                icon={METRIC_ICON[metric]}
+                tone={toneFor(metric)}
+                label={labelOf(metric)}
+                value={format.value(metric, amount)}
+                caption={t(`healthHistory.tiles.${caption}`)}
+                testID={`health-tile-${metric}`}
+                {...(unit && amount !== null ? { unit } : {})}
+                {...(delta ? { delta } : {})}
+              />
+            );
+          })}
+        </MetricGrid>
+      ) : null}
+      {empty.length > 0 ? (
+        <Text variant="label" tone="tertiary" testID="health-tiles-empty">
+          {t('layout.noDataFor', { list: empty.map((tile) => labelOf(tile.metric)).join(', ') })}
+        </Text>
+      ) : null}
+    </Stack>
   );
 }

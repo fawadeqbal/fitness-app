@@ -33,11 +33,16 @@ export function WeekActivityCard({ minutesByDay, goalMin }: WeekActivityCardProp
       <BarChart
         tone="move"
         goal={goalMin}
-        bars={minutesByDay.map((day) => ({
-          label: dayName(day.dayStart),
-          value: day.total,
-          isCurrent: isSameLocalDay(day.dayStart, at),
-        }))}
+        goalLabel={t('layout.charts.goal', { value: `${goalMin} ${t('units.min')}` })}
+        bars={minutesByDay.map((day) => {
+          const isCurrent = isSameLocalDay(day.dayStart, at);
+          return {
+            label: dayName(day.dayStart),
+            value: day.total,
+            isCurrent,
+            ...(isCurrent && day.total > 0 ? { valueLabel: String(day.total) } : {}),
+          };
+        })}
         accessibilityLabel={t('progress.activity.a11y', {
           days: minutesByDay.map((day) => `${dayName(day.dayStart)} ${day.total}`).join(', '),
         })}

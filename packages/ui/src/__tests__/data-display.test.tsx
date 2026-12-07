@@ -175,6 +175,23 @@ describe('charts', () => {
       expect(screen.getByRole('image', { name: 'No goal' })).toBeOnTheScreen();
     },
   );
+
+  it('labels the current bar and the goal line when given labels', async () => {
+    await render(
+      <BarChart
+        goal={30}
+        goalLabel="Goal 30 min"
+        bars={[
+          { label: 'Mon', value: 40 },
+          { label: 'Tue', value: 12, isCurrent: true, valueLabel: '12' },
+        ]}
+        accessibilityLabel="Active minutes this week"
+      />,
+    );
+    expect(screen.getByText('12', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText('Goal 30 min', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByRole('image', { name: 'Active minutes this week' })).toBeOnTheScreen();
+  });
 });
 
 describe('BodyMap', () => {

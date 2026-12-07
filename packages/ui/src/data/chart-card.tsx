@@ -19,7 +19,10 @@ export interface ChartCardProps {
   trailing?: ReactNode;
   /** Above the chart, e.g. FilterChips that switch the series. */
   filters?: ReactNode;
-  /** When set, the card collapses to this one kind line instead of drawing an empty chart. */
+  /**
+   * When set, the card collapses to its title and this one kind line (plus `footer`, such as an
+   * action) instead of drawing an empty chart.
+   */
   emptyMessage?: string;
   /** Under the chart: a legend or an action such as "Log weight". */
   footer?: ReactNode;
@@ -48,16 +51,15 @@ export function ChartCard({
   if (emptyMessage !== undefined) {
     return (
       <Card padding="md" {...(testID ? { testID } : {})}>
-        <View style={styles.emptyRow}>
-          <View style={styles.grow}>
-            <Text variant="bodyStrong" accessibilityRole="header">
-              {title}
-            </Text>
-          </View>
+        <View style={styles.emptyText}>
+          <Text variant="bodyStrong" accessibilityRole="header">
+            {title}
+          </Text>
           <Text variant="label" tone="tertiary">
             {emptyMessage}
           </Text>
         </View>
+        {footer}
       </Card>
     );
   }
@@ -97,5 +99,5 @@ export function ChartCard({
 const styles = StyleSheet.create((theme) => ({
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: theme.space.md },
   grow: { flex: 1, minWidth: 0, gap: theme.space.xxs },
-  emptyRow: { flexDirection: 'row', alignItems: 'center', gap: theme.space.md, flexWrap: 'wrap' },
+  emptyText: { gap: theme.space.xxs },
 }));
