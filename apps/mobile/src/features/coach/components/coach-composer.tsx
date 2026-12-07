@@ -6,14 +6,16 @@ import { useTranslation } from 'react-i18next';
 interface CoachComposerProps {
   onSend: (text: string) => void;
   isSending: boolean;
+  /** Without signal the draft can be typed but not sent. */
+  isOffline?: boolean;
   error?: string | undefined;
 }
 
 /** Message field and send button, pinned in the thumb zone. Keeps the draft if sending fails. */
-export function CoachComposer({ onSend, isSending, error }: CoachComposerProps) {
+export function CoachComposer({ onSend, isSending, isOffline = false, error }: CoachComposerProps) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState('');
-  const canSend = draft.trim().length > 0 && !isSending;
+  const canSend = draft.trim().length > 0 && !isSending && !isOffline;
   const send = () => {
     if (!canSend) return;
     onSend(draft);

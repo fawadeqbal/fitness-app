@@ -115,6 +115,15 @@ export const en = {
     done: 'Back to Today',
     shortSession: 'Short sessions count too. See you next time!',
   },
+  offline: {
+    coach: "You're offline. Your chat is saved here, and Max can reply once you have signal again.",
+    payments:
+      "You're offline. Plans and payments need signal. Everything you log still works and syncs later.",
+    signIn: "You're offline. Signing in needs signal for a moment.",
+    account: "You're offline. Exporting or deleting your account needs signal.",
+    saved:
+      "You're offline. You're seeing your saved data, and it refreshes when you're back online.",
+  },
   sync: {
     synced: 'Everything saved',
     pending_one: '{{count}} change waiting to sync',

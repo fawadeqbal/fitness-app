@@ -2,6 +2,8 @@ import type { PlanState } from '@fitness/core';
 import { Button, Stack, Text } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
+import { useIsOnline } from '@/lib/query-network';
+
 import { useManagePlan } from '../hooks/use-pro';
 import { errorKey } from './error-key';
 
@@ -12,12 +14,14 @@ const NEEDS_PAYMENT: readonly PlanState[] = ['grace', 'on_hold'];
 export function ManagePlan({ state }: { state: PlanState }) {
   const { t } = useTranslation();
   const manage = useManagePlan();
+  const isOnline = useIsOnline();
   return (
     <Stack gap="sm">
       <Button
         label={NEEDS_PAYMENT.includes(state) ? t('pro.manage.fixPayment') : t('pro.manage.action')}
         leadingIcon="settings"
         isLoading={manage.isPending}
+        isDisabled={!isOnline}
         accessibilityHint={t('pro.offer.opensBrowser')}
         onPress={() => manage.mutate()}
       />

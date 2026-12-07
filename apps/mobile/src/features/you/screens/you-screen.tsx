@@ -17,6 +17,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useAuthRepository, useSession } from '@/features/auth';
+import { OfflineNotice } from '@/features/offline';
 import { useSaveTrainingProfile, useTrainingProfile } from '@/features/plan';
 import { PlanRow, useEntitlements } from '@/features/pro';
 import { useActivitySummary } from '@/features/progress';
@@ -173,6 +174,7 @@ export function YouScreen() {
             />
           ) : null}
         </ListGroup>
+        <OfflineNotice message={t('offline.account')} />
         {exportData.isError ? (
           <Text variant="label" tone="danger" accessibilityRole="alert">
             {t('you.exportError')}

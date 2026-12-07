@@ -1,4 +1,5 @@
 import { appError, OPEN_PLAN } from '@fitness/core';
+import { onlineManager } from '@tanstack/react-query';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import {
@@ -38,6 +39,15 @@ const renderPlan = (pro: ProRepository) =>
 beforeEach(() => mockOpen.mockClear());
 
 describe('Your plan: the offer', () => {
+  afterEach(() => onlineManager.setOnline(true));
+
+  it('keeps payments from starting offline and says why', async () => {
+    onlineManager.setOnline(false);
+    await renderPlan(createFakePro());
+    expect(await screen.findByText(/Plans and payments need signal/)).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Start 7-day free trial' })).toBeDisabled();
+  });
+
   it('leads with the trial and yearly plan, and opens the payment page for the chosen plan', async () => {
     const pro = createFakePro();
     await renderPlan(pro);
@@ -70,8 +80,10 @@ describe('Your plan: the offer', () => {
     expect(
       await screen.findByText('Finished paying? Your plan shows here in a moment.'),
     ).toBeOnTheScreen();
+    // The sync engine may already have refreshed the plan once on start; checking again reads it once more.
+    const readsBefore = jest.mocked(pro.myPlan).mock.calls.length;
     await fireEvent.press(screen.getByRole('button', { name: 'Check again' }));
-    await waitFor(() => expect(pro.myPlan).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(pro.myPlan).toHaveBeenCalledTimes(readsBefore + 1));
   });
 
   it('sells without a trial to someone who subscribed before', async () => {

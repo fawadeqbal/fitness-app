@@ -3,6 +3,9 @@ import { Button, CoachMark, Stack, Text, TextField } from '@fitness/ui';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { OfflineNotice } from '@/features/offline';
+import { useIsOnline } from '@/lib/query-network';
+
 import { useSendCode } from '../hooks/use-auth';
 import { emailFormSchema, type EmailForm } from '../schemas';
 
@@ -14,6 +17,7 @@ interface EmailStepProps {
 
 export function EmailStep({ onSent, onBack }: EmailStepProps) {
   const { t } = useTranslation();
+  const isOnline = useIsOnline();
   const sendCode = useSendCode();
   const { control, handleSubmit } = useForm<EmailForm>({
     resolver: zodResolver(emailFormSchema),
@@ -62,10 +66,12 @@ export function EmailStep({ onSent, onBack }: EmailStepProps) {
           {t(sendCode.error.messageKey as 'errors.unknown')}
         </Text>
       ) : null}
+      <OfflineNotice message={t('offline.signIn')} />
       <Button
         label={t('auth.sendCode')}
         size="lg"
         isLoading={sendCode.isPending}
+        isDisabled={!isOnline}
         onPress={() => void submit()}
       />
       <Button label={t('auth.backToStart')} variant="ghost" onPress={onBack} />

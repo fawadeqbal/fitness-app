@@ -8,7 +8,6 @@ export {
 } from './api/workout-log-repository';
 export { ActiveWorkoutDock } from './components/active-workout-dock';
 export { SyncBadge } from './components/sync-badge';
-export { useConnectivityStore } from './hooks/connectivity-store';
 export { useSyncEngine, useSyncNow, useSyncStatus } from './hooks/use-sync';
 export { UNDO_WINDOW_MS, useUndoToast, type UndoToastState } from './hooks/use-undo-toast';
 export {

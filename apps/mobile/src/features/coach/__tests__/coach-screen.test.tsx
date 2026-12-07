@@ -1,5 +1,6 @@
 import { appError } from '@fitness/core';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { onlineManager } from '@tanstack/react-query';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import { TodayScreen } from '@/features/today';
 import { createMemoryStore } from '@/lib/key-value-store';
@@ -21,6 +22,20 @@ const localCoach = () =>
   });
 
 describe('Coach', () => {
+  afterEach(() => onlineManager.setOnline(true));
+
+  it('keeps the chat readable offline, explains why, and waits to send', async () => {
+    await act(async () => onlineManager.setOnline(false));
+    await renderWithApp(<CoachScreen />);
+    expect(await screen.findByText(/You're offline. Your chat is saved here/)).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'That was too hard' })).toBeNull();
+    await fireEvent.changeText(screen.getByLabelText('Message Max'), 'Hello');
+    expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+    await act(async () => onlineManager.setOnline(true));
+    expect(screen.queryByText(/You're offline/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled();
+  });
+
   it('starts with an inviting empty state and quick replies', async () => {
     await renderWithApp(<CoachScreen />);
     expect(await screen.findByRole('header', { name: 'Ask Max anything' })).toBeOnTheScreen();

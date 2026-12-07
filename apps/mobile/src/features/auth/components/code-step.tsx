@@ -3,6 +3,9 @@ import { Button, IconBadge, Stack, Text, TextField } from '@fitness/ui';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { OfflineNotice } from '@/features/offline';
+import { useIsOnline } from '@/lib/query-network';
+
 import { useSendCode, useVerifyCode } from '../hooks/use-auth';
 import { codeFormSchema, OTP_LENGTH, type CodeForm } from '../schemas';
 
@@ -13,6 +16,7 @@ interface CodeStepProps {
 
 export function CodeStep({ email, onChangeEmail }: CodeStepProps) {
   const { t } = useTranslation();
+  const isOnline = useIsOnline();
   const verify = useVerifyCode();
   const resend = useSendCode();
   const { control, handleSubmit } = useForm<CodeForm>({
@@ -68,10 +72,12 @@ export function CodeStep({ email, onChangeEmail }: CodeStepProps) {
           {t('auth.codeResent')}
         </Text>
       ) : null}
+      <OfflineNotice message={t('offline.signIn')} />
       <Button
         label={t('auth.verify')}
         size="lg"
         isLoading={verify.isPending}
+        isDisabled={!isOnline}
         onPress={() => void submit()}
       />
       <Stack direction="row" gap="sm" justify="center" wrap>
@@ -79,6 +85,7 @@ export function CodeStep({ email, onChangeEmail }: CodeStepProps) {
           label={t('auth.resend')}
           variant="ghost"
           isLoading={resend.isPending}
+          isDisabled={!isOnline}
           onPress={() => resend.mutate(email)}
         />
         <Button label={t('auth.changeEmail')} variant="ghost" onPress={onChangeEmail} />

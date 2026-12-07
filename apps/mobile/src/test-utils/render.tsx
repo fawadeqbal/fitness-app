@@ -71,9 +71,10 @@ export function renderWithApp(
   // With the default local auth, screens start signed in, as they do in the app once they mount.
   useSessionStore.getState().setUser(auth ? null : LOCAL_USER);
   // No garbage-collection timers, so Jest exits cleanly; no retries, so error states show at once.
+  // Offline first, as in the app: reads try the device even without signal.
   const queryClient = new QueryClient({
     defaultOptions: {
-      queries: { gcTime: Infinity, retry: false },
+      queries: { gcTime: Infinity, retry: false, networkMode: 'offlineFirst' },
       mutations: { gcTime: Infinity, retry: false },
     },
   });

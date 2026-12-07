@@ -15,6 +15,8 @@ import { useTranslation } from 'react-i18next';
 import { now } from '@/lib/clock';
 
 import { PAYMENT_PROVIDER } from '../api/pro-repository';
+import { useIsOnline } from '@/lib/query-network';
+
 import { useCheckout, useProOffer } from '../hooks/use-pro';
 import { usePlanText } from '../hooks/use-plan-text';
 import { errorKey } from './error-key';
@@ -35,6 +37,7 @@ export function ProOffer({ plan, onCheckAgain }: ProOfferProps) {
   const text = usePlanText();
   const offer = useProOffer(true);
   const checkout = useCheckout();
+  const isOnline = useIsOnline();
   const [picked, setPicked] = useState<ProPlanId | null>(null);
 
   if (offer.isPending) return <Skeleton accessibilityLabel={t('common.loading')} lines={5} />;
@@ -99,6 +102,7 @@ export function ProOffer({ plan, onCheckAgain }: ProOfferProps) {
         }
         leadingIcon="premium"
         isLoading={checkout.isPending}
+        isDisabled={!isOnline}
         accessibilityHint={t('pro.offer.opensBrowser')}
         onPress={() => checkout.mutate(chosen.planId)}
       />

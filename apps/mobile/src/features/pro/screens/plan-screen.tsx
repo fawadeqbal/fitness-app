@@ -3,6 +3,8 @@ import { EmptyState, ErrorState, Screen, Skeleton } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { OfflineNotice } from '@/features/offline';
+
 import { ManagePlan } from '../components/manage-plan';
 import { PlanStatusCard } from '../components/plan-status-card';
 import { ProOffer } from '../components/pro-offer';
@@ -19,6 +21,7 @@ export function PlanScreen() {
   usePlanRefreshOnReturn();
   return (
     <Screen title={t('pro.title')} onBack={router.back} backLabel={t('common.back')}>
+      <OfflineNotice message={t('offline.payments')} />
       {plan.isPending ? <Skeleton accessibilityLabel={t('common.loading')} lines={6} /> : null}
       {plan.isError ? (
         <ErrorState
