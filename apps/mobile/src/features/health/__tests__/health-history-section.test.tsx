@@ -52,13 +52,29 @@ describe('HealthHistorySection', () => {
     expect(screen.queryByTestId('health-history')).toBeNull();
   });
 
-  it('asks to connect first, and only after a tap', async () => {
+  it('asks to connect first, explains, and only then asks Android', async () => {
     const health = await renderSection(createMemoryHealthReader({ history: HISTORY }));
-    expect(await screen.findByTestId('health-history-connect')).toBeOnTheScreen();
-    expect(health.requests).toHaveLength(0);
+    expect(await screen.findByTestId('health-connect-card')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Connect Health Connect' }));
+    expect(screen.getByRole('header', { name: "Here is what we'll read" })).toBeOnTheScreen();
+    expect(health.requests).toHaveLength(0);
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
     expect(health.requests).toEqual([HEALTH_METRICS]);
+    expect(await screen.findByRole('header', { name: "You're connected" })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
     expect(await screen.findByTestId('health-tile-steps')).toBeOnTheScreen();
+  });
+
+  it('offers the same consent sheet to share more', async () => {
+    const health = await renderSection(
+      createMemoryHealthReader({ granted: ['steps'], history: { steps: HISTORY.steps } }),
+    );
+    await fireEvent.press(
+      await screen.findByRole('button', { name: 'Share more from Health Connect' }),
+    );
+    expect(screen.getByRole('header', { name: "Here is what we'll read" })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Not now' }));
+    expect(health.requests).toHaveLength(0);
   });
 
   it('summarises the week with changes on last week, in words', async () => {

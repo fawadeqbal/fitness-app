@@ -8,9 +8,12 @@ import {
 import { ErrorState, Section, Skeleton, Text } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
-import { useHealthAccess, useHealthHistory } from '../../hooks/use-health';
+import { useHealthAccess, useHealthHistory, useManageHealth } from '../../hooks/use-health';
+import { useHealthConnectFlow } from '../../hooks/use-health-connect-flow';
+import { HealthConnectCard, HealthUpdateCard } from '../connect/health-connect-card';
+import { HealthConnectSheet } from '../connect/health-connect-sheet';
 import { BodyCard } from './body-card';
-import { HealthConnectPrompt, HealthShareMore, HealthUpdatePrompt } from './health-prompts';
+import { HealthShareMore } from './health-prompts';
 import { HealthSummaryGrid } from './health-summary-grid';
 import { HeartCard } from './heart-card';
 import { HistoryBarsCard } from './history-bars-card';
@@ -28,9 +31,11 @@ const FUEL: readonly HealthMetric[] = ['nutrition', 'hydration'];
 function HistoryBody({
   range,
   granted,
+  onShareMore,
 }: {
   range: HistoryRange;
   granted: readonly HealthMetric[];
+  onShareMore: () => void;
 }) {
   const { t } = useTranslation();
   const history = useHealthHistory(range, granted);
@@ -58,7 +63,7 @@ function HistoryBody({
         <Text variant="callout" tone="tertiary" testID="health-history-empty">
           {t('healthHistory.emptyAll')}
         </Text>
-        {isMissingSome ? <HealthShareMore /> : null}
+        {isMissingSome ? <HealthShareMore onPress={onShareMore} /> : null}
       </>
     );
   }
@@ -102,7 +107,7 @@ function HistoryBody({
           testID="health-fuel"
         />
       ) : null}
-      {isMissingSome ? <HealthShareMore /> : null}
+      {isMissingSome ? <HealthShareMore onPress={onShareMore} /> : null}
     </>
   );
 }
@@ -115,6 +120,9 @@ function HistoryBody({
 export function HealthHistorySection({ range }: { range: HistoryRange }) {
   const { t } = useTranslation();
   const access = useHealthAccess();
+  const manage = useManageHealth();
+  // Here, not in the card: the result sheet stays open while the card turns into charts.
+  const flow = useHealthConnectFlow();
   if (!access.isSuccess || access.data.availability === 'unavailable') return null;
   const { availability, granted } = access.data;
   return (
@@ -124,12 +132,13 @@ export function HealthHistorySection({ range }: { range: HistoryRange }) {
       testID="health-history"
     >
       {availability === 'needsUpdate' ? (
-        <HealthUpdatePrompt />
+        <HealthUpdateCard onUpdate={manage} />
       ) : granted.length === 0 ? (
-        <HealthConnectPrompt />
+        <HealthConnectCard onConnect={flow.open} isAsking={flow.isAsking} />
       ) : (
-        <HistoryBody range={range} granted={granted} />
+        <HistoryBody range={range} granted={granted} onShareMore={flow.open} />
       )}
+      <HealthConnectSheet flow={flow} />
     </Section>
   );
 }

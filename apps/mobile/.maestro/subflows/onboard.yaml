@@ -23,6 +23,12 @@ appId: com.fitnessapp.mobile
             visible: 'Skip'
           commands:
             - tapOn: 'Skip'
+      # Health data step, where Health Connect is installed: the footer only offers to skip.
+      - runFlow:
+          when:
+            visible: 'Skip for now'
+          commands:
+            - tapOn: 'Skip for now'
       - runFlow:
           when:
             visible: 'Continue'

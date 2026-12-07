@@ -1,5 +1,8 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 
+import { HEALTH_METRICS } from '@fitness/core';
+
+import { createMemoryHealthReader } from '@/lib/health-connect';
 import { createTestRepositories, renderWithApp } from '@/test-utils/render';
 
 import { OnboardingScreen } from '../index';
@@ -14,6 +17,21 @@ beforeEach(() => {
 });
 
 const press = (name: string | RegExp) => fireEvent.press(screen.getByRole('button', { name }));
+
+/** Answers only what is required, up to the health data step. */
+const goToHealthStep = async () => {
+  await press("Let's go");
+  await screen.findByRole('header', { name: 'What brings you here?' });
+  await fireEvent.press(screen.getByText('Build muscle'));
+  await press('Continue');
+  await screen.findByRole('header', { name: 'A bit about you' });
+  await press('Continue'); // about
+  await press('Continue'); // experience
+  await press('Skip'); // schedule
+  await press('Skip'); // limits
+  await press('Skip'); // food
+  await screen.findByRole('header', { name: 'Bring in your health data' });
+};
 
 describe('Onboarding', () => {
   it('asks one question per step, saves the plan and offers a first win', async () => {
@@ -45,9 +63,9 @@ describe('Onboarding', () => {
     await press('Skip'); // schedule
     await press('Skip'); // limits
     await press('Skip'); // food
-    expect(screen.getByRole('header', { name: 'Connect your devices' })).toBeOnTheScreen();
-    await press('Connect Health Connect');
-    expect(screen.getByRole('button', { name: 'Health Connect added. Remove' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Bring in your health data' })).toBeOnTheScreen();
+    // Not an Android phone with Health Connect: a kind note, and the step simply continues.
+    expect(await screen.findByText(/Health Connect isn't on this phone/)).toBeOnTheScreen();
     await press('Continue'); // devices
 
     expect(
@@ -88,12 +106,45 @@ describe('Onboarding', () => {
     await press('Skip'); // schedule
     await press('Skip'); // limits
     await press('Skip'); // food
+    await screen.findByTestId('health-unavailable');
     await press('Continue'); // devices
     await press('Looks good');
     await screen.findByRole('header', { name: "Let's get your first win" });
     const [profile] = await repositories.trainingProfiles.list();
     expect(profile?.gymKit).toContain('dumbbell');
     expect(profile?.gymKit).not.toContain('barbell');
+  });
+
+  it('connects Health Connect with the same sheets as Today, then moves on', async () => {
+    const health = createMemoryHealthReader();
+    await renderWithApp(<OnboardingScreen mode="create" />, createTestRepositories({ health }));
+    await goToHealthStep();
+    expect(await screen.findByTestId('health-connect-card')).toBeOnTheScreen();
+    expect(screen.getByText('Garmin Connect')).toBeOnTheScreen();
+    expect(screen.getAllByText('Coming later')).toHaveLength(3);
+    await press('Connect Health Connect');
+    expect(screen.getByRole('header', { name: "Here is what we'll read" })).toBeOnTheScreen();
+    expect(health.requests).toHaveLength(0);
+    await press('Continue'); // consent sheet
+    expect(health.requests).toEqual([HEALTH_METRICS]);
+    expect(await screen.findByRole('header', { name: "You're connected" })).toBeOnTheScreen();
+    expect(screen.getByText('16 of 16 shared')).toBeOnTheScreen();
+    await press('Done');
+    expect(
+      await screen.findByRole('header', { name: 'Your 4-week plan is ready' }),
+    ).toBeOnTheScreen();
+  });
+
+  it('lets the person skip the health step without asking', async () => {
+    const health = createMemoryHealthReader();
+    await renderWithApp(<OnboardingScreen mode="create" />, createTestRepositories({ health }));
+    await goToHealthStep();
+    await screen.findByTestId('health-connect-card');
+    await press('Skip for now');
+    expect(
+      await screen.findByRole('header', { name: 'Your 4-week plan is ready' }),
+    ).toBeOnTheScreen();
+    expect(health.requests).toHaveLength(0);
   });
 
   it('goes back a step, and leaves from the first step', async () => {

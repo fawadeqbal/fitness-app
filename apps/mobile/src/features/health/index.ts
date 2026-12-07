@@ -1,3 +1,9 @@
+export {
+  HealthConnectCard,
+  HealthConnectedRow,
+  HealthUpdateCard,
+} from './components/connect/health-connect-card';
+export { HealthConnectSheet } from './components/connect/health-connect-sheet';
 export { HealthCard } from './components/health-card';
 export { HealthHistorySection } from './components/history/health-history-section';
 export {
@@ -7,3 +13,4 @@ export {
   useHealthHistory,
   useManageHealth,
 } from './hooks/use-health';
+export { useHealthConnectFlow, type HealthConnectFlow } from './hooks/use-health-connect-flow';

@@ -2,9 +2,6 @@
 export const healthHistoryEn = {
   title: 'Health',
   subtitle: 'From Health Connect, on this phone only',
-  connectTitle: 'See your health history here',
-  connectBody:
-    'Connect Health Connect to see steps, distance, sleep, heart rate, weight and more over weeks and months.',
   shareMore: 'Share more from Health Connect',
   shareMoreBody: 'Heart, body and food data show up here once you share them.',
   loadError: "We couldn't read your health history just now.",
