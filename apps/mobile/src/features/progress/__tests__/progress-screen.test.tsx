@@ -16,7 +16,11 @@ jest.mock('@/lib/ids', () => {
 });
 
 const DAY = 86_400_000;
-const NOW = Date.now();
+// The app reads time only through lib/clock. Pin it to midday so a workout logged minutes ago
+// never falls on yesterday when the suite runs just after midnight.
+const mockNowMs = new Date().setHours(12, 0, 0, 0);
+jest.mock('@/lib/clock', () => ({ MS_PER_SEC: 1000, now: () => mockNowMs }));
+const NOW = mockNowMs;
 
 async function withHistory() {
   const repositories = createTestRepositories();

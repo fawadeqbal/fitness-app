@@ -1,0 +1,8 @@
+{
+  "imports": {
+    "@fitness/core": "../../../packages/core/src/billing/plans.ts",
+    "@std/assert": "jsr:@std/assert@^1.0.0",
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@^2.120.0",
+    "zod": "npm:zod@^4.6.7"
+  }
+}

@@ -43,3 +43,13 @@ verify_jwt = true
 # Secrets: TRACK_SALT_SECRET, IPINFO_TOKEN (optional), TRACK_ALLOWED_ORIGINS.
 [functions.track]
 verify_jwt = false
+
+# Pro plans (ADR-008, docs/PAYMENTS.md): checkout, manage and cancel-before-deletion for the app.
+# Secrets: STRIPE_SECRET_KEY, BILLING_RETURN_URL. Without them it answers "unavailable".
+[functions.billing]
+verify_jwt = true
+
+# Payment provider webhooks, e.g. /billing-webhook/stripe. Providers cannot sign in, so each
+# request is checked against the provider's signature instead (STRIPE_WEBHOOK_SECRET).
+[functions.billing-webhook]
+verify_jwt = false

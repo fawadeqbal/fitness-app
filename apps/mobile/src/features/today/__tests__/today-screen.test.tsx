@@ -10,6 +10,10 @@ import { TodayScreen } from '../screens/today-screen';
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('@/lib/ids', () => ({ newId: () => globalThis.crypto.randomUUID() }));
+// The app reads time only through lib/clock. Pin it to midday so a session that started minutes
+// ago never falls on yesterday when the suite runs just after midnight.
+const mockNowMs = new Date().setHours(12, 0, 0, 0);
+jest.mock('@/lib/clock', () => ({ MS_PER_SEC: 1000, now: () => mockNowMs }));
 
 beforeEach(() => mockPush.mockClear());
 
@@ -39,7 +43,7 @@ describe('Today', () => {
 
   it('counts activities ticked off today in the Move ring', async () => {
     const repositories = createTestRepositories();
-    const now = Date.now();
+    const now = mockNowMs;
     const pad = (n: number) => String(n).padStart(2, '0');
     const date = new Date(now);
     await repositories.plannedEntries.save({
@@ -58,12 +62,12 @@ describe('Today', () => {
 
   it('marks the workout done and counts the minutes once a session is finished today', async () => {
     const repositories = createTestRepositories();
-    const startedAt = Date.now() - 20 * 60_000;
+    const startedAt = mockNowMs - 20 * 60_000;
     await repositories.workoutLog.saveSession({
       id: testUuid(1),
       planId: FULL_BODY_B.id,
       startedAt,
-      finishedAt: Date.now(),
+      finishedAt: mockNowMs,
     });
     await renderWithApp(<TodayScreen />, repositories);
     expect(await screen.findByText('Workout done')).toBeOnTheScreen();
