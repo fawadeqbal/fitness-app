@@ -111,6 +111,11 @@ describe('Reminders', () => {
     await waitFor(() =>
       expect(notifier.scheduled).toEqual([expect.objectContaining({ hour: 6, minute: 45 })]),
     );
-    expect(screen.getByRole('switch', { name: 'Match my usual training time' })).not.toBeChecked();
+    // The switch follows the saved settings once they are read back, so wait for it.
+    await waitFor(() =>
+      expect(
+        screen.getByRole('switch', { name: 'Match my usual training time' }),
+      ).not.toBeChecked(),
+    );
   });
 });

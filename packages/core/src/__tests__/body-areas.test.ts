@@ -1,4 +1,12 @@
-import { AREA_MUSCLES, areaHeat, areaOfMuscle, isHeatEmpty, swapsFor } from '../library/body-areas';
+import {
+  AREA_MUSCLES,
+  areaHeat,
+  areaOfMuscle,
+  areasWorkedBy,
+  isHeatEmpty,
+  painFreeSwapsFor,
+  swapsFor,
+} from '../library/body-areas';
 import { MUSCLE_IDS } from '../catalog/types';
 import { libraryExercise } from './fixtures';
 
@@ -58,5 +66,37 @@ describe('swaps for an exercise the gym cannot do', () => {
 
   it('has nothing to offer for an exercise without a main muscle', () => {
     expect(swapsFor({ ...pecDeck, primaryMuscles: [] }, library, null)).toEqual([]);
+  });
+});
+
+describe('pain-free swaps when a move hurts', () => {
+  const bench = libraryExercise('db-bench', {
+    kit: ['dumbbell', 'bench'],
+    primaryMuscles: ['chest'],
+    secondaryMuscles: ['shoulders', 'triceps'],
+  });
+  const fly = libraryExercise('cable-fly', {
+    kit: ['cable'],
+    primaryMuscles: ['chest'],
+    secondaryMuscles: ['shoulders'],
+  });
+  const pressMachine = libraryExercise('chest-press-machine', {
+    kit: ['machine'],
+    primaryMuscles: ['chest'],
+    secondaryMuscles: ['triceps'],
+  });
+  const library = [bench, fly, pressMachine];
+
+  it('lists the areas a move works, main muscles first, once each', () => {
+    expect(areasWorkedBy(bench)).toEqual(['chest', 'shoulders', 'arms']);
+  });
+
+  it('never offers a move that works a sore muscle, even as a helper', () => {
+    const swaps = painFreeSwapsFor(bench, library, null, ['shoulders']);
+    expect(swaps.map((item) => item.id)).toEqual(['chest-press-machine']);
+  });
+
+  it('offers nothing when the sore muscle is the one the move trains', () => {
+    expect(painFreeSwapsFor(bench, library, null, AREA_MUSCLES.chest)).toEqual([]);
   });
 });

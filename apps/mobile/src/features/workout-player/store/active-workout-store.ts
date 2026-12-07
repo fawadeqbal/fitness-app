@@ -1,6 +1,7 @@
 import {
   initialPlayerState,
   playerReducer,
+  skipExercise,
   swapPlannedExercise,
   type Exercise,
   type PlayerEvent,
@@ -21,6 +22,10 @@ interface ActiveWorkoutState {
   dispatch: (plan: WorkoutPlan, event: PlayerEvent) => PlayerState;
   /** Swaps the exercise under the cursor for today and refills the steppers from it. */
   swap: (exerciseIndex: number, exercise: Exercise) => void;
+  /** Skips the rest of the exercise under the cursor for today; returns the new state. */
+  skip: (now: number) => PlayerState;
+  /** Puts back an earlier plan and state (Undo after a skip). */
+  restore: (plan: WorkoutPlan, state: PlayerState) => void;
   clear: () => void;
 }
 
@@ -41,6 +46,14 @@ export const useActiveWorkoutStore = create<ActiveWorkoutState>((set, get) => ({
     const swapped = swapPlannedExercise(plan, exerciseIndex, exercise);
     set({ plan: swapped, state: playerReducer(swapped, state, { type: 'RESET_DRAFT' }) });
   },
+  skip: (now) => {
+    const { plan, state } = get();
+    if (!plan) return state;
+    const skipped = skipExercise(plan, state, now);
+    set(skipped);
+    return skipped.state;
+  },
+  restore: (plan, state) => set({ plan, state }),
   clear: () => set({ plan: null, state: initialPlayerState }),
 }));
 

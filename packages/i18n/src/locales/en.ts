@@ -6,6 +6,7 @@ import { gymLibraryEn } from './gym-library/en';
 import { muscleMapEn } from './muscle-map/en';
 import { playEn } from './play/en';
 import { visualsEn } from './visuals/en';
+import { safetyEn } from './safety/en';
 import { retentionEn } from './retention/en';
 import { logAnytimeEn, plannerEn } from './planner/en';
 import { strengthEn } from './strength/en';
@@ -608,6 +609,7 @@ export const en = {
   muscleMap: muscleMapEn,
   play: playEn,
   visuals: visualsEn,
+  safety: safetyEn,
   retention: retentionEn,
   planner: plannerEn,
   strength: strengthEn,
