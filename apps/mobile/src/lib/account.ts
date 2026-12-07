@@ -7,10 +7,14 @@ const PLAN_STILL_RENEWS = '55000';
 /** Deleted, or refused because a paid plan still renews (stop it first, then try again). */
 export type DeleteAccountResult = 'deleted' | 'plan_renews';
 
-/** What only the server holds for an account: the profile row and the whole coach chat. */
+/**
+ * What only the server holds for an account: the profile row, the whole coach chat and the Pro
+ * plan (every subscription and gift; null from a server that does not send it yet).
+ */
 export interface ServerAccountCopy {
   profile: unknown;
   coachMessages: readonly unknown[];
+  plan: unknown;
 }
 
 /** Account-level actions that only the server can do. */
@@ -42,6 +46,7 @@ export function createSupabaseAccountRepository(client: AppSupabaseClient): Acco
       return {
         profile: copy.profile ?? null,
         coachMessages: Array.isArray(copy.coachMessages) ? copy.coachMessages : [],
+        plan: copy.plan ?? null,
       };
     },
   };

@@ -44,6 +44,7 @@ export function useExportData() {
         exportedAt: new Date().toISOString(),
         units: { weight: 'kg', height: 'cm', water: 'ml', energy: 'kcal' },
         account: serverCopy?.profile ?? null,
+        plan: serverCopy?.plan ?? null,
         profile: profile[0] ?? null,
         goals: goals[0] ?? null,
         workouts: sessions.map((session) => ({

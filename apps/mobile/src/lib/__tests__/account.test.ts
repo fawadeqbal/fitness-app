@@ -4,6 +4,7 @@ import { createLocalAccountRepository, createSupabaseAccountRepository } from '.
 import { onAppForeground } from '../app-foreground';
 import { createSupabaseClient } from '../supabase';
 
+const HTTP_OK = 200;
 const HTTP_NO_CONTENT = 204;
 const HTTP_BAD_REQUEST = 400;
 
@@ -37,6 +38,19 @@ describe('account repository', () => {
       accountWith(HTTP_BAD_REQUEST, { code: '42501', message: 'denied' }).deleteAccount(),
     ).rejects.toMatchObject({ kind: 'app_error', code: 'validation' });
     expect(await createLocalAccountRepository().deleteAccount()).toBe('deleted');
+  });
+
+  it('reads the server copy for the export, plan included', async () => {
+    const plan = { subscriptions: [{ planId: 'pro_monthly', state: 'active' }], gifts: [] };
+    const copy = { profile: { display_name: 'Sara' }, coachMessages: [], plan };
+    expect(await accountWith(HTTP_OK, copy).exportServerCopy()).toEqual(copy);
+    // An older server answers without a plan: the export says so rather than guessing.
+    expect(await accountWith(HTTP_OK, { profile: null }).exportServerCopy()).toEqual({
+      profile: null,
+      coachMessages: [],
+      plan: null,
+    });
+    expect(await createLocalAccountRepository().exportServerCopy()).toBeNull();
   });
 });
 
