@@ -10,8 +10,20 @@ tags: [core]
 - tapOn: 'Start'
 - assertVisible: 'Set 1 of .*'
 - tapOn: 'Log set'
-- assertVisible: 'Skip rest'
-- tapOn: 'Skip rest'
+- extendedWaitUntil:
+    visible: 'Skip rest'
+    timeout: 5000
+# The "Set saved" toast and the rest ring animate in; tap once the screen is still.
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: 'Skip rest'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: 'Log set'
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn:
     text: 'End workout'
     retryTapIfNoChange: true
