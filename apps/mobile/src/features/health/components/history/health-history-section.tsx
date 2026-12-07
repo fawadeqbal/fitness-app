@@ -27,6 +27,17 @@ const MOVEMENT: readonly HealthMetric[] = [
   'floors',
 ];
 const FUEL: readonly HealthMetric[] = ['nutrition', 'hydration'];
+const HEART = metricsInCategory('heart', HEALTH_METRICS);
+const BODY = metricsInCategory('body', HEALTH_METRICS);
+/** The charts in order; one with nothing for the range folds into a single "No data yet" line. */
+const CARDS = [
+  ['movement', MOVEMENT],
+  ['sleep', ['sleep']],
+  ['heart', HEART],
+  ['body', BODY],
+  ['fuel', FUEL],
+] as const satisfies readonly (readonly [string, readonly HealthMetric[]])[];
+type CardId = (typeof CARDS)[number][0];
 
 function HistoryBody({
   range,
@@ -67,10 +78,18 @@ function HistoryBody({
       </>
     );
   }
+  const hasData = (metrics: readonly HealthMetric[]) =>
+    metrics.some(
+      (metric) => granted.includes(metric) && (data[metric]?.summary.daysWithData ?? 0) > 0,
+    );
+  const shows = new Set<CardId>(CARDS.filter(([, metrics]) => hasData(metrics)).map(([id]) => id));
+  const quiet = CARDS.filter(([id, metrics]) => isShared(metrics) && !shows.has(id)).map(([id]) =>
+    t(`healthHistory.cards.${id}`),
+  );
   return (
     <>
       <HealthSummaryGrid history={data} granted={granted} range={range} />
-      {isShared(MOVEMENT) ? (
+      {shows.has('movement') ? (
         <HistoryBarsCard
           title={t('healthHistory.cards.movement')}
           filterLabel={t('healthHistory.cards.movementFilters')}
@@ -81,7 +100,7 @@ function HistoryBody({
           testID="health-movement"
         />
       ) : null}
-      {granted.includes('sleep') ? (
+      {shows.has('sleep') ? (
         <HistoryBarsCard
           title={t('healthHistory.cards.sleep')}
           metrics={['sleep']}
@@ -91,13 +110,9 @@ function HistoryBody({
           testID="health-sleep"
         />
       ) : null}
-      {isShared(metricsInCategory('heart', HEALTH_METRICS)) ? (
-        <HeartCard history={data} granted={granted} range={range} />
-      ) : null}
-      {isShared(metricsInCategory('body', HEALTH_METRICS)) ? (
-        <BodyCard history={data} granted={granted} range={range} />
-      ) : null}
-      {isShared(FUEL) ? (
+      {shows.has('heart') ? <HeartCard history={data} granted={granted} range={range} /> : null}
+      {shows.has('body') ? <BodyCard history={data} granted={granted} range={range} /> : null}
+      {shows.has('fuel') ? (
         <HistoryBarsCard
           title={t('healthHistory.cards.fuel')}
           metrics={shared(FUEL)}
@@ -106,6 +121,11 @@ function HistoryBody({
           emptyMessage={t('healthHistory.empty.fuel', { range: rangeName })}
           testID="health-fuel"
         />
+      ) : null}
+      {quiet.length > 0 ? (
+        <Text variant="label" tone="tertiary" testID="health-cards-empty">
+          {t('layout.noDataFor', { list: quiet.join(', ') })}
+        </Text>
       ) : null}
       {isMissingSome ? <HealthShareMore onPress={onShareMore} /> : null}
     </>

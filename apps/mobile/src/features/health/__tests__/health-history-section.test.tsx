@@ -106,12 +106,12 @@ describe('HealthHistorySection', () => {
     ).toBeOnTheScreen();
   });
 
-  it('collapses cards with no data and offers to share the rest', async () => {
+  it('folds charts with no data into one line and offers to share the rest', async () => {
     const granted: HealthMetric[] = ['steps', 'sleep'];
     await renderSection(createMemoryHealthReader({ granted, history: { steps: HISTORY.steps } }));
-    expect(
-      await screen.findByText('No sleep for this week. Wear your watch to bed to see it.'),
-    ).toBeOnTheScreen();
+    expect(await screen.findByTestId('health-cards-empty')).toHaveTextContent('No data yet: Sleep');
+    expect(screen.getByTestId('health-movement')).toBeOnTheScreen();
+    expect(screen.queryByTestId('health-sleep')).toBeNull();
     expect(screen.queryByTestId('health-heart')).toBeNull();
     expect(screen.queryByTestId('health-tile-weight')).toBeNull();
     expect(screen.getByTestId('health-share-more')).toBeOnTheScreen();
