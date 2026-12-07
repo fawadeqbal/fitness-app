@@ -14,7 +14,7 @@ tags: [core]
 - tapOn: 'Skip rest'
 - tapOn: 'End workout'
 - extendedWaitUntil:
-    visible: 'End this workout\\?'
+    visible: 'End this workout.*'
     timeout: 5000
 - tapOn: 'Save and end'
 - takeScreenshot: workout-saved
