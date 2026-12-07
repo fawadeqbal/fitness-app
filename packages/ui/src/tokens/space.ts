@@ -76,7 +76,7 @@ export const size = {
   playTile: { width: 156, art: 112 },
   /** Linear progress bar thickness. */
   progressBar: { sm: 6, md: 8, lg: 10 },
-  /** The live-workout pill that docks above the tab bar, and the mark on each set-table row. */
+  /** The live-workout row on top of the tab bar card, and the mark on each set-table row. */
   miniPlayer: 56,
   setMark: 36,
   /** The rest timer ring in the workout player, and its stroke. */
@@ -89,8 +89,8 @@ export const size = {
   control: { sm: 40, pill: 28 },
   /** Primary pill heights: 56 standard, 64 in the workout player. */
   buttonLarge: 56,
-  /** The floating tab bar: the capsule, and each tab's pill inside it (54 > the 48 minimum). */
-  tabBar: { height: 64, item: 54 },
+  /** The floating tab bar: its row, each tab (56 > the 48 minimum), and the pill behind the active icon. */
+  tabBar: { height: 68, item: 56, indicatorWidth: 56, indicatorHeight: 30 },
   /** Side margin of every screen. */
   gutter: 20,
   /** Side margin of focused full-screen flows (onboarding). */

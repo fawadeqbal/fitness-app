@@ -1,4 +1,4 @@
-import { currentItem, restRemainingSec, toClock } from '@fitness/core';
+import { currentItem, loggedCount, restRemainingSec, toClock, totalSets } from '@fitness/core';
 import type { Locale } from '@fitness/i18n';
 import { MiniPlayer } from '@fitness/ui';
 import { useRouter } from 'expo-router';
@@ -10,7 +10,7 @@ import { MS_PER_SEC, now } from '@/lib/clock';
 import { useActiveWorkoutStore } from '../store/active-workout-store';
 
 /**
- * The workout you left mid-way, docked above the tab bar: the exercise, the set and the live
+ * The workout you left mid-way, docked on top of the tab bar card: the exercise, the set and the live
  * rest clock. One tap goes back into the player exactly where you were.
  */
 export function ActiveWorkoutDock() {
@@ -37,15 +37,16 @@ export function ActiveWorkoutDock() {
   const item = currentItem(plan, state);
   if (!item) return null;
   const locale = i18n.language as Locale;
-  const title = `${item.exercise.name[locale]} · ${t('player.setOf', {
-    current: state.cursor.setNumber,
-    total: item.sets,
-  })}`;
+  const exercise = item.exercise.name[locale];
+  const setLabel = t('player.setOf', { current: state.cursor.setNumber, total: item.sets });
+  const title = `${exercise} · ${setLabel}`;
   const timer = isResting ? toClock(restRemainingSec(state, clockMs)) : null;
   const status = timer ? `${t('player.rest')} ${timer}` : t('muscleMap.player.lifting');
   return (
     <MiniPlayer
-      title={title}
+      title={exercise}
+      subtitle={setLabel}
+      progress={loggedCount(state) / Math.max(1, totalSets(plan))}
       timer={timer}
       statusLabel={t('muscleMap.player.lifting')}
       accessibilityLabel={t('muscleMap.player.miniA11y', { title, status })}

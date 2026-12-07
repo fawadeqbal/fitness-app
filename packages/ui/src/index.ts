@@ -146,3 +146,7 @@ export { SpotlightScene, type SpotlightSceneName } from './illustrations/spotlig
 export { Confetti, type ConfettiProps } from './illustrations/confetti';
 export { CelebrationMedal } from './patterns/celebration-medal';
 export { PopIn } from './motion/pop-in';
+export { Section, type SectionProps } from './components/section-header';
+export { MetricGrid, MetricTile, type MetricTileProps, type MetricTone } from './data/metric-tile';
+export { ChartCard, type ChartCardProps } from './data/chart-card';
+export { TrendDelta, type TrendDeltaValue, type TrendDirection } from './data/trend-delta';
