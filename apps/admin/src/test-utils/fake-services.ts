@@ -172,7 +172,7 @@ export function createFakeServices(
   let siteSettings = options.siteSettings ?? makeSiteSettings();
   const page = (search: string): AdminUserPage => {
     const matching = users.filter(
-      (u) => u.email.includes(search) || (u.displayName ?? '').includes(search),
+      (u) => (u.email ?? '').includes(search) || (u.displayName ?? '').includes(search),
     );
     return { users: matching, total: matching.length };
   };

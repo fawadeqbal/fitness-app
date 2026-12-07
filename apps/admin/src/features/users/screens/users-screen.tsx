@@ -43,8 +43,8 @@ export function UsersScreen() {
       cell: (user) => (
         <RowLink
           label={user.displayName ?? t('users.unnamed')}
-          secondary={user.email}
-          accessibleLabel={t('users.open', { email: user.email })}
+          secondary={user.email ?? t('users.guest')}
+          accessibleLabel={t('users.open', { email: user.email ?? t('users.guest') })}
           onOpen={() => setSelectedId(user.id)}
         />
       ),
