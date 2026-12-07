@@ -50,6 +50,8 @@ export type PlayerEvent =
   | { readonly type: 'START'; readonly sessionId: string; readonly now: number }
   | { readonly type: 'ADJUST_VALUE'; readonly delta: number }
   | { readonly type: 'ADJUST_WEIGHT'; readonly deltaKg: number }
+  /** Puts a whole suggestion on the steppers (e.g. the progressive-overload target). */
+  | { readonly type: 'SET_DRAFT'; readonly draft: SetDraft }
   | { readonly type: 'LOG_SET'; readonly setId: string; readonly now: number }
   | { readonly type: 'UNDO_LAST_SET' }
   | { readonly type: 'EXTEND_REST'; readonly sec: number }
@@ -181,6 +183,18 @@ export function playerReducer(
           return {
             ...state,
             draft: { ...state.draft, weightKg: Math.max(0, state.draft.weightKg + event.deltaKg) },
+          };
+        case 'SET_DRAFT':
+          return {
+            ...state,
+            draft: {
+              value: Math.max(0, event.draft.value),
+              // A bodyweight move stays bodyweight; a loaded one never goes below zero.
+              weightKg:
+                state.draft.weightKg === null || event.draft.weightKg === null
+                  ? state.draft.weightKg
+                  : Math.max(0, event.draft.weightKg),
+            },
           };
         case 'LOG_SET':
           return logCurrentSet(plan, state, event.setId, event.now);
