@@ -23,6 +23,7 @@ All are optional. The build works with none of them.
 | ------------------------------- | ------------------------------------------------------ |
 | `EXPO_PUBLIC_SUPABASE_URL`      | App runs in offline demo mode (local profile, no sync) |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Same as above. Both must be set to turn the backend on |
+| `EXPO_PUBLIC_SENTRY_DSN`        | Crash reporting is off (no Sentry events are sent)     |
 | `ANDROID_KEYSTORE_BASE64`       | APK is signed with the debug key                       |
 | `ANDROID_KEYSTORE_PASSWORD`     | Needed with the keystore                               |
 | `ANDROID_KEY_ALIAS`             | Needed with the keystore                               |
@@ -30,6 +31,15 @@ All are optional. The build works with none of them.
 
 The Supabase URL and anon key are public by design: Row Level Security protects the data.
 Never put the service-role key in the app or in these secrets.
+
+## Crash reporting (Sentry)
+
+Make a free [Sentry](https://sentry.io) project (platform _React Native_), copy its DSN from
+Project settings → Client Keys, and save it as the `EXPO_PUBLIC_SENTRY_DSN` secret. Release
+builds then send crashes and unexpected errors (`reportError`) to Sentry. Every event is scrubbed
+on the phone first (`apps/mobile/src/lib/crash-event-scrubber.ts`): no user record, request
+bodies, URLs, console lines, screenshots or view tree, so health data never leaves the device.
+A screen that throws while drawing shows a retry screen (`CrashScreen`) instead of a blank app.
 
 ## Making a release keystore
 

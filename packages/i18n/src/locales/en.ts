@@ -588,5 +588,6 @@ export const en = {
     notFound: "We couldn't find that.",
     quota: "You've reached today's limit. It resets tomorrow.",
     unknown: 'Something went wrong on our side. Please try again.',
+    crashed: 'This screen hit a problem. Your logged workouts and meals are safe.',
   },
 } as const;
