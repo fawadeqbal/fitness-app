@@ -100,9 +100,16 @@ const styles = StyleSheet.create((theme, rt) => ({
     overflow: 'hidden',
   },
   text: { flex: 1, gap: theme.space.xxs },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: theme.space.xs + theme.space.xxs },
+  // The badge drops under a long name instead of squeezing it to "Barbell bench …".
+  titleRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: theme.space.xs + theme.space.xxs,
+  },
   title: { flexShrink: 1 },
   badge: {
+    flexShrink: 0,
     paddingHorizontal: theme.space.xs + theme.space.xxs,
     borderRadius: theme.radius.full,
     backgroundColor: theme.color.brand.soft,

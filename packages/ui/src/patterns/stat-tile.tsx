@@ -14,7 +14,7 @@ export interface StatTileProps {
 export function StatTile({ value, label, spokenValue = value }: StatTileProps) {
   return (
     <View style={styles.tile} accessible accessibilityLabel={`${spokenValue} ${label}`}>
-      <Text variant="numericM" align="center">
+      <Text variant="numericM" align="center" isFit>
         {value}
       </Text>
       <Text variant="caption" tone="tertiary" align="center">

@@ -41,7 +41,7 @@ export function Stepper({
         accessibilityLabel={`${label}: ${value}${unit ? ` ${unit}` : ''}`}
         accessibilityLiveRegion="polite"
       >
-        <Text variant="numericL" align="center">
+        <Text variant="numericL" align="center" isFit>
           {value}
         </Text>
         {unit ? (

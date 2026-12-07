@@ -49,6 +49,7 @@ export function CaloriesCard({ eaten, goals, burnedKcal }: CaloriesCardProps) {
             <Text
               variant="numericM"
               align="center"
+              isFit
               accessibilityLabel={
                 left >= 0
                   ? t('eat.caloriesLeft', { value: format(left) })
@@ -57,7 +58,7 @@ export function CaloriesCard({ eaten, goals, burnedKcal }: CaloriesCardProps) {
             >
               {format(shownLeft)}
             </Text>
-            <Text variant="caption" tone="tertiary" align="center">
+            <Text variant="caption" tone="tertiary" align="center" isFit>
               {left >= 0 ? t('eat.kcalLeft') : t('eat.kcalOver')}
             </Text>
           </MiniRing>
@@ -86,7 +87,9 @@ export function CaloriesCard({ eaten, goals, burnedKcal }: CaloriesCardProps) {
                     goal: format(goals[macro]),
                   })}
                 >
-                  <Text variant="numericS">{format(eaten[macro])}</Text>
+                  <Text variant="numericS" isFit>
+                    {format(eaten[macro])}
+                  </Text>
                 </MiniRing>
                 <Text variant="caption" tone="tertiary" align="center">
                   {name}

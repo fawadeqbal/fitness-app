@@ -26,14 +26,16 @@ export function CardHeader({ icon, label, tone = 'brand', stamp, hasChevron }: C
     <View style={styles.row}>
       <Icon name={icon} size="sm" tone={tone} isFilled />
       <View style={styles.label}>
-        <Text variant="labelStrong" tone={tone} accessibilityRole="header" numberOfLines={1}>
+        <Text variant="labelStrong" tone={tone} accessibilityRole="header" numberOfLines={2}>
           {label}
         </Text>
       </View>
       {stamp ? (
-        <Text variant="caption" tone="tertiary" numberOfLines={1}>
-          {stamp}
-        </Text>
+        <View style={styles.stamp}>
+          <Text variant="caption" tone="tertiary" align="end">
+            {stamp}
+          </Text>
+        </View>
       ) : null}
       {hasChevron ? <Icon name="forward" size="sm" tone="tertiary" /> : null}
     </View>
@@ -43,4 +45,6 @@ export function CardHeader({ icon, label, tone = 'brand', stamp, hasChevron }: C
 const styles = StyleSheet.create((theme) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: theme.space.xs },
   label: { flex: 1, minWidth: 0 },
+  // The stamp may wrap but never takes more than half the line from the label.
+  stamp: { flexShrink: 1, maxWidth: '50%' },
 }));

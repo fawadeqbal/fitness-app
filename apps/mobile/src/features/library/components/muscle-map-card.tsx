@@ -31,13 +31,10 @@ export function MuscleMapCard({ heat, onSelect }: MuscleMapCardProps) {
     .map((muscle) => t(`library.muscles.${muscle}`));
   return (
     <Card>
-      <Stack direction="row" justify="between" align="start" gap="md">
-        <Stack grow gap="xxs">
+      <Stack direction="row" justify="between" align="center" gap="md">
+        <Stack grow>
           <Text variant="bodyStrong" accessibilityRole="header">
             {t(isFirstRun ? 'muscleMap.library.firstTitle' : 'muscleMap.library.weekTitle')}
-          </Text>
-          <Text variant="label" tone="tertiary">
-            {t(isFirstRun ? 'muscleMap.library.firstHint' : 'muscleMap.library.hint')}
           </Text>
         </Stack>
         <Segmented
@@ -48,6 +45,10 @@ export function MuscleMapCard({ heat, onSelect }: MuscleMapCardProps) {
           onChange={setSide}
         />
       </Stack>
+      {/* The hint gets the card's full width rather than a sliver beside the switch. */}
+      <Text variant="label" tone="tertiary">
+        {t(isFirstRun ? 'muscleMap.library.firstHint' : 'muscleMap.library.hint')}
+      </Text>
       <Body3D
         side={side}
         size="lg"

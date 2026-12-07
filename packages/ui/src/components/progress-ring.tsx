@@ -109,14 +109,16 @@ export function ProgressRing({
           })}
         </Svg>
       </Animated.View>
-      {children ? <View style={styles.centre}>{children}</View> : null}
+      {children ? <View style={styles.centre(strokeWidth)}>{children}</View> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   box: (diameter: number) => ({ width: diameter, height: diameter }),
-  centre: {
+  // Inset by the stroke so a number inside never runs over the ring; fitted text shrinks to it.
+  centre: (strokeWidth: number) => ({
+    padding: strokeWidth,
     position: 'absolute',
     top: 0,
     bottom: 0,
@@ -124,7 +126,7 @@ const styles = StyleSheet.create({
     end: 0,
     alignItems: 'center',
     justifyContent: 'center',
-  },
+  }),
 });
 
 export interface MiniRingProps {

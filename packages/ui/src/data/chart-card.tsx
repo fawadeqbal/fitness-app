@@ -71,7 +71,7 @@ export function ChartCard({
             {title}
           </Text>
           {value !== undefined ? (
-            <Text variant="numericM">
+            <Text variant="numericM" isFit>
               {value}
               {unit ? (
                 <Text variant="labelStrong" tone="tertiary">

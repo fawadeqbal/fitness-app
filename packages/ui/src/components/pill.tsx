@@ -56,9 +56,12 @@ export function Pill({ tone = 'neutral', icon, children }: PillProps) {
   return (
     <View style={styles.pill(tone)}>
       {icon ? <Icon name={icon} size="sm" tone={FOREGROUND[tone]} isFilled /> : null}
-      <Text variant="pill" tone={FOREGROUND[tone]} numberOfLines={1}>
-        {children}
-      </Text>
+      {/* Long text wraps inside the pill instead of running past the card. */}
+      <View style={styles.text}>
+        <Text variant="pill" tone={FOREGROUND[tone]}>
+          {children}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -68,10 +71,13 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
+    maxWidth: '100%',
     gap: theme.space.xs,
-    height: theme.size.control.pill,
+    minHeight: theme.size.control.pill,
+    paddingVertical: theme.space.xxs,
     paddingHorizontal: theme.space.sm + theme.space.xxs,
     borderRadius: theme.radius.full,
     backgroundColor: background(theme, tone),
   }),
+  text: { flexShrink: 1 },
 }));
