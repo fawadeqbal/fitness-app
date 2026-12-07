@@ -1,9 +1,9 @@
 import { useRef, type ReactNode } from 'react';
-import { ScrollView, View, type ScrollViewInstance } from 'react-native';
+import { Pressable, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
+import { Icon } from '../primitives/icon';
 import { Text } from '../primitives/text';
-import { IconButton } from './icon-button';
 
 export interface ScreenProps {
   children: ReactNode;
@@ -52,14 +52,30 @@ export function Screen({
   const topBar =
     customTopBar ??
     (title !== undefined ? (
+      // iOS navigation bar: "‹ Back" at the start, the title centred, an action at the end.
       <View style={styles.topBar}>
-        {onBack ? <IconButton icon="back" accessibilityLabel={backLabel} onPress={onBack} /> : null}
+        <View style={styles.topSide}>
+          {onBack ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={backLabel}
+              onPress={onBack}
+              hitSlop={8}
+              style={({ pressed }) => styles.back(pressed)}
+            >
+              <Icon name="chevronBack" size="lg" tone="brand" />
+              <Text variant="bodyMedium" tone="brand" numberOfLines={1}>
+                {backLabel}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
         <View style={styles.topTitle}>
-          <Text variant="title" accessibilityRole="header" numberOfLines={1}>
+          <Text variant="tileTitle" align="center" accessibilityRole="header" numberOfLines={1}>
             {title}
           </Text>
         </View>
-        {trailing}
+        <View style={[styles.topSide, styles.topEnd]}>{trailing}</View>
       </View>
     ) : null);
   return (
@@ -135,7 +151,15 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingTop: theme.space.xs,
     paddingBottom: theme.space.sm,
   },
-  topTitle: { flex: 1 },
+  topTitle: { flex: 2, minWidth: 0 },
+  topSide: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center' },
+  topEnd: { justifyContent: 'flex-end' },
+  back: (isPressed: boolean) => ({
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: theme.size.touchMin,
+    transform: [{ scale: isPressed ? theme.motion.pressScale : 1 }],
+  }),
   header: {
     flexDirection: 'row',
     alignItems: 'flex-end',
