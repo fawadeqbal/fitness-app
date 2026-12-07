@@ -41,7 +41,11 @@ describe('player protocol', () => {
     expect(parsePlayerEvent('{"type":"clip","hasAngles":true}')).toEqual({
       type: 'clip',
       hasAngles: true,
+      mistakes: [],
     });
+    expect(
+      parsePlayerEvent('{"type":"clip","hasAngles":false,"mistakes":["sag","moonwalk",3,"pike"]}'),
+    ).toEqual({ type: 'clip', hasAngles: false, mistakes: ['sag', 'pike'] });
   });
 
   it('ignores anything else', () => {

@@ -11,6 +11,7 @@ import {
 import type { Locale } from '@fitness/i18n';
 import { Button, Card, SetChips, sideForMuscles, Stack, Stepper, Text } from '@fitness/ui';
 import { useRouter } from 'expo-router';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Body3D } from '@/features/body3d';
@@ -26,6 +27,8 @@ interface SetPanelProps {
   onAdjustValue: (delta: number) => void;
   onAdjustWeight: (deltaKg: number) => void;
   onSwap: () => void;
+  /** Advice above the steppers, such as today's progressive-overload target. */
+  hint?: ReactNode;
 }
 
 /**
@@ -40,6 +43,7 @@ export function SetPanel({
   onAdjustValue,
   onAdjustWeight,
   onSwap,
+  hint,
 }: SetPanelProps) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -111,6 +115,7 @@ export function SetPanel({
         </Text>
       </Card>
       <SetChips sets={chips.sets} accessibilityLabel={chips.accessibilityLabel} />
+      {hint}
       <Stack direction="row" gap="md">
         <Stepper
           label={valueLabel}

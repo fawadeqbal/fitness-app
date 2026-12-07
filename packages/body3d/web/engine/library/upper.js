@@ -37,6 +37,10 @@ export const UPPER = [
       mid: { d: 0.6, ...sides(180, { hUp: -0.42, hFwd: 0.3, fPitch: 80 }) },
       end: { d: 1, ...sides(180, { hUp: -0.12, hFwd: 0.2, fPitch: 150 }) },
     },
+    mistakes: [
+      { id: 'swing', view: 'side', delta: { pelvis: -10, spine: -17, chest: -23, head: -8 } },
+      { id: 'elbows', view: 'side', delta: { hUp: 0.1, hFwd: 0.14 } },
+    ],
   }),
   motion('barbell-curl', {
     repSeconds: 3.4, hands: 'both', load: 'barbell', timeline: ARC,
@@ -77,6 +81,10 @@ export const UPPER = [
       start: { d: 0, ...lying, hOut: 0.2, hUp: -0.06, hFwd: 0.58, fPitch: 90, palm: 0 },
       end: { d: 1, ...lying, hOut: 0.2, hUp: -0.17, hFwd: 0.13, fPitch: 90, palm: 0 },
     },
+    mistakes: [
+      { id: 'neck', view: 'three', delta: { hUp: 0.16 } },
+      { id: 'short', view: 'three', delta: { hFwd: 0.18 } },
+    ],
   }),
   // Incline dumbbell press: the bench set to about 30 degrees and the feet flat on the floor. The
   // dumbbells lower to the upper chest with the elbows about 45-60 degrees from the sides, then press
@@ -140,6 +148,10 @@ export const UPPER = [
       start: { d: 0, ...seated(torso(-5)), ...racked(0, { hOut: 0.2 }) },
       end: { d: 1, ...seated(torso(-5)), ...overhead(0, { hOut: 0.12 }) },
     },
+    mistakes: [
+      { id: 'arch', view: 'side', delta: { pelvis: -10, spine: -14, chest: -18, head: -6 } },
+      { id: 'short', view: 'front', delta: { hUp: -0.24, hOut: 0.06 } },
+    ],
   }),
   motion('overhead-press', {
     repSeconds: 3.6, framing: [0, 1.1, 0], hands: 'both', load: 'barbell', elbows: 'down',
@@ -251,6 +263,10 @@ export const UPPER = [
       start: { d: 0, hOut: -0.13, hUp: 0.56, hFwd: 0.05, fPitch: 270, palm: 0 },
       end: { d: 1, hOut: -0.13, hUp: 0.1, hFwd: -0.14, fPitch: 270, palm: 0 },
     },
+    mistakes: [
+      { id: 'arch', view: 'side', delta: { pelvis: -9, spine: -17, chest: -23, head: -6 } },
+      { id: 'short', view: 'side', delta: { hUp: 0.2, hFwd: 0.08 } },
+    ],
   }),
   motion('skull-crusher', {
     repSeconds: 3.4, view: 'three', anchor: ON_BENCH, framing: [0, 0.75, -0.2], kit: benchKit, hands: 'both', load: 'barbell', elbows: 'forward',
