@@ -5,7 +5,16 @@ import {
   type ReminderSetting,
   type TimeOfDay,
 } from '@fitness/core';
-import { Card, IconButton, Screen, Skeleton, Stack, SwitchRow, Text } from '@fitness/ui';
+import {
+  IconButton,
+  ListGroup,
+  Screen,
+  SectionHeader,
+  Skeleton,
+  Stack,
+  SwitchRow,
+  Text,
+} from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -67,47 +76,55 @@ export function RemindersScreen() {
             isHabitTimed: false,
           }));
         return (
-          <Card key={setting.kind}>
-            <SwitchRow
-              label={kind}
-              description={formatTime(setting)}
-              value={setting.isEnabled}
-              isDisabled={!canEnable(list, setting.kind)}
-              onChange={(isOn) => void toggle(setting, isOn)}
-            />
-            {setting.kind === 'workout' ? (
+          <Stack key={setting.kind} gap="xs">
+            <SectionHeader title={kind} />
+            <ListGroup>
               <SwitchRow
-                label={t('retention.habit.label')}
-                description={
-                  usual === null
-                    ? t('retention.habit.learning')
-                    : t('retention.habit.known', {
-                        usual: formatTime(usual),
-                        time: formatTime(setting),
-                      })
-                }
-                value={saved.isHabitTimed}
-                onChange={(isOn) =>
-                  update(setting.kind, (current) => ({ ...current, isHabitTimed: isOn }))
-                }
+                variant="grouped"
+                label={kind}
+                description={formatTime(setting)}
+                value={setting.isEnabled}
+                isDisabled={!canEnable(list, setting.kind)}
+                onChange={(isOn) => void toggle(setting, isOn)}
               />
-            ) : null}
-            <Stack direction="row" gap="sm" align="center" justify="end">
-              <IconButton
-                icon="remove"
-                size="sm"
-                accessibilityLabel={t('motivation.reminders.earlier', { kind })}
-                onPress={() => shift(-STEP_MINUTES)}
-              />
-              <Text variant="numericS">{formatTime(setting)}</Text>
-              <IconButton
-                icon="add"
-                size="sm"
-                accessibilityLabel={t('motivation.reminders.later', { kind })}
-                onPress={() => shift(STEP_MINUTES)}
-              />
-            </Stack>
-          </Card>
+              {setting.kind === 'workout' ? (
+                <SwitchRow
+                  variant="grouped"
+                  label={t('retention.habit.label')}
+                  description={
+                    usual === null
+                      ? t('retention.habit.learning')
+                      : t('retention.habit.known', {
+                          usual: formatTime(usual),
+                          time: formatTime(setting),
+                        })
+                  }
+                  value={saved.isHabitTimed}
+                  onChange={(isOn) =>
+                    update(setting.kind, (current) => ({ ...current, isHabitTimed: isOn }))
+                  }
+                />
+              ) : null}
+              <Stack direction="row" gap="sm" align="center" padding="sm">
+                <Stack grow padding="xs">
+                  <Text variant="bodyMedium">{t('motivation.reminders.timeLabel')}</Text>
+                </Stack>
+                <IconButton
+                  icon="remove"
+                  size="sm"
+                  accessibilityLabel={t('motivation.reminders.earlier', { kind })}
+                  onPress={() => shift(-STEP_MINUTES)}
+                />
+                <Text variant="numericS">{formatTime(setting)}</Text>
+                <IconButton
+                  icon="add"
+                  size="sm"
+                  accessibilityLabel={t('motivation.reminders.later', { kind })}
+                  onPress={() => shift(STEP_MINUTES)}
+                />
+              </Stack>
+            </ListGroup>
+          </Stack>
         );
       })}
       {isAtLimit ? (

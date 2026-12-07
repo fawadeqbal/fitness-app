@@ -260,4 +260,9 @@ describe('SwitchRow', () => {
     await render(<SwitchRow label="Off row" value isDisabled onChange={onChange} />);
     expect(screen.getByRole('switch', { name: 'Off row' })).toBeDisabled();
   });
+
+  it('sits in a grouped list as an inset row', async () => {
+    await render(<SwitchRow label="Log meals" value variant="grouped" onChange={jest.fn()} />);
+    expect(screen.getByRole('switch', { name: 'Log meals' })).toBeChecked();
+  });
 });

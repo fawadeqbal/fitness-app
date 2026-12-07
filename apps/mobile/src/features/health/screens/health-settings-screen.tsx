@@ -5,6 +5,7 @@ import {
   EmptyState,
   ErrorState,
   IconBadge,
+  ListGroup,
   Screen,
   SectionHeader,
   Skeleton,
@@ -14,7 +15,7 @@ import {
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { PromiseNote, ShareRow } from '../components/connect/category-rows';
+import { PromiseNote, ShareListRow } from '../components/connect/category-rows';
 import { HealthConnectCard, HealthUpdateCard } from '../components/connect/health-connect-card';
 import { HealthConnectSheet } from '../components/connect/health-connect-sheet';
 import { useHealthAccess, useManageHealth } from '../hooks/use-health';
@@ -53,7 +54,7 @@ export function HealthSettingsScreen() {
     <>
       <Card testID="health-settings-status">
         <Stack direction="row" gap="md" align="center">
-          <IconBadge icon="check" tone="success" />
+          <IconBadge icon="heart" tone="danger" isFilled isSolid />
           <Stack grow gap="xxs">
             <Text variant="bodyStrong">{t('health.connect.connectedTitle')}</Text>
             <Text variant="label" tone="tertiary">
@@ -64,14 +65,12 @@ export function HealthSettingsScreen() {
       </Card>
       <Stack gap="xs">
         <SectionHeader title={t('health.connect.whatWeRead')} />
-        <Card>
-          <Stack gap="md">
-            {sharedByCategory(granted).map((share) => (
-              <ShareRow key={share.category} share={share} />
-            ))}
-            <PromiseNote />
-          </Stack>
-        </Card>
+        <ListGroup>
+          {sharedByCategory(granted).map((share) => (
+            <ShareListRow key={share.category} share={share} />
+          ))}
+        </ListGroup>
+        <PromiseNote />
       </Stack>
       <Button
         label={t('health.connect.changeAccess')}
