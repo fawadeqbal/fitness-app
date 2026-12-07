@@ -58,6 +58,11 @@ export const size = {
   macroRing: { diameter: 64, stroke: 8 },
   /** Drawn scenes: empty states (`md`) and the finish-screen medal (`hero`). */
   illustration: { md: 150, hero: 190 },
+  /** A 7-day mini chart in the corner of a metric tile. */
+  sparkline: { width: 64, height: 30 },
+  /** Today's Activity rings, and the small per-day rings in its week strip. */
+  activityRings: { diameter: 132, stroke: 15 },
+  miniRings: { diameter: 28, stroke: 4 },
   /** Widest a week bar grows. */
   barMax: 28,
   /** Body map heights: thumbnails side by side, or the full explorer. */

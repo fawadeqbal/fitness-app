@@ -46,7 +46,7 @@ describe('HealthCard', () => {
     expect(screen.queryByRole('button', { name: 'Share more' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
     expect(screen.queryByTestId('health-connect-sheet')).toBeNull();
-    expect(await screen.findByLabelText('Steps today, 8,123, Goal 8,000')).toBeOnTheScreen();
+    expect(await screen.findByLabelText(/^Steps today, 8,123, Goal 8,000/)).toBeOnTheScreen();
     expect(screen.getByLabelText('Sleep last night, 7 h 32 min')).toBeOnTheScreen();
     expect(screen.getByLabelText('Latest weight, 72.5 kg')).toBeOnTheScreen();
   });
@@ -98,7 +98,7 @@ describe('HealthCard', () => {
 
   it('reads only what was shared and labels the rest', async () => {
     await renderCard(createMemoryHealthReader({ granted: ['steps'], day: DAY, history: HISTORY }));
-    expect(await screen.findByLabelText('Steps today, 8,123, Goal 8,000')).toBeOnTheScreen();
+    expect(await screen.findByLabelText(/^Steps today, 8,123, Goal 8,000/)).toBeOnTheScreen();
     expect(screen.getByLabelText('Sleep last night, Not shared')).toBeOnTheScreen();
     expect(screen.getByLabelText('Latest weight, Not shared')).toBeOnTheScreen();
   });
@@ -131,7 +131,7 @@ describe('HealthCard', () => {
       }),
     );
     await fireEvent.press(await screen.findByRole('button', { name: 'Try again' }));
-    expect(await screen.findByLabelText('Steps today, 8,123, Goal 8,000')).toBeOnTheScreen();
+    expect(await screen.findByLabelText(/^Steps today, 8,123, Goal 8,000/)).toBeOnTheScreen();
   });
 
   it('points to the Play Store when Health Connect is out of date', async () => {

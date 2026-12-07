@@ -13,6 +13,7 @@ export const healthUr: TranslationShape['health'] = {
   notShared: 'شیئر نہیں کیا',
   metrics: {
     steps: 'آج کے قدم',
+    distance: 'آج کا فاصلہ',
     sleep: 'گزشتہ رات کی نیند',
     weight: 'تازہ ترین وزن',
   },

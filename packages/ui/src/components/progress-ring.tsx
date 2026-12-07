@@ -149,3 +149,40 @@ export function MiniRing({ progress, tone, accessibilityLabel, children }: MiniR
     </ProgressRing>
   );
 }
+
+export interface ActivityRingsProps {
+  /** Each 0 and up; past 1 the ring is closed. */
+  move: number;
+  exercise: number;
+  steps: number;
+  /** `lg` on the Activity card, `sm` for one day in its week strip. */
+  size?: 'lg' | 'sm';
+  accessibilityLabel: string;
+}
+
+/**
+ * Move (coral), Exercise (green), Steps (sky), outside in, Apple Fitness style. Callers show the
+ * numbers next to them as text; the label repeats them for screen readers.
+ */
+export function ActivityRings({
+  move,
+  exercise,
+  steps,
+  size = 'lg',
+  accessibilityLabel,
+}: ActivityRingsProps) {
+  const { theme } = useUnistyles();
+  const token = size === 'lg' ? theme.size.activityRings : theme.size.miniRings;
+  return (
+    <ProgressRing
+      rings={[
+        { progress: move, tone: 'move' },
+        { progress: exercise, tone: 'eat' },
+        { progress: steps, tone: 'drink' },
+      ]}
+      diameter={token.diameter}
+      strokeWidth={token.stroke}
+      accessibilityLabel={accessibilityLabel}
+    />
+  );
+}

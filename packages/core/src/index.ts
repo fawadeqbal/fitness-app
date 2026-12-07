@@ -35,6 +35,7 @@ export * from './progress/weight';
 export * from './health/daily-health';
 export * from './health/health-access';
 export * from './health/health-history';
+export * from './health/activity-rings';
 export * from './progress/week-days';
 export * from './progress/week-compare';
 export * from './progress/weekly-summary';

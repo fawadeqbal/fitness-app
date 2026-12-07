@@ -82,19 +82,23 @@ describe('HealthHistorySection', () => {
       createMemoryHealthReader({ granted: [...HEALTH_METRICS], history: HISTORY }),
     );
     expect(
-      await screen.findByLabelText('Steps, 8,000, +100% vs last week, a day on average'),
+      await screen.findByLabelText('Steps, 8,000, +100% vs last week, a day on average, Today'),
     ).toBeOnTheScreen();
-    expect(screen.getByLabelText('Distance, 5.5 km, a day on average')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Distance, 5.5 km, a day on average, Today')).toBeOnTheScreen();
     // One day of data is that day, not "a day on average".
     expect(screen.getByLabelText('Active calories, 420 kcal, today')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Sleep, 7 h 0 min, a night on average')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Sleep, 7 h 0 min, a night on average, Today')).toBeOnTheScreen();
     expect(
-      screen.getByLabelText('Resting pulse, 59 bpm, −3 bpm vs last week, average'),
+      screen.getByLabelText('Resting pulse, 59 bpm, −3 bpm vs last week, average, Today'),
     ).toBeOnTheScreen();
-    expect(screen.getByLabelText('Weight, 80.9 kg, latest')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Weight, 80.9 kg, latest, Today')).toBeOnTheScreen();
     expect(screen.getByLabelText('Blood pressure, 121/79 mmHg')).toBeOnTheScreen();
     expect(screen.getByText('Body fat 22%')).toBeOnTheScreen();
     expect(screen.queryByTestId('health-share-more')).toBeNull();
+    // Today's 9,000 steps against the 7,000 of the day before.
+    expect(screen.getByTestId('health-highlight')).toHaveTextContent(
+      "You're walking more than usual: 9,000 steps today, above your 7,000 average.",
+    );
   });
 
   it('switches the movement chart between measures', async () => {

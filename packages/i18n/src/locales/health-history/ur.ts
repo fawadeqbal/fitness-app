@@ -64,12 +64,18 @@ export const healthHistoryUr: TranslationShape['healthHistory'] = {
     distanceCaption: 'روزانہ اوسط',
     activeCaloriesCaption: 'روزانہ اوسط',
     sleepCaption: 'فی رات اوسط',
+    todayStamp: 'آج',
     todayCaption: 'آج',
     lastNightCaption: 'گزشتہ رات',
     onDayCaption: '{{day}} کو',
     restingHeartRateLabel: 'آرام کی نبض',
     restingHeartRateCaption: 'اوسط',
     weightCaption: 'تازہ ترین',
+  },
+  highlight: {
+    up: 'آپ معمول سے زیادہ چل رہے ہیں: آج {{today}} قدم، آپ کی اوسط {{usual}} سے زیادہ۔',
+    same: 'بالکل معمول کے مطابق: آج {{today}} قدم، آپ کی اوسط تقریباً {{usual}}۔',
+    down: 'آج اب تک کم حرکت: {{today}} قدم۔ آپ کا معمول {{usual}} ہے، اور ابھی وقت ہے۔',
   },
   delta: {
     percent: '{{previous}} کے مقابلے میں {{sign}}{{value}}%',

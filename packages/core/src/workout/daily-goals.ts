@@ -5,7 +5,12 @@ import { durationMin } from './session-summary';
  * Mifflin-St Jeor with safety floors; see the nutrition feature).
  */
 export const DEFAULT_DAILY_GOALS = {
+  /** The Exercise ring: active minutes (workouts, or Health Connect exercise when more). */
   moveMin: 30,
+  /** The Move ring: active calories from Health Connect, Apple Fitness style. */
+  moveKcal: 500,
+  /** The Steps ring and the steps charts' goal line: a widely used daily target. */
+  steps: 8000,
   eatKcal: 2000,
   drinkMl: 2500,
 } as const;

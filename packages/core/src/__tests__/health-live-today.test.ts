@@ -1,4 +1,11 @@
-import { liveTotals, toHealthHistory, toHealthToday, withLiveToday } from '../index';
+import {
+  highlightToday,
+  liveTotals,
+  summarizeSeries,
+  toHealthHistory,
+  toHealthToday,
+  withLiveToday,
+} from '../index';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -57,5 +64,39 @@ describe('liveTotals and toHealthToday', () => {
       weightKg: 81,
       totals: { steps: 11_386.6, activeCalories: 699 },
     });
+  });
+});
+
+describe('highlightToday', () => {
+  const days = (values: (number | null)[]) =>
+    values.map((value, index) => ({
+      dayStart: TODAY - (values.length - 1 - index) * DAY,
+      value,
+      secondary: null,
+    }));
+  const series = (values: (number | null)[]) => ({
+    metric: 'steps' as const,
+    days: days(values),
+    summary: summarizeSeries(days(values), []),
+  });
+
+  it('says today is above the usual of the earlier days', () => {
+    expect(highlightToday(series([8000, null, 9600, 11_387]), TODAY)).toEqual({
+      metric: 'steps',
+      direction: 'up',
+      today: 11_387,
+      usual: 8800,
+    });
+  });
+
+  it('calls a small difference the same, and a quiet day down', () => {
+    expect(highlightToday(series([8000, 8400]), TODAY)?.direction).toBe('same');
+    expect(highlightToday(series([8000, 3000]), TODAY)?.direction).toBe('down');
+  });
+
+  it('needs today and an earlier day', () => {
+    expect(highlightToday(series([8000, null]), TODAY)).toBeNull();
+    expect(highlightToday(series([null, 8000]), TODAY)).toBeNull();
+    expect(highlightToday(undefined, TODAY)).toBeNull();
   });
 });

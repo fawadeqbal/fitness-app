@@ -1,4 +1,9 @@
-import { hasAnyHealthData, splitMinutes, type HealthMetric } from '@fitness/core';
+import {
+  DEFAULT_DAILY_GOALS,
+  hasAnyHealthData,
+  splitMinutes,
+  type HealthMetric,
+} from '@fitness/core';
 import {
   Button,
   ErrorState,
@@ -7,23 +12,40 @@ import {
   MetricTile,
   Section,
   Skeleton,
+  Sparkline,
   Stack,
   Text,
 } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
-import { useHealthAccess, useHealthToday, useManageHealth } from '../hooks/use-health';
+import {
+  useHealthAccess,
+  useHealthHistory,
+  useHealthToday,
+  useManageHealth,
+} from '../hooks/use-health';
 import { useHealthFormat } from '../hooks/use-health-format';
 import { useHealthConnectFlow } from '../hooks/use-health-connect-flow';
 import { HealthConnectCard, HealthUpdateCard } from './connect/health-connect-card';
 import { HealthConnectSheet } from './connect/health-connect-sheet';
+import { toneFor } from './history/metric-style';
 
-/** A widely used daily target; the Progress charts draw the same goal line. */
-const DAILY_STEPS_GOAL = 8000;
+const WEEK: readonly HealthMetric[] = ['steps', 'distance', 'weight'];
 
-function StatsTiles({ granted }: { granted: readonly HealthMetric[] }) {
+function StatsTiles({
+  granted,
+  onOpen,
+}: {
+  granted: readonly HealthMetric[];
+  onOpen: (() => void) | undefined;
+}) {
   const { t, i18n } = useTranslation();
   const day = useHealthToday(granted);
+  // The same week Progress shows (today merged from the live read), for the sparklines.
+  const week = useHealthHistory(
+    'week',
+    granted.filter((metric) => WEEK.includes(metric)),
+  ).data;
   const manage = useManageHealth();
   const health = useHealthFormat();
   if (day.isPending) return <Skeleton accessibilityLabel={t('common.loading')} lines={3} />;
@@ -36,11 +58,23 @@ function StatsTiles({ granted }: { granted: readonly HealthMetric[] }) {
       />
     );
   }
-  const { steps, sleepMin, weightKg } = day.data.today;
+  const { steps, sleepMin, weightKg, totals } = day.data.today;
+  const distanceKm = totals.distance ?? null;
   const format = (value: number) => value.toLocaleString(i18n.language);
   const missing = (metric: HealthMetric) =>
     t(granted.includes(metric) ? 'health.noData' : 'health.notShared');
   const sleep = sleepMin === null ? null : splitMinutes(sleepMin);
+  // When the numbers were read, like the time in the corner of an Apple Health tile.
+  const readAt = new Date(day.dataUpdatedAt).toLocaleTimeString(i18n.language, {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+  const spark = (metric: HealthMetric, kind: 'bars' | 'line' = 'bars') => {
+    const values = week?.[metric]?.days.map((entry) => entry.value);
+    return values ? <Sparkline values={values} kind={kind} tone={toneFor(metric)} /> : undefined;
+  };
+  const weighedOn = week?.weight?.summary.latest?.dayStart;
+  const open = onOpen ? { onPress: onOpen } : {};
   return (
     <Stack gap="sm" testID="health-stats">
       <MetricGrid>
@@ -52,11 +86,25 @@ function StatsTiles({ granted }: { granted: readonly HealthMetric[] }) {
           caption={
             steps === null
               ? missing('steps')
-              : t('layout.health.stepsGoal', { goal: format(DAILY_STEPS_GOAL) })
+              : t('layout.health.stepsGoal', { goal: format(DEFAULT_DAILY_GOALS.steps) })
           }
-          {...(steps === null ? {} : { progress: steps / DAILY_STEPS_GOAL })}
+          {...(steps === null ? {} : { stamp: readAt, chart: spark('steps') })}
+          {...open}
           testID="health-steps"
         />
+        {granted.includes('distance') ? (
+          <MetricTile
+            icon="outdoor"
+            tone="move"
+            label={t('health.metrics.distance')}
+            value={distanceKm === null ? METRIC_EMPTY : health.value('distance', distanceKm)}
+            {...(distanceKm === null
+              ? { caption: missing('distance') }
+              : { unit: health.unit('distance') ?? '', stamp: readAt, chart: spark('distance') })}
+            {...open}
+            testID="health-distance"
+          />
+        ) : null}
         <MetricTile
           icon="night"
           tone="brand"
@@ -66,8 +114,10 @@ function StatsTiles({ granted }: { granted: readonly HealthMetric[] }) {
               ? METRIC_EMPTY
               : `${format(sleep.hours)} ${t('layout.health.hoursUnit')} ${format(sleep.minutes)}`
           }
-          {...(sleep === null ? {} : { unit: t('layout.health.minutesUnit') })}
-          {...(sleep === null ? { caption: missing('sleep') } : {})}
+          {...(sleep === null
+            ? { caption: missing('sleep') }
+            : { unit: t('layout.health.minutesUnit') })}
+          {...open}
           testID="health-sleep"
         />
         <MetricTile
@@ -75,7 +125,14 @@ function StatsTiles({ granted }: { granted: readonly HealthMetric[] }) {
           tone="drink"
           label={t('health.metrics.weight')}
           value={weightKg === null ? METRIC_EMPTY : health.value('weight', weightKg)}
-          {...(weightKg === null ? { caption: missing('weight') } : { unit: t('units.kg') })}
+          {...(weightKg === null
+            ? { caption: missing('weight') }
+            : {
+                unit: t('units.kg'),
+                chart: spark('weight', 'line'),
+                ...(weighedOn === undefined ? {} : { stamp: health.shortDay(weighedOn) }),
+              })}
+          {...open}
           testID="health-weight"
         />
       </MetricGrid>
@@ -131,7 +188,7 @@ export function HealthCard({ onSeeHistory }: HealthCardProps) {
       {availability === 'needsUpdate' ? (
         <HealthUpdateCard onUpdate={manage} />
       ) : isShared ? (
-        <StatsTiles granted={granted} />
+        <StatsTiles granted={granted} onOpen={onSeeHistory} />
       ) : (
         // Quiet: the workout is Today's main action.
         <HealthConnectCard onConnect={flow.open} isAsking={flow.isAsking} isQuiet />

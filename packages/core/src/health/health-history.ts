@@ -232,14 +232,13 @@ export const groupDays = (days: readonly HealthDayValue[], size: number): Health
 export const hasAnyHistory = (history: HealthHistory): boolean =>
   Object.values(history).some((series) => series.summary.daysWithData > 0);
 
-const STEPS_GOAL = 8000;
 const SLEEP_GOAL_H = 7;
 const MINUTES_PER_HOUR = 60;
 const SLEEP_GOAL_MIN = SLEEP_GOAL_H * MINUTES_PER_HOUR;
 const ML_PER_LITRE = 1000;
 /** Daily goals drawn as a line on the charts. Kind defaults; never a target to shame against. */
 export const HEALTH_GOALS: Readonly<Partial<Record<HealthMetric, number>>> = {
-  steps: STEPS_GOAL,
+  steps: DEFAULT_DAILY_GOALS.steps,
   sleep: SLEEP_GOAL_MIN,
   hydration: DEFAULT_DAILY_GOALS.drinkMl / ML_PER_LITRE,
 };
@@ -282,4 +281,32 @@ export const liveTotals = (live: RawHealthHistory): Partial<Record<HealthMetric,
     if (sum > 0) totals[metric] = sum;
   }
   return totals;
+};
+
+/** Within this share of the usual, a day counts as "about the same". */
+const HIGHLIGHT_SAME_SHARE = 0.1;
+
+export interface HealthHighlight {
+  readonly metric: HealthMetric;
+  readonly direction: 'up' | 'down' | 'same';
+  /** Today's value and the average of the earlier days with data in the range. */
+  readonly today: number;
+  readonly usual: number;
+}
+
+/**
+ * Pure: one sentence's worth of "what changed" for a daily total, comparing today with the
+ * earlier days of the range. null when today has no data or there is nothing earlier to compare.
+ */
+export const highlightToday = (
+  series: HealthSeries | undefined,
+  todayStartMs: number,
+): HealthHighlight | null => {
+  const last = series?.days.at(-1);
+  if (!series || !last || last.dayStart !== todayStartMs || last.value === null) return null;
+  const usual = mean(valuesOf(series.days.slice(0, -1)).map((day) => day.value));
+  if (usual === null || usual === 0) return null;
+  const share = (last.value - usual) / usual;
+  const direction = Math.abs(share) < HIGHLIGHT_SAME_SHARE ? 'same' : share > 0 ? 'up' : 'down';
+  return { metric: series.metric, direction, today: last.value, usual };
 };

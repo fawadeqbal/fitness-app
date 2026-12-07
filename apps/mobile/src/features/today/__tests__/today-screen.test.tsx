@@ -24,9 +24,9 @@ describe('Today', () => {
     expect(await screen.findByRole('header', { name: 'Full body B' })).toBeOnTheScreen();
     expect(screen.getByText('28 min · 5 moves')).toBeOnTheScreen();
     expect(screen.getAllByText(/^Works /).length).toBeGreaterThan(0);
-    expect(await screen.findByRole('header', { name: 'Today at a glance' })).toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: 'Activity' })).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Shortcuts' })).toBeOnTheScreen();
-    expect(screen.getByLabelText(/Move 0 of 30 minutes/)).toBeOnTheScreen();
+    expect(screen.getByLabelText(/exercise 0 of 30 minutes/)).toBeOnTheScreen();
     expect(screen.getByLabelText('Everything saved')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Start workout' }));
     expect(mockPush).toHaveBeenCalledWith({
@@ -73,7 +73,29 @@ describe('Today', () => {
     });
     await renderWithApp(<TodayScreen />, createTestRepositories({ health }));
     expect(await screen.findByText('42 / 30 min')).toBeOnTheScreen();
-    expect(await screen.findByLabelText('Steps today, 11,387, Goal 8,000')).toBeOnTheScreen();
+    // Move and Steps fill from Health Connect; Move is not shared here, so it says how to fill it.
+    expect(screen.getByLabelText(/steps 11,387 of 8,000/)).toBeOnTheScreen();
+    expect(screen.getByTestId('activity-connect-hint')).toBeOnTheScreen();
+    expect(await screen.findByLabelText(/^Steps today, 11,387, Goal 8,000/)).toBeOnTheScreen();
+  });
+
+  it('fills Move from active calories and shows Eat and Drink as bars', async () => {
+    const dayStart = new Date(mockNowMs).setHours(0, 0, 0, 0);
+    const health = createMemoryHealthReader({
+      granted: ['steps', 'activeCalories'],
+      history: {
+        steps: [{ at: dayStart + 12 * 3_600_000, value: 11_387 }],
+        activeCalories: [{ at: dayStart + 12 * 3_600_000, value: 699 }],
+      },
+    });
+    await renderWithApp(<TodayScreen />, createTestRepositories({ health }));
+    expect(await screen.findByLabelText(/^Move 699 of 500 kcal/)).toBeOnTheScreen();
+    expect(screen.queryByTestId('activity-connect-hint')).toBeNull();
+    expect(
+      screen.getByRole('button', { name: /^Eat 0 \/ .* kcal, Drink 0 \/ .* ml$/ }),
+    ).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('fuel-card'));
+    expect(mockPush).toHaveBeenCalledWith('/(tabs)/eat');
   });
 
   it('marks the workout done and counts the minutes once a session is finished today', async () => {

@@ -53,10 +53,19 @@ export const ur: TranslationShape = {
       drink: 'پانی',
       a11ySummary:
         'حرکت {{moveGoal}} میں سے {{move}} منٹ، کھانا {{eatGoal}} میں سے {{eat}} کیلوریز، پانی {{drinkGoal}} میں سے {{drink}} ملی لیٹر',
+      exercise: 'ورزش',
+      steps: 'قدم',
+      activity: 'سرگرمی',
+      fuel: 'کھانا اور پانی',
+      activityA11y:
+        'حرکت {{moveGoal}} میں سے {{move}} کیلوریز، ورزش {{exerciseGoal}} میں سے {{exercise}} منٹ، قدم {{stepsGoal}} میں سے {{steps}}',
+      dayA11y: '{{day}}: حرکت {{move}}٪، ورزش {{exercise}}٪، قدم {{steps}}٪',
+      connectHint: 'حرکت اور قدم بھرنے کے لیے نیچے Health Connect جوڑیں۔',
+      noData: 'کوئی ڈیٹا نہیں',
       value: '{{value}} / {{goal}} {{unit}}',
       ofGoal: ' / {{goal}} {{unit}}',
     },
-    units: { min: 'منٹ', kcal: 'کیلوریز', ml: 'ملی لیٹر' },
+    units: { min: 'منٹ', kcal: 'کیلوریز', ml: 'ملی لیٹر', steps: 'قدم' },
     workout: {
       eyebrow: 'آج کی ورزش · ہفتہ {{week}}، دن {{day}}',
       meta_one: '{{minutes}} منٹ · {{count}} ورزش',

@@ -11,6 +11,7 @@ export const healthEn = {
   notShared: 'Not shared',
   metrics: {
     steps: 'Steps today',
+    distance: 'Distance today',
     sleep: 'Sleep last night',
     weight: 'Latest weight',
   },

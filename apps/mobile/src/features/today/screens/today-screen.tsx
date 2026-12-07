@@ -32,11 +32,13 @@ import { FEATURES } from '@/lib/feature-flags';
 
 import { CheckInCard } from '../components/check-in-card';
 import { CoachTipCard } from '../components/coach-tip-card';
-import { DayRingsCard } from '../components/day-rings-card';
+import { FuelCard } from '../components/fuel-card';
+import { ActivityRingsCard } from '../components/activity-rings-card';
 import { QuestsCard } from '../components/quests-card';
 import { TodayWorkoutCard } from '../components/today-workout-card';
 import { WeekCard } from '../components/week-card';
 import { WeeklySummaryCard } from '../components/weekly-summary-card';
+import { useActivityRings } from '../hooks/use-activity-rings';
 import { useTodayExtras } from '../hooks/use-today-extras';
 import { useTodayProgress } from '../hooks/use-today-progress';
 
@@ -68,6 +70,10 @@ export function TodayScreen() {
     hasCheckedIn: checkIn.data?.mood !== null && checkIn.data?.mood !== undefined,
     waterMl: progress.drinkMl,
   });
+  const activity = useActivityRings(
+    progress.moveMin,
+    extras.summary.isPending || extras.summary.isError ? undefined : extras.summary.minutesByDay,
+  );
   const at = now();
   const date = new Date(at).toLocaleDateString(i18n.language, {
     weekday: 'long',
@@ -171,15 +177,22 @@ export function TodayScreen() {
             : { suggested: freshestArea(summary.heat) })}
         />
       ) : null}
-      <Section title={t('layout.today.glance')}>
-        <DayRingsCard
-          moveMin={progress.moveMin}
-          eatKcal={progress.eatKcal}
-          drinkMl={progress.drinkMl}
-          goals={progress.goals}
+      <Section title={t('today.rings.activity')}>
+        <ActivityRingsCard
+          today={activity.today}
+          week={activity.week}
+          needsHealth={activity.needsHealth}
         />
       </Section>
       <HealthCard onSeeHistory={() => router.push('/(tabs)/progress')} />
+      <Section title={t('today.rings.fuel')}>
+        <FuelCard
+          eatKcal={progress.eatKcal}
+          drinkMl={progress.drinkMl}
+          goals={progress.goals}
+          onOpen={() => router.push('/(tabs)/eat')}
+        />
+      </Section>
       <Section title={t('layout.today.feel')}>
         <CheckInCard
           mood={checkIn.data?.mood ?? null}

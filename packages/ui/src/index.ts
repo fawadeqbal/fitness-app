@@ -9,6 +9,8 @@ export { Card, type CardProps, type CardVariant } from './components/card';
 export { IconButton, type IconButtonProps, type IconButtonSize } from './components/icon-button';
 export {
   MiniRing,
+  ActivityRings,
+  type ActivityRingsProps,
   ProgressRing,
   type MiniRingProps,
   type ProgressRingProps,
@@ -83,6 +85,7 @@ export { SectionHeader, type SectionHeaderProps } from './components/section-hea
 export { BadgeTile, type BadgeTileProps } from './patterns/badge-tile';
 export { LineChart, type LineChartProps, type LinePoint } from './charts/line-chart';
 export { BarChart, type Bar, type BarChartProps } from './charts/bar-chart';
+export { Sparkline, type SparklineProps } from './charts/sparkline';
 export { ChartLegend, type ChartLegendItem } from './charts/chart-legend';
 export {
   BodyMap,
