@@ -23,6 +23,13 @@ export const layoutUr: TranslationShape['layout'] = {
     bests: 'ذاتی ریکارڈ',
   },
   train: {
+    thisWeek: 'یہ ہفتہ',
+    workoutsOf: '{{planned}} میں سے {{done}}',
+    toGo_one: 'اس ہفتے {{count}} باقی',
+    toGo_other: 'اس ہفتے {{count}} باقی',
+    allDone: 'ہفتہ مکمل۔ بہت خوب!',
+    moves_one: '{{count}} ورزش',
+    moves_other: '{{count}} ورزشیں',
     byMuscle: 'پٹھوں کے حساب سے ورزش',
     byMuscleSub: 'کسی پٹھے کو چھوئیں یا حصہ چنیں',
   },

@@ -13,7 +13,15 @@ export interface IconBadgeProps {
   /** Circle diameter: the avatar sizes (32, 40, 56, 96 dp). */
   size?: keyof AppTheme['size']['avatar'];
   isFilled?: boolean;
+  /**
+   * iOS Settings style: a rounded square in the full colour with a white glyph, for rows in a
+   * grouped list. The default is a soft-tinted circle.
+   */
+  isSolid?: boolean;
 }
+
+/** White glyph on the solid square, whatever the tone. */
+const SOLID_FOREGROUND: IconTone = 'onAccent';
 
 const FOREGROUND: Readonly<Record<IconBadgeTone, IconTone>> = {
   neutral: 'secondary',
@@ -37,7 +45,20 @@ const ICON_SIZE = {
 } as const;
 
 /** A soft-tinted circle holding one icon, beside a title (meal, badge, done state). Decorative. */
-export function IconBadge({ icon, tone = 'brand', size = 'md', isFilled = false }: IconBadgeProps) {
+export function IconBadge({
+  icon,
+  tone = 'brand',
+  size = 'md',
+  isFilled = false,
+  isSolid = false,
+}: IconBadgeProps) {
+  if (isSolid) {
+    return (
+      <View style={styles.square(tone)}>
+        <Icon name={icon} tone={SOLID_FOREGROUND} size="md" isFilled />
+      </View>
+    );
+  }
   return (
     <View style={styles.badge(tone, size)}>
       <Icon name={icon} tone={FOREGROUND[tone]} size={ICON_SIZE[size]} isFilled={isFilled} />
@@ -46,6 +67,25 @@ export function IconBadge({ icon, tone = 'brand', size = 'md', isFilled = false 
 }
 
 const styles = StyleSheet.create((theme) => ({
+  square: (tone: IconBadgeTone) => ({
+    width: theme.size.settingsIcon,
+    height: theme.size.settingsIcon,
+    borderRadius: theme.radius.sm,
+    borderCurve: 'continuous',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: {
+      neutral: theme.color.text.tertiary,
+      brand: theme.color.brand.solid,
+      move: theme.color.accent.move,
+      eat: theme.color.accent.eat,
+      drink: theme.color.accent.drink,
+      xp: theme.color.accent.xp,
+      xpSolid: theme.color.accent.xp,
+      success: theme.color.status.success,
+      danger: theme.color.status.danger,
+    }[tone],
+  }),
   badge: (tone: IconBadgeTone, size: keyof AppTheme['size']['avatar']) => ({
     width: theme.size.avatar[size],
     height: theme.size.avatar[size],

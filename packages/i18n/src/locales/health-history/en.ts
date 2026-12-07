@@ -59,12 +59,21 @@ export const healthHistoryEn = {
   perNight: 'a night',
   tiles: {
     stepsCaption: 'a day on average',
-    distanceCaption: 'in total',
+    distanceCaption: 'a day on average',
     activeCaloriesCaption: 'a day on average',
     sleepCaption: 'a night on average',
+    todayStamp: 'Today',
+    todayCaption: 'today',
+    lastNightCaption: 'last night',
+    onDayCaption: 'on {{day}}',
     restingHeartRateLabel: 'Resting pulse',
     restingHeartRateCaption: 'average',
     weightCaption: 'latest',
+  },
+  highlight: {
+    up: "You're walking more than usual: {{today}} steps today, above your {{usual}} average.",
+    same: 'Right on your usual: {{today}} steps today, about your {{usual}} average.',
+    down: 'A quieter day so far: {{today}} steps. Your usual is {{usual}}, and there is still time.',
   },
   delta: {
     percent: '{{sign}}{{value}}% vs {{previous}}',

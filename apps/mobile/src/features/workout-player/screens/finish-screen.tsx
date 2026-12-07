@@ -2,25 +2,26 @@ import { durationMin, predictSessionXp, totalVolumeKg } from '@fitness/core';
 import {
   Button,
   Card,
-  CelebrationMedal,
   EmptyState,
   ErrorState,
+  MetricGrid,
+  MetricTile,
   ProgressBar,
   Screen,
   Skeleton,
   Stack,
-  StatTile,
   Text,
-  useCountUp,
 } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useHealthAccess, useHealthTotalsToday } from '@/features/health';
 import { useActivitySummary } from '@/features/progress';
 import { now } from '@/lib/clock';
 
 import { MusclesCard, RecordCard } from '../components/finish-highlights';
+import { FinishRings } from '../components/finish-rings';
 import { SharePanel } from '../components/share-panel';
 import type { SessionWithSets } from '../api/workout-log-repository';
 import { useSessionHighlights } from '../hooks/use-session-highlights';
@@ -87,9 +88,11 @@ function FinishSummary({ sessionId, data, onDone }: FinishSummaryProps) {
   const minutes = durationMin(session.startedAt, session.finishedAt ?? now());
   const volume = totalVolumeKg(sets);
   const xp = predictSessionXp(sets.length);
-  const shownMinutes = useCountUp(minutes);
-  const shownSets = useCountUp(sets.length);
-  const shownVolume = useCountUp(volume);
+  const access = useHealthAccess();
+  const totals = useHealthTotalsToday();
+  const isEnergyShared =
+    access.data?.availability === 'available' && access.data.granted.includes('activeCalories');
+  const format = (value: number) => Math.round(value).toLocaleString(i18n.language);
   return (
     <Screen
       footer={
@@ -107,7 +110,7 @@ function FinishSummary({ sessionId, data, onDone }: FinishSummaryProps) {
       }
     >
       <Stack gap="xs" align="center">
-        <CelebrationMedal />
+        <FinishRings />
         <Text variant="display" align="center" accessibilityRole="header">
           {t('finish.title')}
         </Text>
@@ -127,23 +130,31 @@ function FinishSummary({ sessionId, data, onDone }: FinishSummaryProps) {
           onClose={() => setIsSharing(false)}
         />
       ) : null}
-      <Stack direction="row" gap="sm">
-        <StatTile
-          value={String(shownMinutes)}
-          spokenValue={String(minutes)}
+      <MetricGrid>
+        <MetricTile
+          icon="timer"
+          tone="brand"
           label={t('finish.duration')}
+          value={format(minutes)}
         />
-        <StatTile
-          value={String(shownSets)}
-          spokenValue={String(sets.length)}
+        <MetricTile icon="squat" tone="move" label={t('finish.volume')} value={format(volume)} />
+        <MetricTile
+          icon="checkCircle"
+          tone="eat"
           label={t('finish.sets')}
+          value={format(sets.length)}
         />
-        <StatTile
-          value={String(shownVolume)}
-          spokenValue={String(volume)}
-          label={t('finish.volume')}
-        />
-      </Stack>
+        {isEnergyShared ? (
+          <MetricTile
+            icon="bolt"
+            tone="move"
+            label={t('finish.activeEnergy')}
+            value={format(totals.activeCalories ?? 0)}
+            unit={t('units.kcal')}
+            caption={t('finish.fromHealth')}
+          />
+        ) : null}
+      </MetricGrid>
       {record ? <RecordCard record={record} name={highlights.nameOf(record.exerciseId)} /> : null}
       <XpCard xp={xp} />
       <MusclesCard primary={highlights.primary} secondary={highlights.secondary} />

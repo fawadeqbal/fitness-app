@@ -169,6 +169,12 @@ Every pressable surface (buttons, chips, list rows, exercise rows) scales to `mo
 | `grabber` | 36 × 5 | The handle on top of a `BottomSheet` |
 | `gauge` | diameter 232, stroke 18 | The half-circle calories gauge on Eat (`ArcGauge`) |
 | `macroRing` | diameter 64, stroke 8 | One ring per macro under the gauge (`MiniRing`) |
+| `sparkline` | 64 × 30 | The 7-day mini chart in the corner of a `MetricTile` (`Sparkline`): bars for daily totals, a line for readings like weight |
+| `activityRings` | diameter 132, stroke 15 | Today's Activity rings: Move (kcal), Exercise (min), Steps |
+| `miniRings` | diameter 28, stroke 4 | One day's rings in the Activity card's week strip |
+| `caloriesRing` | diameter 120, stroke 14 | The calories-left ring on Eat |
+| `waterCup` | 30 | One cup in the water row on Eat (`WaterCups`) |
+| `settingsIcon` | 30 | The coloured icon square in an iOS Settings style row |
 | `illustration` | md 150, hero 190 | Drawn scenes: empty states and cards (`md`), the finish-screen medal (`hero`) |
 
 Breakpoints (window width): `xs` 0, `sm` 360, `md` 600 (tablet), `lg` 1024, `xl` 1280 (web). Phones are the default.

@@ -53,10 +53,19 @@ export const ur: TranslationShape = {
       drink: 'پانی',
       a11ySummary:
         'حرکت {{moveGoal}} میں سے {{move}} منٹ، کھانا {{eatGoal}} میں سے {{eat}} کیلوریز، پانی {{drinkGoal}} میں سے {{drink}} ملی لیٹر',
+      exercise: 'ورزش',
+      steps: 'قدم',
+      activity: 'سرگرمی',
+      fuel: 'کھانا اور پانی',
+      activityA11y:
+        'حرکت {{moveGoal}} میں سے {{move}} کیلوریز، ورزش {{exerciseGoal}} میں سے {{exercise}} منٹ، قدم {{stepsGoal}} میں سے {{steps}}',
+      dayA11y: '{{day}}: حرکت {{move}}٪، ورزش {{exercise}}٪، قدم {{steps}}٪',
+      connectHint: 'حرکت اور قدم بھرنے کے لیے نیچے Health Connect جوڑیں۔',
+      noData: 'کوئی ڈیٹا نہیں',
       value: '{{value}} / {{goal}} {{unit}}',
       ofGoal: ' / {{goal}} {{unit}}',
     },
-    units: { min: 'منٹ', kcal: 'کیلوریز', ml: 'ملی لیٹر' },
+    units: { min: 'منٹ', kcal: 'کیلوریز', ml: 'ملی لیٹر', steps: 'قدم' },
     workout: {
       eyebrow: 'آج کی ورزش · ہفتہ {{week}}، دن {{day}}',
       meta_one: '{{minutes}} منٹ · {{count}} ورزش',
@@ -103,6 +112,9 @@ export const ur: TranslationShape = {
       '{{minutes}} منٹ · {{count}} سیٹ۔ آپ کے سیٹ اس فون پر محفوظ ہوتے ہیں، سگنل کے بغیر بھی۔',
   },
   finish: {
+    activeEnergy: 'آج کی فعال توانائی',
+    fromHealth: 'Health Connect سے',
+    ringsTitle: 'آج آپ کے رِنگز',
     title: 'ورزش مکمل!',
     body: 'آپ آئے، اور یہی عادت بناتا ہے۔',
     duration: 'منٹ',
@@ -148,6 +160,14 @@ export const ur: TranslationShape = {
     kcalUnit: 'کیلوریز',
     eatenShort: '{{value}} کھائیں',
     goalShort: 'ہدف {{value}}',
+    addFood: 'کھانا شامل کریں',
+    calories: 'کیلوریز',
+    today: 'آج',
+    goalRow: 'ہدف',
+    eatenRow: 'کھائیں',
+    burnedRow: 'جلائیں (Health Connect)',
+    kcalLeft: 'کیلوریز باقی',
+    kcalOver: 'کیلوریز زیادہ',
     macros: {
       protein: 'پروٹین',
       carbs: 'کاربز',
@@ -174,6 +194,7 @@ export const ur: TranslationShape = {
     goalsLink: 'کیلوری اور پانی کے اہداف',
     water: {
       title: 'پانی',
+      addMl: '{{ml}} ملی لیٹر',
       value: '{{value}} / {{goal}} ملی لیٹر',
       a11y: '{{goal}} میں سے {{value}} ملی لیٹر پانی',
       addGlass: 'ایک گلاس شامل کریں ({{ml}} ملی لیٹر)',

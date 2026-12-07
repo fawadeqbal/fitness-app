@@ -48,6 +48,30 @@ describe('useHealthHistory', () => {
     expect(result.current.data?.distance?.summary.total).toBe(5.5);
   });
 
+  it("shows today's live steps, never an older history read (one number on every screen)", async () => {
+    const reader = createMemoryHealthReader({ granted: ['steps'] });
+    const stale = { at: today + 12 * HOUR, value: 11_265 };
+    const live = { at: today + 12 * HOUR, value: 11_387 };
+    const twoReads = {
+      ...reader,
+      // The long history read lags; the short live read for today is current.
+      readHistory: async (window: { startMs: number; endMs: number }) => ({
+        steps: [window.endMs - window.startMs > DAY ? stale : live],
+      }),
+    };
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = await renderHook(() => useHealthHistory('week', ['steps']), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={queryClient}>
+          <RepositoriesProvider value={createTestRepositories({ health: twoReads })}>
+            {children}
+          </RepositoriesProvider>
+        </QueryClientProvider>
+      ),
+    });
+    await waitFor(() => expect(result.current.data?.steps?.days.at(-1)?.value).toBe(11_387));
+  });
+
   it('reads nothing when nothing is shared', async () => {
     const reader = createMemoryHealthReader();
     const { result } = await renderHook(() => useHealthHistory('month', []), {

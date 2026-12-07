@@ -54,10 +54,19 @@ export const en = {
       drink: 'Drink',
       a11ySummary:
         'Move {{move}} of {{moveGoal}} minutes, eat {{eat}} of {{eatGoal}} kcal, drink {{drink}} of {{drinkGoal}} millilitres',
+      exercise: 'Exercise',
+      steps: 'Steps',
+      activity: 'Activity',
+      fuel: 'Food and water',
+      activityA11y:
+        'Move {{move}} of {{moveGoal}} kcal, exercise {{exercise}} of {{exerciseGoal}} minutes, steps {{steps}} of {{stepsGoal}}',
+      dayA11y: '{{day}}: move {{move}}%, exercise {{exercise}}%, steps {{steps}}%',
+      connectHint: 'Connect Health Connect below to fill Move and Steps from your phone or watch.',
+      noData: 'no data',
       value: '{{value}} / {{goal}} {{unit}}',
       ofGoal: ' / {{goal}} {{unit}}',
     },
-    units: { min: 'min', kcal: 'kcal', ml: 'ml' },
+    units: { min: 'min', kcal: 'kcal', ml: 'ml', steps: 'steps' },
     workout: {
       eyebrow: "Today's workout · Week {{week}}, day {{day}}",
       meta_one: '{{minutes}} min · {{count}} move',
@@ -104,6 +113,9 @@ export const en = {
       '{{minutes}} minutes · {{count}} sets. Your sets save on this phone, even without signal.',
   },
   finish: {
+    activeEnergy: 'Active energy today',
+    fromHealth: 'From Health Connect',
+    ringsTitle: 'Your rings today',
     title: 'Workout complete!',
     body: 'You showed up, and that is what builds the habit.',
     duration: 'Minutes',
@@ -149,6 +161,14 @@ export const en = {
     kcalUnit: 'kcal',
     eatenShort: '{{value}} eaten',
     goalShort: 'goal {{value}}',
+    addFood: 'Add food',
+    calories: 'Calories',
+    today: 'Today',
+    goalRow: 'Goal',
+    eatenRow: 'Eaten',
+    burnedRow: 'Burned (Health Connect)',
+    kcalLeft: 'kcal left',
+    kcalOver: 'kcal over',
     macros: {
       protein: 'Protein',
       carbs: 'Carbs',
@@ -175,6 +195,7 @@ export const en = {
     goalsLink: 'Calorie and water goals',
     water: {
       title: 'Water',
+      addMl: '{{ml}} ml',
       value: '{{value}} / {{goal}} ml',
       a11y: '{{value}} of {{goal}} millilitres of water',
       addGlass: 'Add a glass ({{ml}} ml)',

@@ -1,4 +1,4 @@
-import { Button, Card, IconButton, Stack, Text, WaterGlass } from '@fitness/ui';
+import { Button, Card, CardHeader, Stack, Text, WaterCups } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
 interface WaterCardProps {
@@ -10,63 +10,48 @@ interface WaterCardProps {
 }
 
 export const GLASS_ML = 250;
-export const BOTTLE_ML = 500;
 
-/** Water for today: a glass that fills, one tap per glass, and an easy way back. */
+/** Water for today: a row of cups that fill, one tap per glass, and Undo for the last one. */
 export function WaterCard({ drunkMl, goalMl, onAdd, onRemoveLast }: WaterCardProps) {
   const { t, i18n } = useTranslation();
   const format = (value: number) => value.toLocaleString(i18n.language);
   const isDone = drunkMl >= goalMl;
   const glassesLeft = Math.ceil((goalMl - drunkMl) / GLASS_ML);
   return (
-    <Card>
-      <Stack direction="row" gap="lg" align="center">
-        <WaterGlass progress={drunkMl / goalMl} />
-        <Stack grow gap="xxs">
-          <Text variant="label" tone="tertiary" accessibilityRole="header">
-            {t('eat.water.title')}
-          </Text>
-          <Text
-            variant="numericM"
-            accessibilityLabel={t('eat.water.a11y', { value: drunkMl, goal: goalMl })}
-          >
-            {format(drunkMl)}
-            <Text variant="bodyStrong" tone="tertiary">
-              {t('eat.water.ofGoal', { goal: format(goalMl) })}
-            </Text>
-          </Text>
-          <Text
-            variant="label"
-            tone={isDone ? 'success' : 'tertiary'}
-            {...(isDone ? { accessibilityLiveRegion: 'polite' as const } : {})}
-          >
-            {isDone ? t('eat.water.goalReached') : t('eat.water.toGo', { count: glassesLeft })}
-          </Text>
-          <Stack direction="row" gap="sm" align="center" wrap>
-            <Button
-              label={t('eat.water.glass')}
-              accessibilityLabel={t('eat.water.addGlass', { ml: GLASS_ML })}
-              leadingIcon="add"
-              variant="drink"
-              onPress={() => onAdd(GLASS_ML)}
-            />
-            <Button
-              label={t('eat.water.bottle')}
-              accessibilityLabel={t('eat.water.addBottle', { ml: BOTTLE_ML })}
-              leadingIcon="add"
-              variant="neutral"
-              onPress={() => onAdd(BOTTLE_ML)}
-            />
-            {onRemoveLast ? (
-              <IconButton
-                icon="remove"
-                size="sm"
-                tone="secondary"
-                accessibilityLabel={t('eat.water.removeLast')}
-                onPress={onRemoveLast}
-              />
-            ) : null}
-          </Stack>
+    <Card testID="water-card">
+      <Stack gap="md">
+        <CardHeader
+          icon="drink"
+          tone="drink"
+          label={t('eat.water.title')}
+          stamp={t('eat.water.value', { value: format(drunkMl), goal: format(goalMl) })}
+        />
+        <WaterCups filled={Math.floor(drunkMl / GLASS_ML)} total={Math.ceil(goalMl / GLASS_ML)} />
+        <Text
+          variant="label"
+          tone={isDone ? 'success' : 'tertiary'}
+          accessibilityLabel={`${t('eat.water.a11y', { value: drunkMl, goal: goalMl })}. ${
+            isDone ? t('eat.water.goalReached') : t('eat.water.toGo', { count: glassesLeft })
+          }`}
+          {...(isDone ? { accessibilityLiveRegion: 'polite' as const } : {})}
+        >
+          {isDone ? t('eat.water.goalReached') : t('eat.water.toGo', { count: glassesLeft })}
+        </Text>
+        <Stack direction="row" gap="sm" isEqual>
+          <Button
+            label={t('eat.water.addMl', { ml: GLASS_ML })}
+            accessibilityLabel={t('eat.water.addGlass', { ml: GLASS_ML })}
+            leadingIcon="add"
+            variant="drink"
+            onPress={() => onAdd(GLASS_ML)}
+          />
+          <Button
+            label={t('common.undo')}
+            accessibilityLabel={t('eat.water.removeLast')}
+            variant="neutral"
+            isDisabled={!onRemoveLast}
+            onPress={() => onRemoveLast?.()}
+          />
         </Stack>
       </Stack>
     </Card>

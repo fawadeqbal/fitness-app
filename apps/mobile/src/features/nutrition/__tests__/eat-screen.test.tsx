@@ -1,6 +1,7 @@
 import type { MealEntry } from '@fitness/core';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 
+import { createMemoryHealthReader } from '@/lib/health-connect';
 import { createTestRepositories, renderWithApp } from '@/test-utils/render';
 import { testUuid } from '@/test-utils/test-ids';
 
@@ -43,7 +44,8 @@ describe('Eat', () => {
     await repositories.meals.save(biryani);
     await renderWithApp(<EatScreen />, repositories);
     expect(await screen.findByText('Chicken biryani')).toBeOnTheScreen();
-    expect(screen.getByText('462 eaten')).toBeOnTheScreen();
+    expect(screen.getByTestId('meal-lunch')).toHaveTextContent(/Lunch.*462 kcal/);
+    expect(screen.getByTestId('calories-card')).toHaveTextContent(/Eaten462/);
     expect(screen.getByLabelText('1,538 kcal left')).toBeOnTheScreen();
     expect(screen.getByLabelText('Protein 25 of 100 grams')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Remove Chicken biryani' }));
@@ -56,13 +58,25 @@ describe('Eat', () => {
   it('adds water with one tap, celebrates the goal, and removes the last drink', async () => {
     const repositories = createTestRepositories();
     await renderWithApp(<EatScreen />, repositories);
-    const bottle = await screen.findByRole('button', { name: 'Add a bottle (500 ml)' });
-    for (let i = 0; i < 5; i += 1) await fireEvent.press(bottle);
+    const glass = await screen.findByRole('button', { name: 'Add a glass (250 ml)' });
+    for (let i = 0; i < 10; i += 1) await fireEvent.press(glass);
     expect(await screen.findByText('Water goal reached. Nicely done!')).toBeOnTheScreen();
     expect(screen.getByText('2,500 / 2,500 ml')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Remove last drink' }));
-    expect(await screen.findByText('2,000 / 2,500 ml')).toBeOnTheScreen();
-    expect(await repositories.water.list()).toHaveLength(4);
+    expect(await screen.findByText('2,250 / 2,500 ml')).toBeOnTheScreen();
+    expect(await repositories.water.list()).toHaveLength(9);
+  });
+
+  it('shows calories burned from Health Connect beside what was eaten, without raising the target', async () => {
+    const dayStart = new Date().setHours(0, 0, 0, 0);
+    const health = createMemoryHealthReader({
+      granted: ['activeCalories'],
+      history: { activeCalories: [{ at: dayStart + 60_000, value: 699 }] },
+    });
+    await renderWithApp(<EatScreen />, createTestRepositories({ health }));
+    expect(await screen.findByText('Burned (Health Connect)')).toBeOnTheScreen();
+    expect(screen.getByTestId('calories-card')).toHaveTextContent(/Burned \(Health Connect\)699/);
+    expect(screen.getByLabelText('2,000 kcal left')).toBeOnTheScreen();
   });
 
   it('shows an error with retry when the log cannot load', async () => {

@@ -82,17 +82,23 @@ describe('HealthHistorySection', () => {
       createMemoryHealthReader({ granted: [...HEALTH_METRICS], history: HISTORY }),
     );
     expect(
-      await screen.findByLabelText('Steps, 8,000, +100% vs last week, a day on average'),
+      await screen.findByLabelText('Steps, 8,000, +100% vs last week, a day on average, Today'),
     ).toBeOnTheScreen();
-    expect(screen.getByLabelText('Distance, 11.0 km, in total')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Sleep, 7 h 0 min, a night on average')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Distance, 5.5 km, a day on average, Today')).toBeOnTheScreen();
+    // One day of data is that day, not "a day on average".
+    expect(screen.getByLabelText('Active calories, 420 kcal, today')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Sleep, 7 h 0 min, a night on average, Today')).toBeOnTheScreen();
     expect(
-      screen.getByLabelText('Resting pulse, 59 bpm, −3 bpm vs last week, average'),
+      screen.getByLabelText('Resting pulse, 59 bpm, −3 bpm vs last week, average, Today'),
     ).toBeOnTheScreen();
-    expect(screen.getByLabelText('Weight, 80.9 kg, latest')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Weight, 80.9 kg, latest, Today')).toBeOnTheScreen();
     expect(screen.getByLabelText('Blood pressure, 121/79 mmHg')).toBeOnTheScreen();
     expect(screen.getByText('Body fat 22%')).toBeOnTheScreen();
     expect(screen.queryByTestId('health-share-more')).toBeNull();
+    // Today's 9,000 steps against the 7,000 of the day before.
+    expect(screen.getByTestId('health-highlight')).toHaveTextContent(
+      "You're walking more than usual: 9,000 steps today, above your 7,000 average.",
+    );
   });
 
   it('switches the movement chart between measures', async () => {
@@ -123,13 +129,20 @@ describe('HealthHistorySection', () => {
   });
 
   it('shows an error with retry when reading fails', async () => {
-    await renderSection(
-      createMemoryHealthReader({
-        granted: ['steps'],
-        history: HISTORY,
-        readError: new Error('quota'),
-      }),
-    );
+    const reader = createMemoryHealthReader({ granted: ['steps'], history: HISTORY });
+    let hasFailed = false;
+    // Only the history read fails (a quota hit); today's live read still works.
+    const flaky: HealthReader = {
+      ...reader,
+      readHistory: async (window, metrics) => {
+        if (!hasFailed && window.endMs - window.startMs > DAY) {
+          hasFailed = true;
+          throw new Error('quota');
+        }
+        return reader.readHistory(window, metrics);
+      },
+    };
+    await renderSection(flaky);
     await fireEvent.press(await screen.findByRole('button', { name: 'Try again' }));
     expect(await screen.findByTestId('health-tile-steps')).toBeOnTheScreen();
   });

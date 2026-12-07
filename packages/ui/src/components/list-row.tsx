@@ -52,6 +52,8 @@ export function ListRow({
           icon={icon}
           tone={isDestructive ? 'danger' : iconBadge}
           isFilled={isIconFilled}
+          // In a grouped list, iOS Settings style: a solid square with a white glyph.
+          isSolid={isFlat}
         />
       ) : icon ? (
         <Icon name={icon} tone={isDestructive ? 'danger' : iconTone} isFilled={isIconFilled} />

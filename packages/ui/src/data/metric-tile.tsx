@@ -2,10 +2,10 @@ import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
+import { Icon, type IconName } from '../primitives/icon';
 import { IconBadge, type IconBadgeTone } from '../components/icon-badge';
 import { ProgressBar } from '../components/progress-bar';
 import type { RingTone } from '../components/progress-ring';
-import type { IconName } from '../primitives/icon';
 import { Text } from '../primitives/text';
 import { TrendDelta, type TrendDeltaValue } from './trend-delta';
 
@@ -28,6 +28,10 @@ export interface MetricTileProps {
   caption?: string;
   /** 0 to 1 toward a goal; drawn as a thin bar under the value, with `caption` saying the goal. */
   progress?: number;
+  /** When the number is from, in the top corner like Apple Health: "7:39 PM", "Dec 7", "Today". */
+  stamp?: string;
+  /** A small chart beside the number, usually a 7-day `Sparkline`. Decorative. */
+  chart?: ReactNode;
   onPress?: () => void;
   testID?: string;
 }
@@ -58,13 +62,17 @@ export function MetricTile({
   delta,
   caption,
   progress,
+  stamp,
+  chart,
   onPress,
   testID,
 }: MetricTileProps) {
   const isEmpty = value === METRIC_EMPTY;
   const spokenValue = isEmpty ? undefined : unit ? `${value} ${unit}` : value;
   const spokenDelta = isEmpty ? undefined : delta?.label;
-  const spoken = [label, spokenValue, spokenDelta, caption].filter(Boolean).join(', ');
+  const spoken = [label, spokenValue, spokenDelta, caption, isEmpty ? undefined : stamp]
+    .filter(Boolean)
+    .join(', ');
   const body: ReactNode = (
     <>
       <View style={styles.head}>
@@ -74,16 +82,27 @@ export function MetricTile({
             {label}
           </Text>
         </View>
+        {stamp ? (
+          <Text variant="caption" tone="tertiary" numberOfLines={1}>
+            {stamp}
+          </Text>
+        ) : null}
+        {onPress ? <Icon name="forward" size="sm" tone="tertiary" /> : null}
       </View>
       {isEmpty ? null : (
-        <Text variant="numericM" numberOfLines={1}>
-          {value}
-          {unit ? (
-            <Text variant="labelStrong" tone="tertiary">
-              {` ${unit}`}
+        <View style={styles.valueRow}>
+          <View style={styles.value}>
+            <Text variant="numericM" numberOfLines={1}>
+              {value}
+              {unit ? (
+                <Text variant="labelStrong" tone="tertiary">
+                  {` ${unit}`}
+                </Text>
+              ) : null}
             </Text>
-          ) : null}
-        </Text>
+          </View>
+          {chart}
+        </View>
       )}
       {progress !== undefined && !isEmpty ? (
         // The tile already reads the numbers; the bar is a picture of them.
@@ -145,5 +164,7 @@ const styles = StyleSheet.create((theme) => ({
   }),
   head: { flexDirection: 'row', alignItems: 'center', gap: theme.space.sm },
   label: { flex: 1, minWidth: 0 },
+  valueRow: { flexDirection: 'row', alignItems: 'flex-end', gap: theme.space.xs },
+  value: { flex: 1, minWidth: 0 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.space.sm },
 }));

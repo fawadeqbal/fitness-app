@@ -10,6 +10,9 @@ import {
 import type { Bar, TrendDeltaValue } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
+import { now } from '@/lib/clock';
+import { startOfLocalDay } from '@/lib/day';
+
 /** Decimal places shown per unit: km and kg need one, counts and beats none. */
 const DIGITS: Readonly<Record<HealthUnit, number>> = {
   count: 0,
@@ -136,6 +139,22 @@ export function useHealthFormat() {
   const weekday = (dayStart: number) =>
     new Date(dayStart).toLocaleDateString(i18n.language, { weekday: 'short' });
 
+  /**
+   * When a range holds only one day of data, an "average" is just that day: name the day
+   * ("today", "last night", "on 3 Dec") instead. Undefined when there are two days or more.
+   */
+  const singleDay = (metric: HealthMetric, summary: HealthSeriesSummary): string | undefined => {
+    if (summary.daysWithData !== 1 || !summary.latest) return undefined;
+    if (summary.latest.dayStart === startOfLocalDay(now())) {
+      return t(
+        metric === 'sleep'
+          ? 'healthHistory.tiles.lastNightCaption'
+          : 'healthHistory.tiles.todayCaption',
+      );
+    }
+    return t('healthHistory.tiles.onDayCaption', { day: shortDay(summary.latest.dayStart) });
+  };
+
   /** Bars for a range: weekdays for a week, sparse dates for longer ranges so labels never crowd. */
   const bars = (days: readonly HealthDayValue[], range: HistoryRange): Bar[] =>
     days.map((day, index) => {
@@ -153,7 +172,7 @@ export function useHealthFormat() {
       return { label, value: day.value ?? 0, isCurrent: fromEnd === 0 };
     });
 
-  return { value, unit, spoken, delta, bars, shortDay, weekday };
+  return { value, unit, spoken, delta, bars, shortDay, weekday, singleDay };
 }
 
 export type HealthFormat = ReturnType<typeof useHealthFormat>;

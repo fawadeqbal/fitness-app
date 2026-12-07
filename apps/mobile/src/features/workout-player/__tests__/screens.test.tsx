@@ -76,10 +76,14 @@ describe('FinishScreen', () => {
     }
     await renderWithApp(<FinishScreen sessionId={SESSION} />, repositories);
     expect(await screen.findByRole('header', { name: 'Workout complete!' })).toBeOnTheScreen();
-    expect(screen.getByLabelText('31 Minutes')).toBeOnTheScreen();
-    expect(screen.getByLabelText('3 Sets')).toBeOnTheScreen();
-    expect(screen.getByLabelText('360 kg lifted')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Minutes, 31')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Sets, 3')).toBeOnTheScreen();
+    expect(screen.getByLabelText('kg lifted, 360')).toBeOnTheScreen();
     expect(screen.getByLabelText('You earned 65 experience points')).toBeOnTheScreen();
+    // Today's rings; Move and Steps say there is no Health Connect data.
+    expect(
+      screen.getByLabelText(/^Move no data of 500 kcal, exercise \d+ of 30 minutes/),
+    ).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Back to Today' }));
     expect(mockRouter.replace).toHaveBeenCalledWith('/');
   });

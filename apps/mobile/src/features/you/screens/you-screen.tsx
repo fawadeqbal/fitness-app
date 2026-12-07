@@ -1,5 +1,5 @@
 import { isPlanRenewing } from '@fitness/core';
-import { Dialog, ErrorState, Screen, Skeleton, Text } from '@fitness/ui';
+import { Dialog, ErrorState, MetricGrid, MetricTile, Screen, Skeleton, Text } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -28,7 +28,7 @@ import { useDeleteAccount } from '../hooks/use-account-actions';
  * every setting works at once.
  */
 export function YouScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const session = useSession();
   const { requiresSignIn } = useAuthRepository();
@@ -58,6 +58,24 @@ export function YouScreen() {
       {!summary.isPending && !summary.isError ? (
         <>
           <ProfileCard name={name} level={summary.level} isPro={plan.isPro} />
+          <MetricGrid>
+            <MetricTile
+              icon="train"
+              tone="brand"
+              label={t('you.statWorkouts')}
+              value={summary.workouts.toLocaleString(i18n.language)}
+              caption={t('you.statAllTime')}
+              testID="you-workouts"
+            />
+            <MetricTile
+              icon="calendar"
+              tone="move"
+              label={t('you.statDays')}
+              value={summary.dayStreak.days.toLocaleString(i18n.language)}
+              caption={t('you.statDaysCaption')}
+              testID="you-days"
+            />
+          </MetricGrid>
           <StreakCard
             streak={summary.streak}
             weeks={summary.streakWeeks}

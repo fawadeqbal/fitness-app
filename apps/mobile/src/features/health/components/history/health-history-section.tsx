@@ -16,6 +16,7 @@ import { BodyCard } from './body-card';
 import { HealthShareMore } from './health-prompts';
 import { HealthSummaryGrid } from './health-summary-grid';
 import { HeartCard } from './heart-card';
+import { HighlightCard } from './highlight-card';
 import { HistoryBarsCard } from './history-bars-card';
 
 /** The Movement chart's choices; total calories stays out to keep the chips short. */
@@ -88,6 +89,7 @@ function HistoryBody({
   );
   return (
     <>
+      <HighlightCard steps={data.steps} />
       <HealthSummaryGrid history={data} granted={granted} range={range} />
       {shows.has('movement') ? (
         <HistoryBarsCard
