@@ -5,6 +5,8 @@ export interface KeyValueStore {
   getString(key: string): string | undefined;
   set(key: string, value: string): void;
   remove(key: string): void;
+  /** Erases every key (account deletion). */
+  clear(): void;
 }
 
 /** Non-secret app data only. Tokens go in expo-secure-store (rulebook). */
@@ -16,6 +18,7 @@ export function createDeviceStore(id: string): KeyValueStore {
     remove: (key) => {
       mmkv.remove(key);
     },
+    clear: () => mmkv.clearAll(),
   };
 }
 
@@ -29,5 +32,6 @@ export function createMemoryStore(): KeyValueStore {
     remove: (key) => {
       map.delete(key);
     },
+    clear: () => map.clear(),
   };
 }

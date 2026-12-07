@@ -1,11 +1,14 @@
 import { libraryTermsEn } from './library-terms/en';
 import { onboardingEn, checkInEn, todayExtrasEn, youEn, shareEn, previewEn } from './parity/en';
 import { coachEn } from './coach/en';
+import { proEn } from './pro/en';
 import { planAheadEn } from './plan-ahead/en';
 import { gymLibraryEn } from './gym-library/en';
 import { muscleMapEn } from './muscle-map/en';
 import { playEn } from './play/en';
 import { visualsEn } from './visuals/en';
+import { safetyEn } from './safety/en';
+import { legalEn } from './legal/en';
 import { retentionEn } from './retention/en';
 import { logAnytimeEn, plannerEn } from './planner/en';
 import { strengthEn } from './strength/en';
@@ -597,6 +600,7 @@ export const en = {
     goals: 'Calorie and water goals',
   },
   coach: coachEn,
+  pro: proEn,
   onboarding: onboardingEn,
   checkIn: checkInEn,
   todayExtras: todayExtrasEn,
@@ -608,6 +612,8 @@ export const en = {
   muscleMap: muscleMapEn,
   play: playEn,
   visuals: visualsEn,
+  safety: safetyEn,
+  legal: legalEn,
   retention: retentionEn,
   planner: plannerEn,
   strength: strengthEn,

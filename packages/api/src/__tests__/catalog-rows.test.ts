@@ -115,6 +115,24 @@ describe('admin results', () => {
     expect(parseAdminUserPage([])).toEqual({ users: [], total: 0 });
   });
 
+  it('reads a guest (anonymous sign-in) row that has no email', () => {
+    const page = parseAdminUserPage([
+      {
+        id: '00000000-0000-4000-8000-00000000000c',
+        email: null,
+        display_name: null,
+        locale: 'en',
+        created_at: '2026-12-06T10:00:00+00:00',
+        workout_count: 0,
+        last_workout_at: null,
+        is_admin: false,
+        suspended_at: null,
+        total_count: 1,
+      },
+    ]);
+    expect(page.users[0]?.email).toBeNull();
+  });
+
   it('rejects an unreadable timestamp', () => {
     expect(() =>
       parseAuditEntries([

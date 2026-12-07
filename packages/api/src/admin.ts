@@ -1,14 +1,6 @@
 import { z } from 'zod';
 
-const count = z.coerce.number().int().min(0);
-const timestamp = z.string().transform((value, ctx) => {
-  const ms = Date.parse(value);
-  if (Number.isNaN(ms)) {
-    ctx.addIssue({ code: 'custom', message: 'timestamp' });
-    return z.NEVER;
-  }
-  return ms;
-});
+import { count, timestamp } from './zod-fields';
 
 /** Result of `admin_dashboard_stats(as_of, days)`. */
 export const dashboardStatsSchema = z.object({
@@ -67,7 +59,8 @@ export const parseDashboardStats = (input: unknown): DashboardStats => {
 /** One row of `admin_list_users(search, page_size, page_offset)`. */
 export const adminUserRowSchema = z.object({
   id: z.uuid(),
-  email: z.string(),
+  // Guests (anonymous sign-ins) have no email until they link one.
+  email: z.string().nullable(),
   display_name: z.string().nullable(),
   locale: z.string(),
   created_at: timestamp,
@@ -80,7 +73,8 @@ export const adminUserRowSchema = z.object({
 
 export interface AdminUser {
   readonly id: string;
-  readonly email: string;
+  /** Null for a guest (anonymous sign-in) who has not linked an email yet. */
+  readonly email: string | null;
   readonly displayName: string | null;
   readonly locale: string;
   /** Epoch ms. */

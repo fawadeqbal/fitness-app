@@ -1,0 +1,40 @@
+.screen {
+  display: flex;
+  justify-content: center;
+  padding: var(--section-pad) var(--page-pad);
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-lg);
+  width: 100%;
+  max-width: 40rem;
+  text-align: center;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--radius-full);
+  background: var(--color-brand-soft);
+  color: var(--color-brand-on-soft);
+}
+.title {
+  font-size: var(--fluid-headline);
+  line-height: 1.15;
+}
+:lang(ur) .title {
+  line-height: 1.8;
+}
+.body {
+  color: var(--color-text-secondary);
+  font-size: var(--fluid-lead);
+  line-height: 1.55;
+}
+.note {
+  color: var(--color-text-tertiary);
+  font-size: var(--fluid-label);
+}

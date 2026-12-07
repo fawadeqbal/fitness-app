@@ -59,6 +59,39 @@ export const swapsFor = <T extends LibraryExercise>(
   ].slice(0, limit);
 };
 
+/** True when the move works any of `muscles`, as a main or a helper muscle. */
+const loadsAny = (exercise: LibraryExercise, muscles: readonly MuscleId[]): boolean =>
+  [...exercise.primaryMuscles, ...exercise.secondaryMuscles].some((m) => muscles.includes(m));
+
+/** The areas a move works, main muscles first: the choices for "Where does it hurt?". */
+export const areasWorkedBy = (
+  exercise: Pick<LibraryExercise, 'primaryMuscles' | 'secondaryMuscles'>,
+): MapArea[] => [
+  ...new Set(
+    [...exercise.primaryMuscles, ...exercise.secondaryMuscles].map((muscle) =>
+      areaOfMuscle(muscle),
+    ),
+  ),
+];
+
+/**
+ * Swaps for a move that hurts: like `swapsFor`, but never a move that works a sore muscle, even
+ * as a helper (safety guardrail in code). Empty means nothing is safe today: skip it and rest.
+ */
+export const painFreeSwapsFor = <T extends LibraryExercise>(
+  exercise: LibraryExercise,
+  library: readonly T[],
+  gymKit: readonly KitItem[] | null,
+  soreMuscles: readonly MuscleId[],
+  limit = DEFAULT_SWAPS,
+): T[] =>
+  swapsFor(
+    exercise,
+    library.filter((item) => !loadsAny(item, soreMuscles)),
+    gymKit,
+    limit,
+  );
+
 /** The area worked least this week (first in map order on a tie): the one to train next. */
 export const freshestArea = (heat: Partial<Record<MuscleId, HeatLevel>>): MapArea =>
   MAP_AREAS.reduce((best, area) => (areaHeat(heat, area) < areaHeat(heat, best) ? area : best));

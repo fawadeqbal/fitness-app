@@ -1,4 +1,6 @@
 export * from './app/splash-machine';
+export * from './analytics/events';
+export * from './analytics/retention';
 export * from './errors/app-error';
 export * from './sync/offline-queue';
 export * from './units/weight';
@@ -47,3 +49,5 @@ export * from './schedule/planned-entry';
 export * from './schedule/agenda';
 export * from './workout/free-log';
 export * from './site/site-settings';
+export * from './billing/plans';
+export * from './billing/plan-view';

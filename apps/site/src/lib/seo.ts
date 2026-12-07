@@ -17,8 +17,11 @@ export function pageMetadata(
 ): Metadata {
   const copy = siteCopy[locale].meta;
   const isHome = page === 'home';
-  const title = isHome ? copy.title : copy.downloadTitle;
-  const description = isHome ? copy.description : copy.downloadDescription;
+  const { title, description } = {
+    home: { title: copy.title, description: copy.description },
+    download: { title: copy.downloadTitle, description: copy.downloadDescription },
+    proReturn: { title: copy.proReturnTitle, description: copy.proReturnDescription },
+  }[page];
   const url = pageUrl(siteUrl, locale, page);
   return {
     metadataBase: new URL(siteUrl),
@@ -33,7 +36,7 @@ export function pageMetadata(
         'x-default': pageUrl(siteUrl, 'en', page),
       },
     },
-    // The download page only redirects to the file: keep it out of search results.
+    // The download and payment return pages only send people on: keep them out of search.
     robots: isHome ? { index: true, follow: true } : { index: false, follow: true },
     openGraph: {
       type: 'website',
