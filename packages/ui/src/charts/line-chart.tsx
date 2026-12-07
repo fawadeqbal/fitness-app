@@ -57,6 +57,24 @@ const CHART = {
 } as const;
 const AREA_ID = 'line-chart-area';
 
+type TextAnchor = 'start' | 'middle' | 'end';
+
+/**
+ * Centre an x-axis label on its point, unless half its estimated width would
+ * spill past the chart's edge: then pin it to that edge so it stays whole.
+ */
+export function xLabelAnchor(
+  x: number,
+  label: string,
+  width: number,
+  charWidth: number = CHART.tickCharWidth,
+): { x: number; anchor: TextAnchor } {
+  const half = (label.length * charWidth) / 2;
+  if (x + half > width) return { x: width, anchor: 'end' };
+  if (x - half < 0) return { x: 0, anchor: 'start' };
+  return { x, anchor: 'middle' };
+}
+
 /** Three round tick values inside [min, max]. */
 function niceTicks(min: number, max: number): number[] {
   const raw = (max - min) / 3;
@@ -159,19 +177,23 @@ export function LineChart({
               </SvgText>
             ))}
             {formatX
-              ? xLabelAt.map((point) => (
-                  <SvgText
-                    key={`x-${point.x}`}
-                    x={scaleX(point.x)}
-                    y={height - CHART.baseline}
-                    textAnchor="middle"
-                    fontSize={CHART.tickFont}
-                    fontFamily={fontFamily.textRegular}
-                    fill={theme.color.text.tertiary}
-                  >
-                    {formatX(point.x)}
-                  </SvgText>
-                ))
+              ? xLabelAt.map((point) => {
+                  const label = formatX(point.x);
+                  const placed = xLabelAnchor(scaleX(point.x), label, width);
+                  return (
+                    <SvgText
+                      key={`x-${point.x}`}
+                      x={placed.x}
+                      y={height - CHART.baseline}
+                      textAnchor={placed.anchor}
+                      fontSize={CHART.tickFont}
+                      fontFamily={fontFamily.textRegular}
+                      fill={theme.color.text.tertiary}
+                    >
+                      {label}
+                    </SvgText>
+                  );
+                })
               : null}
             {points.map((point) => (
               <Circle
