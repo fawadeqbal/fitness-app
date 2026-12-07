@@ -63,7 +63,7 @@ describe('player protocol', () => {
   });
 
   it('names cached model files by id and version', () => {
-    expect(modelFileName(FREE_BODY_MODEL)).toBe('free-anatomy@1.json');
+    expect(modelFileName(FREE_BODY_MODEL)).toBe('free-anatomy@2.json');
   });
 
   it('plays every motion the library can name, and no others', () => {

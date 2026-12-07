@@ -6,17 +6,18 @@
 export interface BodyModel {
   readonly id: string;
   readonly version: number;
-  /** Download size, for the "3D body 9.1 MB" note before the first download. */
+  /** Download size, for the "3D body 4.6 MB" note before the first download. */
   readonly bytes: number;
   /** Shown wherever the body appears in credits (licence requirement). */
   readonly credit: string;
 }
 
+/** The Heatsy Body Model, converted by scripts/build-heatsy-body.mjs (see models/README.md). */
 export const FREE_BODY_MODEL: BodyModel = {
   id: 'free-anatomy',
-  version: 1,
-  bytes: 9_081_789,
-  credit: 'Body: BodyParts3D / Z-Anatomy, CC BY-SA 4.0',
+  version: 2,
+  bytes: 4_651_210,
+  credit: 'Body: Heatsy Body Model (DDDEV LTD), adapted from Z-Anatomy and BodyParts3D, CC BY-SA 4.0',
 };
 
 /** File name for a model, in the cache and in the `body-models` storage bucket. */
