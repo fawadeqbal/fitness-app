@@ -1,10 +1,14 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { z } from 'zod';
 
 import { coachMessageRowSchema, type CoachMessageRow } from '../../../packages/api/src/coach.ts';
 import type { CoachStore } from './handler.ts';
 
 const COLUMNS =
   'id, role, source, content, topic, safety_flags, proposal, proposal_status, created_at';
+
+/** The part of plan_entitlements() the coach needs. */
+const entitlementsSchema = z.object({ coach_replies_per_day: z.number().int().min(0) });
 
 const raise = (error: { message: string } | null) => {
   if (error) throw new Error(error.message);
@@ -57,6 +61,11 @@ export function createSupabaseCoachStore(admin: SupabaseClient): CoachStore {
         .gte('started_at', sinceIso);
       raise(error);
       return count ?? 0;
+    },
+    async coachRepliesPerDay(userId) {
+      const { data, error } = await admin.rpc('plan_entitlements', { target_user_id: userId });
+      raise(error);
+      return entitlementsSchema.parse(data).coach_replies_per_day;
     },
     async saveCoachReply(userId, reply) {
       const { data, error } = await table()

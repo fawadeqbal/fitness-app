@@ -73,6 +73,13 @@ jobs:
         run: |
           deno check --config track/deno.json track/index.ts
           deno test --allow-env --config track/deno.json track/
+      - name: Typecheck and test the billing functions and payment providers
+        working-directory: supabase/functions
+        run: |
+          deno check --config billing/deno.json billing/index.ts
+          deno check --config billing-webhook/deno.json billing-webhook/index.ts
+          deno test --allow-env --config billing/deno.json _shared/billing/ billing/
+          deno test --allow-env --config billing-webhook/deno.json billing-webhook/
 
   secrets:
     runs-on: ubuntu-latest
