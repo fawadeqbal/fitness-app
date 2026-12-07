@@ -234,6 +234,10 @@ export const youEn = {
   evolves: '{{stage}} · evolves at level {{level}} into {{next}}',
   xp: '{{into}} / {{next}} XP',
   xpA11y: '{{into}} of {{next}} XP to the next level',
+  statWorkouts: 'Workouts',
+  statAllTime: 'All time',
+  statDays: 'Days in a row',
+  statDaysCaption: 'Training days',
   streakTitle_one: '{{count}}-week streak',
   streakTitle_other: '{{count}}-week streak',
   streakRule:

@@ -245,6 +245,10 @@ export const youUr: TranslationShape['you'] = {
   evolves: '{{stage}} · لیول {{level}} پر {{next}} بنیں گے',
   xp: '{{into}} / {{next}} XP',
   xpA11y: 'اگلے لیول کے لیے {{next}} میں سے {{into}} XP',
+  statWorkouts: 'ورزشیں',
+  statAllTime: 'اب تک',
+  statDays: 'مسلسل دن',
+  statDaysCaption: 'ورزش کے دن',
   streakTitle_one: '{{count}} ہفتے کی اسٹریک',
   streakTitle_other: '{{count}} ہفتوں کی اسٹریک',
   streakRule:

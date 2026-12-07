@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { Sparkline } from '../charts/sparkline';
+import { ListRow } from '../components/list-row';
 import { ActivityRings } from '../components/progress-ring';
 import { CardHeader } from '../data/card-header';
 import { MetricTile } from '../data/metric-tile';
@@ -64,5 +65,14 @@ describe('CardHeader and WaterCups', () => {
     );
     expect(screen.getByRole('header', { name: 'Water' })).toBeOnTheScreen();
     expect(screen.getByText('750 / 2,750 ml')).toBeOnTheScreen();
+  });
+});
+
+describe('ListRow in a grouped list', () => {
+  it('keeps its name and value for screen readers with a solid icon square', async () => {
+    await render(
+      <ListRow isFlat icon="heart" iconBadge="danger" title="Health Connect" value="Connected" />,
+    );
+    expect(screen.getByLabelText('Health Connect, Connected')).toBeOnTheScreen();
   });
 });

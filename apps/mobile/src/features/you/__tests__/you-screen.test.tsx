@@ -49,6 +49,8 @@ describe('You', () => {
     await renderWithApp(<YouScreen />);
     expect(await screen.findByText(/^Level 1 · /)).toBeOnTheScreen();
     expect(screen.getByText('0-week streak')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Workouts, 0, All time')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Days in a row, 0, Training days')).toBeOnTheScreen();
     expect(screen.getByLabelText(/This week: 0 of 3 sessions, not kept/)).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Delete account/ })).toBeNull();
