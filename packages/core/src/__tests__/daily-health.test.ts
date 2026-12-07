@@ -55,6 +55,10 @@ describe('splitMinutes', () => {
 
 describe('sortMetrics', () => {
   it('keeps the canonical order and drops unknown or repeated metrics', () => {
-    expect(sortMetrics(['weight', 'heartRate', 'steps', 'weight'])).toEqual(['steps', 'weight']);
+    expect(sortMetrics(['weight', 'heartRate', 'steps', 'weight', 'pulse'])).toEqual([
+      'steps',
+      'weight',
+      'heartRate',
+    ]);
   });
 });

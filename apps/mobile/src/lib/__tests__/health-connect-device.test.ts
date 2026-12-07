@@ -42,9 +42,9 @@ describe('device health reader (Android)', () => {
     expect(await reader.availability()).toBe('unavailable');
   });
 
-  it('reports only read access to steps, sleep and weight, in order', async () => {
+  it('reports only read access, in the canonical order', async () => {
     const reader = createDeviceHealthReader();
-    expect(await reader.grantedMetrics()).toEqual(['steps', 'weight']);
+    expect(await reader.grantedMetrics()).toEqual(['steps', 'weight', 'heartRate']);
     expect(await reader.requestAccess(['steps', 'sleep'])).toEqual(['steps', 'sleep']);
     expect(mocked.requestPermission).toHaveBeenCalledWith([
       { accessType: 'read', recordType: 'Steps' },

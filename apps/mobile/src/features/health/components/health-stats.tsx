@@ -1,8 +1,14 @@
-import { splitMinutes, type HealthDay, type HealthMetric } from '@fitness/core';
+import {
+  DAY_METRICS,
+  splitMinutes,
+  type DayMetric,
+  type HealthDay,
+  type HealthMetric,
+} from '@fitness/core';
 import { Icon, Stack, Text, type IconName } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
-const ICON: Readonly<Record<HealthMetric, IconName>> = {
+const ICON: Readonly<Record<DayMetric, IconName>> = {
   steps: 'walk',
   sleep: 'night',
   weight: 'scale',
@@ -17,7 +23,7 @@ interface HealthStatsProps {
 export function HealthStats({ day, granted }: HealthStatsProps) {
   const { t, i18n } = useTranslation();
   const format = (value: number) => value.toLocaleString(i18n.language);
-  const valueFor = (metric: HealthMetric): string | null => {
+  const valueFor = (metric: DayMetric): string | null => {
     if (metric === 'steps') return day.steps === null ? null : format(day.steps);
     if (metric === 'weight') {
       return day.weightKg === null ? null : t('health.kg', { value: format(day.weightKg) });
@@ -26,10 +32,9 @@ export function HealthStats({ day, granted }: HealthStatsProps) {
     const { hours, minutes } = splitMinutes(day.sleepMin);
     return t('health.sleepValue', { hours: format(hours), minutes: format(minutes) });
   };
-  const rows: HealthMetric[] = ['steps', 'sleep', 'weight'];
   return (
     <Stack gap="sm">
-      {rows.map((metric) => {
+      {DAY_METRICS.map((metric) => {
         const isShared = granted.includes(metric);
         const value = isShared ? valueFor(metric) : null;
         const shown = value ?? t(isShared ? 'health.noData' : 'health.notShared');

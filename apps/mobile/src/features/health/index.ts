@@ -1,2 +1,8 @@
 export { HealthCard } from './components/health-card';
-export { healthKeys } from './hooks/use-health';
+export {
+  healthKeys,
+  useConnectHealth,
+  useHealthAccess,
+  useHealthHistory,
+  useManageHealth,
+} from './hooks/use-health';

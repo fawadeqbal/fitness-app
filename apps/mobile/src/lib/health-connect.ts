@@ -1,4 +1,10 @@
-import type { HealthMetric, HealthWindows, RawHealthDay } from '@fitness/core';
+import type {
+  HealthMetric,
+  HealthWindows,
+  RawHealthDay,
+  RawHealthHistory,
+  TimeWindow,
+} from '@fitness/core';
 
 /**
  * - `available`: Health Connect is installed and can be asked.
@@ -19,6 +25,12 @@ export interface HealthReader {
   requestAccess(metrics: readonly HealthMetric[]): Promise<HealthMetric[]>;
   /** Reads only the metrics given; the rest come back as null. */
   readDay(windows: HealthWindows, metrics: readonly HealthMetric[]): Promise<RawHealthDay>;
+  /**
+   * Readings for the metrics given between local midnight `window.startMs` and `window.endMs`,
+   * in each metric's unit (HEALTH_METRIC_SPEC). Daily totals come back as one reading per day;
+   * a metric that fails to read is left out rather than failing the rest.
+   */
+  readHistory(window: TimeWindow, metrics: readonly HealthMetric[]): Promise<RawHealthHistory>;
   /** Health Connect's own screen, where the person can change or remove access. */
   openSettings(): void;
 }
@@ -32,6 +44,7 @@ export function createUnavailableHealthReader(): HealthReader {
     grantedMetrics: async () => [],
     requestAccess: async () => [],
     readDay: async () => NO_DATA,
+    readHistory: async () => ({}),
     openSettings: () => undefined,
   };
 }
@@ -42,7 +55,8 @@ interface MemoryHealthOptions {
   /** What the system screen grants when asked (defaults to everything asked for). */
   grantsOnRequest?: HealthMetric[];
   day?: RawHealthDay;
-  /** Makes readDay fail, to test the error state. */
+  history?: RawHealthHistory;
+  /** Makes the next readDay or readHistory fail, to test the error state. */
   readError?: Error;
 }
 
@@ -56,6 +70,12 @@ export function createMemoryHealthReader(options: MemoryHealthOptions = {}): Hea
     requests: [] as (readonly HealthMetric[])[],
     settingsOpened: 0,
     readError: options.readError,
+  };
+  const failOnce = () => {
+    if (!state.readError) return;
+    const error = state.readError;
+    state.readError = undefined;
+    throw error;
   };
   return {
     get requests() {
@@ -73,17 +93,24 @@ export function createMemoryHealthReader(options: MemoryHealthOptions = {}): Hea
       return [...state.granted];
     },
     async readDay(_windows, metrics) {
-      if (state.readError) {
-        const error = state.readError;
-        state.readError = undefined;
-        throw error;
-      }
+      failOnce();
       const day = options.day ?? NO_DATA;
       return {
         steps: metrics.includes('steps') ? day.steps : null,
         sleepSeconds: metrics.includes('sleep') ? day.sleepSeconds : null,
         weightKg: metrics.includes('weight') ? day.weightKg : null,
       };
+    },
+    async readHistory(window, metrics) {
+      failOnce();
+      const history: RawHealthHistory = {};
+      for (const metric of metrics) {
+        // Like Health Connect, today's daily reading may sit after now: only the start is cut.
+        history[metric] = (options.history?.[metric] ?? []).filter(
+          (sample) => sample.at >= window.startMs,
+        );
+      }
+      return history;
     },
     openSettings() {
       state.settingsOpened += 1;
