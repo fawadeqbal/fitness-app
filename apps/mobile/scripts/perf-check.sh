@@ -7,7 +7,7 @@ set -euo pipefail
 PKG=com.fitnessapp.mobile
 APK=${1:?usage: perf-check.sh <apk>}
 FLOWS_DIR=$(dirname "$0")/../.maestro/subflows
-OUT=${GITHUB_STEP_SUMMARY:-/dev/stdout}
+OUT=${GITHUB_STEP_SUMMARY:-/dev/null}
 COLD_START_BUDGET_MS=4000
 JANK_BUDGET_PCT=25
 PSS_BUDGET_MB=350
@@ -53,7 +53,7 @@ status() { # value budget
   echo "| Janky frames, tab tour | ${jank_pct}% of ${frames} (p90 ${p90}) | ${JANK_BUDGET_PCT}% | $(status "$jank_pct" "$JANK_BUDGET_PCT") |"
   echo "| Memory (total PSS) | ${pss_mb} MB | ${PSS_BUDGET_MB} MB | $(status "$pss_mb" "$PSS_BUDGET_MB") |"
   echo "| APK size (x86_64) | ${apk_mb} MB | | |"
-} >> "$OUT"
+} | tee -a "$OUT"
 
 for pair in "$cold_ms:$COLD_START_BUDGET_MS:cold start" "$jank_pct:$JANK_BUDGET_PCT:jank" "$pss_mb:$PSS_BUDGET_MB:memory"; do
   IFS=: read -r value budget name <<< "$pair"

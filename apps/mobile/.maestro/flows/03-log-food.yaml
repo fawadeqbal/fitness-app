@@ -4,7 +4,8 @@ tags: [core]
 ---
 - runFlow: ../subflows/onboard.yaml
 - tapOn: 'Maybe later, show me around'
-- tapOn: 'Eat'
+- tapOn:
+    id: 'tab-eat'
 - scrollUntilVisible:
     element: 'Log food'
     direction: DOWN

@@ -10,6 +10,8 @@ export interface TabBarItem {
   icon: IconName;
   isActive: boolean;
   onPress: () => void;
+  /** Stable id for end-to-end tests, the same in every language. */
+  testID?: string;
 }
 
 export interface TabBarProps {
@@ -37,6 +39,7 @@ export function TabBar({ items, accessibilityLabel }: TabBarProps) {
             accessibilityRole="tab"
             accessibilityLabel={item.label}
             accessibilityState={{ selected: item.isActive }}
+            testID={item.testID}
             onPress={item.onPress}
             style={({ pressed }) => styles.item(item.isActive, pressed)}
           >
