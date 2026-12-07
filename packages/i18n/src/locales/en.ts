@@ -12,6 +12,7 @@ import { legalEn } from './legal/en';
 import { retentionEn } from './retention/en';
 import { logAnytimeEn, plannerEn } from './planner/en';
 import { healthEn } from './health/en';
+import { healthHistoryEn } from './health-history/en';
 import { strengthEn } from './strength/en';
 /**
  * English copy. Tone: a friendly coach. Kind, never shaming (rulebook, UI/UX).
@@ -620,6 +621,7 @@ export const en = {
   strength: strengthEn,
   logAnytime: logAnytimeEn,
   health: healthEn,
+  healthHistory: healthHistoryEn,
   errors: {
     network: 'No connection right now. We saved your work and will retry.',
     auth: 'Please sign in again to continue.',

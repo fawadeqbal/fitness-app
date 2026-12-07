@@ -1,3 +1,4 @@
+import { DEFAULT_DAILY_GOALS } from '../workout/daily-goals';
 import type { HealthMetric } from './daily-health';
 
 /** How the person thinks about their health data: the groups the Progress tab shows. */
@@ -230,3 +231,15 @@ export const groupDays = (days: readonly HealthDayValue[], size: number): Health
 
 export const hasAnyHistory = (history: HealthHistory): boolean =>
   Object.values(history).some((series) => series.summary.daysWithData > 0);
+
+const STEPS_GOAL = 8000;
+const SLEEP_GOAL_H = 7;
+const MINUTES_PER_HOUR = 60;
+const SLEEP_GOAL_MIN = SLEEP_GOAL_H * MINUTES_PER_HOUR;
+const ML_PER_LITRE = 1000;
+/** Daily goals drawn as a line on the charts. Kind defaults; never a target to shame against. */
+export const HEALTH_GOALS: Readonly<Partial<Record<HealthMetric, number>>> = {
+  steps: STEPS_GOAL,
+  sleep: SLEEP_GOAL_MIN,
+  hydration: DEFAULT_DAILY_GOALS.drinkMl / ML_PER_LITRE,
+};
