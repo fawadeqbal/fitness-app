@@ -74,7 +74,11 @@ describe('Progress', () => {
     expect(screen.getByText('81.7 kg')).toBeOnTheScreen();
     expect(screen.getByText(/-0.3 kg over 3 months/)).toBeOnTheScreen();
     expect(screen.getByLabelText(/Front view. Trained this week: Quads, Abs/)).toBeOnTheScreen();
-    expect(screen.getByLabelText(/Goblet squat, .*, 13 kg × 10/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByLabelText(/Goblet squat, .*, 13 kg × 10/));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/exercise/[exerciseId]',
+      params: { exerciseId: 'goblet-squat' },
+    });
     expect(screen.getByLabelText('First step, Earned')).toBeOnTheScreen();
     expect(screen.getByLabelText('New record, Earned')).toBeOnTheScreen();
     expect(screen.getByLabelText('Hydrated, Locked, 0 of 3')).toBeOnTheScreen();

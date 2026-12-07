@@ -85,4 +85,37 @@ describe('Reminders', () => {
     expect(await screen.findByText(/Notifications are off for this app/)).toBeOnTheScreen();
     expect(notifier.scheduled).toEqual([]);
   });
+
+  it('moves the workout nudge to half an hour before the usual training time', async () => {
+    const notifier = createMemoryNotifier();
+    const repositories = createTestRepositories({ notifier });
+    const DAY = 86_400_000;
+    for (const daysAgo of [1, 2, 3]) {
+      const start = new Date(Date.now() - daysAgo * DAY);
+      start.setHours(7, 0, 0, 0);
+      await repositories.workoutLog.saveSession({
+        id: `00000000-0000-4000-8000-00000000090${daysAgo}`,
+        planId: 'starter',
+        startedAt: start.getTime(),
+        finishedAt: start.getTime() + 30 * 60_000,
+      });
+    }
+    await renderWithApp(<RemindersScreen />, repositories);
+    expect(await screen.findByText(/You usually start around 7:00/)).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByRole('switch', { name: 'Workout' }));
+    await waitFor(() =>
+      expect(notifier.scheduled).toEqual([expect.objectContaining({ hour: 6, minute: 30 })]),
+    );
+    // Picking a time by hand stops following the habit, from the time shown.
+    await fireEvent.press(screen.getByRole('button', { name: 'Later (Workout)' }));
+    await waitFor(() =>
+      expect(notifier.scheduled).toEqual([expect.objectContaining({ hour: 6, minute: 45 })]),
+    );
+    // The switch follows the saved settings once they are read back, so wait for it.
+    await waitFor(() =>
+      expect(
+        screen.getByRole('switch', { name: 'Match my usual training time' }),
+      ).not.toBeChecked(),
+    );
+  });
 });

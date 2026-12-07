@@ -2,6 +2,7 @@ import {
   bestSets,
   compareWeeks,
   daysMeetingGoal,
+  dayStreak,
   durationMin,
   EARLY_BIRD_BEFORE_HOUR,
   estimateTotalXp,
@@ -11,7 +12,10 @@ import {
   recentStreakWeeks,
   totalsByDay,
   weeklyStreak,
+  weeklySummary,
+  weekdayOf,
   type BadgeStats,
+  type Weekday,
 } from '@fitness/core';
 
 import { useExercises } from '@/features/library';
@@ -22,6 +26,7 @@ import { now } from '@/lib/clock';
 import {
   calendarDayStarts,
   localHour,
+  localIsoDate,
   startOfLocalDay,
   startOfLocalWeek,
   weekDayStarts,
@@ -31,6 +36,8 @@ import { useWeights } from './use-weights';
 
 /** Before onboarding: beginner programmes plan three sessions a week. */
 export const PLANNED_SESSIONS_PER_WEEK = 3;
+/** Before onboarding: Monday, Wednesday and Friday, matching the beginner programme. */
+const DEFAULT_TRAINING_DAYS: readonly Weekday[] = [0, 2, 4];
 const STREAK_STRIP_WEEKS = 4;
 /** The training calendar on Progress: about three months. */
 export const CALENDAR_WEEKS = 12;
@@ -85,6 +92,21 @@ export function useActivitySummary() {
   const sessionStarts = finished.map((s) => s.startedAt);
   const streak = weeklyStreak(sessionStarts, plannedPerWeek, at);
   const streakWeeks = recentStreakWeeks(sessionStarts, plannedPerWeek, at, STREAK_STRIP_WEEKS);
+  const trainingDayStreak = dayStreak({
+    trainedDates: sessionStarts.map(localIsoDate),
+    trainingDays: profile.data?.trainingDays.length
+      ? profile.data.trainingDays
+      : DEFAULT_TRAINING_DAYS,
+    today: localIsoDate(at),
+  });
+  const weekly = weeklySummary({
+    sessions: finished,
+    sets: allSets,
+    weekStart,
+    now: at,
+    today: weekdayOf(localIsoDate(at)),
+    plannedPerWeek,
+  });
   const records = bestSets(allSets);
   const setCount = (sessionId: string) =>
     allSets.filter((set) => set.sessionId === sessionId).length;
@@ -118,6 +140,8 @@ export function useActivitySummary() {
     refetch,
     streak,
     streakWeeks,
+    dayStreak: trainingDayStreak,
+    weeklySummary: weekly,
     plannedPerWeek,
     level: levelForXp(xp),
     workouts: finished.length,

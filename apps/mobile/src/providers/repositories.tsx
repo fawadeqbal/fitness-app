@@ -43,6 +43,8 @@ export interface Repositories {
   account: AccountRepository;
   /** The person's plan (Free or Pro) and links to the provider's payment pages. */
   pro: ProRepository;
+  /** Erases this user's copy on the phone (after the account is deleted). */
+  eraseDeviceData: () => void;
   workoutLog: WorkoutLogRepository;
   meals: MealCollection;
   water: WaterCollection;

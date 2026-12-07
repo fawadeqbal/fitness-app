@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { ExerciseFacts } from '../components/exercise-facts';
+import { ExerciseHistory } from '../components/exercise-history';
 import { ExerciseHowTo } from '../components/exercise-how-to';
 import { ExerciseStage } from '../components/exercise-stage';
 import { ExerciseWorks } from '../components/exercise-works';
@@ -90,6 +91,7 @@ export function ExerciseScreen({ exerciseId }: { exerciseId: string }) {
           />
         </Stack>
       </Stack>
+      <ExerciseHistory exerciseId={exercise.id} />
       <KitSwapCard exercise={exercise} library={library} />
       <ExerciseWorks
         exercise={exercise}

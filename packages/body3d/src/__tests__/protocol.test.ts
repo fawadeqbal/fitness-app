@@ -41,7 +41,11 @@ describe('player protocol', () => {
     expect(parsePlayerEvent('{"type":"clip","hasAngles":true}')).toEqual({
       type: 'clip',
       hasAngles: true,
+      mistakes: [],
     });
+    expect(
+      parsePlayerEvent('{"type":"clip","hasAngles":false,"mistakes":["sag","moonwalk",3,"pike"]}'),
+    ).toEqual({ type: 'clip', hasAngles: false, mistakes: ['sag', 'pike'] });
   });
 
   it('ignores anything else', () => {
@@ -63,7 +67,7 @@ describe('player protocol', () => {
   });
 
   it('names cached model files by id and version', () => {
-    expect(modelFileName(FREE_BODY_MODEL)).toBe('free-anatomy@1.json');
+    expect(modelFileName(FREE_BODY_MODEL)).toBe('free-anatomy@2.json');
   });
 
   it('plays every motion the library can name, and no others', () => {

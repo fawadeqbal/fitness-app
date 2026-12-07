@@ -7,7 +7,10 @@ import { gymLibraryEn } from './gym-library/en';
 import { muscleMapEn } from './muscle-map/en';
 import { playEn } from './play/en';
 import { visualsEn } from './visuals/en';
+import { safetyEn } from './safety/en';
+import { retentionEn } from './retention/en';
 import { logAnytimeEn, plannerEn } from './planner/en';
+import { strengthEn } from './strength/en';
 /**
  * English copy. Tone: a friendly coach. Kind, never shaming (rulebook, UI/UX).
  * Interpolation uses i18next syntax: {{name}}. Plurals use the _one / _other suffixes.
@@ -443,7 +446,8 @@ export const en = {
       breathReps: 'Down 3s, breathe in · Up 1s, breathe out',
       breathTimed: 'Hold and breathe slowly',
       proNote: 'The 3D body shows the muscles; the Pro body adds the movement for this move.',
-      credit: 'Body: BodyParts3D / Z-Anatomy, CC BY-SA 4.0',
+      credit:
+        'Body: Heatsy Body Model (DDDEV LTD), adapted from Z-Anatomy and BodyParts3D, CC BY-SA 4.0',
       meta: '{{equipment}} · {{level}}',
     },
   },
@@ -451,6 +455,32 @@ export const en = {
     size: '3D body · {{size}} MB',
     downloading: '3D body · {{percent}}%',
     retry: '3D body unavailable · Try again',
+    form: {
+      label: 'Good form vs common mistakes',
+      good: 'Good form',
+      showingGood: 'Showing good form',
+      showingMistake: 'Showing a common mistake: {{name}}',
+      mistakes: {
+        valgus: 'Knees cave in',
+        heels: 'Heels lift',
+        round: 'Back rounds',
+        sag: 'Hips sag',
+        pike: 'Hips too high',
+        head: 'Head out of line',
+        squat: 'Turns into a squat',
+        look: 'Looks up',
+        swing: 'Swings the body',
+        hunch: 'Shoulders hunch',
+        arch: 'Back arches',
+        lean: 'Leans forward',
+        hips: 'Hips rise first',
+        drift: 'Bar drifts away',
+        neck: 'Bar comes down too high',
+        short: 'Half reps',
+        elbows: 'Elbows drift forward',
+        tuck: 'Lower back tucks',
+      },
+    },
     controls: {
       play: 'Play the move',
       pause: 'Pause the move',
@@ -581,7 +611,10 @@ export const en = {
   muscleMap: muscleMapEn,
   play: playEn,
   visuals: visualsEn,
+  safety: safetyEn,
+  retention: retentionEn,
   planner: plannerEn,
+  strength: strengthEn,
   logAnytime: logAnytimeEn,
   errors: {
     network: 'No connection right now. We saved your work and will retry.',

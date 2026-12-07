@@ -50,6 +50,8 @@ export type PlayerEvent =
   | { readonly type: 'START'; readonly sessionId: string; readonly now: number }
   | { readonly type: 'ADJUST_VALUE'; readonly delta: number }
   | { readonly type: 'ADJUST_WEIGHT'; readonly deltaKg: number }
+  /** Puts a whole suggestion on the steppers (e.g. the progressive-overload target). */
+  | { readonly type: 'SET_DRAFT'; readonly draft: SetDraft }
   | { readonly type: 'LOG_SET'; readonly setId: string; readonly now: number }
   | { readonly type: 'UNDO_LAST_SET' }
   | { readonly type: 'EXTEND_REST'; readonly sec: number }
@@ -182,6 +184,18 @@ export function playerReducer(
             ...state,
             draft: { ...state.draft, weightKg: Math.max(0, state.draft.weightKg + event.deltaKg) },
           };
+        case 'SET_DRAFT':
+          return {
+            ...state,
+            draft: {
+              value: Math.max(0, event.draft.value),
+              // A bodyweight move stays bodyweight; a loaded one never goes below zero.
+              weightKg:
+                state.draft.weightKg === null || event.draft.weightKg === null
+                  ? state.draft.weightKg
+                  : Math.max(0, event.draft.weightKg),
+            },
+          };
         case 'LOG_SET':
           return logCurrentSet(plan, state, event.setId, event.now);
         case 'UNDO_LAST_SET':
@@ -233,6 +247,47 @@ const finish = (state: Active, now: number): PlayerState => ({
   finishedAt: now,
   logged: state.logged,
 });
+
+/**
+ * Skips the rest of the exercise under the cursor for today (it hurts, no time). The session's
+ * copy of the plan keeps only the sets already done (or drops the exercise when none were), so
+ * sets stay in plan order and Undo still works. Goes straight to the next exercise, or finishes.
+ */
+export const skipExercise = (
+  plan: WorkoutPlan,
+  state: PlayerState,
+  now: number,
+): { readonly plan: WorkoutPlan; readonly state: PlayerState } => {
+  if (state.status !== 'working' && state.status !== 'resting') return { plan, state };
+  const { exerciseIndex, setNumber } = state.cursor;
+  const setsDone = setNumber - 1;
+  const items =
+    setsDone === 0
+      ? plan.items.filter((_, index) => index !== exerciseIndex)
+      : plan.items.map((item, index) =>
+          index === exerciseIndex ? { ...item, sets: setsDone } : item,
+        );
+  const trimmed: WorkoutPlan = { ...plan, items };
+  const nextIndex = setsDone === 0 ? exerciseIndex : exerciseIndex + 1;
+  const next = trimmed.items[nextIndex];
+  if (!next) return { plan: trimmed, state: finish(state, now) };
+  return {
+    plan: trimmed,
+    state: {
+      status: 'working',
+      sessionId: state.sessionId,
+      startedAt: state.startedAt,
+      cursor: { exerciseIndex: nextIndex, setNumber: 1 },
+      draft: draftFor(next),
+      logged: state.logged,
+    },
+  };
+};
+
+/** True when another exercise comes after the one under the cursor (Skip moves on to it). */
+export const hasNextExercise = (plan: WorkoutPlan, state: PlayerState): boolean =>
+  (state.status === 'working' || state.status === 'resting') &&
+  state.cursor.exerciseIndex + 1 < plan.items.length;
 
 /* ---------- Selectors (derived values are computed, never stored) ---------- */
 

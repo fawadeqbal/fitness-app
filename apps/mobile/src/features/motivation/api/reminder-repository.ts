@@ -16,6 +16,8 @@ const settingSchema = z.object({
   isEnabled: z.boolean(),
   hour: z.int().min(0).max(23),
   minute: z.int().min(0).max(59),
+  // Saved before habit timing existed: such settings take the default for their kind.
+  isHabitTimed: z.boolean().optional(),
 });
 
 export function createReminderRepository(store: KeyValueStore): ReminderRepository {
@@ -26,9 +28,12 @@ export function createReminderRepository(store: KeyValueStore): ReminderReposito
       const parsed = z.array(settingSchema).safeParse(JSON.parse(raw));
       if (!parsed.success) return DEFAULT_REMINDERS;
       // New kinds added in later versions start from their defaults.
-      return DEFAULT_REMINDERS.map(
-        (fallback) => parsed.data.find((setting) => setting.kind === fallback.kind) ?? fallback,
-      );
+      return DEFAULT_REMINDERS.map((fallback) => {
+        const saved = parsed.data.find((setting) => setting.kind === fallback.kind);
+        return saved === undefined
+          ? fallback
+          : { ...saved, isHabitTimed: saved.isHabitTimed ?? fallback.isHabitTimed };
+      });
     },
     async save(settings) {
       store.set(KEY, JSON.stringify(settings));

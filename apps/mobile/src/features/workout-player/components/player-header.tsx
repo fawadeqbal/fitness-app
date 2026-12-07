@@ -13,6 +13,8 @@ interface PlayerHeaderProps {
   onEnd: () => void;
   /** Once started: every set of this exercise, and leaving the player with the workout kept. */
   onShowSets?: (() => void) | undefined;
+  /** "This hurts": stop, swap to a pain-free move, or skip. Always one tap away once started. */
+  onHurts?: (() => void) | undefined;
   onHide?: (() => void) | undefined;
 }
 
@@ -24,6 +26,7 @@ export function PlayerHeader({
   total,
   onEnd,
   onShowSets,
+  onHurts,
   onHide,
 }: PlayerHeaderProps) {
   const { t } = useTranslation();
@@ -43,6 +46,13 @@ export function PlayerHeader({
           ) : null}
         </Stack>
         {isOffline ? <SyncBadge /> : null}
+        {onHurts ? (
+          <IconButton
+            icon="healing"
+            accessibilityLabel={t('safety.hurts.open')}
+            onPress={onHurts}
+          />
+        ) : null}
         {onShowSets ? (
           <IconButton
             icon="menu"
