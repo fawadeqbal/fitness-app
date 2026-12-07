@@ -15,6 +15,9 @@ export const siteEn = {
       'Get the Pulse Peak Android app. Your download starts in a moment, then follow three short steps to install it.',
     orgDescription:
       'Pulse Peak makes a workout app for Android with 3D exercise guides, in English and Urdu.',
+    proReturnTitle: 'Back to Pulse Peak',
+    proReturnDescription:
+      'Go back to the Pulse Peak app after paying for Pro or managing your plan.',
   },
   nav: {
     main: 'Main',
@@ -217,5 +220,17 @@ export const siteEn = {
     retry: 'Try again',
     back: 'Back to the home page',
     stepsTitle: 'Then install it',
+  },
+  proReturn: {
+    successTitle: "You're all set",
+    successBody:
+      'Your payment went through. Open the app to see your plan. It can take a minute to show.',
+    cancelledTitle: 'No payment taken',
+    cancelledBody:
+      'You left before paying, so nothing was charged. Pro is there whenever you want it.',
+    manageTitle: 'Back to the app',
+    manageBody: 'Any change you made shows in the app in a moment.',
+    open: 'Open the app',
+    note: "Didn't open? Open Pulse Peak from your home screen.",
   },
 } as const;

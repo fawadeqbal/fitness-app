@@ -13,6 +13,9 @@ export const siteUr: SiteTranslationShape = {
       'Pulse Peak اینڈرائیڈ ایپ حاصل کریں۔ ڈاؤن لوڈ ابھی شروع ہوگا، پھر تین آسان مرحلوں میں انسٹال کریں۔',
     orgDescription:
       'Pulse Peak اینڈرائیڈ کے لیے تھری ڈی ورزش گائیڈز والی فٹنس ایپ بناتا ہے، اردو اور انگریزی میں۔',
+    proReturnTitle: 'Pulse Peak پر واپس جائیں',
+    proReturnDescription:
+      'پرو کی ادائیگی یا اپنے پلان کے انتظام کے بعد Pulse Peak ایپ پر واپس جائیں۔',
   },
   nav: {
     main: 'مرکزی',
@@ -212,5 +215,16 @@ export const siteUr: SiteTranslationShape = {
     retry: 'دوبارہ کوشش کریں',
     back: 'ہوم پیج پر واپس جائیں',
     stepsTitle: 'پھر اسے انسٹال کریں',
+  },
+  proReturn: {
+    successTitle: 'سب ہو گیا',
+    successBody:
+      'آپ کی ادائیگی ہو گئی۔ اپنا پلان دیکھنے کے لیے ایپ کھولیں۔ اسے نظر آنے میں ایک منٹ لگ سکتا ہے۔',
+    cancelledTitle: 'کوئی ادائیگی نہیں ہوئی',
+    cancelledBody: 'آپ ادائیگی سے پہلے واپس آ گئے، اس لیے کچھ نہیں کٹا۔ پرو جب چاہیں حاضر ہے۔',
+    manageTitle: 'ایپ پر واپس جائیں',
+    manageBody: 'آپ کی کی گئی کوئی بھی تبدیلی تھوڑی دیر میں ایپ میں نظر آئے گی۔',
+    open: 'ایپ کھولیں',
+    note: 'ایپ نہیں کھلی؟ اپنی ہوم اسکرین سے Pulse Peak کھولیں۔',
   },
 };
