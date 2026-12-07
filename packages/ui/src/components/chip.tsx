@@ -80,6 +80,11 @@ export interface ChipGroupProps<T extends string> {
   isClearable?: boolean;
   /** Scrolls sideways instead of wrapping. */
   isScrollable?: boolean;
+  /**
+   * Inside a card: the scrolling row reaches the card's edges, so chips slide out under the
+   * edge instead of being cut at the card's padding. Matches Card's default padding.
+   */
+  isEdgeToEdge?: boolean;
 }
 
 /** Single-choice chips. Clearable groups work as optional filters. */
@@ -90,6 +95,7 @@ export function ChipGroup<T extends string>({
   onChange,
   isClearable = false,
   isScrollable = false,
+  isEdgeToEdge = false,
 }: ChipGroupProps<T>) {
   const chips = options.map((option) => (
     <Chip
@@ -106,7 +112,8 @@ export function ChipGroup<T extends string>({
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.row}
+          style={isEdgeToEdge ? styles.bleed : undefined}
+          contentContainerStyle={[styles.row, isEdgeToEdge ? styles.bleedContent : undefined]}
         >
           {chips}
         </ScrollView>
@@ -121,6 +128,8 @@ export function ChipGroup<T extends string>({
 const CHIP_HIT_SLOP = 4;
 
 const styles = StyleSheet.create((theme) => ({
+  bleed: { marginHorizontal: -theme.space.lg },
+  bleedContent: { paddingHorizontal: theme.space.lg },
   chip: (isSelected: boolean, isPressed: boolean) => ({
     height: theme.size.control.sm,
     flexDirection: 'row',

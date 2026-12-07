@@ -99,6 +99,7 @@ export function HistoryBarsCard({
           <ChipGroup
             label={filterLabel ?? title}
             isScrollable
+            isEdgeToEdge
             options={withData.map((value) => ({
               value,
               label: t(`healthHistory.metrics.${value}`),
