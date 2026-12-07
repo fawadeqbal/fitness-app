@@ -444,7 +444,8 @@ export const ur: TranslationShape = {
       breathReps: 'نیچے 3 سیکنڈ، سانس اندر · اوپر 1 سیکنڈ، سانس باہر',
       breathTimed: 'رکیں اور آہستہ سانس لیں',
       proNote: '3D جسم پٹھے دکھاتا ہے؛ پرو جسم اس ورزش کی حرکت بھی دکھائے گا۔',
-      credit: 'جسم: Heatsy Body Model (DDDEV LTD)، Z-Anatomy اور BodyParts3D سے ماخوذ، CC BY-SA 4.0',
+      credit:
+        'جسم: Heatsy Body Model (DDDEV LTD)، Z-Anatomy اور BodyParts3D سے ماخوذ، CC BY-SA 4.0',
       meta: '{{equipment}} · {{level}}',
     },
   },

@@ -17,7 +17,8 @@ export const FREE_BODY_MODEL: BodyModel = {
   id: 'free-anatomy',
   version: 2,
   bytes: 4_651_210,
-  credit: 'Body: Heatsy Body Model (DDDEV LTD), adapted from Z-Anatomy and BodyParts3D, CC BY-SA 4.0',
+  credit:
+    'Body: Heatsy Body Model (DDDEV LTD), adapted from Z-Anatomy and BodyParts3D, CC BY-SA 4.0',
 };
 
 /** File name for a model, in the cache and in the `body-models` storage bucket. */
