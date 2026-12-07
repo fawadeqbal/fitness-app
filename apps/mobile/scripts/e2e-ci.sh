@@ -9,20 +9,20 @@ mkdir -p "$OUT"
 adb install -r "$APK"
 adb logcat -c
 status=0
-maestro test "$HERE/../.maestro" --format junit --output "$OUT/maestro-report.xml" \
-  --test-output-dir "$OUT/maestro" || status=$?
-
-if [[ $status -ne 0 ]]; then
-  # What was on screen and any crash, in the job log, so a failure can be read without the artifact.
-  adb exec-out screencap -p > "$OUT/last-screen.png" || true
-  echo "::group::Text on screen at the end"
-  maestro hierarchy 2>/dev/null | grep -oE '"(text|accessibilityText)" *: *"[^"]+"' | sort -u | head -60 || true
-  echo "::endgroup::"
-  echo "::group::Crash and React Native errors (logcat)"
-  adb logcat -d -b crash | tail -80 || true
-  adb logcat -d '*:S' ReactNativeJS:V ReactNative:V AndroidRuntime:E | tail -80 || true
-  echo "::endgroup::"
-fi
+# One flow at a time (files sort in run order), so a failure shows the screen it failed on.
+for flow in "$HERE"/../.maestro/flows/*.yaml; do
+  name=$(basename "$flow" .yaml)
+  if ! maestro test "$flow" --format junit --output "$OUT/$name.xml" --test-output-dir "$OUT/$name"; then
+    status=1
+    adb exec-out screencap -p > "$OUT/$name-failed.png" || true
+    echo "::group::$name failed: text on screen"
+    maestro hierarchy 2>/dev/null | grep -oE '"(text|accessibilityText)" *: *"[^"]+"' | sort -u | head -60 || true
+    echo "::endgroup::"
+    echo "::group::$name failed: crash log"
+    adb logcat -d -b crash | tail -60 || true
+    echo "::endgroup::"
+  fi
+done
 
 "$HERE/perf-check.sh" "$APK" || echo "::warning::The performance check could not finish."
 exit "$status"

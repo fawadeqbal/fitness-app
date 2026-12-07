@@ -13,5 +13,8 @@ tags: [core]
 - assertVisible: 'Skip rest'
 - tapOn: 'Skip rest'
 - tapOn: 'End workout'
+- extendedWaitUntil:
+    visible: 'End this workout\\?'
+    timeout: 5000
 - tapOn: 'Save and end'
 - takeScreenshot: workout-saved
