@@ -102,7 +102,7 @@ export function BarChart({
       </View>
       <View style={styles.labels(isDense)} importantForAccessibility="no-hide-descendants">
         {bars.map((bar, index) => (
-          <View key={`${bar.label}-${index}`} style={styles.column}>
+          <View key={`${bar.label}-${index}`} style={styles.labelColumn}>
             <Text
               variant={bar.isCurrent ? 'captionStrong' : 'caption'}
               align="center"
@@ -147,7 +147,10 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: 'flex-end',
     gap: isDense ? theme.space.xxs : theme.space.sm,
   }),
-  column: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' },
+  // Stretched by the plot's fixed height. Not height: '100%': under a row of auto height,
+  // Android resolves it against the scroll view and the day labels drop far below the bars.
+  column: { flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'flex-end' },
+  labelColumn: { flex: 1, alignItems: 'center' },
   // Centred by the column (no start/end offsets), the same width as its bar.
   track: (isDense: boolean) => ({
     position: 'absolute',

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { BodyMap, HeatLegend } from '../body/body-map';
 import { BarChart } from '../charts/bar-chart';
@@ -188,6 +189,16 @@ describe('charts', () => {
       expect(screen.getByRole('image', { name: 'No goal' })).toBeOnTheScreen();
     },
   );
+
+  // Android resolves a percentage height under an auto-height row against the scroll view:
+  // the day labels dropped far below the bars and the card filled the screen.
+  it('sizes the day label columns without a percentage height', async () => {
+    await render(
+      <BarChart bars={[{ label: 'Mon', value: 40 }]} accessibilityLabel="Active minutes" />,
+    );
+    const column = screen.getByText('Mon', { includeHiddenElements: true }).parent;
+    expect(StyleSheet.flatten(column?.props.style)).not.toHaveProperty('height');
+  });
 
   it('labels the current bar and the goal line when given labels', async () => {
     await render(
