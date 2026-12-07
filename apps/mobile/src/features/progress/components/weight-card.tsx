@@ -33,12 +33,15 @@ const MIN_TREND_POINTS = 3;
 const ONE_DECIMAL = { maximumFractionDigits: 1, minimumFractionDigits: 1 } as const;
 
 interface WeightCardProps {
+  /** The log and Health Connect weigh-ins together (useBodyWeights). */
   entries: readonly WeightEntry[];
+  /** The latest body fat from Health Connect, shown under the weight. */
+  bodyFatPercent?: number | undefined;
   onLog: () => void;
 }
 
 /** Weight with a smoothed trend (daily noise fades) over a chosen range. */
-export function WeightCard({ entries, onLog }: WeightCardProps) {
+export function WeightCard({ entries, bodyFatPercent, onLog }: WeightCardProps) {
   const { t, i18n } = useTranslation();
   const plan = useEntitlements();
   const [picked, setPicked] = useState<Range | null>(null);
@@ -67,13 +70,23 @@ export function WeightCard({ entries, onLog }: WeightCardProps) {
           isGood: change <= 0,
         };
   const isShowingTrend = hasTrend && !isRangeLocked;
+  const bodyFat =
+    bodyFatPercent === undefined
+      ? undefined
+      : t('progress.weight.bodyFat', {
+          value: bodyFatPercent.toLocaleString(i18n.language, { maximumFractionDigits: 1 }),
+        });
+  const caption =
+    [isShowingTrend && !delta ? t('progress.weight.noChange') : undefined, bodyFat]
+      .filter(Boolean)
+      .join(' · ') || undefined;
   return (
     <ChartCard
       title={t('progress.weight.title')}
       value={latest ? kg(latest.trendKg) : METRIC_EMPTY}
       {...(latest ? { unit } : {})}
       {...(isShowingTrend && delta ? { delta } : {})}
-      {...(isShowingTrend && !delta ? { caption: t('progress.weight.noChange') } : {})}
+      {...(caption ? { caption } : {})}
       {...(hasTrend
         ? {
             trailing: (

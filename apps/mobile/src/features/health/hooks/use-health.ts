@@ -40,6 +40,12 @@ const HISTORY_STALE_MS = 5 * 60_000;
  */
 const DAY_REFRESH_MS = 60_000;
 const DAY_STALE_MS = 30_000;
+/**
+ * Health Connect is read on the phone, not over the network: a failed read rarely succeeds on
+ * the second backoff, so one quick retry, then the error with its Try again button.
+ */
+const LOCAL_READ_RETRIES = 1;
+const LOCAL_RETRY_DELAY_MS = 300;
 
 /** Is Health Connect on this phone, and what has the person shared? Asks nothing. */
 export function useHealthAccess() {
@@ -89,6 +95,8 @@ export function useHealthToday(granted: readonly HealthMetric[]) {
     },
     enabled: granted.length > 0,
     staleTime: DAY_STALE_MS,
+    retry: LOCAL_READ_RETRIES,
+    retryDelay: LOCAL_RETRY_DELAY_MS,
     refetchInterval: DAY_REFRESH_MS,
     networkMode: 'always',
   });
@@ -144,6 +152,8 @@ export function useHealthHistory(range: HistoryRange, granted: readonly HealthMe
     select,
     enabled: granted.length > 0,
     staleTime: HISTORY_STALE_MS,
+    retry: LOCAL_READ_RETRIES,
+    retryDelay: LOCAL_RETRY_DELAY_MS,
     refetchInterval: HISTORY_STALE_MS,
     networkMode: 'always',
   });

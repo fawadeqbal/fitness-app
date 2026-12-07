@@ -4,6 +4,7 @@ import {
   type HealthSample,
   type HistoryRange,
 } from '@fitness/core';
+import { Text } from '@fitness/ui';
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import { startOfLocalDay } from '@/lib/day';
@@ -62,7 +63,7 @@ describe('HealthHistorySection', () => {
     expect(health.requests).toEqual([HEALTH_METRICS]);
     expect(await screen.findByRole('header', { name: "You're connected" })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
-    expect(await screen.findByTestId('health-tile-steps')).toBeOnTheScreen();
+    expect(await screen.findByTestId('health-movement')).toBeOnTheScreen();
   });
 
   it('offers the same consent sheet to share more', async () => {
@@ -77,28 +78,34 @@ describe('HealthHistorySection', () => {
     expect(health.requests).toHaveLength(0);
   });
 
-  it('summarises the week with changes on last week, in words', async () => {
+  it('shows each measure once: a chart per group, no tile grid repeating them', async () => {
     await renderSection(
       createMemoryHealthReader({ granted: [...HEALTH_METRICS], history: HISTORY }),
     );
-    expect(
-      await screen.findByLabelText('Steps, 8,000, +100% vs last week, a day on average, Today'),
-    ).toBeOnTheScreen();
-    expect(screen.getByLabelText('Distance, 5.5 km, a day on average, Today')).toBeOnTheScreen();
-    // One day of data is that day, not "a day on average".
-    expect(screen.getByLabelText('Active calories, 420 kcal, today')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Sleep, 7 h 0 min, a night on average, Today')).toBeOnTheScreen();
-    expect(
-      screen.getByLabelText('Resting pulse, 59 bpm, −3 bpm vs last week, average, Today'),
-    ).toBeOnTheScreen();
-    expect(screen.getByLabelText('Weight, 80.9 kg, latest, Today')).toBeOnTheScreen();
+    expect(await screen.findByTestId('health-movement')).toBeOnTheScreen();
+    expect(screen.getByTestId('health-sleep')).toBeOnTheScreen();
+    expect(screen.getByTestId('health-heart')).toBeOnTheScreen();
     expect(screen.getByLabelText('Blood pressure, 121/79 mmHg')).toBeOnTheScreen();
-    expect(screen.getByText('Body fat 22%')).toBeOnTheScreen();
+    // Steps are in the highlight and the Movement chart, not again in a tile.
+    expect(screen.queryByTestId('health-tile-steps')).toBeNull();
+    // Weight lives in Progress → Body, merged with the log: no second Body card here.
+    expect(screen.queryByTestId('health-body')).toBeNull();
+    // Food from other apps is named as such, so it is not mistaken for the app's own log.
+    expect(screen.getByText('Food and water from other apps')).toBeOnTheScreen();
     expect(screen.queryByTestId('health-share-more')).toBeNull();
     // Today's 9,000 steps against the 7,000 of the day before.
     expect(screen.getByTestId('health-highlight')).toHaveTextContent(
       "You're walking more than usual: 9,000 steps today, above your 7,000 average.",
     );
+  });
+
+  it('shows the range picker only once there is history to change', async () => {
+    await renderWithApp(
+      <HealthHistorySection range="week" rangePicker={<Text>picker</Text>} />,
+      createTestRepositories({ health: createMemoryHealthReader({ history: HISTORY }) }),
+    );
+    expect(await screen.findByTestId('health-connect-card')).toBeOnTheScreen();
+    expect(screen.queryByText('picker')).toBeNull();
   });
 
   it('switches the movement chart between measures', async () => {
@@ -119,7 +126,6 @@ describe('HealthHistorySection', () => {
     expect(screen.getByTestId('health-movement')).toBeOnTheScreen();
     expect(screen.queryByTestId('health-sleep')).toBeNull();
     expect(screen.queryByTestId('health-heart')).toBeNull();
-    expect(screen.queryByTestId('health-tile-weight')).toBeNull();
     expect(screen.getByTestId('health-share-more')).toBeOnTheScreen();
   });
 
@@ -130,21 +136,20 @@ describe('HealthHistorySection', () => {
 
   it('shows an error with retry when reading fails', async () => {
     const reader = createMemoryHealthReader({ granted: ['steps'], history: HISTORY });
-    let hasFailed = false;
+    let isBroken = true;
     // Only the history read fails (a quota hit); today's live read still works.
     const flaky: HealthReader = {
       ...reader,
       readHistory: async (window, metrics) => {
-        if (!hasFailed && window.endMs - window.startMs > DAY) {
-          hasFailed = true;
-          throw new Error('quota');
-        }
+        if (isBroken && window.endMs - window.startMs > DAY) throw new Error('quota');
         return reader.readHistory(window, metrics);
       },
     };
     await renderSection(flaky);
-    await fireEvent.press(await screen.findByRole('button', { name: 'Try again' }));
-    expect(await screen.findByTestId('health-tile-steps')).toBeOnTheScreen();
+    const retry = await screen.findByRole('button', { name: 'Try again' }, { timeout: 3000 });
+    isBroken = false;
+    await fireEvent.press(retry);
+    expect(await screen.findByTestId('health-movement')).toBeOnTheScreen();
   });
 
   it('draws weekly bars for 3 months', async () => {

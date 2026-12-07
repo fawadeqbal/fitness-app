@@ -1,9 +1,4 @@
-import {
-  DEFAULT_DAILY_GOALS,
-  hasAnyHealthData,
-  splitMinutes,
-  type HealthMetric,
-} from '@fitness/core';
+import { hasAnyHealthData, splitMinutes, type HealthMetric } from '@fitness/core';
 import {
   Button,
   ErrorState,
@@ -18,6 +13,8 @@ import {
 } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
+import { startOfLocalDay } from '@/lib/day';
+
 import {
   useHealthAccess,
   useHealthHistory,
@@ -30,18 +27,30 @@ import { HealthConnectCard, HealthUpdateCard } from './connect/health-connect-ca
 import { HealthConnectSheet } from './connect/health-connect-sheet';
 import { toneFor } from './history/metric-style';
 
-const WEEK: readonly HealthMetric[] = ['steps', 'distance', 'weight'];
+const WEEK: readonly HealthMetric[] = ['weight'];
 
+/** The newest weigh-in from the log or Health Connect, so Today and Progress agree. */
+export interface LatestWeight {
+  weightKg: number;
+  measuredAt: number;
+}
+
+/**
+ * Sleep and weight. Steps and distance are not repeated here: the Activity rings above show
+ * them, and Progress has their history.
+ */
 function StatsTiles({
   granted,
+  latestWeight,
   onOpen,
 }: {
   granted: readonly HealthMetric[];
+  latestWeight: LatestWeight | null | undefined;
   onOpen: (() => void) | undefined;
 }) {
   const { t, i18n } = useTranslation();
   const day = useHealthToday(granted);
-  // The same week Progress shows (today merged from the live read), for the sparklines.
+  // The same week Progress shows, for the weight sparkline.
   const week = useHealthHistory(
     'week',
     granted.filter((metric) => WEEK.includes(metric)),
@@ -58,53 +67,24 @@ function StatsTiles({
       />
     );
   }
-  const { steps, sleepMin, weightKg, totals } = day.data.today;
-  const distanceKm = totals.distance ?? null;
+  const { sleepMin } = day.data.today;
+  const weightKg =
+    latestWeight === undefined ? day.data.today.weightKg : (latestWeight?.weightKg ?? null);
+  const weighedOn =
+    latestWeight === undefined
+      ? week?.weight?.summary.latest?.dayStart
+      : latestWeight
+        ? startOfLocalDay(latestWeight.measuredAt)
+        : undefined;
   const format = (value: number) => value.toLocaleString(i18n.language);
   const missing = (metric: HealthMetric) =>
     t(granted.includes(metric) ? 'health.noData' : 'health.notShared');
   const sleep = sleepMin === null ? null : splitMinutes(sleepMin);
-  // When the numbers were read, like the time in the corner of an Apple Health tile.
-  const readAt = new Date(day.dataUpdatedAt).toLocaleTimeString(i18n.language, {
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-  const spark = (metric: HealthMetric, kind: 'bars' | 'line' = 'bars') => {
-    const values = week?.[metric]?.days.map((entry) => entry.value);
-    return values ? <Sparkline values={values} kind={kind} tone={toneFor(metric)} /> : undefined;
-  };
-  const weighedOn = week?.weight?.summary.latest?.dayStart;
+  const weightSpark = week?.weight?.days.map((entry) => entry.value);
   const open = onOpen ? { onPress: onOpen } : {};
   return (
     <Stack gap="sm" testID="health-stats">
       <MetricGrid>
-        <MetricTile
-          icon="walk"
-          tone="move"
-          label={t('health.metrics.steps')}
-          value={steps === null ? METRIC_EMPTY : format(steps)}
-          caption={
-            steps === null
-              ? missing('steps')
-              : t('layout.health.stepsGoal', { goal: format(DEFAULT_DAILY_GOALS.steps) })
-          }
-          {...(steps === null ? {} : { stamp: readAt, chart: spark('steps') })}
-          {...open}
-          testID="health-steps"
-        />
-        {granted.includes('distance') ? (
-          <MetricTile
-            icon="outdoor"
-            tone="move"
-            label={t('health.metrics.distance')}
-            value={distanceKm === null ? METRIC_EMPTY : health.value('distance', distanceKm)}
-            {...(distanceKm === null
-              ? { caption: missing('distance') }
-              : { unit: health.unit('distance') ?? '', stamp: readAt, chart: spark('distance') })}
-            {...open}
-            testID="health-distance"
-          />
-        ) : null}
         <MetricTile
           icon="night"
           tone="brand"
@@ -129,7 +109,13 @@ function StatsTiles({
             ? { caption: missing('weight') }
             : {
                 unit: t('units.kg'),
-                chart: spark('weight', 'line'),
+                ...(weightSpark
+                  ? {
+                      chart: (
+                        <Sparkline values={weightSpark} kind="line" tone={toneFor('weight')} />
+                      ),
+                    }
+                  : {}),
                 ...(weighedOn === undefined ? {} : { stamp: health.shortDay(weighedOn) }),
               })}
           {...open}
@@ -155,13 +141,15 @@ function StatsTiles({
 interface HealthCardProps {
   /** Opens the history on Progress; the section offers it once data is shared. */
   onSeeHistory?: () => void;
+  /** The newest weigh-in from any source; without it the tile shows Health Connect's. */
+  latestWeight?: LatestWeight | null;
 }
 
 /**
- * "Your body today": steps, sleep and weight from Health Connect as tiles, on Android only.
+ * "Your body today": sleep and weight as tiles, on Android with Health Connect only.
  * Shows nothing where Health Connect is missing, so other phones see no dead end.
  */
-export function HealthCard({ onSeeHistory }: HealthCardProps) {
+export function HealthCard({ onSeeHistory, latestWeight }: HealthCardProps) {
   const { t } = useTranslation();
   const access = useHealthAccess();
   const manage = useManageHealth();
@@ -188,7 +176,7 @@ export function HealthCard({ onSeeHistory }: HealthCardProps) {
       {availability === 'needsUpdate' ? (
         <HealthUpdateCard onUpdate={manage} />
       ) : isShared ? (
-        <StatsTiles granted={granted} onOpen={onSeeHistory} />
+        <StatsTiles granted={granted} latestWeight={latestWeight} onOpen={onSeeHistory} />
       ) : (
         // Quiet: the workout is Today's main action.
         <HealthConnectCard onConnect={flow.open} isAsking={flow.isAsking} isQuiet />

@@ -88,7 +88,7 @@ export const healthHistoryUr: TranslationShape['healthHistory'] = {
     sleep: 'نیند',
     heart: 'دل',
     body: 'جسم',
-    fuel: 'کھانا اور پانی',
+    fuel: 'دوسری ایپس سے کھانا اور پانی',
   },
   best: 'بہترین {{day}}: {{value}}',
   range: 'کم سے کم {{low}}، زیادہ سے زیادہ {{high}}',

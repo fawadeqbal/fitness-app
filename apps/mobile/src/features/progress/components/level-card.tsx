@@ -33,14 +33,21 @@ export function LevelCard({ level, streak, workouts }: LevelCardProps) {
           </Text>
         </Stack>
       </Stack>
-      <Stack direction="row" gap="sm" wrap>
-        <Pill tone="move" icon="streak">
-          {t('play.level.streak', { count: streak })}
-        </Pill>
-        <Pill tone="brand" icon="train">
-          {t('play.level.workouts', { count: workouts })}
-        </Pill>
-      </Stack>
+      {/* No "0-week streak" or "0 workouts" for someone just starting: pills appear once earned. */}
+      {streak > 0 || workouts > 0 ? (
+        <Stack direction="row" gap="sm" wrap>
+          {streak > 0 ? (
+            <Pill tone="move" icon="streak">
+              {t('play.level.streak', { count: streak })}
+            </Pill>
+          ) : null}
+          {workouts > 0 ? (
+            <Pill tone="brand" icon="train">
+              {t('play.level.workouts', { count: workouts })}
+            </Pill>
+          ) : null}
+        </Stack>
+      ) : null}
     </Card>
   );
 }

@@ -48,3 +48,27 @@ export const latestWeightKg = (entries: readonly WeightEntry[]): number | null =
     (latest, entry) => (latest === null || entry.measuredAt > latest.measuredAt ? entry : latest),
     null,
   )?.weightKg ?? null;
+
+/**
+ * One weight history from two sources: the person's own log in the app and weigh-ins shared
+ * from Health Connect (a smart scale, another app). On a day with a logged entry the log wins,
+ * so the same weigh-in is never counted twice; other days keep the imported reading.
+ * `dayOf` maps a time to its local day (passed in, so this stays pure).
+ */
+export const mergeWeighIns = (
+  logged: readonly WeightEntry[],
+  imported: readonly WeightEntry[],
+  dayOf: (at: number) => number,
+): WeightEntry[] => {
+  const loggedDays = new Set(logged.map((entry) => dayOf(entry.measuredAt)));
+  return [...logged, ...imported.filter((entry) => !loggedDays.has(dayOf(entry.measuredAt)))].sort(
+    (a, b) => a.measuredAt - b.measuredAt,
+  );
+};
+
+/** The most recent weigh-in, or null without any. */
+export const latestWeighIn = (entries: readonly WeightEntry[]): WeightEntry | null =>
+  entries.reduce<WeightEntry | null>(
+    (latest, entry) => (latest === null || entry.measuredAt > latest.measuredAt ? entry : latest),
+    null,
+  );

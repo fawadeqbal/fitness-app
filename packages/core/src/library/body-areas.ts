@@ -95,3 +95,10 @@ export const painFreeSwapsFor = <T extends LibraryExercise>(
 /** The area worked least this week (first in map order on a tie): the one to train next. */
 export const freshestArea = (heat: Partial<Record<MuscleId, HeatLevel>>): MapArea =>
   MAP_AREAS.reduce((best, area) => (areaHeat(heat, area) < areaHeat(heat, best) ? area : best));
+
+/**
+ * The area to suggest as "fresh", or null when nothing was trained yet: with no training every
+ * area is equally rested, so naming one ("your chest rested the most") would be made up.
+ */
+export const freshAreaToSuggest = (heat: Partial<Record<MuscleId, HeatLevel>>): MapArea | null =>
+  isHeatEmpty(heat) ? null : freshestArea(heat);

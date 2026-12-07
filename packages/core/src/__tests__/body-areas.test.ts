@@ -1,5 +1,6 @@
 import {
   AREA_MUSCLES,
+  freshAreaToSuggest,
   areaHeat,
   areaOfMuscle,
   areasWorkedBy,
@@ -98,5 +99,16 @@ describe('pain-free swaps when a move hurts', () => {
 
   it('offers nothing when the sore muscle is the one the move trains', () => {
     expect(painFreeSwapsFor(bench, library, null, AREA_MUSCLES.chest)).toEqual([]);
+  });
+});
+
+describe('freshAreaToSuggest', () => {
+  it('names no area before anything is trained', () => {
+    expect(freshAreaToSuggest({})).toBeNull();
+    expect(freshAreaToSuggest({ chest: 0 })).toBeNull();
+  });
+
+  it('names the most rested area once something was trained', () => {
+    expect(freshAreaToSuggest({ quads: 3, glutes: 3 })).not.toBe('legs');
   });
 });

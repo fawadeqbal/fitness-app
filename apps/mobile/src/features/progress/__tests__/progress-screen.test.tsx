@@ -1,6 +1,8 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { onlineManager } from '@tanstack/react-query';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
 
 import { FULL_BODY_B } from '@/features/plan';
+import { createMemoryHealthReader } from '@/lib/health-connect';
 import { createFakePro } from '@/test-utils/fake-pro';
 import { createTestRepositories, renderWithApp } from '@/test-utils/render';
 import { testUuid } from '@/test-utils/test-ids';
@@ -107,6 +109,54 @@ describe('Progress', () => {
     expect(screen.getByLabelText(/Front view. Trained this week: nothing yet/)).toBeOnTheScreen();
   });
 
+  it('shows one weight: the log and Health Connect weigh-ins together', async () => {
+    const health = createMemoryHealthReader({
+      granted: ['weight', 'bodyFat'],
+      history: {
+        // A scale reading today, newer than the last logged weigh-in (yesterday, 80 kg).
+        weight: [{ at: NOW, value: 79 }],
+        bodyFat: [{ at: NOW, value: 21.5 }],
+      },
+    });
+    await renderWithApp(<ProgressScreen />, await withHistory({ health }));
+    expect(await screen.findByText('Body fat 21.5%')).toBeOnTheScreen();
+    // One Body heading, one weight card.
+    expect(screen.getAllByRole('header', { name: 'Body' })).toHaveLength(1);
+    expect(screen.getAllByText('Weight trend')).toHaveLength(1);
+    expect(screen.getByText(/over 3 months/)).toBeOnTheScreen();
+  });
+
+  it('greets a new person without zeros or made-up advice', async () => {
+    await renderWithApp(<ProgressScreen />);
+    expect(await screen.findByText('Your trend starts here')).toBeOnTheScreen();
+    expect(screen.queryByText(/week streak/)).toBeNull();
+    expect(screen.queryByText('0 workouts')).toBeNull();
+    expect(screen.queryByText(/rested the most/)).toBeNull();
+  });
+
+  it('keeps Health on screen when the workout log fails to load', async () => {
+    const repositories = createTestRepositories({
+      health: createMemoryHealthReader({
+        granted: ['steps'],
+        history: { steps: [{ at: NOW, value: 6_000 }] },
+      }),
+    });
+    jest.spyOn(repositories.workoutLog, 'listSessionsSince').mockRejectedValue(new Error('disk'));
+    await renderWithApp(<ProgressScreen />, repositories);
+    expect(await screen.findByText("We couldn't load your progress.")).toBeOnTheScreen();
+    expect(await screen.findByTestId('health-movement')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Body' })).toBeOnTheScreen();
+  });
+
+  it('says when it is showing saved data offline', async () => {
+    await renderWithApp(<ProgressScreen />, await withHistory());
+    await screen.findByRole('header', { name: 'Training' });
+    expect(screen.queryByTestId('offline-notice')).toBeNull();
+    await act(async () => onlineManager.setOnline(false));
+    expect(await screen.findByTestId('offline-notice')).toBeOnTheScreen();
+    await act(async () => onlineManager.setOnline(true));
+  });
+
   it('offers retry when the logs cannot load', async () => {
     const repositories = createTestRepositories();
     jest.spyOn(repositories.weights, 'list').mockRejectedValueOnce(new Error('disk'));
@@ -135,11 +185,17 @@ describe('Log weight', () => {
 });
 
 describe('Progress range', () => {
-  it('groups the screen under sections and keeps the picked range', async () => {
-    await renderWithApp(<ProgressScreen />, await withHistory());
+  it('puts the range in Health, the only part it changes, and keeps the pick', async () => {
+    const health = createMemoryHealthReader({
+      granted: ['steps'],
+      history: { steps: [{ at: NOW, value: 6_000 }] },
+    });
+    await renderWithApp(<ProgressScreen />, await withHistory({ health }));
     expect(await screen.findByRole('header', { name: 'Training' })).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Body' })).toBeOnTheScreen();
-    expect(screen.getByRole('radio', { name: 'Week' })).toBeChecked();
+    expect(
+      within(screen.getByTestId('health-history')).getByRole('radio', { name: 'Week' }),
+    ).toBeChecked();
     await fireEvent.press(screen.getByRole('radio', { name: 'Month' }));
     expect(screen.getByRole('radio', { name: 'Month' })).toBeChecked();
   });

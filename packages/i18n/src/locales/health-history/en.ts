@@ -86,7 +86,7 @@ export const healthHistoryEn = {
     sleep: 'Sleep',
     heart: 'Heart',
     body: 'Body',
-    fuel: 'Food and water',
+    fuel: 'Food and water from other apps',
   },
   best: 'Best {{day}}: {{value}}',
   range: 'Shortest {{low}}, longest {{high}}',
