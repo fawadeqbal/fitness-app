@@ -36,7 +36,14 @@ function AppStack({ isSignedIn, isOnboarded }: { isSignedIn: boolean; isOnboarde
     <Stack
       screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
     >
-      <Stack.Protected guard={isSignedIn && isOnboarded}>
+      {/*
+        Each guard names where to go. Without it Expo Router falls back to the first open route
+        on disk, which put fresh installs on the Privacy screen instead of onboarding.
+      */}
+      <Stack.Protected
+        guard={isSignedIn && isOnboarded}
+        redirectTo={isSignedIn ? '/onboarding' : '/sign-in'}
+      >
         <Stack.Screen name="(tabs)" />
         <Stack.Screen
           name="workout/[planId]"
@@ -63,10 +70,10 @@ function AppStack({ isSignedIn, isOnboarded }: { isSignedIn: boolean; isOnboarde
         <Stack.Screen name="gym-kit" />
         <Stack.Screen name="pro" />
       </Stack.Protected>
-      <Stack.Protected guard={isSignedIn}>
+      <Stack.Protected guard={isSignedIn} redirectTo="/sign-in">
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
       </Stack.Protected>
-      <Stack.Protected guard={!isSignedIn}>
+      <Stack.Protected guard={!isSignedIn} redirectTo={isOnboarded ? '/' : '/onboarding'}>
         <Stack.Screen name="sign-in" />
       </Stack.Protected>
     </Stack>
