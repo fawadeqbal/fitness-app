@@ -40,6 +40,8 @@ export interface Repositories {
   plannedEntries: PlannedEntryCollection;
   /** Deletes the signed-in account and everything in it (server side). */
   account: AccountRepository;
+  /** Erases this user's copy on the phone (after the account is deleted). */
+  eraseDeviceData: () => void;
   workoutLog: WorkoutLogRepository;
   meals: MealCollection;
   water: WaterCollection;

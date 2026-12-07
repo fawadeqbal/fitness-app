@@ -109,9 +109,11 @@ export function buildRepositories({
   clock,
 }: RepositoryDependencies): Repositories {
   const store = createStore(`user-data-${userId}`);
+  const workoutStore = createStore(`workout-log-${userId}`);
+  const coachStore = createStore(`coach-${userId}`);
   const deps = { store, gateway: tableGateway, clock };
   const workoutLog = createWorkoutLogRepository({
-    store: createStore(`workout-log-${userId}`),
+    store: workoutStore,
     gateway: workoutGateway,
     clock,
   });
@@ -130,7 +132,7 @@ export function buildRepositories({
   });
   return {
     userId,
-    coach: createCoach(createStore(`coach-${userId}`)),
+    coach: createCoach(coachStore),
     plans: createGeneratedPlanRepository({
       profiles: trainingProfiles,
       checkIns,
@@ -142,6 +144,8 @@ export function buildRepositories({
     checkIns,
     plannedEntries,
     account,
+    // The shared exercise library cache holds nobody's data, so it stays.
+    eraseDeviceData: () => [store, workoutStore, coachStore].forEach((each) => each.clear()),
     workoutLog,
     meals,
     water,

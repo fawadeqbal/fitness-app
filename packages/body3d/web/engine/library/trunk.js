@@ -24,6 +24,10 @@ export const TRUNK = [
       end: { d: 1, ...plank(80), uarm: 0, farm: -90 },
       hold: { d: 1, ...plank(79), uarm: 0, farm: -90 },
     },
+    mistakes: [
+      { id: 'sag', view: 'side', whole: true, delta: { thigh: 8, shin: 6, foot: 4, pelvis: -10, spine: -16, chest: -14, head: -10 } },
+      { id: 'pike', view: 'side', whole: true, delta: { thigh: -12, shin: -10, foot: -8, pelvis: 10, spine: 10, chest: 10, head: 8 } },
+    ],
   }),
   motion('side-plank', {
     repSeconds: 6, timeline: HOLD, anchor: { point: 'heels', at: [0.07, 0.2, -0.74] }, view: 'side', framing: [0, 0.4, 0.12], armGrip: 'fist', kit: mat,

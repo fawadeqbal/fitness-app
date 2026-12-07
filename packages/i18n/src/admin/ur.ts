@@ -263,6 +263,7 @@ export const adminUr: AdminTranslationShape = {
       status: 'حالت',
     },
     unnamed: 'ابھی نام نہیں',
+    guest: 'مہمان (ابھی ای میل نہیں)',
     status: { active: 'فعال', suspended: 'معطل', admin: 'ایڈمن' },
     open: '{{email}} کھولیں',
     detailTitle: 'صارف کی تفصیل',
@@ -287,6 +288,7 @@ export const adminUr: AdminTranslationShape = {
     deleteConfirmBody:
       'ان کا اکاؤنٹ، پروفائل اور ہر ورزش ہمیشہ کے لیے ہٹ جائے گی۔ تصدیق کے لیے ای میل لکھیں۔',
     deleteConfirmLabel: 'ای میل ایڈریس',
+    deleteConfirmGuestLabel: 'تصدیق کے لیے کوڈ {{code}} لکھیں',
     deletedToast: '{{email}} حذف ہو گیا',
     selfNote: 'یہ آپ ہیں۔ آپ کی اپنی رسائی کوئی دوسرا ایڈمن بدل سکتا ہے۔',
   },

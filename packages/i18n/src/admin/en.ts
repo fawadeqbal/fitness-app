@@ -263,6 +263,7 @@ export const adminEn = {
       status: 'Status',
     },
     unnamed: 'No name yet',
+    guest: 'Guest (no email yet)',
     status: { active: 'Active', suspended: 'Suspended', admin: 'Admin' },
     open: 'Open {{email}}',
     detailTitle: 'User details',
@@ -288,6 +289,7 @@ export const adminEn = {
     deleteConfirmBody:
       'Their account, profile and every workout are removed permanently. Type the email to confirm.',
     deleteConfirmLabel: 'Email address',
+    deleteConfirmGuestLabel: 'Type the code {{code}} to confirm',
     deletedToast: '{{email}} was deleted',
     selfNote: 'This is you. Another admin has to change your own access.',
   },

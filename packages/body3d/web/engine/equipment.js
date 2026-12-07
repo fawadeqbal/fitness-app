@@ -7,16 +7,15 @@
 import { createProps, SIZES } from './props.js';
 import { createMachines } from './machines.js';
 
-// Where loads sit on the body in the rest pose (world metres).
-const TRAPS_REST = [0, 1.35, -0.105], HORNS_REST = [0, 1.33, 0.2], UPPER_CHEST_REST = [0, 1.31, 0.2];
 const GRIP_ALONG_M = 0.085, GRIP_OUT_M = 0.03, SEAT_SINK_M = 0.02, REACH_SLACK = 0.995;
 const OVERHEAD_REACH = 1.08, HAND_SPREAD_M = 0.07, PALM_ON_SURFACE_M = 0.02, PALM_AHEAD_M = 0.06, MAT_MARGIN_M = 0.25;
 
 export function createEquipment(THREE, scene, body) {
   const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
   const props = createProps(THREE), machines = createMachines(THREE, props.kitParts), B = body.B;
-  const anchorAt = rest => { const o = new THREE.Object3D(); B.chest.add(o); o.position.set(...rest).sub(body.joints.thorax); return o; };
-  const traps = anchorAt(TRAPS_REST), horns = anchorAt(HORNS_REST), upperChest = anchorAt(UPPER_CHEST_REST);
+  // Where loads sit on the body, measured on the body in its rest pose (world metres).
+  const anchorAt = rest => { const o = new THREE.Object3D(); B.chest.add(o); o.position.copy(rest).sub(body.joints.thorax); return o; };
+  const traps = anchorAt(body.points.traps), horns = anchorAt(body.points.horns), upperChest = anchorAt(body.points.upperChest);
   const world = o => o.getWorldPosition(V());
 
   // Moving loads, shared by every variation.

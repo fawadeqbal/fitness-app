@@ -36,6 +36,7 @@ export function UserDrawer({ user, onClose }: { user: AdminUser | null; onClose:
     );
   const isSelf = session.status === 'signed_in' && session.user.id === user.id;
   const isSuspended = user.suspendedAt !== null;
+  const contact = user.email ?? t('users.guest');
 
   const toggleSuspended = () => {
     const next = !isSuspended;
@@ -46,7 +47,7 @@ export function UserDrawer({ user, onClose }: { user: AdminUser | null; onClose:
           setReason('');
           toast({
             message: t(next ? 'users.suspendedToast' : 'users.unsuspendedToast', {
-              email: user.email,
+              email: contact,
             }),
             onUndo: () => setSuspended.mutate({ userId: user.id, isSuspended: !next, reason: '' }),
           });
@@ -61,7 +62,7 @@ export function UserDrawer({ user, onClose }: { user: AdminUser | null; onClose:
       {
         onSuccess: () =>
           toast({
-            message: t(next ? 'users.adminToast' : 'users.removeAdminToast', { email: user.email }),
+            message: t(next ? 'users.adminToast' : 'users.removeAdminToast', { email: contact }),
             onUndo: () => setAdmin.mutate({ userId: user.id, isAdmin: !next }),
           }),
       },
@@ -73,7 +74,7 @@ export function UserDrawer({ user, onClose }: { user: AdminUser | null; onClose:
       { userId: user.id },
       {
         onSuccess: () => {
-          toast({ message: t('users.deletedToast', { email: user.email }) });
+          toast({ message: t('users.deletedToast', { email: contact }) });
           onClose();
         },
       },
@@ -81,10 +82,10 @@ export function UserDrawer({ user, onClose }: { user: AdminUser | null; onClose:
   };
 
   return (
-    <Drawer isOpen title={user.displayName ?? user.email} onClose={onClose}>
+    <Drawer isOpen title={user.displayName ?? contact} onClose={onClose}>
       <dl className={styles.list}>
         <dt className={styles.term}>{t('users.columns.user')}</dt>
-        <dd className={styles.value}>{user.email}</dd>
+        <dd className={styles.value}>{contact}</dd>
         <dt className={styles.term}>{t('users.columns.status')}</dt>
         <dd className={styles.value}>
           <UserStatus user={user} />

@@ -32,6 +32,19 @@ describe('UsersScreen', () => {
     });
   });
 
+  it('lists a guest who has no email yet', async () => {
+    const guest = makeUser({ id: '00000000-0000-4000-8000-00000000000c', email: null });
+    const { user } = renderWithServices(
+      <UsersScreen />,
+      createFakeServices({ users: [makeUser(), guest] }),
+    );
+    const table = await screen.findByRole('table', { name: 'Users' });
+    expect(within(table).getByText('Guest (no email yet)')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Open Guest (no email yet)' }));
+    expect(await screen.findByRole('dialog', { name: 'Ayesha' })).toBeInTheDocument();
+  });
+
   it('shows the empty state before anyone signs up', async () => {
     renderWithServices(<UsersScreen />, createFakeServices({ users: [] }));
     expect(await screen.findByText('No users yet')).toBeInTheDocument();

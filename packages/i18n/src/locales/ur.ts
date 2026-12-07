@@ -7,7 +7,10 @@ import { gymLibraryUr } from './gym-library/ur';
 import { muscleMapUr } from './muscle-map/ur';
 import { playUr } from './play/ur';
 import { visualsUr } from './visuals/ur';
+import { safetyUr } from './safety/ur';
+import { retentionUr } from './retention/ur';
 import { logAnytimeUr, plannerUr } from './planner/ur';
+import { strengthUr } from './strength/ur';
 
 /** Urdu copy (right to left). Numbers stay as Western digits, rendered in Inter. */
 export const ur: TranslationShape = {
@@ -442,7 +445,8 @@ export const ur: TranslationShape = {
       breathReps: 'نیچے 3 سیکنڈ، سانس اندر · اوپر 1 سیکنڈ، سانس باہر',
       breathTimed: 'رکیں اور آہستہ سانس لیں',
       proNote: '3D جسم پٹھے دکھاتا ہے؛ پرو جسم اس ورزش کی حرکت بھی دکھائے گا۔',
-      credit: 'جسم: BodyParts3D / Z-Anatomy، CC BY-SA 4.0',
+      credit:
+        'جسم: Heatsy Body Model (DDDEV LTD)، Z-Anatomy اور BodyParts3D سے ماخوذ، CC BY-SA 4.0',
       meta: '{{equipment}} · {{level}}',
     },
   },
@@ -450,6 +454,32 @@ export const ur: TranslationShape = {
     size: '3D جسم · {{size}} MB',
     downloading: '3D جسم · {{percent}}%',
     retry: '3D جسم دستیاب نہیں · دوبارہ کوشش کریں',
+    form: {
+      label: 'درست طریقہ بمقابلہ عام غلطیاں',
+      good: 'درست طریقہ',
+      showingGood: 'درست طریقہ دکھایا جا رہا ہے',
+      showingMistake: 'عام غلطی دکھائی جا رہی ہے: {{name}}',
+      mistakes: {
+        valgus: 'گھٹنے اندر مڑتے ہیں',
+        heels: 'ایڑیاں اٹھ جاتی ہیں',
+        round: 'کمر گول ہو جاتی ہے',
+        sag: 'کولہے نیچے لٹک جاتے ہیں',
+        pike: 'کولہے بہت اوپر',
+        head: 'سر سیدھ سے باہر',
+        squat: 'اسکواٹ بن جاتا ہے',
+        look: 'اوپر دیکھنا',
+        swing: 'جسم کو جھلانا',
+        hunch: 'کندھے جھک جاتے ہیں',
+        arch: 'کمر زیادہ خم کھاتی ہے',
+        lean: 'آگے جھکنا',
+        hips: 'کولہے پہلے اٹھتے ہیں',
+        drift: 'بار جسم سے دور جاتا ہے',
+        neck: 'بار بہت اوپر اترتا ہے',
+        short: 'ادھوری حرکت',
+        elbows: 'کہنیاں آگے نکل جاتی ہیں',
+        tuck: 'کمر کا نچلا حصہ مڑ جاتا ہے',
+      },
+    },
     controls: {
       play: 'حرکت چلائیں',
       pause: 'حرکت روکیں',
@@ -580,7 +610,10 @@ export const ur: TranslationShape = {
   muscleMap: muscleMapUr,
   play: playUr,
   visuals: visualsUr,
+  safety: safetyUr,
+  retention: retentionUr,
   planner: plannerUr,
+  strength: strengthUr,
   logAnytime: logAnytimeUr,
   errors: {
     network: 'ابھی کنکشن نہیں ہے۔ ہم نے آپ کا کام محفوظ کر لیا ہے اور دوبارہ کوشش کریں گے۔',

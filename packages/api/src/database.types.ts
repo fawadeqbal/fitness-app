@@ -1055,6 +1055,7 @@ export type Database = {
         }[];
       };
       delete_my_account: { Args: never; Returns: undefined };
+      export_my_account: { Args: never; Returns: Json };
       exercise_mistakes_valid: { Args: { mistakes: Json }; Returns: boolean };
       has_pro: { Args: { target_user_id: string }; Returns: boolean };
       has_renewing_subscription: { Args: { target_user_id: string }; Returns: boolean };

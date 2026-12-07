@@ -3,11 +3,13 @@ import {
   currentItem,
   cursorAt,
   finishedItem,
+  hasNextExercise,
   initialPlayerState,
   isLastSet,
   loggedCount,
   playerReducer,
   restRemainingSec,
+  skipExercise,
   toClock,
   totalSets,
   type PlayerEvent,
@@ -196,5 +198,57 @@ describe('muscle map player selectors', () => {
     expect(toClock(75)).toBe('1:15');
     expect(toClock(5)).toBe('0:05');
     expect(toClock(-3)).toBe('0:00');
+  });
+});
+
+describe('skipExercise (it hurts, no time)', () => {
+  const three = plan([planned('squat'), planned('row'), planned('plank')]);
+  const play = (events: PlayerEvent[]) =>
+    events.reduce((state, event) => playerReducer(three, state, event), initialPlayerState);
+
+  it('drops an exercise with no sets done and starts the next one', () => {
+    const skipped = skipExercise(three, play([start]), T0);
+    expect(skipped.plan.items.map((item) => item.exercise.id)).toEqual(['row', 'plank']);
+    expect(skipped.state).toMatchObject({
+      status: 'working',
+      cursor: { exerciseIndex: 0, setNumber: 1 },
+      draft: { value: 10, weightKg: 12 },
+    });
+  });
+
+  it('keeps the sets already done, skips the rest of them and the rest timer', () => {
+    const skipped = skipExercise(three, play([start, log(1)]), T0);
+    expect(skipped.plan.items.map((item) => item.sets)).toEqual([1, 2, 2]);
+    expect(skipped.state).toMatchObject({
+      status: 'working',
+      cursor: { exerciseIndex: 1, setNumber: 1 },
+      logged: [{ id: 'set-1' }],
+    });
+  });
+
+  it('keeps Undo working after a skip', () => {
+    const skipped = skipExercise(three, play([start, log(1)]), T0);
+    const next = playerReducer(skipped.plan, skipped.state, log(2));
+    expect(next).toMatchObject({ logged: [{ exerciseId: 'squat' }, { exerciseId: 'row' }] });
+    const undone = playerReducer(skipped.plan, next, { type: 'UNDO_LAST_SET' });
+    expect(undone).toMatchObject({ cursor: { exerciseIndex: 1, setNumber: 1 } });
+    const backToFirst = playerReducer(skipped.plan, undone, { type: 'UNDO_LAST_SET' });
+    expect(backToFirst).toMatchObject({ cursor: { exerciseIndex: 0, setNumber: 1 } });
+  });
+
+  it('finishes when the last exercise is skipped', () => {
+    const rest: PlayerEvent = { type: 'SKIP_REST' };
+    const lastUp = play([start, log(1), rest, log(2), rest, log(3), rest, log(4), rest]);
+    expect(hasNextExercise(three, lastUp)).toBe(false);
+    const skipped = skipExercise(three, lastUp, T0 + 600_000);
+    expect(skipped.state).toMatchObject({ status: 'finished', finishedAt: T0 + 600_000 });
+  });
+
+  it('does nothing before the workout starts', () => {
+    expect(skipExercise(three, initialPlayerState, T0)).toEqual({
+      plan: three,
+      state: initialPlayerState,
+    });
+    expect(hasNextExercise(three, initialPlayerState)).toBe(false);
   });
 });
