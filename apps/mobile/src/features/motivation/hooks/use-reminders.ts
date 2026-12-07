@@ -118,6 +118,10 @@ export function useUpdateReminder() {
       motivationKeys.reminders(),
     );
     if (current === undefined) return;
+    // A read already in flight (say, the refetch after the last save) would land after this
+    // change and put the older settings back. Cancelling happens at once; the promise is only
+    // TanStack's notice that it is done.
+    void queryClient.cancelQueries({ queryKey: motivationKeys.reminders() });
     const next = current.map((setting) => (setting.kind === kind ? change(setting) : setting));
     queryClient.setQueryData(motivationKeys.reminders(), next);
     save.mutate(next);
