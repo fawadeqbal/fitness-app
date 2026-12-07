@@ -92,6 +92,7 @@ function GoalsForm({
       <Text variant="callout" tone="tertiary">
         {t('eat.goals.intro')}
       </Text>
+      {preview ? <GoalPreview goals={preview} /> : null}
       <Controller
         control={form.control}
         name="sex"
@@ -129,7 +130,6 @@ function GoalsForm({
       ))}
       <ChoiceField name="activity" options={ACTIVITY_LEVELS} control={form.control} />
       <ChoiceField name="goal" options={WEIGHT_GOALS} control={form.control} />
-      {preview ? <GoalPreview goals={preview} /> : null}
       <Text variant="caption" tone="secondary">
         {t('eat.goals.disclaimer')}
       </Text>

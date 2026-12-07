@@ -1,5 +1,5 @@
 import { type CategoryShare, type HealthCategory } from '@fitness/core';
-import { Icon, IconBadge, Pill, Stack, Text, type IconName } from '@fitness/ui';
+import { Icon, IconBadge, ListRow, Pill, Stack, Text, type IconName } from '@fitness/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -46,20 +46,38 @@ export function CategoryRow({ category, end }: { category: HealthCategory; end?:
   );
 }
 
+function useShareStatus({ shared, total }: CategoryShare): string {
+  const { t } = useTranslation();
+  return shared === 0
+    ? t('health.connect.shareNone')
+    : shared === total && total === 1
+      ? t('health.connect.shareAll')
+      : t('health.connect.shareSome', { shared, total });
+}
+
 /** One category with how much of it is shared, in words on a pill (never colour alone). */
 export function ShareRow({ share }: { share: CategoryShare }) {
-  const { t } = useTranslation();
-  const { shared, total } = share;
-  const status =
-    shared === 0
-      ? t('health.connect.shareNone')
-      : shared === total && total === 1
-        ? t('health.connect.shareAll')
-        : t('health.connect.shareSome', { shared, total });
+  const status = useShareStatus(share);
+  const { shared } = share;
   return (
     <CategoryRow
       category={share.category}
       end={<Pill tone={shared === 0 ? 'neutral' : 'success'}>{status}</Pill>}
+    />
+  );
+}
+
+/** The same, as one row of an iOS grouped list: icon square, name, and the share in words. */
+export function ShareListRow({ share }: { share: CategoryShare }) {
+  const { t } = useTranslation();
+  return (
+    <ListRow
+      isFlat
+      icon={CATEGORY_ICON[share.category]}
+      iconBadge={CATEGORY_TONE[share.category]}
+      isIconFilled
+      title={t(`health.connect.categories.${share.category}.name`)}
+      value={useShareStatus(share)}
     />
   );
 }

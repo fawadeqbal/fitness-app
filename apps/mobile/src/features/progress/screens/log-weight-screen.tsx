@@ -1,5 +1,5 @@
 import { latestWeightKg, PROFILE_LIMITS } from '@fitness/core';
-import { Button, Screen, Skeleton, Stack, Stepper, Text } from '@fitness/ui';
+import { Button, Card, Screen, Skeleton, Stack, Stepper, Text } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -65,29 +65,33 @@ function LogWeightForm({ startKg }: { startKg: number }) {
       <Text variant="callout" tone="tertiary">
         {t('progress.weight.logBody')}
       </Text>
-      <Stepper
-        label={t('progress.weight.title')}
-        value={value}
-        unit={unit}
-        decreaseLabel={t('progress.weight.decrease')}
-        increaseLabel={t('progress.weight.increase')}
-        onDecrease={() => change(-STEP_KG)}
-        onIncrease={() => change(STEP_KG)}
-      />
-      <Stack direction="row" gap="sm" justify="center">
-        <Button
-          label={`−${BIG_STEP_KG} ${unit}`}
-          variant="secondary"
-          accessibilityHint={t('progress.weight.decrease')}
-          onPress={() => change(-BIG_STEP_KG)}
-        />
-        <Button
-          label={`+${BIG_STEP_KG} ${unit}`}
-          variant="secondary"
-          accessibilityHint={t('progress.weight.increase')}
-          onPress={() => change(BIG_STEP_KG)}
-        />
-      </Stack>
+      <Card>
+        <Stack gap="md">
+          <Stepper
+            label={t('progress.weight.title')}
+            value={value}
+            unit={unit}
+            decreaseLabel={t('progress.weight.decrease')}
+            increaseLabel={t('progress.weight.increase')}
+            onDecrease={() => change(-STEP_KG)}
+            onIncrease={() => change(STEP_KG)}
+          />
+          <Stack direction="row" gap="sm" justify="center">
+            <Button
+              label={`−${BIG_STEP_KG} ${unit}`}
+              variant="secondary"
+              accessibilityHint={t('progress.weight.decrease')}
+              onPress={() => change(-BIG_STEP_KG)}
+            />
+            <Button
+              label={`+${BIG_STEP_KG} ${unit}`}
+              variant="secondary"
+              accessibilityHint={t('progress.weight.increase')}
+              onPress={() => change(BIG_STEP_KG)}
+            />
+          </Stack>
+        </Stack>
+      </Card>
     </Screen>
   );
 }

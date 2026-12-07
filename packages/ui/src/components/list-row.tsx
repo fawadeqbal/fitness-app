@@ -16,6 +16,8 @@ export interface ListRowProps {
   isIconFilled?: boolean;
   /** Shows the icon in a soft-tinted circle of this tone (settings lists) instead of bare. */
   iconBadge?: IconBadgeTone;
+  /** Decorative content at the start in place of an icon, such as a step number. */
+  leading?: ReactNode;
   /** Makes the row a button with a chevron. */
   onPress?: () => void;
   /** Extra control at the end, such as a delete button. */
@@ -37,6 +39,7 @@ export function ListRow({
   iconTone = 'secondary',
   isIconFilled = false,
   iconBadge,
+  leading,
   onPress,
   trailing,
   isFlat = false,
@@ -47,7 +50,9 @@ export function ListRow({
   const label = [title, subtitle, value].filter(Boolean).join(', ');
   const content = (
     <>
-      {icon && iconBadge ? (
+      {leading ? (
+        <View importantForAccessibility="no-hide-descendants">{leading}</View>
+      ) : icon && iconBadge ? (
         <IconBadge
           icon={icon}
           tone={isDestructive ? 'danger' : iconBadge}

@@ -3,7 +3,8 @@ import {
   Button,
   EmptyState,
   ErrorState,
-  Icon,
+  ListGroup,
+  ListRow,
   Segmented,
   Skeleton,
   Stack,
@@ -76,10 +77,22 @@ export function ProOffer({ plan, onCheckAgain }: ProOfferProps) {
           {t('pro.offer.body')}
         </Text>
       </Stack>
-      <Stack gap="sm">
-        <Benefit text={t('pro.offer.coach', { count: settings.proCoachRepliesPerDay })} />
-        <Benefit text={t('pro.offer.history', { count: settings.freeHistoryDays })} />
-      </Stack>
+      <ListGroup>
+        <ListRow
+          isFlat
+          icon="coach"
+          iconBadge="brand"
+          isIconFilled
+          title={t('pro.offer.coach', { count: settings.proCoachRepliesPerDay })}
+        />
+        <ListRow
+          isFlat
+          icon="progress"
+          iconBadge="eat"
+          isIconFilled
+          title={t('pro.offer.history', { count: settings.freeHistoryDays })}
+        />
+      </ListGroup>
       {forSale.length > 1 ? (
         <Segmented
           label={t('pro.offer.choose')}
@@ -128,17 +141,6 @@ export function ProOffer({ plan, onCheckAgain }: ProOfferProps) {
           <Button label={t('pro.offer.checkAgain')} variant="secondary" onPress={onCheckAgain} />
         </Stack>
       ) : null}
-    </Stack>
-  );
-}
-
-function Benefit({ text }: { text: string }) {
-  return (
-    <Stack direction="row" gap="sm" align="center">
-      <Icon name="checkCircle" tone="success" isFilled />
-      <Stack grow>
-        <Text variant="bodyMedium">{text}</Text>
-      </Stack>
     </Stack>
   );
 }

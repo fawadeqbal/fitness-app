@@ -15,8 +15,11 @@ export interface SwitchRowProps {
   /** A tinted icon at the start, for a stand-alone setting such as fasting mode. */
   icon?: IconName;
   iconTone?: IconBadgeTone;
-  /** `card`: on its own surface with a hairline, when it stands alone on a screen. */
-  variant?: 'plain' | 'card';
+  /**
+   * `card`: on its own surface with a hairline, when it stands alone on a screen.
+   * `grouped`: one row inside a `ListGroup`, inset like the list rows around it.
+   */
+  variant?: 'plain' | 'card' | 'grouped';
 }
 
 /** A labelled on/off switch; the whole row is at least 56 dp, one touch target and one control. */
@@ -38,7 +41,7 @@ export function SwitchRow({
       accessibilityState={{ checked: value, disabled: isDisabled }}
       disabled={isDisabled}
       onPress={() => onChange(!value)}
-      style={styles.row(isDisabled, variant === 'card')}
+      style={styles.row(isDisabled, variant)}
     >
       {icon ? <IconBadge icon={icon} tone={iconTone} isFilled /> : null}
       <View style={styles.text}>
@@ -61,9 +64,12 @@ const ROW_MIN_HEIGHT = 56;
 const TRACK = { width: 52, height: 32, thumb: 24, inset: 4 } as const;
 
 const styles = StyleSheet.create((theme) => ({
-  row: (isDisabled: boolean, isCard: boolean) => ({
+  row: (isDisabled: boolean, variant: NonNullable<SwitchRowProps['variant']>) => ({
     minHeight: ROW_MIN_HEIGHT,
-    ...(isCard
+    ...(variant === 'grouped'
+      ? { paddingVertical: theme.space.sm, paddingHorizontal: theme.space.lg }
+      : {}),
+    ...(variant === 'card'
       ? {
           padding: theme.space.lg,
           borderRadius: theme.radius.row,

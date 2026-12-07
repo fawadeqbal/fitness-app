@@ -32,14 +32,16 @@ export function ExerciseHowTo({
       {exercise.steps.length > 0 ? (
         <Stack gap="md">
           <SectionHeader title={t('library.detail.steps')} />
-          {exercise.steps.map((step, index) => (
-            <Stack key={step.en} direction="row" gap="md">
-              <NumberBadge value={index + 1} />
-              <Stack grow>
-                <Text variant="callout">{step[locale]}</Text>
+          <Card>
+            {exercise.steps.map((step, index) => (
+              <Stack key={step.en} direction="row" gap="md" align="center">
+                <NumberBadge value={index + 1} />
+                <Stack grow>
+                  <Text variant="callout">{step[locale]}</Text>
+                </Stack>
               </Stack>
-            </Stack>
-          ))}
+            ))}
+          </Card>
         </Stack>
       ) : null}
       {exercise.mistakes.length > 0 ? (

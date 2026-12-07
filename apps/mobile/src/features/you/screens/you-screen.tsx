@@ -112,6 +112,7 @@ export function YouScreen() {
         cancel={{ label: t('you.deleteKeep'), onPress: () => setIsConfirmingDelete(false) }}
         confirm={{
           label: t('you.deleteConfirm'),
+          isDestructive: true,
           onPress: () => {
             setIsConfirmingDelete(false);
             deleteAccount.mutate();

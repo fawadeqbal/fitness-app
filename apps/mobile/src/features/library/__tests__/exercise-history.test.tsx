@@ -49,10 +49,10 @@ describe('Exercise history', () => {
     ]);
     await renderWithApp(<ExerciseScreen exerciseId="goblet-squat" />, repositories);
     expect(await screen.findByRole('header', { name: 'Your history' })).toBeOnTheScreen();
-    expect(screen.getByLabelText('14 kg × 8 Best set')).toBeOnTheScreen();
-    expect(screen.getByLabelText('17.7 kg Est. 1-rep max')).toBeOnTheScreen();
-    expect(screen.getByLabelText('240 kg Best session volume')).toBeOnTheScreen();
-    expect(screen.getByLabelText('10 reps Most reps in a set')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Best set, 14 kg × 8')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Est. 1-rep max, 17.7 kg')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Best session volume, 240 kg')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Most reps in a set, 10 reps')).toBeOnTheScreen();
     expect(
       screen.getByRole('image', {
         name: 'Estimated 1-rep max over 2 sessions: from 16 kg to 17.7 kg',

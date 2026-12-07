@@ -3,15 +3,18 @@ import {
   Button,
   EmptyState,
   ErrorState,
-  ExerciseRow,
+  ListGroup,
+  ListRow,
+  NumberBadge,
   Screen,
+  SectionHeader,
   Skeleton,
   Stack,
-  Text,
 } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { PreviewSummary } from '../components/preview-summary';
 import { useDoseLabel } from '../hooks/use-dose-label';
 import { usePlan } from '../hooks/use-plans';
 
@@ -49,34 +52,34 @@ export function WorkoutPreviewScreen({ planId }: { planId: string }) {
         <EmptyState icon="event" title={t('errors.notFound')} body={t('preview.notFound')} />
       ) : null}
       {plan.data ? (
-        <Stack gap="md">
-          <Stack gap="xxs">
-            <Text variant="display" accessibilityRole="header">
-              {plan.data.name[locale]}
-            </Text>
-            <Text variant="body" tone="tertiary">
-              {t('preview.meta', {
-                minutes: plan.data.estimatedMinutes,
-                week: plan.data.programWeek,
-                day: plan.data.programDay,
-              })}
-            </Text>
+        <Stack gap="lg">
+          <PreviewSummary
+            name={plan.data.name[locale]}
+            minutes={plan.data.estimatedMinutes}
+            week={plan.data.programWeek}
+            day={plan.data.programDay}
+            items={plan.data.items}
+          />
+          <Stack gap="sm">
+            <SectionHeader title={t('preview.movesTitle')} />
+            <ListGroup>
+              {plan.data.items.map((item, index) => (
+                <ListRow
+                  key={item.exercise.id}
+                  isFlat
+                  leading={<NumberBadge value={index + 1} />}
+                  title={item.exercise.name[locale]}
+                  subtitle={describe(item)}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/exercise/[exerciseId]',
+                      params: { exerciseId: item.exercise.id },
+                    })
+                  }
+                />
+              ))}
+            </ListGroup>
           </Stack>
-          {plan.data.items.map((item) => (
-            <ExerciseRow
-              key={item.exercise.id}
-              title={item.exercise.name[locale]}
-              subtitle={describe(item)}
-              primary={item.exercise.primaryMuscles}
-              secondary={item.exercise.secondaryMuscles}
-              onPress={() =>
-                router.push({
-                  pathname: '/exercise/[exerciseId]',
-                  params: { exerciseId: item.exercise.id },
-                })
-              }
-            />
-          ))}
         </Stack>
       ) : null}
     </Screen>

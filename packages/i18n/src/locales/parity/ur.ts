@@ -338,6 +338,10 @@ export const previewUr: TranslationShape['preview'] = {
   setsReps: '{{sets}} × {{target}} ریپس',
   setsSeconds: '{{sets}} × {{target}} سیکنڈ',
   setsRepsWeight: '{{sets}} × {{target}} ریپس، {{weight}} کلو',
+  summary_one: '{{count}} ورزش · {{sets}} سیٹ · تقریباً {{minutes}} منٹ',
+  summary_other: '{{count}} ورزشیں · {{sets}} سیٹ · تقریباً {{minutes}} منٹ',
+  movesTitle: 'ورزشیں',
+  week: 'ہفتہ {{week}}، دن {{day}}',
   start: 'ورزش شروع کریں',
   notFound: 'یہ ورزش اب آپ کے پلان میں نہیں ہے۔',
 };

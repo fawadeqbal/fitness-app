@@ -68,7 +68,7 @@ describe('Goals', () => {
     await fireEvent.changeText(screen.getByLabelText('Height (cm)'), '150');
     await fireEvent.press(screen.getByRole('button', { name: 'Mostly sitting' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Lose fat' }));
-    expect(await screen.findByText('1,200 kcal a day')).toBeOnTheScreen();
+    expect(await screen.findByLabelText('1,200 kcal a day')).toBeOnTheScreen();
     expect(screen.getByText(/the safe minimum/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Save goals' }));
     await screen.findByRole('button', { name: 'Save goals' });

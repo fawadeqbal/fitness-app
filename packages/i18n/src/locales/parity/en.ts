@@ -327,6 +327,10 @@ export const previewEn = {
   setsReps: '{{sets}} × {{target}} reps',
   setsSeconds: '{{sets}} × {{target}} s',
   setsRepsWeight: '{{sets}} × {{target}} reps at {{weight}} kg',
+  summary_one: '{{count}} move · {{sets}} sets · about {{minutes}} min',
+  summary_other: '{{count}} moves · {{sets}} sets · about {{minutes}} min',
+  movesTitle: 'Moves',
+  week: 'Week {{week}}, day {{day}}',
   start: 'Start workout',
   notFound: 'This workout is no longer in your plan.',
 } as const;
