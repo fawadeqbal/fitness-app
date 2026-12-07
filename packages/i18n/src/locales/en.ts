@@ -6,6 +6,7 @@ import { gymLibraryEn } from './gym-library/en';
 import { muscleMapEn } from './muscle-map/en';
 import { playEn } from './play/en';
 import { visualsEn } from './visuals/en';
+import { safetyEn } from './safety/en';
 import { logAnytimeEn, plannerEn } from './planner/en';
 /**
  * English copy. Tone: a friendly coach. Kind, never shaming (rulebook, UI/UX).
@@ -579,6 +580,7 @@ export const en = {
   muscleMap: muscleMapEn,
   play: playEn,
   visuals: visualsEn,
+  safety: safetyEn,
   planner: plannerEn,
   logAnytime: logAnytimeEn,
   errors: {

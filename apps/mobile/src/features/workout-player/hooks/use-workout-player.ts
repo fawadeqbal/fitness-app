@@ -31,6 +31,8 @@ export function useWorkoutPlayer(savedPlan: WorkoutPlan, { onSetLogged, onFinish
   const { plan, state } = useActiveWorkoutStore(useShallow(selectSession(savedPlan)));
   const dispatch = useActiveWorkoutStore((store) => store.dispatch);
   const swapInStore = useActiveWorkoutStore((store) => store.swap);
+  const skipInStore = useActiveWorkoutStore((store) => store.skip);
+  const restore = useActiveWorkoutStore((store) => store.restore);
   const clear = useActiveWorkoutStore((store) => store.clear);
   const [clockMs, setClockMs] = useState(now);
   const saveSession = useSaveSession();
@@ -115,10 +117,25 @@ export function useWorkoutPlayer(savedPlan: WorkoutPlan, { onSetLogged, onFinish
     [state, swapInStore],
   );
 
+  /**
+   * It hurts or no time: on to the next exercise, or finish after the last. Returns an undo
+   * while the workout goes on.
+   */
+  const skip = useCallback((): (() => void) | null => {
+    const before = { plan, state };
+    const next = skipInStore(now());
+    if (next.status === 'finished') {
+      finish(next);
+      return null;
+    }
+    return () => restore(before.plan, before.state);
+  }, [finish, plan, restore, skipInStore, state]);
+
   return {
     plan,
     state,
     swap,
+    skip,
     /** Leaving before the first set: nothing to keep. */
     discard: clear,
     restLeftSec: restRemainingSec(state, clockMs),
