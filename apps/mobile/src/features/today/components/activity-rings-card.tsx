@@ -4,10 +4,6 @@ import { useTranslation } from 'react-i18next';
 
 interface ActivityRingsCardProps {
   today: ActivityDay;
-  /** Monday to Sunday; days ahead show empty rings. */
-  week: readonly ActivityDay[];
-  /** How to fill Move and Steps: connect Health Connect, or share more in it; null when filled. */
-  healthHint: 'connect' | 'share' | null;
 }
 
 interface Row {
@@ -22,9 +18,9 @@ const PERCENT = 100;
 
 /**
  * Apple Fitness style: Move (active kcal), Exercise (minutes) and Steps rings with their numbers
- * beside them (never colour alone), and a strip of this week's rings under them.
+ * beside them (never colour alone). Nothing else: the week's history lives on Progress.
  */
-export function ActivityRingsCard({ today, week, healthHint }: ActivityRingsCardProps) {
+export function ActivityRingsCard({ today }: ActivityRingsCardProps) {
   const { t, i18n } = useTranslation();
   const format = (value: number) => value.toLocaleString(i18n.language);
   const rows: Row[] = [
@@ -84,42 +80,6 @@ export function ActivityRingsCard({ today, week, healthHint }: ActivityRingsCard
               </Stack>
             ))}
           </Stack>
-        </Stack>
-        {healthHint ? (
-          <Text variant="label" tone="tertiary" testID="activity-connect-hint">
-            {t(healthHint === 'connect' ? 'today.rings.connectHint' : 'today.rings.shareHint')}
-          </Text>
-        ) : null}
-        <Stack direction="row" justify="between" testID="activity-week">
-          {week.map((day) => {
-            const dayProgress = activityProgress(day);
-            const name = new Date(day.dayStart).toLocaleDateString(i18n.language, {
-              weekday: 'narrow',
-            });
-            const isToday = day.dayStart === today.dayStart;
-            return (
-              <Stack key={day.dayStart} gap="xxs" align="center">
-                <ActivityRings
-                  {...dayProgress}
-                  size="sm"
-                  accessibilityLabel={t('today.rings.dayA11y', {
-                    day: new Date(day.dayStart).toLocaleDateString(i18n.language, {
-                      weekday: 'long',
-                    }),
-                    move: percent(dayProgress.move),
-                    exercise: percent(dayProgress.exercise),
-                    steps: percent(dayProgress.steps),
-                  })}
-                />
-                <Text
-                  variant={isToday ? 'captionStrong' : 'caption'}
-                  tone={isToday ? 'primary' : 'tertiary'}
-                >
-                  {name}
-                </Text>
-              </Stack>
-            );
-          })}
         </Stack>
       </Stack>
     </Card>

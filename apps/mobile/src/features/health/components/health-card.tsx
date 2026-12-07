@@ -116,24 +116,11 @@ function StatsTiles({
                       ),
                     }
                   : {}),
-                ...(weighedOn === undefined ? {} : { stamp: health.shortDay(weighedOn) }),
               })}
           {...open}
           testID="health-weight"
         />
       </MetricGrid>
-      {hasAnyHealthData(day.data.today) ? null : (
-        <Text variant="label" tone="tertiary">
-          {t('health.emptyBody')}
-        </Text>
-      )}
-      <Button
-        label={t('health.manage')}
-        variant="ghost"
-        size="md"
-        onPress={manage}
-        testID="health-manage"
-      />
     </Stack>
   );
 }
@@ -162,16 +149,6 @@ export function HealthCard({ onSeeHistory, latestWeight }: HealthCardProps) {
   return (
     <Section
       title={t('layout.today.body')}
-      subtitle={t('layout.today.bodySource')}
-      {...(isShared && onSeeHistory
-        ? {
-            action: {
-              label: t('layout.today.seeHistory'),
-              onPress: onSeeHistory,
-              testID: 'health-history',
-            },
-          }
-        : {})}
     >
       {availability === 'needsUpdate' ? (
         <HealthUpdateCard onUpdate={manage} />

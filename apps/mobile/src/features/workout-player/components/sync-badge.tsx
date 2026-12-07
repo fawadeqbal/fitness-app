@@ -9,9 +9,11 @@ import { useSyncStatus } from '../hooks/use-sync';
  * When everything is saved it steps back to a small muted line; a pill only appears
  * when there is something worth knowing (offline or waiting to sync).
  */
-export function SyncBadge() {
+/** `isQuietWhenSaved`: nothing at all while every log is saved (Today stays clean). */
+export function SyncBadge({ isQuietWhenSaved = false }: { isQuietWhenSaved?: boolean }) {
   const { t } = useTranslation();
   const status = useSyncStatus();
+  if (isQuietWhenSaved && status.kind === 'synced') return null;
   const label =
     status.kind === 'synced'
       ? t('sync.synced')

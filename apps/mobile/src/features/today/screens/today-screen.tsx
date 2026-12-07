@@ -119,28 +119,13 @@ export function TodayScreen() {
       }
     >
       <OfflineNotice message={t('sync.offline')} />
-      <Stack direction="row" gap="sm" wrap>
-        {!summary.isPending && !summary.isError ? (
-          <>
-            {/* A streak shows once there is one: no "0-week streak" on day one. */}
-            {summary.streak > 0 ? (
-              <Pill tone="move" icon="streak">
-                {t('today.streak', { count: summary.streak })}
-              </Pill>
-            ) : null}
-            <Pill tone="brand" icon="star">
-              {t('today.level', { level: summary.level.level })}
-            </Pill>
-          </>
-        ) : null}
-        {profile.data?.isFasting ? (
-          <Pill tone="xp" icon="earlyBird">
-            {t('todayExtras.fasting')}
-          </Pill>
-        ) : null}
-        {/* Offline, the notice above says it; the badge would repeat it. */}
-        {isOnline ? <SyncBadge /> : null}
-      </Stack>
+      {profile.data?.isFasting ? (
+        <Pill tone="xp" icon="earlyBird">
+          {t('todayExtras.fasting')}
+        </Pill>
+      ) : null}
+      {/* Only when something is waiting to sync; offline, the notice above says it. */}
+      {isOnline ? <SyncBadge isQuietWhenSaved /> : null}
       {plan.isPending ? <Skeleton accessibilityLabel={t('common.loading')} lines={4} /> : null}
       {plan.isError ? (
         <Card>
@@ -167,15 +152,12 @@ export function TodayScreen() {
       {plan.isSuccess && (plan.data === null || progress.isPlanDone || isMoved) ? (
         <QuickStartRail
           title={t(progress.isPlanDone ? 'play.quick.doneTitle' : 'play.quick.restTitle')}
-          hint={t(progress.isPlanDone ? 'play.quick.doneHint' : 'play.quick.restHint')}
           {...(fresh ? { suggested: fresh } : {})}
         />
       ) : null}
       <Section title={t('today.rings.activity')}>
         <ActivityRingsCard
           today={activity.today}
-          week={activity.week}
-          healthHint={activity.healthHint}
         />
       </Section>
       <HealthCard
@@ -190,34 +172,12 @@ export function TodayScreen() {
           onOpen={() => router.push('/(tabs)/eat')}
         />
       </Section>
-      <Section title={t('layout.today.feel')}>
-        <CheckInCard
-          mood={checkIn.data?.mood ?? null}
-          sessionsLast48h={extras.sessionsLast48h}
-          onMood={setMood}
-        />
-        <CoachTipCard
-          tip={extras.tip}
-          {...(FEATURES.isCoachOn ? { onPress: () => router.push('/(tabs)/coach') } : {})}
-        />
-      </Section>
-      <QuestsCard quests={extras.quests} onOpen={openQuest} />
-      {!summary.isPending && !summary.isError && profile.data ? (
-        <WeekCard
-          minutesByDay={summary.minutesByDay}
-          trainingDays={profile.data.trainingDays}
-          at={at}
-        >
-          {summary.weeklySummary ? <WeeklySummaryCard summary={summary.weeklySummary} /> : null}
-        </WeekCard>
-      ) : null}
       <Section title={t('layout.today.shortcuts')}>
         <ListGroup>
           <ListRow
             isFlat
             icon="calendar"
             title={t('planner.open')}
-            subtitle={t('planner.openBody')}
             onPress={() => router.push('/plan')}
             testID="plan-ahead"
           />
@@ -225,7 +185,6 @@ export function TodayScreen() {
             isFlat
             icon="add"
             title={t('logAnytime.open')}
-            subtitle={t('logAnytime.openBody')}
             onPress={() => router.push('/log')}
             testID="log-anytime"
           />
@@ -233,7 +192,6 @@ export function TodayScreen() {
             isFlat
             icon="trophy"
             title={t('motivation.challenges.title')}
-            subtitle={t('layout.today.challengesBody')}
             onPress={() => router.push('/challenges')}
             testID="challenges"
           />
