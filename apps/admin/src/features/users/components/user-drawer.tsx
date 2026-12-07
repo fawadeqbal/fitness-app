@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useSession } from '@/features/auth';
+import { PersonPlanSection } from '@/features/billing';
 import { formatDate, formatNumber } from '@/lib/format';
 import { asMessageKey } from '@/lib/i18n';
 import { Button, Drawer, Muted, TextField, useToast } from '@/ui';
@@ -137,6 +138,8 @@ export function UserDrawer({ user, onClose }: { user: AdminUser | null; onClose:
           {isSuspended ? t('users.unsuspend') : t('users.suspend')}
         </Button>
       </section>
+
+      <PersonPlanSection userId={user.id} />
 
       <section className={styles.section} aria-labelledby="user-delete">
         <h3 id="user-delete" className={styles.sectionTitle}>

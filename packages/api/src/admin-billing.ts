@@ -66,6 +66,9 @@ export const parseSubscriptionStats = (input: unknown): SubscriptionStats => {
   };
 };
 
+/** `admin_gift_pro` returns the new gift's id. */
+export const parseGiftId = (input: unknown): string => z.uuid().parse(input);
+
 /** The lists on the Subscriptions page (`admin_list_subscribers(status_filter, ...)`). */
 export const SUBSCRIBER_FILTERS = [
   'all',

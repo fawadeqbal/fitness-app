@@ -19,6 +19,14 @@ describe('OverviewScreen', () => {
           createdAt: Date.parse('2026-12-03T09:00:00Z'),
         },
         {
+          id: 3,
+          actorId: null,
+          action: 'paywall_on',
+          targetType: 'plan_settings',
+          targetId: 'paywall',
+          createdAt: Date.parse('2026-12-03T09:00:00Z'),
+        },
+        {
           id: 2,
           actorId: null,
           action: 'custom',
@@ -39,6 +47,9 @@ describe('OverviewScreen', () => {
     const activity = await screen.findByRole('region', { name: 'Recent admin activity' });
     expect(within(activity).getByText('Someone suspended user abc')).toBeInTheDocument();
     expect(within(activity).getByText('Someone custom thing x')).toBeInTheDocument();
+    expect(
+      within(activity).getByText('Someone turned on plan setting paywall'),
+    ).toBeInTheDocument();
   });
 
   it('says so when nobody trained, and when there is no admin activity', async () => {

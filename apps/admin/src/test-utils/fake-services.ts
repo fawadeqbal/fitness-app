@@ -11,6 +11,8 @@ import type { ChallengeEntry, ExerciseEntry, SiteSettings } from '@fitness/core'
 import type { AuthUser } from '@/features/auth';
 import type { Services } from '@/providers/services';
 
+import { createFakeBilling, type FakeBillingOptions } from './fake-billing';
+
 export const NOW = Date.parse('2026-12-03T12:00:00Z');
 export const ADMIN: AuthUser = {
   id: '00000000-0000-4000-8000-0000000000ad',
@@ -153,7 +155,7 @@ export const makeTraffic = (overrides: Partial<AdminTraffic> = {}): AdminTraffic
 
 /** In-memory fakes for every repository, with jest spies so tests can assert calls. */
 export function createFakeServices(
-  options: {
+  options: FakeBillingOptions & {
     user?: AuthUser | null;
     isAdmin?: boolean;
     users?: AdminUser[];
@@ -177,6 +179,7 @@ export function createFakeServices(
     return { users: matching, total: matching.length };
   };
   const services = {
+    ...createFakeBilling(options),
     auth: {
       getUser: jest.fn(async () => (options.user === undefined ? ADMIN : options.user)),
       onChange: jest.fn(() => () => undefined),

@@ -96,6 +96,37 @@ describe('UsersScreen', () => {
     expect(within(drawer).getByRole('button', { name: 'Delete account' })).toBeDisabled();
   });
 
+  it("shows the person's Pro plan, where staff can gift Pro", async () => {
+    const services = createFakeServices();
+    const { user } = renderWithServices(<UsersScreen />, services);
+    await user.click(await screen.findByRole('button', { name: 'Open ayesha@example.test' }));
+    const drawer = await screen.findByRole('dialog', { name: 'Ayesha' });
+    const plan = await within(drawer).findByRole('region', { name: 'Pro plan' });
+    expect(await within(plan).findByText('Has Pro')).toBeInTheDocument();
+    expect(within(plan).getByRole('button', { name: 'Gift Pro' })).toBeInTheDocument();
+    expect(services.subscriptions.personPlan).toHaveBeenCalledWith(makeUser().id);
+  });
+
+  it('explains that a renewing plan has to be cancelled before deleting', async () => {
+    const services = createFakeServices();
+    services.users.remove.mockRejectedValueOnce({
+      kind: 'app_error',
+      code: 'validation',
+      messageKey: 'errors.renewing',
+    });
+    const { user } = renderWithServices(<UsersScreen />, services);
+    await user.click(await screen.findByRole('button', { name: 'Open ayesha@example.test' }));
+    await user.click(await screen.findByRole('button', { name: 'Delete account' }));
+    const dialog = await screen.findByRole('alertdialog', { name: 'Delete ayesha@example.test?' });
+    await user.type(within(dialog).getByLabelText('Email address'), 'ayesha@example.test');
+    await user.click(within(dialog).getByRole('button', { name: 'Delete account' }));
+    expect(
+      await screen.findByText(
+        'This person has a Pro plan that still renews. Cancel it in the payment provider first, then try again.',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('shows a server refusal in the drawer', async () => {
     const services = createFakeServices();
     services.users.setAdmin.mockRejectedValueOnce({

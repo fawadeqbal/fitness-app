@@ -97,12 +97,23 @@ export const parsePlanSettingsRow = (input: unknown): PlanSettings => {
   };
 };
 
-export const toPlanSettingsUpdate = (settings: PlanSettings): PlanSettingsUpdate => ({
-  paywall_enabled: settings.paywallEnabled,
-  free_coach_replies_per_day: settings.freeCoachRepliesPerDay,
-  pro_coach_replies_per_day: settings.proCoachRepliesPerDay,
-  free_history_days: settings.freeHistoryDays,
-  trial_days: settings.trialDays,
+/** Settings to change; anything left out keeps its stored value. */
+export type PlanSettingsPatch = Partial<Omit<PlanSettings, 'updatedAt'>>;
+
+/**
+ * Only the columns being changed, so two admins changing different settings (say, one the
+ * paywall and one the trial length) never undo each other's change.
+ */
+export const toPlanSettingsPatch = (patch: PlanSettingsPatch): Partial<PlanSettingsUpdate> => ({
+  ...(patch.paywallEnabled === undefined ? {} : { paywall_enabled: patch.paywallEnabled }),
+  ...(patch.freeCoachRepliesPerDay === undefined
+    ? {}
+    : { free_coach_replies_per_day: patch.freeCoachRepliesPerDay }),
+  ...(patch.proCoachRepliesPerDay === undefined
+    ? {}
+    : { pro_coach_replies_per_day: patch.proCoachRepliesPerDay }),
+  ...(patch.freeHistoryDays === undefined ? {} : { free_history_days: patch.freeHistoryDays }),
+  ...(patch.trialDays === undefined ? {} : { trial_days: patch.trialDays }),
 });
 
 /** `billing_prices` row. People see the prices on sale; staff see every price. */
@@ -123,19 +134,21 @@ export type BillingPriceInsert = Omit<BillingPriceRow, 'id'>;
 export const BILLING_PRICE_COLUMNS =
   'id, plan_id, provider, provider_price_id, amount, currency, is_active';
 
+const toPlanPrice = (row: BillingPriceRow): PlanPrice => ({
+  id: row.id,
+  planId: row.plan_id,
+  provider: row.provider,
+  providerPriceId: row.provider_price_id,
+  amount: row.amount,
+  currency: row.currency,
+  isActive: row.is_active,
+});
+
+export const parseBillingPrice = (input: unknown): PlanPrice =>
+  toPlanPrice(billingPriceRowSchema.parse(input));
+
 export const parseBillingPrices = (input: unknown): readonly PlanPrice[] =>
-  z
-    .array(billingPriceRowSchema)
-    .parse(input)
-    .map((row) => ({
-      id: row.id,
-      planId: row.plan_id,
-      provider: row.provider,
-      providerPriceId: row.provider_price_id,
-      amount: row.amount,
-      currency: row.currency,
-      isActive: row.is_active,
-    }));
+  z.array(billingPriceRowSchema).parse(input).map(toPlanPrice);
 
 export const toBillingPriceInsert = (price: Omit<PlanPrice, 'id'>): BillingPriceInsert => ({
   plan_id: price.planId,

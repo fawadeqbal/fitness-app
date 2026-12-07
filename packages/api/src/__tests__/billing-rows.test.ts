@@ -1,5 +1,6 @@
 import {
   parseAdminUserPlan,
+  parseGiftId,
   parseSubscriberPage,
   parseSubscriptionStats,
   SUBSCRIBER_FILTERS,
@@ -7,13 +8,13 @@ import {
 import { billingCancelSchema, billingLinkSchema, billingRequestSchema } from '../billing';
 import type { Database } from '../database.types';
 import {
+  parseBillingPrice,
   parseBillingPrices,
   parseMyPlan,
   parsePlanSettingsRow,
   toBillingPriceInsert,
-  toPlanSettingsUpdate,
+  toPlanSettingsPatch,
   type BillingPriceInsert,
-  type PlanSettingsUpdate,
 } from '../pro-plan';
 
 const PERIOD_END = '2027-01-06T09:00:00.123456+00:00';
@@ -99,7 +100,7 @@ const settingsRow = {
 };
 
 describe('plan settings', () => {
-  it('maps a row to the domain and back to an update', () => {
+  it('maps a row to the domain, and a change to only the columns it touches', () => {
     const settings = parsePlanSettingsRow(settingsRow);
     expect(settings).toEqual({
       paywallEnabled: false,
@@ -109,15 +110,21 @@ describe('plan settings', () => {
       trialDays: 7,
       updatedAt: Date.parse('2026-12-06T14:00:00.500Z'),
     });
-    const update: PlanSettingsUpdate = toPlanSettingsUpdate(settings);
-    const asTableUpdate: Database['public']['Tables']['plan_settings']['Update'] = update;
-    expect(asTableUpdate).toEqual({
+    const everything: Database['public']['Tables']['plan_settings']['Update'] =
+      toPlanSettingsPatch(settings);
+    expect(everything).toEqual({
       paywall_enabled: false,
       free_coach_replies_per_day: 5,
       pro_coach_replies_per_day: 50,
       free_history_days: 90,
       trial_days: 7,
     });
+    expect(toPlanSettingsPatch({ paywallEnabled: true })).toEqual({ paywall_enabled: true });
+    expect(toPlanSettingsPatch({ trialDays: 0, freeHistoryDays: 30 })).toEqual({
+      trial_days: 0,
+      free_history_days: 30,
+    });
+    expect(toPlanSettingsPatch({})).toEqual({});
   });
 
   it('keeps an unreadable time as unknown', () => {
@@ -143,6 +150,7 @@ const priceRow = {
 
 describe('prices', () => {
   it('maps rows to the domain', () => {
+    expect(parseBillingPrice(priceRow)).toMatchObject({ id: priceRow.id, amount: 499 });
     expect(parseBillingPrices([priceRow])).toEqual([
       {
         id: priceRow.id,
@@ -347,6 +355,11 @@ describe('admin billing', () => {
       amount: -499,
       occurredAt: Date.parse(STARTED),
     });
+  });
+
+  it('reads the id of a new gift', () => {
+    expect(parseGiftId(USER)).toBe(USER);
+    expect(() => parseGiftId('gift-1')).toThrow();
   });
 
   it('rejects event kinds the admin cannot show', () => {
