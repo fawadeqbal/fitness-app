@@ -8,50 +8,106 @@ import { duration } from '../tokens';
 import type { RingTone } from '../components/progress-ring';
 
 export interface Bar {
-  /** Short label under the bar, e.g. "Mon". */
+  /** Short label under the bar, e.g. "Mon". Empty for days that skip a label. */
   label: string;
   value: number;
   /** Today: full strength and a bold label; other days are softer. */
   isCurrent?: boolean;
+  /** The number written above this bar, e.g. "3,418". Usually only on the current bar. */
+  valueLabel?: string;
 }
 
 export interface BarChartProps {
   bars: readonly Bar[];
   /** Draws a dashed goal line. */
   goal?: number;
+  /** Written at the start of the goal line, e.g. "Goal 8,000". */
+  goalLabel?: string;
   tone?: RingTone;
   accessibilityLabel: string;
 }
 
 const PERCENT = 100;
-const MUTED_OPACITY = 0.55;
-/** Bars never vanish: an empty day still shows a 4% stub. */
+const MUTED_OPACITY = 0.6;
+/** Bars that are not zero never shrink below this, so a small day still shows. */
 const MIN_SHARE = 0.04;
 /** Bars grow up from the baseline one after another, finishing within `duration.slow` + stagger. */
 const STAGGER_MS = 40;
+/** Past this many bars (a month of days), columns sit closer together. */
+const DENSE_BARS = 14;
+/** A bar's number may be this many touch targets wide, wider than its column ("7 h 12 min"). */
+const VALUE_LABEL_SPAN = 2;
+const HALF = 2;
 
-/** Daily bars (a week of minutes, water...). Labels are text; the summary is in the label. */
-export function BarChart({ bars, goal, tone = 'move', accessibilityLabel }: BarChartProps) {
+/** Edge bars pin their number to the chart's edge so it never spills out of the card. */
+type LabelAnchor = 'start' | 'center' | 'end';
+function labelAnchor(index: number, count: number): LabelAnchor {
+  if (count > 1 && index === count - 1) return 'end';
+  return index === 0 ? 'start' : 'center';
+}
+
+/**
+ * Daily bars (a week of minutes, steps, water...). Every column has a soft track, so empty days
+ * read as empty slots rather than blank space. The goal is a labelled dashed line, and the current
+ * bar can carry its number. Labels are text; the whole summary is in the accessibility label.
+ */
+export function BarChart({
+  bars,
+  goal,
+  goalLabel,
+  tone = 'move',
+  accessibilityLabel,
+}: BarChartProps) {
   const max = Math.max(1, goal ?? 0, ...bars.map((bar) => bar.value));
+  const isDense = bars.length > DENSE_BARS;
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
-      <View style={styles.plot}>
-        {goal ? <View style={styles.goal(goal / max)} /> : null}
-        {bars.map((bar, index) => (
-          <View key={`${bar.label}-${index}`} style={styles.column}>
-            <GrowingBar delayMs={index * STAGGER_MS}>
-              <View style={styles.bar(tone, bar.value / max, bar.isCurrent === true)} />
-            </GrowingBar>
-          </View>
-        ))}
+      <View style={styles.frame}>
+        <View style={styles.plot(isDense)}>
+          {bars.map((bar, index) => {
+            const share = bar.value > 0 ? Math.max(MIN_SHARE, Math.min(1, bar.value / max)) : 0;
+            return (
+              <View key={`${bar.label}-${index}`} style={styles.column}>
+                <View style={styles.track(isDense)} />
+                {share > 0 ? (
+                  <GrowingBar delayMs={index * STAGGER_MS}>
+                    <View style={styles.bar(tone, share, bar.isCurrent === true, isDense)} />
+                  </GrowingBar>
+                ) : null}
+                {bar.valueLabel ? (
+                  <View
+                    style={styles.valueLabel(share, labelAnchor(index, bars.length))}
+                    importantForAccessibility="no"
+                  >
+                    <Text variant="captionStrong" numberOfLines={1}>
+                      {bar.valueLabel}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+            );
+          })}
+          {goal ? (
+            <View style={styles.goal(goal / max)} pointerEvents="none">
+              {goalLabel ? (
+                <View style={styles.goalTag}>
+                  <Text variant="caption" tone="tertiary" numberOfLines={1}>
+                    {goalLabel}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+        </View>
       </View>
-      <View style={styles.labels} importantForAccessibility="no-hide-descendants">
+      <View style={styles.labels(isDense)} importantForAccessibility="no-hide-descendants">
         {bars.map((bar, index) => (
           <View key={`${bar.label}-${index}`} style={styles.column}>
             <Text
               variant={bar.isCurrent ? 'captionStrong' : 'caption'}
               align="center"
               tone={bar.isCurrent ? 'primary' : 'tertiary'}
+              numberOfLines={1}
             >
               {bar.label}
             </Text>
@@ -73,25 +129,40 @@ function GrowingBar({ delayMs, children }: { delayMs: number; children: ReactNod
 }
 
 const styles = StyleSheet.create((theme) => ({
+  // Room above the plot for a label on a full-height bar or the goal tag.
+  frame: { paddingTop: theme.space.lg + theme.space.xs },
   grow: {
-    width: '100%',
-    height: '100%',
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    start: 0,
+    end: 0,
     alignItems: 'center',
     justifyContent: 'flex-end',
     transformOrigin: 'bottom',
   },
-  plot: {
+  plot: (isDense: boolean) => ({
     height: theme.size.chart.bars,
     flexDirection: 'row',
     alignItems: 'flex-end',
-    gap: theme.space.sm,
-  },
+    gap: isDense ? theme.space.xxs : theme.space.sm,
+  }),
   column: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' },
-  bar: (tone: RingTone, share: number, isCurrent: boolean) => ({
+  // Centred by the column (no start/end offsets), the same width as its bar.
+  track: (isDense: boolean) => ({
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
     width: '100%',
     maxWidth: theme.size.barMax,
-    height: `${Math.max(MIN_SHARE, Math.min(1, share)) * PERCENT}%`,
-    borderRadius: theme.radius.sm,
+    borderRadius: isDense ? theme.space.xs : theme.radius.sm,
+    backgroundColor: theme.color.bg.tint,
+  }),
+  bar: (tone: RingTone, share: number, isCurrent: boolean, isDense: boolean) => ({
+    width: '100%',
+    maxWidth: theme.size.barMax,
+    height: `${share * PERCENT}%`,
+    borderRadius: isDense ? theme.space.xs : theme.radius.sm,
     opacity: isCurrent ? 1 : MUTED_OPACITY,
     backgroundImage: tone === 'brand' && isCurrent ? theme.color.gradient.brand : undefined,
     backgroundColor:
@@ -101,18 +172,47 @@ const styles = StyleSheet.create((theme) => ({
           ? theme.color.status.success
           : theme.color.accent[tone],
   }),
+  valueLabel: (share: number, anchor: LabelAnchor) => {
+    const width = theme.size.touchMin * VALUE_LABEL_SPAN;
+    const place =
+      anchor === 'start'
+        ? { start: 0, alignItems: 'flex-start' as const }
+        : anchor === 'end'
+          ? { end: 0, alignItems: 'flex-end' as const }
+          : {
+              start: `${PERCENT / HALF}%` as const,
+              marginStart: -width / HALF,
+              alignItems: 'center' as const,
+            };
+    return {
+      position: 'absolute',
+      bottom: `${share * PERCENT}%`,
+      width,
+      paddingBottom: theme.space.xxs,
+      ...place,
+    };
+  },
   goal: (share: number) => ({
     position: 'absolute',
     start: 0,
     end: 0,
-    bottom: `${share * PERCENT}%`,
+    bottom: `${Math.min(1, share) * PERCENT}%`,
     borderTopWidth: theme.size.border.hairline,
     borderStyle: 'dashed',
     borderColor: theme.color.border.strong,
   }),
-  labels: {
-    flexDirection: 'row',
-    gap: theme.space.sm,
-    paddingTop: theme.space.xs + theme.space.xxs,
+  // At the start: the current bar (today) sits at the end, so its number never meets the tag.
+  goalTag: {
+    position: 'absolute',
+    start: 0,
+    bottom: theme.space.xxs,
+    paddingHorizontal: theme.space.xs,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.color.bg.surface,
   },
+  labels: (isDense: boolean) => ({
+    flexDirection: 'row',
+    gap: isDense ? theme.space.xxs : theme.space.sm,
+    paddingTop: theme.space.xs + theme.space.xxs,
+  }),
 }));

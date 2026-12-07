@@ -6,7 +6,7 @@ import {
   type HealthMetric,
   type HistoryRange,
 } from '@fitness/core';
-import { BarChart, ChartCard, ChipGroup, Text } from '@fitness/ui';
+import { BarChart, ChartCard, ChipGroup } from '@fitness/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -106,22 +106,25 @@ export function HistoryBarsCard({
           />
         ) : undefined
       }
-      footer={
-        goal ? (
-          <Text variant="caption" tone="tertiary">
-            {t('healthHistory.goalLine', {
-              value: format.value(metric, goal),
-              unit: metric === 'sleep' ? '' : (unit ?? t('healthHistory.units.steps')),
-            }).replace(/\s+/g, ' ')}
-          </Text>
-        ) : undefined
-      }
     >
       <BarChart
-        bars={bars}
+        bars={bars.map((bar, index) =>
+          bar.isCurrent && bar.value > 0
+            ? { ...bar, valueLabel: format.value(metric, days[index]?.value ?? null) }
+            : bar,
+        )}
         tone={toneFor(metric)}
         accessibilityLabel={a11y}
-        {...(goal ? { goal } : {})}
+        {...(goal
+          ? {
+              goal,
+              goalLabel: t('layout.charts.goal', {
+                value: [format.value(metric, goal), metric === 'sleep' ? '' : unit]
+                  .filter(Boolean)
+                  .join(' '),
+              }),
+            }
+          : {})}
       />
     </ChartCard>
   );

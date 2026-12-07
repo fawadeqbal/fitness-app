@@ -46,7 +46,8 @@ const BAR_TONE: Readonly<Record<MetricTone, RingTone>> = {
 
 /**
  * One metric as a tile: tinted icon, label, a big tabular number with its unit, and an optional
- * change or caption. Same size and rhythm everywhere, so a grid of them lines up.
+ * change or caption. Same size and rhythm everywhere, so a grid of them lines up. With no number
+ * (`METRIC_EMPTY`) it shrinks to the label and caption, greyed, so empty tiles take little room.
  */
 export function MetricTile({
   icon,
@@ -60,27 +61,31 @@ export function MetricTile({
   onPress,
   testID,
 }: MetricTileProps) {
-  const spokenValue = value === METRIC_EMPTY ? undefined : unit ? `${value} ${unit}` : value;
-  const spoken = [label, spokenValue, delta?.label, caption].filter(Boolean).join(', ');
+  const isEmpty = value === METRIC_EMPTY;
+  const spokenValue = isEmpty ? undefined : unit ? `${value} ${unit}` : value;
+  const spokenDelta = isEmpty ? undefined : delta?.label;
+  const spoken = [label, spokenValue, spokenDelta, caption].filter(Boolean).join(', ');
   const body: ReactNode = (
     <>
       <View style={styles.head}>
-        <IconBadge icon={icon} tone={tone} size="sm" />
+        <IconBadge icon={icon} tone={isEmpty ? 'neutral' : tone} size="sm" />
         <View style={styles.label}>
           <Text variant="label" tone="secondary" numberOfLines={1}>
             {label}
           </Text>
         </View>
       </View>
-      <Text variant="numericM" numberOfLines={1}>
-        {value}
-        {unit ? (
-          <Text variant="labelStrong" tone="tertiary">
-            {` ${unit}`}
-          </Text>
-        ) : null}
-      </Text>
-      {progress !== undefined ? (
+      {isEmpty ? null : (
+        <Text variant="numericM" numberOfLines={1}>
+          {value}
+          {unit ? (
+            <Text variant="labelStrong" tone="tertiary">
+              {` ${unit}`}
+            </Text>
+          ) : null}
+        </Text>
+      )}
+      {progress !== undefined && !isEmpty ? (
         // The tile already reads the numbers; the bar is a picture of them.
         <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
           <ProgressBar
@@ -91,7 +96,7 @@ export function MetricTile({
           />
         </View>
       ) : null}
-      {delta ? <TrendDelta {...delta} /> : null}
+      {delta && !isEmpty ? <TrendDelta {...delta} /> : null}
       {caption ? (
         <Text variant="caption" tone="tertiary" numberOfLines={2}>
           {caption}
@@ -132,7 +137,10 @@ const styles = StyleSheet.create((theme) => ({
     padding: theme.space.md,
     borderRadius: theme.radius.row,
     borderCurve: 'continuous',
-    backgroundColor: isPressed ? theme.color.bg.tintPressed : theme.color.bg.sunken,
+    // A surface with a hairline, so tiles read as tiles in dark mode too (sunken = canvas there).
+    backgroundColor: isPressed ? theme.color.bg.raised : theme.color.bg.surface,
+    borderWidth: theme.size.border.hairline,
+    borderColor: theme.color.border.soft,
     transform: [{ scale: isPressed ? theme.motion.pressScale : 1 }],
   }),
   head: { flexDirection: 'row', alignItems: 'center', gap: theme.space.sm },
