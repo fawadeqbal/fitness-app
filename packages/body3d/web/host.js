@@ -44,7 +44,7 @@ const handlers = {
       onStatus: ({ state }) => send({ type: 'status', state }),
       onPick: (muscle) => send({ type: 'pick', muscle }),
       onProgress: ({ t, playing, speed }) => send({ type: 'progress', t, playing, speed }),
-      onClip: ({ hasAngles }) => send({ type: 'clip', hasAngles }),
+      onClip: ({ hasAngles, mistakes }) => send({ type: 'clip', hasAngles, mistakes }),
     });
     player.setScene(command.scene);
     void player.load({ THREE, addons });
@@ -54,6 +54,7 @@ const handlers = {
   visible: (command) => player?.setVisible(command.visible),
   playback: (command) => player?.setPlayback(command),
   view: (command) => player?.setView(command.view),
+  mistake: (command) => player?.setMistake(command.id),
   camera: (command) => player?.moveCamera(command.move),
   cameraMode: (command) =>
     player?.setCameraMode({

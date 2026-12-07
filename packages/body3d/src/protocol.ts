@@ -41,6 +41,34 @@ export type BodyScene =
       readonly side?: BodySide;
     };
 
+/**
+ * Common form mistakes the body can act out, so the app can show a move done wrong next to the
+ * same move done well. Each move lists the ones it has (see the 'clip' event); the app names
+ * them in its own languages.
+ */
+export const FORM_MISTAKE_IDS = [
+  'valgus',
+  'heels',
+  'round',
+  'sag',
+  'pike',
+  'head',
+  'squat',
+  'look',
+  'swing',
+  'hunch',
+  'arch',
+  'lean',
+  'hips',
+  'drift',
+  'neck',
+  'short',
+  'elbows',
+  'tuck',
+] as const;
+
+export type FormMistakeId = (typeof FORM_MISTAKE_IDS)[number];
+
 /** Design-token colours the body paints with, resolved for the current theme. */
 export interface BodyTones {
   readonly brand: string;
@@ -74,6 +102,8 @@ export type PlayerCommand =
       readonly t?: number;
     }
   | { readonly type: 'view'; readonly view: BodyView }
+  /** Act out one of the move's mistakes, or null for good form. */
+  | { readonly type: 'mistake'; readonly id: FormMistakeId | null }
   | { readonly type: 'camera'; readonly move: CameraMove }
   | ({ readonly type: 'cameraMode' } & CameraMode)
   | { readonly type: 'look'; readonly look: BodyLook };
@@ -139,13 +169,21 @@ export type PlayerEvent =
   | { readonly type: 'status'; readonly state: PlayerState }
   | { readonly type: 'pick'; readonly muscle: MuscleId }
   | ({ readonly type: 'progress' } & BodyProgress)
-  /** Sent when the move changes: what the move can show. */
-  | { readonly type: 'clip'; readonly hasAngles: boolean };
+  /** Sent when the move changes: what the move can show, including the mistakes it can act out. */
+  | {
+      readonly type: 'clip';
+      readonly hasAngles: boolean;
+      readonly mistakes: readonly FormMistakeId[];
+    };
 
 const STATES: ReadonlySet<string> = new Set<PlayerState>(['idle', 'loading', 'ready', 'error']);
 const MUSCLES: ReadonlySet<string> = new Set<MuscleId>(MUSCLE_IDS);
 
+const MISTAKES: ReadonlySet<string> = new Set<FormMistakeId>(FORM_MISTAKE_IDS);
+
 const isState = (value: string): value is PlayerState => STATES.has(value);
+const isMistake = (value: unknown): value is FormMistakeId =>
+  typeof value === 'string' && MISTAKES.has(value);
 const isMuscle = (value: string): value is MuscleId => MUSCLES.has(value);
 
 const isUnitNumber = (value: unknown): value is number =>
@@ -174,7 +212,9 @@ export function parsePlayerEvent(data: string): PlayerEvent | null {
     return { type: 'pick', muscle: value.muscle };
   }
   if (value.type === 'clip' && typeof value.hasAngles === 'boolean') {
-    return { type: 'clip', hasAngles: value.hasAngles };
+    // An older page sends no list; a newer one may name mistakes this app cannot label yet.
+    const mistakes = Array.isArray(value.mistakes) ? value.mistakes.filter(isMistake) : [];
+    return { type: 'clip', hasAngles: value.hasAngles, mistakes };
   }
   if (
     value.type === 'progress' &&

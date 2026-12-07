@@ -52,6 +52,14 @@ export const LOWER = [
       start: { d: 1, thigh: -70, shin: 24, ...torso(58), hOut: 0.24, hUp: 0.24, hFwd: 0.07, fPitch: 0, palm: 0 },
       end: { d: 0.2, hOut: 0.24, hUp: 0.72, hFwd: 0.07, fPitch: 0, palm: 0 },
     },
+    // Off the floor the knees straighten first and the back angle holds until the bar passes
+    // the knees; then the hips drive through. A straight blend would push the knees into the bar.
+    arcs: [{ from: 0.12, delta: { shin: -10, pelvis: 10, spine: 12, chest: 14, head: 7 } }],
+    mistakes: [
+      { id: 'round', view: 'side', delta: { pelvis: -16, spine: 14, chest: 32, head: 16 } },
+      { id: 'hips', view: 'side', delta: { thigh: 22, shin: -12, pelvis: 14, spine: 14, chest: 14, head: 8 } },
+      { id: 'drift', view: 'side', delta: { hFwd: 0.14 } },
+    ],
   }),
   motion('single-leg-rdl', {
     repSeconds: 4.4, hands: 'R', load: 'dumbbell', frame: 'world', view: 'side',
@@ -115,6 +123,11 @@ export const LOWER = [
   motion('reverse-lunge', {
     repSeconds: 3.8, view: 'side',
     poses: { start: { ...STAND }, end: { d: 1, ...torso(8), ...split('L'), uarm: -6, farm: -10 } },
+    // UI-PRMD's incorrect lunges: the trunk tips forward, or the front knee caves in.
+    mistakes: [
+      { id: 'lean', view: 'side', delta: { pelvis: 18, spine: 22, chest: 26, head: 12 } },
+      { id: 'valgus', view: 'front', delta: { valgusL: 14 } },
+    ],
   }),
   motion('walking-lunge', {
     repSeconds: 4.4, timeline: [{ t: 0, pose: 'stand' }, { t: 0.25, pose: 'a' }, { t: 0.5, pose: 'stand' }, { t: 0.75, pose: 'b' }, { t: 1, pose: 'stand' }],
