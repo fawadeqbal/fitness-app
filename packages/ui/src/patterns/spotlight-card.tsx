@@ -7,7 +7,7 @@ import { Icon, type IconName } from '../primitives/icon';
 import { Text } from '../primitives/text';
 
 export interface SpotlightCardProps {
-  eyebrow: string;
+  eyebrow?: string;
   /** Optional icon before the eyebrow, e.g. a moon on a rest day. */
   eyebrowIcon?: IconName;
   title: string;
@@ -39,12 +39,14 @@ export function SpotlightCard({
       {scene ? <SpotlightScene name={scene} /> : null}
       <View style={styles.top}>
         <View style={styles.text}>
-          <View style={styles.eyebrow}>
-            {eyebrowIcon ? <Icon name={eyebrowIcon} size="sm" tone="onAccent" /> : null}
-            <Text variant="captionStrong" tone="onAccent">
-              {eyebrow.toLocaleUpperCase()}
-            </Text>
-          </View>
+          {eyebrow ? (
+            <View style={styles.eyebrow}>
+              {eyebrowIcon ? <Icon name={eyebrowIcon} size="sm" tone="onAccent" /> : null}
+              <Text variant="captionStrong" tone="onAccent">
+                {eyebrow.toLocaleUpperCase()}
+              </Text>
+            </View>
+          ) : null}
           <Text variant="headline" tone="onAccent" accessibilityRole="header">
             {title}
           </Text>

@@ -103,10 +103,10 @@ describe('HealthCard', () => {
     expect(screen.getByLabelText('Latest weight, Not shared')).toBeOnTheScreen();
   });
 
-  it('shows an empty note when nothing has synced yet', async () => {
+  it('says "No data yet" on the tiles, with no extra sentence, when nothing has synced', async () => {
     await renderCard(createMemoryHealthReader({ granted: ['steps', 'sleep', 'weight'] }));
     expect(await screen.findByLabelText('Sleep last night, No data yet')).toBeOnTheScreen();
-    expect(screen.getByText(/Nothing yet today/)).toBeOnTheScreen();
+    expect(screen.queryByText(/Nothing yet today/)).toBeNull();
   });
 
   it('stays kind and offers Health Connect settings when nothing is shared', async () => {
@@ -154,16 +154,17 @@ describe('HealthCard', () => {
         health: createMemoryHealthReader({ granted: ['steps'], day: DAY, history: HISTORY }),
       }),
     );
-    await fireEvent.press(await screen.findByRole('button', { name: 'See history' }));
+    // The tiles open it; no "See history" link or source line adds words to Today.
+    expect(await screen.findByRole('header', { name: 'Your body today' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'See history' })).toBeNull();
+    expect(screen.queryByText('From Health Connect')).toBeNull();
+    await fireEvent.press(screen.getByTestId('health-sleep'));
     expect(onSeeHistory).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('header', { name: 'Your body today' })).toBeOnTheScreen();
   });
 
-  it('lets the person manage access in Health Connect', async () => {
-    const health = await renderCard(
-      createMemoryHealthReader({ granted: ['weight'], day: DAY, history: HISTORY }),
-    );
-    await fireEvent.press(await screen.findByRole('button', { name: 'Manage in Health Connect' }));
-    expect(health.settingsOpened).toBe(1);
+  it('leaves managing access to Health settings, not Today', async () => {
+    await renderCard(createMemoryHealthReader({ granted: ['weight'], day: DAY, history: HISTORY }));
+    expect(await screen.findByTestId('health-weight')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Manage in Health Connect' })).toBeNull();
   });
 });

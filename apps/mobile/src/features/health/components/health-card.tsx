@@ -1,6 +1,5 @@
-import { hasAnyHealthData, splitMinutes, type HealthMetric } from '@fitness/core';
+import { splitMinutes, type HealthMetric } from '@fitness/core';
 import {
-  Button,
   ErrorState,
   METRIC_EMPTY,
   MetricGrid,
@@ -9,11 +8,8 @@ import {
   Skeleton,
   Sparkline,
   Stack,
-  Text,
 } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
-
-import { startOfLocalDay } from '@/lib/day';
 
 import {
   useHealthAccess,
@@ -55,7 +51,6 @@ function StatsTiles({
     'week',
     granted.filter((metric) => WEEK.includes(metric)),
   ).data;
-  const manage = useManageHealth();
   const health = useHealthFormat();
   if (day.isPending) return <Skeleton accessibilityLabel={t('common.loading')} lines={3} />;
   if (day.isError) {
@@ -70,12 +65,6 @@ function StatsTiles({
   const { sleepMin } = day.data.today;
   const weightKg =
     latestWeight === undefined ? day.data.today.weightKg : (latestWeight?.weightKg ?? null);
-  const weighedOn =
-    latestWeight === undefined
-      ? week?.weight?.summary.latest?.dayStart
-      : latestWeight
-        ? startOfLocalDay(latestWeight.measuredAt)
-        : undefined;
   const format = (value: number) => value.toLocaleString(i18n.language);
   const missing = (metric: HealthMetric) =>
     t(granted.includes(metric) ? 'health.noData' : 'health.notShared');
@@ -116,24 +105,11 @@ function StatsTiles({
                       ),
                     }
                   : {}),
-                ...(weighedOn === undefined ? {} : { stamp: health.shortDay(weighedOn) }),
               })}
           {...open}
           testID="health-weight"
         />
       </MetricGrid>
-      {hasAnyHealthData(day.data.today) ? null : (
-        <Text variant="label" tone="tertiary">
-          {t('health.emptyBody')}
-        </Text>
-      )}
-      <Button
-        label={t('health.manage')}
-        variant="ghost"
-        size="md"
-        onPress={manage}
-        testID="health-manage"
-      />
     </Stack>
   );
 }
@@ -160,19 +136,7 @@ export function HealthCard({ onSeeHistory, latestWeight }: HealthCardProps) {
   if (availability === 'unavailable') return null;
   const isShared = availability === 'available' && granted.length > 0;
   return (
-    <Section
-      title={t('layout.today.body')}
-      subtitle={t('layout.today.bodySource')}
-      {...(isShared && onSeeHistory
-        ? {
-            action: {
-              label: t('layout.today.seeHistory'),
-              onPress: onSeeHistory,
-              testID: 'health-history',
-            },
-          }
-        : {})}
-    >
+    <Section title={t('layout.today.body')}>
       {availability === 'needsUpdate' ? (
         <HealthUpdateCard onUpdate={manage} />
       ) : isShared ? (

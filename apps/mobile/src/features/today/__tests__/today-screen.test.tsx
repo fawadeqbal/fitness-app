@@ -7,6 +7,7 @@ import { createMemoryHealthReader } from '@/lib/health-connect';
 import { createTestRepositories, renderWithApp } from '@/test-utils/render';
 import { testUuid } from '@/test-utils/test-ids';
 
+import { DailyWinsSection } from '../components/daily-wins-section';
 import { TodayScreen } from '../screens/today-screen';
 
 const mockPush = jest.fn();
@@ -24,11 +25,13 @@ describe('Today', () => {
     await renderWithApp(<TodayScreen />);
     expect(await screen.findByRole('header', { name: 'Full body B' })).toBeOnTheScreen();
     expect(screen.getByText('28 min · 5 moves')).toBeOnTheScreen();
-    expect(screen.getAllByText(/^Works /).length).toBeGreaterThan(0);
+    // Clean: no eyebrow, no muscle list, no "Everything saved" while nothing waits to sync.
+    expect(screen.queryByText(/^Works /)).toBeNull();
+    expect(screen.queryByText(/WEEK \d/)).toBeNull();
     expect(await screen.findByRole('header', { name: 'Activity' })).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Shortcuts' })).toBeOnTheScreen();
     expect(screen.getByLabelText(/exercise 0 of 30 minutes/)).toBeOnTheScreen();
-    expect(screen.getByLabelText('Everything saved')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Everything saved')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Start workout' }));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/workout/[planId]',
@@ -74,12 +77,9 @@ describe('Today', () => {
     });
     await renderWithApp(<TodayScreen />, createTestRepositories({ health }));
     expect(await screen.findByText('42 / 30 min')).toBeOnTheScreen();
-    // Move and Steps fill from Health Connect; Move is not shared here, so it says to share it
-    // (not to connect: it is connected).
+    // Steps fill from Health Connect; Move is not shared, so it shows a dash and no hint line.
     expect(screen.getByLabelText(/steps 11,387 of 8,000/)).toBeOnTheScreen();
-    expect(screen.getByTestId('activity-connect-hint')).toHaveTextContent(
-      'To fill Move and Steps, share calories and steps in Health Connect.',
-    );
+    expect(screen.queryByTestId('activity-connect-hint')).toBeNull();
     // Steps show once, on the rings: the body card below does not repeat them.
     expect(await screen.findByTestId('health-stats')).toBeOnTheScreen();
     expect(screen.queryByLabelText(/^Steps today/)).toBeNull();
@@ -169,9 +169,18 @@ describe('Today', () => {
     expect(await screen.findByRole('header', { name: 'Full body B' })).toBeOnTheScreen();
   });
 
-  it('checks in a mood, replies kindly and shows readiness', async () => {
+  it('keeps the check-in, quests, coach tip and week off Today', async () => {
     await renderWithApp(<TodayScreen />);
+    await screen.findByRole('header', { name: 'Full body B' });
+    expect(screen.queryByText('Check in to see your readiness')).toBeNull();
+    expect(screen.queryByRole('header', { name: 'Daily quests' })).toBeNull();
+    expect(screen.queryByRole('header', { name: 'How do you feel?' })).toBeNull();
+  });
+
+  it('checks in a mood on the daily wins, replies kindly and shows readiness', async () => {
+    await renderWithApp(<DailyWinsSection />);
     expect(await screen.findByText('Check in to see your readiness')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Daily quests' })).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId('mood-1'));
     expect(
       await screen.findByText("Let's keep it light today. I lowered the weights by 10%."),
@@ -192,10 +201,11 @@ describe('Today', () => {
     await act(async () => onlineManager.setOnline(true));
   });
 
-  it('greets a new person without a 0-week streak', async () => {
+  it('greets a new person without streak or level pills (they live on Progress)', async () => {
     await renderWithApp(<TodayScreen />);
-    expect(await screen.findByText('Level 1')).toBeOnTheScreen();
+    await screen.findByRole('header', { name: 'Full body B' });
     expect(screen.queryByText(/week streak/)).toBeNull();
+    expect(screen.queryByText(/^Level \d/)).toBeNull();
   });
 
   it('shows the plan error in a card, with the rest of the day still there', async () => {
