@@ -24,6 +24,15 @@ week. The app needs Android 8.0 (API 26) or newer, which Health Connect requires
 Every build sets `versionCode` to the workflow run number, so a newer APK installs over
 an older one (as long as both are signed with the same key).
 
+## Before a release: E2E and performance
+
+`.github/workflows/e2e-android.yml` builds an offline-demo APK, boots a low-end emulator
+(Android 10, 2 cores, 2 GB RAM) and runs the Maestro flows in `apps/mobile/.maestro`
+(onboarding, first workout, logging food, every tab). Then `apps/mobile/scripts/perf-check.sh`
+writes cold start, jank, memory and APK size to the job summary, with a warning when a budget
+is missed. It runs nightly, on every `v*` tag, and from Actions → _Run workflow_. Locally:
+install the APK on a phone or emulator and run `maestro test apps/mobile/.maestro`.
+
 ## Repository secrets (Settings → Secrets and variables → Actions)
 
 All are optional. The build works with none of them.

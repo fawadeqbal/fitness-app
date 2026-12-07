@@ -1,0 +1,6 @@
+appId: com.fitnessapp.mobile
+name: Onboarding builds a plan
+tags: [core]
+---
+- runFlow: ../subflows/onboard.yaml
+- takeScreenshot: onboarding-first-win

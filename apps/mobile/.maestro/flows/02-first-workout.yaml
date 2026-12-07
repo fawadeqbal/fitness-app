@@ -1,0 +1,22 @@
+appId: com.fitnessapp.mobile
+name: Play the starter workout, log a set, save it
+tags: [core]
+---
+- runFlow: ../subflows/onboard.yaml
+- tapOn: 'Start 5-minute starter'
+- extendedWaitUntil:
+    visible: 'Start'
+    timeout: 15000
+- tapOn: 'Start'
+- assertVisible: 'Set 1 of .*'
+- tapOn: 'Log set'
+- assertVisible: 'Skip rest'
+- tapOn: 'Skip rest'
+- tapOn:
+    text: 'End workout'
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: 'End this workout.*'
+    timeout: 5000
+- tapOn: 'Save and end'
+- takeScreenshot: workout-saved

@@ -1,0 +1,9 @@
+# Used by scripts/perf-check.sh on an already-onboarded app: visit every tab twice.
+appId: com.fitnessapp.mobile
+---
+- launchApp
+- extendedWaitUntil:
+    visible: 'Today'
+    timeout: 30000
+- runFlow: visit-tabs.yaml
+- runFlow: visit-tabs.yaml

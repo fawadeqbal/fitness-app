@@ -30,7 +30,16 @@ export function MainTabBar({ state, navigateToTab }: MainTabBarProps) {
           if (!isTabShown(route.name)) return [];
           const onPress = () => navigateToTab(route.key);
           const isActive = state.index === index;
-          return [{ key: route.key, label: t(tab.label), icon: tab.icon, isActive, onPress }];
+          return [
+            {
+              key: route.key,
+              label: t(tab.label),
+              icon: tab.icon,
+              isActive,
+              onPress,
+              testID: `tab-${tab.name}`,
+            },
+          ];
         })}
       />
     </>

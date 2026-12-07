@@ -1,0 +1,33 @@
+# Fresh install to the "first win" screen, answering only what is required.
+appId: com.fitnessapp.mobile
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Let's go"
+    timeout: 30000
+- tapOn: "Let's go"
+- tapOn: 'Build muscle'
+- tapOn: 'Continue'
+- assertVisible: 'A bit about you'
+- tapOn: 'Continue'
+- tapOn: 'Continue'
+# Schedule, limits and food are optional; later steps (devices, consent) may vary by build.
+- repeat:
+    while:
+      notVisible: 'Looks good'
+    times: 8
+    commands:
+      - runFlow:
+          when:
+            visible: 'Skip'
+          commands:
+            - tapOn: 'Skip'
+      - runFlow:
+          when:
+            visible: 'Continue'
+            notVisible: 'Skip'
+          commands:
+            - tapOn: 'Continue'
+- tapOn: 'Looks good'
+- assertVisible: "Let's get your first win"

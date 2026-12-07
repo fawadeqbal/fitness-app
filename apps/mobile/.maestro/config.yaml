@@ -1,0 +1,13 @@
+# Maestro E2E flows for the core journeys. Run locally with the app installed:
+#   maestro test apps/mobile/.maestro
+# CI: .github/workflows/e2e-android.yml (low-end emulator, offline demo build).
+flows:
+  - 'flows/*'
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - Onboarding builds a plan
+    - Play the starter workout, log a set, save it
+    - Log a meal from the Eat tab, then undo
+    # Last on purpose: it leaves the app onboarded for the perf check.
+    - Every tab opens without the crash screen

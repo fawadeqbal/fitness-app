@@ -1,0 +1,19 @@
+appId: com.fitnessapp.mobile
+name: Log a meal from the Eat tab, then undo
+tags: [core]
+---
+- runFlow: ../subflows/onboard.yaml
+- tapOn: 'Maybe later, show me around'
+- tapOn:
+    id: 'tab-eat'
+- scrollUntilVisible:
+    element: 'Log food'
+    direction: DOWN
+- tapOn: 'Log food'
+- tapOn: 'Search foods'
+- inputText: 'biryani'
+- tapOn: '.*Chicken biryani.*'
+- tapOn: 'Add to .*'
+- assertVisible: 'Logged Chicken biryani'
+- tapOn: 'Undo'
+- takeScreenshot: food-logged
