@@ -9,6 +9,7 @@ import { playUr } from './play/ur';
 import { visualsUr } from './visuals/ur';
 import { retentionUr } from './retention/ur';
 import { logAnytimeUr, plannerUr } from './planner/ur';
+import { strengthUr } from './strength/ur';
 
 /** Urdu copy (right to left). Numbers stay as Western digits, rendered in Inter. */
 export const ur: TranslationShape = {
@@ -583,6 +584,7 @@ export const ur: TranslationShape = {
   visuals: visualsUr,
   retention: retentionUr,
   planner: plannerUr,
+  strength: strengthUr,
   logAnytime: logAnytimeUr,
   errors: {
     network: 'ابھی کنکشن نہیں ہے۔ ہم نے آپ کا کام محفوظ کر لیا ہے اور دوبارہ کوشش کریں گے۔',

@@ -8,6 +8,7 @@ import { playEn } from './play/en';
 import { visualsEn } from './visuals/en';
 import { retentionEn } from './retention/en';
 import { logAnytimeEn, plannerEn } from './planner/en';
+import { strengthEn } from './strength/en';
 /**
  * English copy. Tone: a friendly coach. Kind, never shaming (rulebook, UI/UX).
  * Interpolation uses i18next syntax: {{name}}. Plurals use the _one / _other suffixes.
@@ -582,6 +583,7 @@ export const en = {
   visuals: visualsEn,
   retention: retentionEn,
   planner: plannerEn,
+  strength: strengthEn,
   logAnytime: logAnytimeEn,
   errors: {
     network: 'No connection right now. We saved your work and will retry.',
