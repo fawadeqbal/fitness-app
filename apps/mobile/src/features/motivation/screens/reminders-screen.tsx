@@ -1,4 +1,10 @@
-import { canEnable, shiftTime, type ReminderSetting } from '@fitness/core';
+import {
+  canEnable,
+  effectiveReminder,
+  shiftTime,
+  type ReminderSetting,
+  type TimeOfDay,
+} from '@fitness/core';
 import { Card, IconButton, Screen, Skeleton, Stack, SwitchRow, Text } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -8,6 +14,7 @@ import {
   useReminderSettings,
   useRequestNotificationPermission,
   useUpdateReminder,
+  useUsualTrainingTime,
 } from '../hooks/use-reminders';
 
 const STEP_MINUTES = 15;
@@ -20,9 +27,10 @@ export function RemindersScreen() {
   const permission = useRequestNotificationPermission();
   const [isDenied, setDenied] = useState(false);
   const router = useRouter();
+  const usual = useUsualTrainingTime();
 
   const list = settings.data ?? [];
-  const formatTime = ({ hour, minute }: ReminderSetting) =>
+  const formatTime = ({ hour, minute }: TimeOfDay) =>
     new Date(2000, 0, 1, hour, minute).toLocaleTimeString(i18n.language, {
       hour: 'numeric',
       minute: '2-digit',
@@ -48,12 +56,15 @@ export function RemindersScreen() {
         {t('motivation.reminders.intro')}
       </Text>
       {settings.isPending ? <Skeleton accessibilityLabel={t('common.loading')} lines={3} /> : null}
-      {list.map((setting) => {
+      {list.map((saved) => {
+        const setting = effectiveReminder(saved, usual);
         const kind = t(`motivation.reminders.kinds.${setting.kind}`);
+        // Picking a time by hand stops following the habit, starting from the time shown.
         const shift = (delta: number) =>
           update(setting.kind, (current) => ({
-            ...current,
-            ...shiftTime(current.hour, current.minute, delta),
+            ...effectiveReminder(current, usual),
+            ...shiftTime(setting.hour, setting.minute, delta),
+            isHabitTimed: false,
           }));
         return (
           <Card key={setting.kind}>
@@ -64,6 +75,23 @@ export function RemindersScreen() {
               isDisabled={!canEnable(list, setting.kind)}
               onChange={(isOn) => void toggle(setting, isOn)}
             />
+            {setting.kind === 'workout' ? (
+              <SwitchRow
+                label={t('retention.habit.label')}
+                description={
+                  usual === null
+                    ? t('retention.habit.learning')
+                    : t('retention.habit.known', {
+                        usual: formatTime(usual),
+                        time: formatTime(setting),
+                      })
+                }
+                value={saved.isHabitTimed}
+                onChange={(isOn) =>
+                  update(setting.kind, (current) => ({ ...current, isHabitTimed: isOn }))
+                }
+              />
+            ) : null}
             <Stack direction="row" gap="sm" align="center" justify="end">
               <IconButton
                 icon="remove"

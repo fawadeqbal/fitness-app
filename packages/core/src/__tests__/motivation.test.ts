@@ -7,6 +7,9 @@ import {
   DEFAULT_REMINDERS,
   isValidTime,
   remindersToSchedule,
+  usualTrainingTime,
+  habitReminderTime,
+  effectiveReminder,
   shiftTime,
 } from '../motivation/reminders';
 import { MS_PER_DAY } from '../progress/daily';
@@ -89,16 +92,56 @@ describe('reminders', () => {
 
   it('schedules enabled, valid reminders, earliest first, capped at two', () => {
     const all = [
-      { kind: 'meals' as const, isEnabled: true, hour: 20, minute: 30 },
-      { kind: 'workout' as const, isEnabled: true, hour: 18, minute: 0 },
-      { kind: 'water' as const, isEnabled: true, hour: 25, minute: 0 },
+      { kind: 'meals' as const, isEnabled: true, hour: 20, minute: 30, isHabitTimed: false },
+      { kind: 'workout' as const, isEnabled: true, hour: 18, minute: 0, isHabitTimed: false },
+      { kind: 'water' as const, isEnabled: true, hour: 25, minute: 0, isHabitTimed: false },
     ];
     expect(remindersToSchedule(all).map((r) => r.kind)).toEqual(['workout', 'meals']);
     expect(
-      remindersToSchedule([...all, { kind: 'water', isEnabled: true, hour: 9, minute: 0 }]).map(
-        (r) => r.kind,
-      ),
+      remindersToSchedule([
+        ...all,
+        { kind: 'water', isEnabled: true, hour: 9, minute: 0, isHabitTimed: false },
+      ]).map((r) => r.kind),
     ).toEqual(['water', 'workout']);
+  });
+
+  it('learns the usual training time from the median start, rounded to 15 minutes', () => {
+    const at = (hour: number, minute: number) => hour * 60 + minute;
+    expect(usualTrainingTime([at(18, 5), at(18, 40)])).toBeNull();
+    expect(usualTrainingTime([at(18, 5), at(23, 30), at(18, 20)])).toEqual({
+      hour: 18,
+      minute: 15,
+    });
+    expect(usualTrainingTime([at(7, 0), at(7, 30), at(19, 0), at(7, 10)])).toEqual({
+      hour: 7,
+      minute: 15,
+    });
+  });
+
+  it('times a habit-following workout nudge half an hour before the usual start', () => {
+    const workout = {
+      kind: 'workout' as const,
+      isEnabled: true,
+      hour: 18,
+      minute: 0,
+      isHabitTimed: true,
+    };
+    const water = {
+      kind: 'water' as const,
+      isEnabled: true,
+      hour: 6,
+      minute: 30,
+      isHabitTimed: false,
+    };
+    expect(habitReminderTime({ hour: 0, minute: 15 })).toEqual({ hour: 23, minute: 45 });
+    expect(effectiveReminder(workout, null)).toEqual(workout);
+    expect(
+      effectiveReminder({ ...workout, isHabitTimed: false }, { hour: 7, minute: 0 }).hour,
+    ).toBe(18);
+    expect(remindersToSchedule([workout, water], { hour: 6, minute: 30 })).toEqual([
+      { ...workout, hour: 6, minute: 0 },
+      water,
+    ]);
   });
 
   it('validates and shifts times around midnight', () => {

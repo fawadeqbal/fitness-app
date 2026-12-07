@@ -7,4 +7,9 @@ export const retentionEn = {
     forgiven: 'You missed {{day}}, and that is okay. Your next planned day keeps it going.',
     start: 'Your next workout starts a new run.',
   },
+  habit: {
+    label: 'Match my usual training time',
+    known: 'You usually start around {{usual}}, so the nudge comes at {{time}}.',
+    learning: 'After three workouts, the nudge moves to half an hour before your usual time.',
+  },
 } as const;
