@@ -68,6 +68,9 @@ jobs:
           api-level: 29
           arch: x86_64
           target: default
+          # A common phone size (360 dp wide). The emulator default is 320 x 640 px, smaller than
+          # any phone sold today, and squeezes the player's controls together.
+          profile: Nexus 5
           cores: 2
           ram-size: 2048M
           disable-animations: true
