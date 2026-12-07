@@ -45,12 +45,19 @@ import {
   type ProRepository,
 } from '@/features/pro';
 import { createWeightCollection } from '@/features/progress';
+import { createRetentionRepository } from '@/features/retention';
 import {
   createMockGateway,
   createSupabaseWorkoutGateway,
   createWorkoutLogRepository,
   type RemoteWorkoutGateway,
 } from '@/features/workout-player';
+import {
+  createNoopAnalytics,
+  createPostHogAnalytics,
+  readAnalyticsConfig,
+  type Analytics,
+} from '@/lib/analytics';
 import { now } from '@/lib/clock';
 import { readBackendConfig } from '@/lib/config';
 import { newId } from '@/lib/ids';
@@ -93,6 +100,8 @@ export interface RepositoryDependencies {
   workoutGateway: RemoteWorkoutGateway;
   tableGateway: TableGateway;
   notifier: Notifier;
+  /** Analytics for this account (the id is the distinct id). */
+  createAnalytics: (userId: string) => Analytics;
   /** Edge Function coach with a backend; the on-device rule coach without one. */
   createCoach: (store: KeyValueStore) => CoachRepository;
   /** Published exercise rows; null in prototype mode (bundled library only). */
@@ -110,6 +119,7 @@ export function buildRepositories({
   workoutGateway,
   tableGateway,
   notifier,
+  createAnalytics,
   createCoach,
   exerciseSource,
   account,
@@ -166,6 +176,8 @@ export function buildRepositories({
     challengeJoins,
     reminders: createReminderRepository(store),
     notifier,
+    retention: createRetentionRepository(store),
+    analytics: createAnalytics(userId),
     syncTargets: [
       workoutLog,
       meals,
@@ -192,6 +204,8 @@ export function createServices(): Services {
   const config = readBackendConfig();
   const client = config ? createSupabaseClient(config) : null;
   const notifier = createDeviceNotifier();
+  // Analytics need the backend too: prototype mode has one shared local user.
+  const analyticsConfig = config ? readAnalyticsConfig() : null;
   const modelUrl = bodyModelUrl(
     config?.supabaseUrl ?? null,
     process.env.EXPO_PUBLIC_BODY_MODEL_URL,
@@ -211,6 +225,15 @@ export function createServices(): Services {
         workoutGateway: client ? createSupabaseWorkoutGateway(client) : createMockGateway(),
         tableGateway: client ? createSupabaseTableGateway(client) : createMockTableGateway(),
         notifier,
+        createAnalytics: (userId) =>
+          analyticsConfig
+            ? createPostHogAnalytics({
+                config: analyticsConfig,
+                distinctId: userId,
+                clock: now,
+                fetch: (url, init) => globalThis.fetch(url, init),
+              })
+            : createNoopAnalytics(),
         createCoach: (store) =>
           client
             ? createSupabaseCoachRepository(client)

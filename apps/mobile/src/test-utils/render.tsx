@@ -13,6 +13,7 @@ import { createMockPlanRepository, FULL_BODY_B } from '@/features/plan';
 import { createLocalProRepository } from '@/features/pro';
 import { createMockGateway, type RemoteWorkoutGateway } from '@/features/workout-player';
 import { createLocalAccountRepository } from '@/lib/account';
+import { createNoopAnalytics } from '@/lib/analytics';
 import { createMemoryStore } from '@/lib/key-value-store';
 import { createMemoryNotifier } from '@/lib/notifications';
 import { createMockTableGateway, type TableGateway } from '@/lib/table-gateway';
@@ -33,6 +34,7 @@ export function createTestRepositories(
     workoutGateway: gateway ?? createMockGateway(),
     tableGateway: tableGateway ?? createMockTableGateway(),
     notifier: createMemoryNotifier(),
+    createAnalytics: () => createNoopAnalytics(),
     createCoach: (store) =>
       createLocalCoachRepository({
         store,

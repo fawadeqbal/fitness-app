@@ -21,8 +21,10 @@ import type {
 } from '@/features/plan';
 import type { ProRepository } from '@/features/pro';
 import type { WeightCollection } from '@/features/progress';
+import type { RetentionRepository } from '@/features/retention';
 import type { WorkoutLogRepository } from '@/features/workout-player';
 import type { AccountRepository } from '@/lib/account';
+import type { Analytics } from '@/lib/analytics';
 import type { Notifier } from '@/lib/notifications';
 import type { SyncTarget } from '@/lib/sync-target';
 
@@ -56,6 +58,10 @@ export interface Repositories {
   challengeJoins: ChallengeJoinCollection;
   reminders: ReminderRepository;
   notifier: Notifier;
+  /** Day-1/7/30 retention bookkeeping on this phone. */
+  retention: RetentionRepository;
+  /** Typed product analytics (PostHog), a no-op without a key. */
+  analytics: Analytics;
   /** Everything with an offline queue, synced together. */
   syncTargets: readonly SyncTarget[];
 }

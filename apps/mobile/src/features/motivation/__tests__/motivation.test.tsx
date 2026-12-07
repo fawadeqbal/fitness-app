@@ -88,7 +88,20 @@ describe('Reminders', () => {
 
   it('moves the workout nudge to half an hour before the usual training time', async () => {
     const notifier = createMemoryNotifier();
-    const repositories = createTestRepositories({ notifier });
+    const base = createTestRepositories({ notifier });
+    // A slow settings read: a refetch that started before a change must not undo it.
+    const SLOW_READ_MS = 120;
+    const repositories = {
+      ...base,
+      reminders: {
+        ...base.reminders,
+        get: async () => {
+          const settings = await base.reminders.get();
+          await new Promise((resolve) => setTimeout(resolve, SLOW_READ_MS));
+          return settings;
+        },
+      },
+    };
     const DAY = 86_400_000;
     for (const daysAgo of [1, 2, 3]) {
       const start = new Date(Date.now() - daysAgo * DAY);
