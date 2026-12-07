@@ -20,19 +20,68 @@ const renderCard = async <T extends HealthReader>(health: T) => {
 describe('HealthCard', () => {
   it('shows nothing where Health Connect is missing', async () => {
     await renderCard(createUnavailableHealthReader());
-    expect(screen.queryByTestId('health-consent')).toBeNull();
+    expect(screen.queryByTestId('health-connect-card')).toBeNull();
     expect(screen.queryByTestId('health-stats')).toBeNull();
   });
 
-  it('explains first and asks only after Connect is tapped, then shows the day', async () => {
+  it('explains first and asks only after Continue, then shows the day', async () => {
     const health = await renderCard(createMemoryHealthReader({ day: DAY }));
-    expect(await screen.findByText(/stay on this phone/)).toBeOnTheScreen();
-    expect(health.requests).toHaveLength(0);
+    expect(await screen.findByText('Never uploaded or used for ads.')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Connect Health Connect' }));
+    expect(screen.getByRole('header', { name: "Here is what we'll read" })).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText('Sleep: Sleep sessions. For: Sleep chart and last night on Today'),
+    ).toBeOnTheScreen();
+    expect(screen.getByText(/Stays on this phone/)).toBeOnTheScreen();
+    expect(health.requests).toHaveLength(0);
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
     expect(health.requests).toEqual([HEALTH_METRICS]);
+    expect(await screen.findByRole('header', { name: "You're connected" })).toBeOnTheScreen();
+    expect(screen.getByText(/16 of 16 types shared/)).toBeOnTheScreen();
+    // Every type was shared, so there is nothing more to ask for.
+    expect(screen.queryByRole('button', { name: 'Share more' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.queryByTestId('health-connect-sheet')).toBeNull();
     expect(await screen.findByLabelText('Steps today, 8,123, Goal 8,000')).toBeOnTheScreen();
     expect(screen.getByLabelText('Sleep last night, 7 h 32 min')).toBeOnTheScreen();
     expect(screen.getByLabelText('Latest weight, 72.5 kg')).toBeOnTheScreen();
+  });
+
+  it('shows what was shared by category and offers to share more', async () => {
+    const health = await renderCard(
+      createMemoryHealthReader({ day: DAY, grantsOnRequest: ['steps', 'distance', 'sleep'] }),
+    );
+    await fireEvent.press(await screen.findByRole('button', { name: 'Connect Health Connect' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+    expect(await screen.findByText(/3 of 16 types shared/)).toBeOnTheScreen();
+    expect(screen.getByText('2 of 6')).toBeOnTheScreen();
+    expect(screen.getByText('Shared')).toBeOnTheScreen();
+    expect(screen.getAllByText('Not shared').length).toBeGreaterThan(0);
+    await fireEvent.press(screen.getByRole('button', { name: 'Share more' }));
+    expect(health.requests).toHaveLength(2);
+  });
+
+  it('closes without asking on Not now', async () => {
+    const health = await renderCard(createMemoryHealthReader({ day: DAY }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Connect Health Connect' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Not now' }));
+    expect(screen.queryByTestId('health-connect-sheet')).toBeNull();
+    expect(health.requests).toHaveLength(0);
+    expect(screen.getByTestId('health-connect-card')).toBeOnTheScreen();
+  });
+
+  it('offers to try again when Health Connect does not open', async () => {
+    const health = await renderCard(
+      createMemoryHealthReader({ day: DAY, requestError: new Error('not started') }),
+    );
+    await fireEvent.press(await screen.findByRole('button', { name: 'Connect Health Connect' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+    expect(
+      await screen.findByRole('header', { name: "We couldn't open Health Connect" }),
+    ).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('header', { name: "You're connected" })).toBeOnTheScreen();
+    expect(health.requests).toHaveLength(2);
   });
 
   it('reads only what was shared and labels the rest', async () => {
@@ -48,12 +97,16 @@ describe('HealthCard', () => {
     expect(screen.getByText(/Nothing yet today/)).toBeOnTheScreen();
   });
 
-  it('offers Health Connect settings when the person shares nothing', async () => {
+  it('stays kind and offers Health Connect settings when nothing is shared', async () => {
     const health = await renderCard(createMemoryHealthReader({ grantsOnRequest: [] }));
     await fireEvent.press(await screen.findByRole('button', { name: 'Connect Health Connect' }));
-    expect(await screen.findByText(/Nothing was shared/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+    expect(await screen.findByRole('header', { name: 'Nothing shared yet' })).toBeOnTheScreen();
+    expect(screen.getByText(/your plan works without it/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Open Health Connect' }));
     expect(health.settingsOpened).toBe(1);
+    expect(screen.queryByTestId('health-connect-sheet')).toBeNull();
+    expect(screen.getByTestId('health-connect-card')).toBeOnTheScreen();
   });
 
   it('shows an error with retry when reading fails', async () => {
@@ -67,7 +120,7 @@ describe('HealthCard', () => {
   it('points to the Play Store when Health Connect is out of date', async () => {
     const health = await renderCard(createMemoryHealthReader({ availability: 'needsUpdate' }));
     expect(await screen.findByText('Health Connect needs an update')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Open Health Connect' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Open Play Store' }));
     expect(health.settingsOpened).toBe(1);
   });
 

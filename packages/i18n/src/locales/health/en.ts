@@ -1,18 +1,10 @@
 /** Activity, sleep, heart, body and food data read from Health Connect (Android). */
 export const healthEn = {
   title: 'From Health Connect',
-  consentTitle: 'Bring in your activity, sleep, heart and body data',
-  consentBody: 'From Health Connect, which also carries Samsung Health, Fitbit and more.',
-  privacy:
-    'We only read: steps, distance, calories, workouts, floors, sleep, heart rate, blood oxygen, breathing rate, blood pressure, weight, body fat, food and water. They stay on this phone: never uploaded, shared or used for ads. You choose what to share, and can stop any time in Health Connect.',
-  connect: 'Connect Health Connect',
-  nothingShared:
-    'Nothing was shared. You can choose what to share in Health Connect whenever you like.',
-  connectError: "We couldn't open Health Connect. Please try again.",
-  openSettings: 'Open Health Connect',
   manage: 'Manage in Health Connect',
   updateTitle: 'Health Connect needs an update',
-  updateBody: 'Update it from the Play Store to see your health data here.',
+  updateBody: 'Update it from the Play Store to bring in your data.',
+  openStore: 'Open Play Store',
   loadError: "We couldn't read from Health Connect just now.",
   emptyBody: 'Nothing yet today. Data from your watch or phone shows up here once it syncs.',
   noData: 'No data yet',
@@ -25,4 +17,56 @@ export const healthEn = {
   sleepValue: '{{hours}} h {{minutes}} min',
   kg: '{{value}} kg',
   rowA11y: '{{name}}: {{value}}',
+  /** The one first-time connection, the same on Onboarding, Today and Progress. */
+  connect: {
+    name: 'Health Connect',
+    subtitle: 'Read only, on this phone',
+    body: 'Steps, distance, sleep, heart rate, weight, food and water, from every app that shares into it.',
+    privacy: 'Never uploaded or used for ads.',
+    cta: 'Connect Health Connect',
+    sheetTitle: "Here is what we'll read",
+    sheetBody: 'Android asks you next. Share any mix: the app works with whatever you choose.',
+    categories: {
+      activity: {
+        name: 'Activity',
+        reads: 'Steps, distance, calories, workouts, floors',
+        use: 'Movement chart and daily goals',
+      },
+      sleep: { name: 'Sleep', reads: 'Sleep sessions', use: 'Sleep chart and last night on Today' },
+      heart: {
+        name: 'Heart',
+        reads: 'Heart rate, resting rate, blood oxygen, breathing, blood pressure',
+        use: 'Heart chart',
+      },
+      body: { name: 'Body', reads: 'Weight, body fat', use: 'Weight trend' },
+      nutrition: {
+        name: 'Food and water',
+        reads: 'Calories eaten, water',
+        use: 'Food and water chart',
+      },
+    },
+    forUse: 'For: {{use}}',
+    promise:
+      'Read only. Stays on this phone: never uploaded, shared or used for ads. Change it any time in Health Connect.',
+    continue: 'Continue',
+    notNow: 'Not now',
+    connectedTitle: "You're connected",
+    connectedBody:
+      '{{shared}} of {{total}} types shared. Your charts fill in as your watch and phone sync.',
+    shareAll: 'Shared',
+    shareSome: '{{shared}} of {{total}}',
+    shareNone: 'Not shared',
+    done: 'Done',
+    shareMore: 'Share more',
+    noneTitle: 'Nothing shared yet',
+    noneBody:
+      "That's fine: your plan works without it. You can share any time from Health Connect.",
+    openSettings: 'Open Health Connect',
+    errorTitle: "We couldn't open Health Connect",
+    errorBody: 'It may be updating. Try again in a moment; nothing was changed.',
+    tryAgain: 'Try again',
+    connectedRow: '{{shared}} of {{total}} shared',
+    manage: 'Manage',
+    manageA11y: 'Manage Health Connect',
+  },
 } as const;

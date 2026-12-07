@@ -4,9 +4,6 @@ import type { TranslationShape } from '../../types';
 export const healthHistoryUr: TranslationShape['healthHistory'] = {
   title: 'صحت',
   subtitle: 'ہیلتھ کنیکٹ سے، صرف اسی فون پر',
-  connectTitle: 'اپنی صحت کی تاریخ یہاں دیکھیں',
-  connectBody:
-    'ہفتوں اور مہینوں کے قدم، فاصلہ، نیند، دل کی دھڑکن، وزن اور بہت کچھ دیکھنے کے لیے ہیلتھ کنیکٹ جوڑیں۔',
   shareMore: 'ہیلتھ کنیکٹ سے مزید شیئر کریں',
   shareMoreBody: 'دل، جسم اور کھانے کا ڈیٹا شیئر کرنے پر یہاں نظر آئے گا۔',
   loadError: 'ابھی آپ کی صحت کی تاریخ پڑھی نہیں جا سکی۔',

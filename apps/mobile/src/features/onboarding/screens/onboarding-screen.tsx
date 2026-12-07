@@ -49,7 +49,7 @@ const STEPS: readonly StepId[] = [
   'reveal',
 ];
 /** Steps after Experience can be skipped (keeping the defaults): the coach asks later, in context. */
-const SKIPPABLE: ReadonlySet<StepId> = new Set(['gym', 'schedule', 'limits', 'food', 'devices']);
+const SKIPPABLE: ReadonlySet<StepId> = new Set(['gym', 'schedule', 'limits', 'food']);
 /** The gym kit question only matters to people who train at a gym. */
 const stepsFor = (answers: Answers): readonly StepId[] =>
   answers.place === 'home' ? STEPS.filter((step) => step !== 'gym') : STEPS;
@@ -237,16 +237,8 @@ function OnboardingFlow({ mode, existing, initial }: FlowProps) {
         </OnboardingFrame>
       );
     case 'devices':
-      return (
-        <OnboardingFrame
-          {...frame}
-          title={t('onboarding.devices.title')}
-          hint={t('onboarding.devices.hint')}
-          cta={cta}
-        >
-          <DevicesStep answers={answers} onChange={update} />
-        </OnboardingFrame>
-      );
+      // Its own frame: the footer depends on whether Health Connect is connected.
+      return <DevicesStep frame={frame} onNext={next} />;
     case 'reveal':
       return (
         <OnboardingFrame

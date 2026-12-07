@@ -14,6 +14,8 @@ export interface BottomSheetProps {
   onClose: () => void;
   /** Sits under the title and stays put while the list scrolls (filters). */
   toolbar?: ReactNode;
+  /** Actions that stay under the content while it scrolls (Continue, Not now). */
+  footer?: ReactNode;
   children: ReactNode;
   testID?: string;
 }
@@ -29,6 +31,7 @@ export function BottomSheet({
   closeLabel,
   onClose,
   toolbar,
+  footer,
   children,
   testID,
 }: BottomSheetProps) {
@@ -58,6 +61,7 @@ export function BottomSheet({
           </View>
           {toolbar ? <View style={styles.toolbar}>{toolbar}</View> : null}
           <ScrollView contentContainerStyle={styles.content}>{children}</ScrollView>
+          {footer ? <View style={styles.footer}>{footer}</View> : null}
         </View>
       </View>
     </Modal>
@@ -96,4 +100,5 @@ const styles = StyleSheet.create((theme, rt) => ({
   titles: { flex: 1, gap: theme.space.xxs },
   toolbar: { paddingHorizontal: theme.space.lg, paddingTop: theme.space.md },
   content: { gap: theme.space.sm, padding: theme.space.lg },
+  footer: { gap: theme.space.xs, paddingHorizontal: theme.space.lg },
 }));

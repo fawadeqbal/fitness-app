@@ -34,6 +34,7 @@ describe('muscle map patterns', () => {
         closeLabel="Close"
         onClose={onClose}
         toolbar={<Text>Filters</Text>}
+        footer={<Text>Done</Text>}
       >
         <Text>Bench press</Text>
       </BottomSheet>,
@@ -41,6 +42,7 @@ describe('muscle map patterns', () => {
     expect(screen.getByRole('header', { name: 'Chest' })).toBeTruthy();
     expect(screen.getByText('8 exercises')).toBeTruthy();
     expect(screen.getByText('Filters')).toBeTruthy();
+    expect(screen.getByText('Done')).toBeTruthy();
     const [scrim] = screen.getAllByRole('button', { name: 'Close' });
     if (scrim) await fireEvent.press(scrim);
     expect(onClose).toHaveBeenCalled();

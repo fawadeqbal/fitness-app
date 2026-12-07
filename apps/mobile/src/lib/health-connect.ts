@@ -58,6 +58,8 @@ interface MemoryHealthOptions {
   history?: RawHealthHistory;
   /** Makes the next readDay or readHistory fail, to test the error state. */
   readError?: Error;
+  /** Makes the next requestAccess fail, as when Health Connect does not start. */
+  requestError?: Error;
 }
 
 /** Tests: a phone with Health Connect and the data given. */
@@ -70,6 +72,7 @@ export function createMemoryHealthReader(options: MemoryHealthOptions = {}): Hea
     requests: [] as (readonly HealthMetric[])[],
     settingsOpened: 0,
     readError: options.readError,
+    requestError: options.requestError,
   };
   const failOnce = () => {
     if (!state.readError) return;
@@ -88,6 +91,11 @@ export function createMemoryHealthReader(options: MemoryHealthOptions = {}): Hea
     grantedMetrics: async () => [...state.granted],
     async requestAccess(metrics) {
       state.requests.push(metrics);
+      if (state.requestError) {
+        const error = state.requestError;
+        state.requestError = undefined;
+        throw error;
+      }
       const grants = options.grantsOnRequest ?? metrics;
       state.granted = [...new Set([...state.granted, ...grants])];
       return [...state.granted];

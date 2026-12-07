@@ -2,7 +2,7 @@ import { Button, IconButton, ProgressBar, Screen, Stack, Text } from '@fitness/u
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-interface FrameProps {
+export interface OnboardingFrameProps {
   /** 1-based; 0 hides the top bar (the welcome step). */
   stepNumber: number;
   totalSteps: number;
@@ -10,7 +10,14 @@ interface FrameProps {
   onSkip?: (() => void) | undefined;
   title?: string | undefined;
   hint?: string | undefined;
-  cta: { label: string; onPress: () => void; isDisabled?: boolean; isLoading?: boolean };
+  cta: {
+    label: string;
+    onPress: () => void;
+    isDisabled?: boolean;
+    isLoading?: boolean;
+    /** `secondary` when the step's main action sits in its content (Connect), e.g. "Skip for now". */
+    variant?: 'primary' | 'secondary';
+  };
   secondary?: { label: string; onPress: () => void } | undefined;
   /** Shown above the button, e.g. why the button is disabled or a save error. */
   footerNote?: ReactNode;
@@ -29,7 +36,7 @@ export function OnboardingFrame({
   secondary,
   footerNote,
   children,
-}: FrameProps) {
+}: OnboardingFrameProps) {
   const { t } = useTranslation();
   const stepLabel = t('onboarding.step', { current: stepNumber, total: totalSteps });
   const topBar =
@@ -59,6 +66,7 @@ export function OnboardingFrame({
           {footerNote}
           <Button
             label={cta.label}
+            variant={cta.variant ?? 'primary'}
             size="lg"
             onPress={cta.onPress}
             isDisabled={cta.isDisabled ?? false}

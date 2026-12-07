@@ -28,6 +28,12 @@ export const healthKeys = {
 /** History changes slowly; re-read at most every few minutes (Health Connect has read quotas). */
 const MS_PER_HOUR = 3_600_000;
 const HISTORY_STALE_MS = 5 * 60_000;
+/**
+ * Today's numbers move while the person walks: re-read every minute while a screen shows them,
+ * and on return to the app once older than half a minute (the app-wide focus refetch).
+ */
+const DAY_REFRESH_MS = 60_000;
+const DAY_STALE_MS = 30_000;
 
 /** Is Health Connect on this phone, and what has the person shared? Asks nothing. */
 export function useHealthAccess() {
@@ -52,6 +58,8 @@ export function useHealthDay(granted: readonly HealthMetric[]) {
     queryKey: healthKeys.day(dayStart, granted),
     queryFn: async () => toHealthDay(await health.readDay(healthWindows(dayStart, now()), granted)),
     enabled: granted.length > 0,
+    staleTime: DAY_STALE_MS,
+    refetchInterval: DAY_REFRESH_MS,
     networkMode: 'always',
   });
 }
@@ -77,6 +85,7 @@ export function useHealthHistory(range: HistoryRange, granted: readonly HealthMe
     },
     enabled: granted.length > 0,
     staleTime: HISTORY_STALE_MS,
+    refetchInterval: HISTORY_STALE_MS,
     networkMode: 'always',
   });
 }

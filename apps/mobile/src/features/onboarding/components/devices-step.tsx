@@ -1,99 +1,109 @@
-import { Button, Card, IconBadge, Pill, Stack, Text } from '@fitness/ui';
-import type { ReactNode } from 'react';
+import { HEALTH_METRICS } from '@fitness/core';
+import { Card, ErrorState, ListGroup, ListRow, Pill, Skeleton, Stack, Text } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
-import type { Answers } from '../model/answers';
 import {
-  DIRECT_SOURCES,
-  HEALTH_HUB,
-  HUB_APPS,
-  toggleSource,
-  type HealthSource,
-} from '../model/health-sources';
+  HealthConnectCard,
+  HealthConnectedRow,
+  HealthConnectSheet,
+  HealthUpdateCard,
+  useHealthAccess,
+  useHealthConnectFlow,
+  useManageHealth,
+} from '@/features/health';
 
-interface DeviceRowProps {
-  source: HealthSource;
-  isChosen: boolean;
-  onToggle: () => void;
-  children?: ReactNode;
-}
+import { OnboardingFrame, type OnboardingFrameProps } from './onboarding-frame';
 
-function DeviceRow({ source, isChosen, onToggle, children }: DeviceRowProps) {
+/** Services that do not share into Health Connect yet. Product names, shown as is. */
+const COMING_LATER: readonly string[] = ['Garmin Connect', 'Strava', 'Huawei Health'];
+
+function ComingLater() {
   const { t } = useTranslation();
   return (
-    <Card variant="outlined" padding="md">
-      <Stack direction="row" gap="md" align="center">
-        <IconBadge icon={source.icon} tone="neutral" isFilled />
-        <Stack grow gap="xxs">
-          <Text variant="bodyStrong">{source.name}</Text>
-          <Text variant="label" tone="tertiary">
-            {t(`onboarding.devices.notes.${source.id}`)}
-          </Text>
-        </Stack>
-        <Button
-          label={t(isChosen ? 'onboarding.devices.added' : 'onboarding.devices.connect')}
-          accessibilityLabel={t(
-            isChosen ? 'onboarding.devices.removeA11y' : 'onboarding.devices.connectA11y',
-            { name: source.name },
-          )}
-          variant={isChosen ? 'successTonal' : 'brandTonal'}
-          size="sm"
-          {...(isChosen ? { leadingIcon: 'check' as const } : {})}
-          onPress={onToggle}
-        />
-      </Stack>
-      {children}
-    </Card>
+    <Stack gap="sm">
+      <Text variant="labelStrong" tone="secondary" accessibilityRole="header">
+        {t('onboarding.devices.comingTitle')}
+      </Text>
+      <ListGroup>
+        {COMING_LATER.map((name) => (
+          <ListRow
+            key={name}
+            title={name}
+            isFlat
+            trailing={
+              <Stack padding="sm">
+                <Pill>{t('onboarding.devices.comingLater')}</Pill>
+              </Stack>
+            }
+          />
+        ))}
+      </ListGroup>
+    </Stack>
   );
+}
+
+interface DevicesStepProps {
+  frame: Pick<OnboardingFrameProps, 'stepNumber' | 'totalSteps' | 'onBack'>;
+  onNext: () => void;
 }
 
 /**
- * Android first: Health Connect as the hub, then the services that connect directly. Choosing
- * one here only records the wish; the app asks the system for permission when it first reads.
+ * "Bring in your health data": the same Health Connect card, consent sheet and result sheet as
+ * Today and Progress. Connecting asks Android for real; Done on the result moves on.
  */
-export function DevicesStep({
-  answers,
-  onChange,
-}: {
-  answers: Answers;
-  onChange: (patch: Partial<Answers>) => void;
-}) {
+export function DevicesStep({ frame, onNext }: DevicesStepProps) {
   const { t } = useTranslation();
-  const row = (source: HealthSource, children?: ReactNode) => (
-    <DeviceRow
-      key={source.id}
-      source={source}
-      isChosen={answers.healthSources.includes(source.id)}
-      onToggle={() => onChange({ healthSources: toggleSource(answers.healthSources, source.id) })}
-    >
-      {children}
-    </DeviceRow>
+  const access = useHealthAccess();
+  const manage = useManageHealth();
+  const flow = useHealthConnectFlow();
+  const availability = access.data?.availability;
+  const shared = HEALTH_METRICS.filter((metric) => access.data?.granted.includes(metric)).length;
+  const isShared = availability === 'available' && shared > 0;
+  const canConnect = availability === 'available' || availability === 'needsUpdate';
+  // The Connect button is the step's main action; the footer then only offers to skip.
+  const cta =
+    canConnect && !isShared
+      ? {
+          label: t('onboarding.devices.skipForNow'),
+          onPress: onNext,
+          variant: 'secondary' as const,
+        }
+      : { label: t('onboarding.continue'), onPress: onNext, isDisabled: access.isPending };
+
+  const source = access.isPending ? (
+    <Skeleton accessibilityLabel={t('common.loading')} lines={4} />
+  ) : access.isError ? (
+    <ErrorState
+      message={t('health.loadError')}
+      retryLabel={t('common.retry')}
+      onRetry={() => void access.refetch()}
+    />
+  ) : availability === 'needsUpdate' ? (
+    <HealthUpdateCard onUpdate={manage} />
+  ) : isShared ? (
+    <HealthConnectedRow shared={shared} total={HEALTH_METRICS.length} onManage={manage} />
+  ) : availability === 'available' ? (
+    <HealthConnectCard onConnect={flow.open} isAsking={flow.isAsking} />
+  ) : (
+    <Card variant="outlined" testID="health-unavailable">
+      <Text variant="callout" tone="secondary">
+        {t('onboarding.devices.unavailable')}
+      </Text>
+    </Card>
   );
+
   return (
-    <Stack gap="sm">
-      {row(
-        HEALTH_HUB,
-        <Stack gap="sm">
-          <Stack direction="row" gap="sm" align="center" wrap>
-            <Pill tone="success">{t('onboarding.devices.recommended')}</Pill>
-            <Text variant="label" tone="secondary">
-              {t('onboarding.devices.hubApps')}
-            </Text>
-          </Stack>
-          <Stack direction="row" gap="xs" wrap>
-            {HUB_APPS.map((app) => (
-              <Pill key={app}>{app}</Pill>
-            ))}
-          </Stack>
-        </Stack>,
-      )}
-      <Text variant="labelStrong" tone="secondary" accessibilityRole="header">
-        {t('onboarding.devices.direct')}
-      </Text>
-      {DIRECT_SOURCES.map((source) => row(source))}
-      <Text variant="label" tone="tertiary">
-        {t('onboarding.devices.privacy')}
-      </Text>
-    </Stack>
+    <OnboardingFrame
+      {...frame}
+      title={t('onboarding.devices.title')}
+      hint={t('onboarding.devices.hint')}
+      cta={cta}
+    >
+      <Stack gap="lg">
+        {source}
+        {canConnect ? <ComingLater /> : null}
+      </Stack>
+      <HealthConnectSheet flow={flow} onConnected={onNext} />
+    </OnboardingFrame>
   );
 }
