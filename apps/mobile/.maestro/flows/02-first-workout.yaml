@@ -19,8 +19,9 @@ tags: [core]
 - tapOn:
     text: 'Skip rest'
     retryTapIfNoChange: true
+# Back on a set screen (the next exercise); its Log set button can sit below the fold.
 - extendedWaitUntil:
-    visible: 'Log set'
+    visible: 'How to do it'
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 5000
