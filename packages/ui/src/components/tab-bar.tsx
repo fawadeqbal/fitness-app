@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
@@ -18,81 +19,105 @@ export interface TabBarProps {
   items: readonly TabBarItem[];
   /** Names the bar for screen readers, e.g. "Main". */
   accessibilityLabel: string;
+  /**
+   * A row that joins the bar on top inside the same card, such as the running workout
+   * (`MiniPlayer`). It draws its own divider, so it can render nothing when idle.
+   */
+  accessory?: ReactNode;
 }
 
 /**
- * Bottom tabs as a floating glass capsule above the home indicator. The current tab sits on a
- * soft violet pill with a filled icon and a bolder label, so it never relies on colour alone.
- * Labels always show.
+ * Bottom tabs as one floating card above the home indicator. The current tab shows a soft violet
+ * pill behind a filled icon and a bolder label, so it never relies on colour alone. Labels always
+ * show. A running workout docks inside the same card instead of a second bar.
  */
-export function TabBar({ items, accessibilityLabel }: TabBarProps) {
+export function TabBar({ items, accessibilityLabel, accessory }: TabBarProps) {
   return (
     <View style={styles.dock}>
-      <View
-        style={styles.capsule}
-        accessibilityRole="tablist"
-        accessibilityLabel={accessibilityLabel}
-      >
-        {items.map((item) => (
-          <Pressable
-            key={item.key}
-            accessibilityRole="tab"
-            accessibilityLabel={item.label}
-            accessibilityState={{ selected: item.isActive }}
-            testID={item.testID}
-            onPress={item.onPress}
-            style={({ pressed }) => styles.item(item.isActive, pressed)}
-          >
-            <Icon
-              name={item.icon}
-              tone={item.isActive ? 'onBrandSoft' : 'secondary'}
-              isFilled={item.isActive}
-            />
-            <Text
-              variant={item.isActive ? 'captionStrong' : 'caption'}
-              tone={item.isActive ? 'onBrandSoft' : 'secondary'}
-              numberOfLines={1}
+      <View style={styles.card}>
+        {accessory}
+        <View
+          style={styles.tabs}
+          accessibilityRole="tablist"
+          accessibilityLabel={accessibilityLabel}
+        >
+          {items.map((item) => (
+            <Pressable
+              key={item.key}
+              accessibilityRole="tab"
+              accessibilityLabel={item.label}
+              accessibilityState={{ selected: item.isActive }}
+              testID={item.testID}
+              onPress={item.onPress}
+              style={styles.item}
             >
-              {item.label}
-            </Text>
-          </Pressable>
-        ))}
+              {({ pressed }) => (
+                <>
+                  <View style={styles.indicator(item.isActive, pressed)}>
+                    <Icon
+                      name={item.icon}
+                      tone={item.isActive ? 'onBrandSoft' : 'secondary'}
+                      isFilled={item.isActive}
+                    />
+                  </View>
+                  <Text
+                    variant={item.isActive ? 'captionStrong' : 'caption'}
+                    tone={item.isActive ? 'onBrandSoft' : 'secondary'}
+                    numberOfLines={1}
+                  >
+                    {item.label}
+                  </Text>
+                </>
+              )}
+            </Pressable>
+          ))}
+        </View>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create((theme, rt) => ({
-  // The dock matches the canvas, so the capsule looks like it floats over the screen.
+  // The dock matches the canvas, so the card looks like it floats over the screen.
   dock: {
     backgroundColor: theme.color.bg.canvas,
-    paddingHorizontal: theme.space.lg,
+    paddingHorizontal: theme.space.md,
     paddingTop: theme.space.xs,
     paddingBottom: rt.insets.bottom + theme.space.sm,
   },
-  capsule: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.space.xxs,
-    height: theme.size.tabBar.height,
-    paddingHorizontal: theme.space.xs,
-    borderRadius: theme.radius.full,
+  card: {
+    borderRadius: theme.radius.card,
+    borderCurve: 'continuous',
+    overflow: 'hidden',
     backgroundColor: theme.color.bg.bar,
     borderWidth: theme.size.border.hairline,
     borderColor: theme.color.border.soft,
     boxShadow: theme.elevation[3],
   },
-  item: (isActive: boolean, isPressed: boolean) => ({
+  tabs: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: theme.size.tabBar.height,
+    paddingHorizontal: theme.space.xs,
+  },
+  item: {
     flex: 1,
-    height: theme.size.tabBar.item,
-    borderRadius: theme.radius.full,
+    minHeight: theme.size.tabBar.item,
     alignItems: 'center',
     justifyContent: 'center',
     gap: theme.space.xxs,
+  },
+  indicator: (isActive: boolean, isPressed: boolean) => ({
+    width: theme.size.tabBar.indicatorWidth,
+    height: theme.size.tabBar.indicatorHeight,
+    borderRadius: theme.radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: isActive
       ? theme.color.brand.soft
       : isPressed
         ? theme.color.bg.tintPressed
         : 'transparent',
+    transform: [{ scale: isPressed ? theme.motion.pressScale : 1 }],
   }),
 }));
