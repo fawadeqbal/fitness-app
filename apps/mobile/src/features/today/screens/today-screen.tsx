@@ -35,6 +35,7 @@ import { DayRingsCard } from '../components/day-rings-card';
 import { QuestsCard } from '../components/quests-card';
 import { TodayWorkoutCard } from '../components/today-workout-card';
 import { WeekCard } from '../components/week-card';
+import { WeeklySummaryCard } from '../components/weekly-summary-card';
 import { useTodayExtras } from '../hooks/use-today-extras';
 import { useTodayProgress } from '../hooks/use-today-progress';
 
@@ -180,6 +181,9 @@ export function TodayScreen() {
           trainingDays={profile.data.trainingDays}
           at={at}
         />
+      ) : null}
+      {!summary.isPending && !summary.isError && summary.weeklySummary ? (
+        <WeeklySummaryCard summary={summary.weeklySummary} />
       ) : null}
       {!summary.isPending && !summary.isError ? <MuscleHeatCard heat={summary.heat} /> : null}
       <ListRow

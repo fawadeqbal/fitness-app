@@ -32,6 +32,7 @@ export * from './progress/strength';
 export * from './progress/weight';
 export * from './progress/week-days';
 export * from './progress/week-compare';
+export * from './progress/weekly-summary';
 export * from './coach/apply-plan-change';
 export * from './coach/coach-rules';
 export * from './catalog/catalog';

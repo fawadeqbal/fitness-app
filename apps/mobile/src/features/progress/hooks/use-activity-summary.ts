@@ -12,6 +12,8 @@ import {
   recentStreakWeeks,
   totalsByDay,
   weeklyStreak,
+  weeklySummary,
+  weekdayOf,
   type BadgeStats,
   type Weekday,
 } from '@fitness/core';
@@ -97,6 +99,14 @@ export function useActivitySummary() {
       : DEFAULT_TRAINING_DAYS,
     today: localIsoDate(at),
   });
+  const weekly = weeklySummary({
+    sessions: finished,
+    sets: allSets,
+    weekStart,
+    now: at,
+    today: weekdayOf(localIsoDate(at)),
+    plannedPerWeek,
+  });
   const records = bestSets(allSets);
   const setCount = (sessionId: string) =>
     allSets.filter((set) => set.sessionId === sessionId).length;
@@ -131,6 +141,7 @@ export function useActivitySummary() {
     streak,
     streakWeeks,
     dayStreak: trainingDayStreak,
+    weeklySummary: weekly,
     plannedPerWeek,
     level: levelForXp(xp),
     workouts: finished.length,
