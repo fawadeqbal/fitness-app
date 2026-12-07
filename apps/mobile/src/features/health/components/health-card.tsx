@@ -1,5 +1,17 @@
-import { hasAnyHealthData, type HealthMetric } from '@fitness/core';
-import { Button, Card, ErrorState, IconBadge, Skeleton, Stack, Text } from '@fitness/ui';
+import { hasAnyHealthData, splitMinutes, type HealthMetric } from '@fitness/core';
+import {
+  Button,
+  Card,
+  ErrorState,
+  IconBadge,
+  METRIC_EMPTY,
+  MetricGrid,
+  MetricTile,
+  Section,
+  Skeleton,
+  Stack,
+  Text,
+} from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -8,7 +20,6 @@ import {
   useHealthDay,
   useManageHealth,
 } from '../hooks/use-health';
-import { HealthStats } from './health-stats';
 
 function Intro({ title, body }: { title: string; body: string }) {
   return (
@@ -62,8 +73,11 @@ function ConsentCard() {
   );
 }
 
-function StatsCard({ granted }: { granted: readonly HealthMetric[] }) {
-  const { t } = useTranslation();
+/** A widely used daily target; the Progress charts draw the same goal line. */
+const DAILY_STEPS_GOAL = 8000;
+
+function StatsTiles({ granted }: { granted: readonly HealthMetric[] }) {
+  const { t, i18n } = useTranslation();
   const day = useHealthDay(granted);
   const manage = useManageHealth();
   if (day.isPending) return <Skeleton accessibilityLabel={t('common.loading')} lines={3} />;
@@ -76,50 +90,112 @@ function StatsCard({ granted }: { granted: readonly HealthMetric[] }) {
       />
     );
   }
+  const { steps, sleepMin, weightKg } = day.data;
+  const format = (value: number) => value.toLocaleString(i18n.language);
+  const missing = (metric: HealthMetric) =>
+    t(granted.includes(metric) ? 'health.noData' : 'health.notShared');
+  const sleep = sleepMin === null ? null : splitMinutes(sleepMin);
   return (
-    <Card testID="health-stats">
-      <Stack gap="md">
-        <Text variant="bodyStrong" accessibilityRole="header">
-          {t('health.title')}
-        </Text>
-        <HealthStats day={day.data} granted={granted} />
-        {hasAnyHealthData(day.data) ? null : (
-          <Text variant="label" tone="tertiary">
-            {t('health.emptyBody')}
-          </Text>
-        )}
-        <Button
-          label={t('health.manage')}
-          variant="ghost"
-          size="md"
-          onPress={manage}
-          testID="health-manage"
+    <Stack gap="sm" testID="health-stats">
+      <MetricGrid>
+        <MetricTile
+          icon="walk"
+          tone="move"
+          label={t('health.metrics.steps')}
+          value={steps === null ? METRIC_EMPTY : format(steps)}
+          caption={
+            steps === null
+              ? missing('steps')
+              : t('layout.health.stepsGoal', { goal: format(DAILY_STEPS_GOAL) })
+          }
+          {...(steps === null ? {} : { progress: steps / DAILY_STEPS_GOAL })}
+          testID="health-steps"
         />
-      </Stack>
-    </Card>
+        <MetricTile
+          icon="night"
+          tone="brand"
+          label={t('health.metrics.sleep')}
+          value={
+            sleep === null
+              ? METRIC_EMPTY
+              : `${format(sleep.hours)} ${t('layout.health.hoursUnit')} ${format(sleep.minutes)}`
+          }
+          {...(sleep === null ? {} : { unit: t('layout.health.minutesUnit') })}
+          {...(sleep === null ? { caption: missing('sleep') } : {})}
+          testID="health-sleep"
+        />
+        <MetricTile
+          icon="scale"
+          tone="drink"
+          label={t('health.metrics.weight')}
+          value={
+            weightKg === null
+              ? METRIC_EMPTY
+              : weightKg.toLocaleString(i18n.language, { maximumFractionDigits: 1 })
+          }
+          {...(weightKg === null ? { caption: missing('weight') } : { unit: t('units.kg') })}
+          testID="health-weight"
+        />
+      </MetricGrid>
+      {hasAnyHealthData(day.data) ? null : (
+        <Text variant="label" tone="tertiary">
+          {t('health.emptyBody')}
+        </Text>
+      )}
+      <Button
+        label={t('health.manage')}
+        variant="ghost"
+        size="md"
+        onPress={manage}
+        testID="health-manage"
+      />
+    </Stack>
   );
 }
 
+interface HealthCardProps {
+  /** Opens the history on Progress; the section offers it once data is shared. */
+  onSeeHistory?: () => void;
+}
+
 /**
- * Steps, sleep and weight from Health Connect, on Android only. Shows nothing where Health
- * Connect is missing, so other phones see no dead end.
+ * "Your body today": steps, sleep and weight from Health Connect as tiles, on Android only.
+ * Shows nothing where Health Connect is missing, so other phones see no dead end.
  */
-export function HealthCard() {
+export function HealthCard({ onSeeHistory }: HealthCardProps) {
   const { t } = useTranslation();
   const access = useHealthAccess();
   const manage = useManageHealth();
   if (!access.isSuccess) return null;
   const { availability, granted } = access.data;
   if (availability === 'unavailable') return null;
-  if (availability === 'needsUpdate') {
-    return (
-      <Card testID="health-update">
-        <Stack gap="md">
-          <Intro title={t('health.updateTitle')} body={t('health.updateBody')} />
-          <Button label={t('health.openSettings')} variant="brandTonal" onPress={manage} />
-        </Stack>
-      </Card>
-    );
-  }
-  return granted.length === 0 ? <ConsentCard /> : <StatsCard granted={granted} />;
+  const isShared = availability === 'available' && granted.length > 0;
+  return (
+    <Section
+      title={t('layout.today.body')}
+      subtitle={t('layout.today.bodySource')}
+      {...(isShared && onSeeHistory
+        ? {
+            action: {
+              label: t('layout.today.seeHistory'),
+              onPress: onSeeHistory,
+              testID: 'health-history',
+            },
+          }
+        : {})}
+    >
+      {availability === 'needsUpdate' ? (
+        <Card testID="health-update">
+          <Stack gap="md">
+            <Intro title={t('health.updateTitle')} body={t('health.updateBody')} />
+            <Button label={t('health.openSettings')} variant="brandTonal" onPress={manage} />
+          </Stack>
+        </Card>
+      ) : isShared ? (
+        <StatsTiles granted={granted} />
+      ) : (
+        <ConsentCard />
+      )}
+    </Section>
+  );
 }

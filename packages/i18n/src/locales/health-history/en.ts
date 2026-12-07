@@ -10,8 +10,6 @@ export const healthHistoryEn = {
   loadError: "We couldn't read your health history just now.",
   emptyAll:
     'Nothing in Health Connect for this range yet. Data from your watch or phone shows up once it syncs.',
-  rangeLabel: 'Range',
-  ranges: { week: 'Week', month: 'Month', quarter: '3 months' },
   rangeNames: { week: 'this week', month: 'this month', quarter: 'the last 3 months' },
   previousNames: { week: 'last week', month: 'last month', quarter: 'prior 3 months' },
   metrics: {

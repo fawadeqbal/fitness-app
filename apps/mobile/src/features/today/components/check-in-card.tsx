@@ -67,9 +67,6 @@ export function CheckInCard({ mood, sessionsLast48h, onMood }: CheckInCardProps)
             </Text>
           </Stack>
         </Stack>
-        <Text variant="labelStrong" tone="secondary">
-          {t('checkIn.title')}
-        </Text>
         <Stack
           direction="row"
           gap="xs"

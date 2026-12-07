@@ -70,7 +70,7 @@ describe('Progress', () => {
         name: /Training calendar for the last 12 weeks: 1 active day\./,
       }),
     ).toBeOnTheScreen();
-    expect(screen.getByLabelText(/^Workouts 1/)).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Workouts, 1/)).toBeOnTheScreen();
     expect(screen.getByText('81.7 kg')).toBeOnTheScreen();
     expect(screen.getByText(/-0.3 kg over 3 months/)).toBeOnTheScreen();
     expect(screen.getByLabelText(/Front view. Trained this week: Quads, Abs/)).toBeOnTheScreen();
@@ -131,5 +131,16 @@ describe('Log weight', () => {
     await screen.findByRole('button', { name: 'Save weight' });
     expect(mockBack).toHaveBeenCalled();
     expect(await repositories.weights.list()).toHaveLength(4);
+  });
+});
+
+describe('Progress range', () => {
+  it('groups the screen under sections and keeps the picked range', async () => {
+    await renderWithApp(<ProgressScreen />, await withHistory());
+    expect(await screen.findByRole('header', { name: 'Training' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Body' })).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: 'Week' })).toBeChecked();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Month' }));
+    expect(screen.getByRole('radio', { name: 'Month' })).toBeChecked();
   });
 });

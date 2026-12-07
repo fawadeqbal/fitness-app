@@ -1,15 +1,9 @@
-import {
-  DEFAULT_DAILY_GOALS,
-  freshestArea,
-  HISTORY_RANGES,
-  type HistoryRange,
-} from '@fitness/core';
-import { ErrorState, Screen, ScreenHeader, Segmented, Skeleton } from '@fitness/ui';
+import { DEFAULT_DAILY_GOALS, freshestArea } from '@fitness/core';
+import { ErrorState, Screen, ScreenHeader, Section, Segmented, Skeleton } from '@fitness/ui';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { HealthHistorySection, useHealthAccess } from '@/features/health';
+import { HealthHistorySection } from '@/features/health';
 import { BadgesSection } from '@/features/motivation';
 import { QuickStartRail } from '@/features/plan';
 
@@ -18,28 +12,36 @@ import { MuscleHeatCard } from '../components/muscle-heat-card';
 import { RecordsList } from '../components/records-list';
 import { TrainingCalendarCard } from '../components/training-calendar-card';
 import { WeekActivityCard } from '../components/week-activity-card';
-import { WeekCompareCard } from '../components/week-compare-card';
+import { isFirstWeek, WeekCompareCard } from '../components/week-compare-card';
 import { WeightCard } from '../components/weight-card';
 import { CALENDAR_WEEKS, useActivitySummary } from '../hooks/use-activity-summary';
 import { useWeights } from '../hooks/use-weights';
+import { PROGRESS_RANGES, useProgressRange } from '../store/progress-range-store';
 
 /**
- * Progress tab: level and streak, this week next to last, Health Connect history for the range,
- * weight trend, activity, muscles with a
- * quick workout for the freshest area, bests and badges.
+ * "How am I doing over time?" One range at the top, then sections: where you stand (level),
+ * training (this week next to last, minutes, calendar), health from Health Connect, body
+ * (weight), muscles, bests, badges.
  */
 export function ProgressScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const summary = useActivitySummary();
   const weights = useWeights();
+  const [range, setRange] = useProgressRange();
   const fresh = freshestArea(summary.heat);
-  const [range, setRange] = useState<HistoryRange>('week');
-  // The range only changes the Health history for now, so it shows once something is shared.
-  const isHealthShared = (useHealthAccess().data?.granted.length ?? 0) > 0;
 
   return (
     <Screen header={<ScreenHeader title={t('progress.title')} />}>
+      <Segmented
+        label={t('layout.progress.rangeLabel')}
+        options={PROGRESS_RANGES.map((value) => ({
+          value,
+          label: t(`layout.progress.ranges.${value}`),
+        }))}
+        value={range}
+        onChange={setRange}
+      />
       {summary.isPending ? <Skeleton accessibilityLabel={t('common.loading')} lines={6} /> : null}
       {summary.isError ? (
         <ErrorState
@@ -51,35 +53,40 @@ export function ProgressScreen() {
       {!summary.isPending && !summary.isError ? (
         <>
           <LevelCard level={summary.level} streak={summary.streak} workouts={summary.workouts} />
-          <WeekCompareCard week={summary.week} />
-          {isHealthShared ? (
-            <Segmented
-              label={t('healthHistory.rangeLabel')}
-              options={HISTORY_RANGES.map((value) => ({
-                value,
-                label: t(`healthHistory.ranges.${value}`),
-              }))}
-              value={range}
-              onChange={setRange}
+          <Section
+            title={t('layout.progress.training')}
+            subtitle={
+              isFirstWeek(summary.week)
+                ? t('play.week.firstWeek')
+                : t('layout.progress.trainingSub')
+            }
+          >
+            <WeekCompareCard week={summary.week} />
+            <WeekActivityCard
+              minutesByDay={summary.minutesByDay}
+              goalMin={DEFAULT_DAILY_GOALS.moveMin}
             />
-          ) : null}
+            <TrainingCalendarCard
+              days={summary.calendarDays}
+              goalMin={DEFAULT_DAILY_GOALS.moveMin}
+              weeks={CALENDAR_WEEKS}
+            />
+          </Section>
           <HealthHistorySection range={range} />
-          <WeightCard entries={weights.data ?? []} onLog={() => router.push('/progress/weight')} />
-          <WeekActivityCard
-            minutesByDay={summary.minutesByDay}
-            goalMin={DEFAULT_DAILY_GOALS.moveMin}
-          />
-          <TrainingCalendarCard
-            days={summary.calendarDays}
-            goalMin={DEFAULT_DAILY_GOALS.moveMin}
-            weeks={CALENDAR_WEEKS}
-          />
-          <MuscleHeatCard heat={summary.heat} />
-          <QuickStartRail
-            title={t('play.fresh.title')}
-            hint={t('play.fresh.body', { area: t(`play.quick.names.${fresh}`) })}
-            suggested={fresh}
-          />
+          <Section title={t('layout.progress.body')}>
+            <WeightCard
+              entries={weights.data ?? []}
+              onLog={() => router.push('/progress/weight')}
+            />
+          </Section>
+          <Section title={t('layout.progress.muscles')}>
+            <MuscleHeatCard heat={summary.heat} />
+            <QuickStartRail
+              title={t('play.fresh.title')}
+              hint={t('play.fresh.body', { area: t(`play.quick.names.${fresh}`) })}
+              suggested={fresh}
+            />
+          </Section>
           <RecordsList
             records={summary.records}
             nameOf={summary.exerciseName}

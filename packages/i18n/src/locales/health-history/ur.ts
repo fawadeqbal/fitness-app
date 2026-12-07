@@ -12,8 +12,6 @@ export const healthHistoryUr: TranslationShape['healthHistory'] = {
   loadError: 'ابھی آپ کی صحت کی تاریخ پڑھی نہیں جا سکی۔',
   emptyAll:
     'اس مدت کے لیے ہیلتھ کنیکٹ میں ابھی کچھ نہیں۔ آپ کی گھڑی یا فون کا ڈیٹا سنک ہونے پر نظر آئے گا۔',
-  rangeLabel: 'مدت',
-  ranges: { week: 'ہفتہ', month: 'مہینہ', quarter: '3 مہینے' },
   rangeNames: { week: 'اس ہفتے', month: 'اس مہینے', quarter: 'پچھلے 3 مہینے' },
   previousNames: { week: 'پچھلا ہفتہ', month: 'پچھلا مہینہ', quarter: 'اس سے پہلے کے 3 مہینے' },
   metrics: {

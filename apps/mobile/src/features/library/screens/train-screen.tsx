@@ -6,6 +6,7 @@ import {
   Screen,
   ScreenHeader,
   SearchField,
+  Section,
   Skeleton,
   Stack,
 } from '@fitness/ui';
@@ -90,14 +91,16 @@ function MuscleMapHome({ exercises }: { exercises: readonly LibraryExercise[] })
         hint={t('play.quick.hint')}
         suggested={freshestArea(heat)}
       />
-      <MuscleMapCard heat={heat} onSelect={setArea} />
-      <ChipGroup
-        label={t('muscleMap.library.areas')}
-        options={BODY_AREAS.map((value) => ({ value, label: t(`gymLibrary.areas.${value}`) }))}
-        value={area}
-        onChange={(value) => setArea(value ?? undefined)}
-        isScrollable
-      />
+      <Section title={t('layout.train.byMuscle')} subtitle={t('layout.train.byMuscleSub')}>
+        <MuscleMapCard heat={heat} onSelect={setArea} />
+        <ChipGroup
+          label={t('muscleMap.library.areas')}
+          options={BODY_AREAS.map((value) => ({ value, label: t(`gymLibrary.areas.${value}`) }))}
+          value={area}
+          onChange={(value) => setArea(value ?? undefined)}
+          isScrollable
+        />
+      </Section>
       <CommonGymList exercises={exercises} />
       <AreaSheet area={area} exercises={exercises} onClose={() => setArea(undefined)} />
     </Stack>

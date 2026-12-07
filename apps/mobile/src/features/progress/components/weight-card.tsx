@@ -7,14 +7,15 @@ import {
 } from '@fitness/core';
 import {
   Button,
-  Card,
+  ChartCard,
   ChartLegend,
-  Icon,
   Illustration,
   LineChart,
+  METRIC_EMPTY,
   Segmented,
   Stack,
   Text,
+  type TrendDeltaValue,
 } from '@fitness/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -53,60 +54,53 @@ export function WeightCard({ entries, onLog }: WeightCardProps) {
   const hasTrend = entries.length >= MIN_TREND_POINTS;
   const isRangeLocked = isLocked(range);
 
+  const delta: TrendDeltaValue | undefined =
+    change === null
+      ? undefined
+      : {
+          direction: change < 0 ? 'down' : change > 0 ? 'up' : 'flat',
+          label: t('progress.weight.change', {
+            value: `${change > 0 ? '+' : ''}${kg(change)}`,
+            unit,
+            range: rangeName,
+          }),
+          isGood: change <= 0,
+        };
+  const isShowingTrend = hasTrend && !isRangeLocked;
   return (
-    <Card>
-      <Stack direction="row" gap="md" align="start">
-        <Stack grow>
-          <Text variant="label" tone="tertiary">
-            {t('progress.weight.title')}
-          </Text>
-          <Text variant="display">
-            {latest ? kg(latest.trendKg) : '–'}
-            {latest ? (
-              <Text variant="bodyStrong" tone="tertiary">
-                {` ${unit}`}
-              </Text>
-            ) : null}
-          </Text>
-          {hasTrend && !isRangeLocked ? (
-            <Stack direction="row" gap="xs" align="center">
-              {change !== null ? (
-                <Icon
-                  name={change <= 0 ? 'trendingDown' : 'trendingUp'}
-                  size="sm"
-                  tone={change <= 0 ? 'success' : 'tertiary'}
-                />
-              ) : null}
-              <Text
-                variant="labelStrong"
-                tone={change !== null && change <= 0 ? 'success' : 'tertiary'}
-              >
-                {change === null
-                  ? t('progress.weight.noChange')
-                  : t('progress.weight.change', {
-                      value: `${change > 0 ? '+' : ''}${kg(change)}`,
-                      unit,
-                      range: rangeName,
-                    })}
-              </Text>
-            </Stack>
-          ) : null}
-        </Stack>
-        {hasTrend ? (
-          <Segmented
-            label={t('progress.weight.rangeLabel')}
-            isCompact
-            options={RANGES.map((value) => ({
-              value,
-              label: isLocked(value)
-                ? t('pro.lockedRange', { range: t(`progress.weight.ranges.${value}`) })
-                : t(`progress.weight.ranges.${value}`),
-            }))}
-            value={range}
-            onChange={setPicked}
-          />
-        ) : null}
-      </Stack>
+    <ChartCard
+      title={t('progress.weight.title')}
+      value={latest ? kg(latest.trendKg) : METRIC_EMPTY}
+      {...(latest ? { unit } : {})}
+      {...(isShowingTrend && delta ? { delta } : {})}
+      {...(isShowingTrend && !delta ? { caption: t('progress.weight.noChange') } : {})}
+      {...(hasTrend
+        ? {
+            trailing: (
+              <Segmented
+                label={t('progress.weight.rangeLabel')}
+                isCompact
+                options={RANGES.map((value) => ({
+                  value,
+                  label: isLocked(value)
+                    ? t('pro.lockedRange', { range: t(`progress.weight.ranges.${value}`) })
+                    : t(`progress.weight.ranges.${value}`),
+                }))}
+                value={range}
+                onChange={setPicked}
+              />
+            ),
+          }
+        : {})}
+      footer={
+        <Button
+          label={t('progress.weight.log')}
+          leadingIcon="scale"
+          variant={hasTrend ? 'secondary' : 'primary'}
+          onPress={onLog}
+        />
+      }
+    >
       {hasTrend && isRangeLocked ? (
         <ProNudge message={t('pro.nudge.history', { count: plan.historyDays ?? 0 })} />
       ) : hasTrend && points.length > 0 ? (
@@ -143,12 +137,6 @@ export function WeightCard({ entries, onLog }: WeightCardProps) {
           </Text>
         </Stack>
       )}
-      <Button
-        label={t('progress.weight.log')}
-        leadingIcon="scale"
-        variant={hasTrend ? 'secondary' : 'primary'}
-        onPress={onLog}
-      />
-    </Card>
+    </ChartCard>
   );
 }
