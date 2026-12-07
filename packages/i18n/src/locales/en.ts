@@ -113,6 +113,9 @@ export const en = {
       '{{minutes}} minutes · {{count}} sets. Your sets save on this phone, even without signal.',
   },
   finish: {
+    activeEnergy: 'Active energy today',
+    fromHealth: 'From Health Connect',
+    ringsTitle: 'Your rings today',
     title: 'Workout complete!',
     body: 'You showed up, and that is what builds the habit.',
     duration: 'Minutes',

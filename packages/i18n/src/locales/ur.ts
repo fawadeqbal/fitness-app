@@ -112,6 +112,9 @@ export const ur: TranslationShape = {
       '{{minutes}} منٹ · {{count}} سیٹ۔ آپ کے سیٹ اس فون پر محفوظ ہوتے ہیں، سگنل کے بغیر بھی۔',
   },
   finish: {
+    activeEnergy: 'آج کی فعال توانائی',
+    fromHealth: 'Health Connect سے',
+    ringsTitle: 'آج آپ کے رِنگز',
     title: 'ورزش مکمل!',
     body: 'آپ آئے، اور یہی عادت بناتا ہے۔',
     duration: 'منٹ',
