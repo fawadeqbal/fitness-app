@@ -63,6 +63,8 @@ import { readBackendConfig } from '@/lib/config';
 import { newId } from '@/lib/ids';
 import { createDeviceBodyModelFiles } from '@/lib/body3d/model-files';
 import { createDeviceStore, createMemoryStore, type KeyValueStore } from '@/lib/key-value-store';
+import type { HealthReader } from '@/lib/health-connect';
+import { createDeviceHealthReader } from '@/lib/health-connect-device';
 import { createDeviceNotifier, type Notifier } from '@/lib/notifications';
 import {
   createLocalAccountRepository,
@@ -100,6 +102,7 @@ export interface RepositoryDependencies {
   workoutGateway: RemoteWorkoutGateway;
   tableGateway: TableGateway;
   notifier: Notifier;
+  health: HealthReader;
   /** Analytics for this account (the id is the distinct id). */
   createAnalytics: (userId: string) => Analytics;
   /** Edge Function coach with a backend; the on-device rule coach without one. */
@@ -119,6 +122,7 @@ export function buildRepositories({
   workoutGateway,
   tableGateway,
   notifier,
+  health,
   createAnalytics,
   createCoach,
   exerciseSource,
@@ -176,6 +180,7 @@ export function buildRepositories({
     challengeJoins,
     reminders: createReminderRepository(store),
     notifier,
+    health,
     retention: createRetentionRepository(store),
     analytics: createAnalytics(userId),
     syncTargets: [
@@ -204,6 +209,7 @@ export function createServices(): Services {
   const config = readBackendConfig();
   const client = config ? createSupabaseClient(config) : null;
   const notifier = createDeviceNotifier();
+  const health = createDeviceHealthReader();
   // Analytics need the backend too: prototype mode has one shared local user.
   const analyticsConfig = config ? readAnalyticsConfig() : null;
   const modelUrl = bodyModelUrl(
@@ -225,6 +231,7 @@ export function createServices(): Services {
         workoutGateway: client ? createSupabaseWorkoutGateway(client) : createMockGateway(),
         tableGateway: client ? createSupabaseTableGateway(client) : createMockTableGateway(),
         notifier,
+        health,
         createAnalytics: (userId) =>
           analyticsConfig
             ? createPostHogAnalytics({

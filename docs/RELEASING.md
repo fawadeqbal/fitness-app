@@ -9,8 +9,17 @@ Gradle build (`expo prebuild` + `./gradlew assembleRelease`), so no EAS account 
   GitHub Release named after the tag.
 - **By hand:** Actions → _Android release_ → _Run workflow_. The release is tagged
   `v<app.json version>-build.<run number>` and marked as a pre-release by default.
-- **Pull requests** that change the workflow build the APK and upload it as a workflow
-  artifact only, so the build is checked before it merges.
+- **Pull requests** that change the workflow, `apps/mobile/app.json` or
+  `apps/mobile/package.json` build the APK and upload it as a workflow artifact only, so native
+  changes are checked before they merge.
+
+## Health Connect
+
+The app reads steps, sleep and weight from Health Connect (read only, on the device, after the
+person taps Connect on Today). Sideloaded APKs work as they are. Before publishing on Google
+Play, declare the three read permissions (`READ_STEPS`, `READ_SLEEP`, `READ_WEIGHT`) in Play
+Console → App content → Health apps, with a link to the privacy policy. Approval takes up to a
+week. The app needs Android 8.0 (API 26) or newer, which Health Connect requires.
 
 Every build sets `versionCode` to the workflow run number, so a newer APK installs over
 an older one (as long as both are signed with the same key).
