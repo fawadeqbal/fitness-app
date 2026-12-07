@@ -65,6 +65,7 @@ export function YouScreen() {
           <StreakCard
             streak={summary.streak}
             weeks={summary.streakWeeks}
+            dayStreak={summary.dayStreak}
             plannedPerWeek={summary.plannedPerWeek}
           />
         </>

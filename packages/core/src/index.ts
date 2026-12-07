@@ -7,6 +7,7 @@ export * from './workout/player-machine';
 export * from './workout/in-workout';
 export * from './workout/session-summary';
 export * from './workout/streak';
+export * from './workout/day-streak';
 export * from './workout/types';
 export * from './workout/xp';
 export * from './workout/overload';
