@@ -1,12 +1,9 @@
-import { COACH_STYLES, type CoachStyle } from '@fitness/core';
-import { SUPPORTED_LOCALES, type Locale } from '@fitness/i18n';
-import { ListGroup, ListRow, SectionHeader, Segmented, Stack, Text } from '@fitness/ui';
+import { ListGroup, ListRow, SectionHeader, Stack, Text } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { HealthSettingsRow } from '@/features/health';
-import { useSaveTrainingProfile, useTrainingProfile } from '@/features/plan';
-import { saveLocale } from '@/lib/locale-preference';
+import { useTrainingProfile } from '@/features/plan';
 
 import { useExportData } from '../hooks/use-account-actions';
 
@@ -15,9 +12,6 @@ export function TrainingSection() {
   const { t } = useTranslation();
   const router = useRouter();
   const profile = useTrainingProfile();
-  const saveProfile = useSaveTrainingProfile();
-  const setCoachStyle = (coachStyle: CoachStyle) =>
-    profile.data && saveProfile.mutate({ ...profile.data, coachStyle });
   return (
     <Stack gap="xs">
       <SectionHeader title={t('you.training')} />
@@ -36,6 +30,14 @@ export function TrainingSection() {
               }
             : {})}
           onPress={() => router.push({ pathname: '/onboarding', params: { mode: 'edit' } })}
+        />
+        <ListRow
+          isFlat
+          icon="coach"
+          iconBadge="brand"
+          title={t('you.coachStyle')}
+          {...(profile.data ? { value: t(`you.coachStyles.${profile.data.coachStyle}`) } : {})}
+          onPress={() => router.push('/coach-style')}
         />
         <ListRow
           isFlat
@@ -59,17 +61,6 @@ export function TrainingSection() {
           onPress={() => router.push('/challenges')}
         />
       </ListGroup>
-      {profile.data ? (
-        <Segmented
-          label={t('you.coachStyle')}
-          options={COACH_STYLES.map((style) => ({
-            value: style,
-            label: t(`you.coachStyles.${style}`),
-          }))}
-          value={profile.data.coachStyle}
-          onChange={setCoachStyle}
-        />
-      ) : null}
     </Stack>
   );
 }
@@ -91,29 +82,6 @@ export function RemindersHealthSection() {
         />
         <HealthSettingsRow />
       </ListGroup>
-    </Stack>
-  );
-}
-
-/** App: language (and, later, appearance). */
-export function AppSection() {
-  const { t, i18n } = useTranslation();
-  const setLanguage = (locale: Locale) => {
-    saveLocale(locale);
-    void i18n.changeLanguage(locale);
-  };
-  return (
-    <Stack gap="xs">
-      <SectionHeader title={t('you.app')} />
-      <Segmented
-        label={t('you.language')}
-        options={SUPPORTED_LOCALES.map((locale) => ({
-          value: locale,
-          label: t(`you.languages.${locale}`),
-        }))}
-        value={i18n.language as Locale}
-        onChange={setLanguage}
-      />
     </Stack>
   );
 }

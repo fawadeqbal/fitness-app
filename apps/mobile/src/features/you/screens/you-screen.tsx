@@ -12,9 +12,9 @@ import { useActivitySummary } from '@/features/progress';
 import { useIsOnline } from '@/lib/query-network';
 
 import { AccountSection } from '../components/account-section';
+import { AppSection } from '../components/app-section';
 import { ProfileCard } from '../components/profile-card';
 import {
-  AppSection,
   PrivacySection,
   RemindersHealthSection,
   TrainingSection,
