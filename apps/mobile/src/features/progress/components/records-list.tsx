@@ -7,9 +7,11 @@ const SHOWN = 5;
 interface RecordsListProps {
   records: readonly BestSet[];
   nameOf: (exerciseId: string) => LocalizedText | undefined;
+  /** Opens the exercise with its history, records and chart. */
+  onOpen: (exerciseId: string) => void;
 }
 
-export function RecordsList({ records, nameOf }: RecordsListProps) {
+export function RecordsList({ records, nameOf, onOpen }: RecordsListProps) {
   const { t, i18n } = useTranslation();
   const locale: Locale = i18n.language === 'ur' ? 'ur' : 'en';
   const describe = (record: BestSet) => {
@@ -41,6 +43,8 @@ export function RecordsList({ records, nameOf }: RecordsListProps) {
               month: 'short',
             })}
             value={describe(record)}
+            onPress={() => onOpen(record.exerciseId)}
+            accessibilityHint={t('strength.history.open')}
           />
         ))
       )}

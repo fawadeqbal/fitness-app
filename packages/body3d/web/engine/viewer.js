@@ -115,7 +115,7 @@ export function createViewer({ THREE, addons, container, body, muscles: initialM
   const REST = new THREE.Color(anatomy.rest), HOT = new THREE.Color(anatomy.hot);
   function setTheme(isDark) {
     pal = colours(isDark);
-    body.mats.bone?.color.set(pal.bone);
+    body.mats.frame?.color.set(pal.bone); body.mats.bone?.color.set(pal.bone);
     discMat.color.set(pal.disc); ringMat.color.set(pal.ring);
     [...angleLines, stanceL, stanceR].forEach(l => l.material.color.set(pal.guide));
     plumb.material.color.set(pal.plumb);
@@ -181,7 +181,7 @@ export function createViewer({ THREE, addons, container, body, muscles: initialM
     const { g, ranges } = hit.object.userData;
     let label = ranges[0][1];
     for (const [f, l] of ranges) { if (hit.faceIndex >= f) label = l; else break; }
-    onPick(g === 'bone' ? null : g, label);
+    onPick(g === 'frame' || g === 'bone' ? null : g, label);
   });
 
   function resize() {

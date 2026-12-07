@@ -1,7 +1,7 @@
 // Data access for the anatomy model: fetches the packed meshes with progress and
 // validates the manifest shape before anything else touches it.
 
-const EXPECTED_BYTES = 9.2e6;
+const EXPECTED_BYTES = 4.7e6;
 
 function assertManifest(m) {
   const ok = m && Array.isArray(m.lo) && Array.isArray(m.sc) && m.joints && Array.isArray(m.meshes) && typeof m.bin === 'string';

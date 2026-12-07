@@ -10,6 +10,7 @@ import {
   type BodyView,
   type CameraMode,
   type CameraMove,
+  type FormMistakeId,
   type PlayerCommand,
   type PlayerState,
 } from '@fitness/body3d';
@@ -41,8 +42,10 @@ export interface PlayerWebViewProps {
   look?: BodyLook;
   /** Lock, slow orbit and mirror. */
   cameraMode?: CameraMode;
-  /** Whether the current move can show joint angles, each time the move changes. */
-  onClip?: (clip: { hasAngles: boolean }) => void;
+  /** What the current move can show, each time the move changes. */
+  onClip?: (clip: { hasAngles: boolean; mistakes: readonly FormMistakeId[] }) => void;
+  /** A common mistake for the body to act out, or null for good form. */
+  mistake?: FormMistakeId | null;
   /** Play, pause and seek: moments, not state, so the page stays the one source of truth. */
   controllerRef?: Ref<PlayerController>;
 }
@@ -74,6 +77,7 @@ export function PlayerWebView({
   look = DEFAULT_LOOK,
   cameraMode = DEFAULT_CAMERA_MODE,
   onClip,
+  mistake = null,
   controllerRef,
 }: PlayerWebViewProps) {
   const ref = useRef<PageView>(null);
@@ -105,6 +109,10 @@ export function PlayerWebView({
   useEffect(() => {
     if (isPageReady) send({ type: 'view', view });
   }, [view, isPageReady]);
+  // After the scene: a new move starts in good form on the page, so the choice is sent again.
+  useEffect(() => {
+    if (isPageReady) send({ type: 'mistake', id: mistake });
+  }, [mistake, sceneKey, isPageReady]);
   useEffect(() => {
     if (isPageReady) send({ type: 'playback', speed });
   }, [speed, isPageReady]);
@@ -167,8 +175,9 @@ export function PlayerWebView({
             scene,
           });
         } else if (message.type === 'status') onState(message.state);
-        else if (message.type === 'clip') onClip?.({ hasAngles: message.hasAngles });
-        else if (message.type === 'progress') {
+        else if (message.type === 'clip') {
+          onClip?.({ hasAngles: message.hasAngles, mistakes: message.mistakes });
+        } else if (message.type === 'progress') {
           onProgress?.({ t: message.t, isPlaying: message.isPlaying, speed: message.speed });
         } else onPick?.(message.muscle);
       }}

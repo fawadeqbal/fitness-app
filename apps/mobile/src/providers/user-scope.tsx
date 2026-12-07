@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
 
 import { useSession } from '@/features/auth';
+import { HabitReminderSync } from '@/features/motivation';
 import { useSyncEngine } from '@/features/workout-player';
 
 import { RepositoriesProvider, type Repositories } from './repositories';
@@ -27,6 +28,7 @@ export function UserScope({ createRepositories, children }: UserScopeProps) {
   return (
     <RepositoriesProvider key={userId} value={repositories}>
       <SyncEngine />
+      <HabitReminderSync />
       {children}
     </RepositoriesProvider>
   );

@@ -2,6 +2,7 @@ import {
   currentExerciseLogged,
   currentItem,
   finishedItem,
+  hasNextExercise,
   isLastSet,
   loggedCount,
   totalSets,
@@ -16,6 +17,8 @@ import { useTranslation } from 'react-i18next';
 
 import { useKeepScreenAwake } from '@/lib/keep-awake';
 
+import { OverloadCard } from './overload-card';
+import { PainSheet } from './pain-sheet';
 import { PlayerFooter } from './player-footer';
 import { PlayerHeader } from './player-header';
 import { ReadyPanel } from './ready-panel';
@@ -23,6 +26,7 @@ import { RestPanel } from './rest-panel';
 import { SetPanel } from './set-panel';
 import { SetsSheet } from './sets-sheet';
 import { SwapSheet } from './swap-sheet';
+import { useOverloadSuggestion } from '../hooks/use-overload-suggestion';
 import { useUndoToast } from '../hooks/use-undo-toast';
 import { useWorkoutPlayer } from '../hooks/use-workout-player';
 
@@ -34,7 +38,7 @@ export interface WorkoutPlayerProps {
   onFinished: (sessionId: string) => void;
 }
 
-type Sheet = 'sets' | 'swap' | null;
+type Sheet = 'sets' | 'swap' | 'pain' | null;
 
 /** Guided workout: ready -> set -> rest -> ... -> finish. Works fully offline. */
 export function WorkoutPlayer({ plan: savedPlan, onExit, onHide, onFinished }: WorkoutPlayerProps) {
@@ -59,6 +63,12 @@ export function WorkoutPlayer({ plan: savedPlan, onExit, onHide, onFinished }: W
   const item = currentItem(plan, state);
   const done = loggedCount(state);
   const total = totalSets(plan);
+  const isWorking = state.status === 'working';
+  const overload = useOverloadSuggestion(
+    item,
+    isWorking ? state.sessionId : null,
+    isWorking && currentExerciseLogged(state).length === 0,
+  );
 
   const requestEnd = () => (state.status === 'ready' ? onExit() : setConfirmingEnd(true));
   const pickSwap = (exercise: Exercise) => {
@@ -69,6 +79,20 @@ export function WorkoutPlayer({ plan: savedPlan, onExit, onHide, onFinished }: W
       message: t('muscleMap.player.swapped', { name: exercise.name[locale] }),
       onUndo: () => {
         if (before) player.swap(before);
+        clear();
+      },
+    });
+  };
+
+  const skipExercise = () => {
+    const name = item?.exercise.name[locale] ?? '';
+    setSheet(null);
+    const undo = player.skip();
+    if (!undo) return;
+    show({
+      message: t('safety.hurts.skipped', { name }),
+      onUndo: () => {
+        undo();
         clear();
       },
     });
@@ -105,6 +129,7 @@ export function WorkoutPlayer({ plan: savedPlan, onExit, onHide, onFinished }: W
           total={total}
           onEnd={requestEnd}
           onShowSets={isActive ? () => setSheet('sets') : undefined}
+          onHurts={isActive ? () => setSheet('pain') : undefined}
           onHide={isActive ? onHide : undefined}
         />
         {state.status === 'ready' ? (
@@ -123,6 +148,16 @@ export function WorkoutPlayer({ plan: savedPlan, onExit, onHide, onFinished }: W
             onAdjustValue={player.adjustValue}
             onAdjustWeight={player.adjustWeight}
             onSwap={() => setSheet('swap')}
+            hint={
+              overload ? (
+                <OverloadCard
+                  suggestion={overload}
+                  kind={item.kind}
+                  draft={state.draft}
+                  onApply={player.setDraft}
+                />
+              ) : null
+            }
           />
         ) : null}
         {state.status === 'resting' && item ? (
@@ -162,6 +197,18 @@ export function WorkoutPlayer({ plan: savedPlan, onExit, onHide, onFinished }: W
               onClose={() => setSheet(null)}
               exercise={item.exercise}
               onPick={pickSwap}
+            />
+            <PainSheet
+              isOpen={sheet === 'pain'}
+              onClose={() => setSheet(null)}
+              exercise={item.exercise}
+              canSkip={hasNextExercise(plan, state)}
+              onSwap={pickSwap}
+              onSkip={skipExercise}
+              onEnd={() => {
+                setSheet(null);
+                requestEnd();
+              }}
             />
           </>
         ) : null}

@@ -4,6 +4,7 @@ import {
   type LoggedSet,
   type PlayerEvent,
   type PlayerState,
+  type SetDraft,
   type WorkoutPlan,
 } from '@fitness/core';
 import { useCallback, useEffect, useState } from 'react';
@@ -31,6 +32,8 @@ export function useWorkoutPlayer(savedPlan: WorkoutPlan, { onSetLogged, onFinish
   const { plan, state } = useActiveWorkoutStore(useShallow(selectSession(savedPlan)));
   const dispatch = useActiveWorkoutStore((store) => store.dispatch);
   const swapInStore = useActiveWorkoutStore((store) => store.swap);
+  const skipInStore = useActiveWorkoutStore((store) => store.skip);
+  const restore = useActiveWorkoutStore((store) => store.restore);
   const clear = useActiveWorkoutStore((store) => store.clear);
   const [clockMs, setClockMs] = useState(now);
   const saveSession = useSaveSession();
@@ -115,10 +118,25 @@ export function useWorkoutPlayer(savedPlan: WorkoutPlan, { onSetLogged, onFinish
     [state, swapInStore],
   );
 
+  /**
+   * It hurts or no time: on to the next exercise, or finish after the last. Returns an undo
+   * while the workout goes on.
+   */
+  const skip = useCallback((): (() => void) | null => {
+    const before = { plan, state };
+    const next = skipInStore(now());
+    if (next.status === 'finished') {
+      finish(next);
+      return null;
+    }
+    return () => restore(before.plan, before.state);
+  }, [finish, plan, restore, skipInStore, state]);
+
   return {
     plan,
     state,
     swap,
+    skip,
     /** Leaving before the first set: nothing to keep. */
     discard: clear,
     restLeftSec: restRemainingSec(state, clockMs),
@@ -127,6 +145,7 @@ export function useWorkoutPlayer(savedPlan: WorkoutPlan, { onSetLogged, onFinish
     end,
     adjustValue: (delta: number) => send({ type: 'ADJUST_VALUE', delta }),
     adjustWeight: (deltaKg: number) => send({ type: 'ADJUST_WEIGHT', deltaKg }),
+    setDraft: (draft: SetDraft) => send({ type: 'SET_DRAFT', draft }),
     extendRest: (sec: number) => send({ type: 'EXTEND_REST', sec }),
     skipRest: () => send({ type: 'SKIP_REST' }),
   };

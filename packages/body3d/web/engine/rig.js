@@ -1,31 +1,28 @@
-// Builds the skinned anatomical body: skeleton from the joint centres, one skinned mesh
-// per muscle group (plus bones and skin), pose application from segment angles with a
-// pinned contact point, and two-bone arm IK for holding equipment.
-import { boneForBone, bonesForMuscle, createWeigher, transferToSkin, FINGER_BLEND_M } from './skin-weights.js';
-import { muscleMaterial, boneMaterial, skinMaterial } from './materials.js';
-import { FINGERS, fingerBoneFor, fingerJoints, createHandPoser } from './hand-rig.js';
+// Builds the skinned anatomical body from a body file (format 2, see models/README.md): the
+// skeleton from its joint centres, one skinned mesh per muscle group (plus the frame and the
+// bones), pose
+// application from segment angles with a pinned contact point, and two-bone arm IK for holding
+// equipment. Skin weights, tendon weights and each part's fibre direction come with the body file.
+import { muscleMaterial, frameMaterial, skinMaterial } from './materials.js';
+import { FINGERS, createHandPoser } from './hand-rig.js';
 
 const SIDES = ['L', 'R'];
-const HAND_LEN_M = 0.17;
 // Where a held object sits relative to the wrist: along the fingers to their base, then out from the palm.
-const HAND_TIGHT_FROM_M = 0.06;  // past the palm's middle, hand tissue follows single fingers
 const PALM_ALONG_M = 0.085, PALM_OUT_M = 0.018, DEFAULT_GRIP_RADIUS_M = 0.015;
+// The x-ray skin: a faint shell just outside the muscles.
+const SKIN_OFFSET_M = 0.004;
 
 export function buildBody(THREE, { manifest: man, bin }) {
+  if (man.format !== 2) throw new Error('Body model is an old format');
   const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
   const J = {};
   for (const k in man.joints) J[k] = V(...man.joints[k]);
   const hipMid = J.hipL.clone().add(J.hipR).multiplyScalar(0.5);
-  const lz = J.lumbar.z;
-  const decode = m => {
-    const q = new Uint16Array(bin, m.vo, m.vn * 3), pos = new Float32Array(m.vn * 3);
-    for (let i = 0; i < m.vn * 3; i++) pos[i] = man.lo[i % 3] + q[i] * man.sc[i % 3];
-    return pos;
-  };
-  const FJ = { L: fingerJoints(THREE, man.meshes, decode, 'L', J.wristL), R: fingerJoints(THREE, man.meshes, decode, 'R', J.wristR) };
+  const FJ = {};
+  for (const s of SIDES) { FJ[s] = {}; for (const f of FINGERS) FJ[s][f] = man.fingers[s][f].map(p => V(...p)); }
 
   // Skeleton in the rest (anatomical standing) pose.
-  const defs = [['pelvis', null, hipMid], ['spine', 'pelvis', V(0, 0.95, lz)], ['chest', 'spine', J.thorax], ['head', 'chest', J.neck]];
+  const defs = [['pelvis', null, hipMid], ['spine', 'pelvis', J.lumbar], ['chest', 'spine', J.thorax], ['head', 'chest', J.neck]];
   for (const s of SIDES) defs.push(['uarm' + s, 'chest', J['shoulder' + s]], ['farm' + s, 'uarm' + s, J['elbow' + s]], ['hand' + s, 'farm' + s, J['wrist' + s]],
     ['thigh' + s, 'pelvis', J['hip' + s]], ['shin' + s, 'thigh' + s, J['knee' + s]], ['foot' + s, 'shin' + s, J['ankle' + s]]);
   for (const s of SIDES) for (const f of FINGERS) for (let k = 0; k < 3; k++) defs.push([`${f}${k}${s}`, k ? `${f}${k - 1}${s}` : 'hand' + s, FJ[s][f][k]]);
@@ -37,53 +34,36 @@ export function buildBody(THREE, { manifest: man, bin }) {
   });
   const root = new THREE.Group(); root.add(B.pelvis); root.updateMatrixWorld(true);
   const skeleton = new THREE.Skeleton(bones);
+  // The file names its bones; map them onto this skeleton's order.
+  const fileBone = man.bones.map(n => { if (!(n in BI)) throw new Error(`Body model has an unknown bone ${n}`); return BI[n]; });
 
-  const handEnd = s => J['wrist' + s].clone().add(J['wrist' + s].clone().sub(J['elbow' + s]).normalize().multiplyScalar(HAND_LEN_M));
-  const SEG = { pelvis: [[J.hipL, J.hipR], [hipMid, V(0, 0.96, hipMid.z)]], spine: [[V(0, 0.95, lz), V(0, 1.08, lz)]],
-    chest: [[J.thorax, J.neck], [J.shoulderL, J.shoulderR]], head: [[J.neck, V(0, 1.68, J.head.z - 0.06)]] };
-  for (const s of SIDES) Object.assign(SEG, { ['thigh' + s]: [[J['hip' + s], J['knee' + s]]], ['shin' + s]: [[J['knee' + s], J['ankle' + s]]],
-    ['foot' + s]: [[J['ankle' + s], J['toe' + s]]], ['uarm' + s]: [[J['shoulder' + s], J['elbow' + s]]],
-    ['farm' + s]: [[J['elbow' + s], J['wrist' + s]]], ['hand' + s]: [[J['wrist' + s], handEnd(s)]] });
-  for (const s of SIDES) for (const f of FINGERS) for (let k = 0; k < 3; k++) SEG[`${f}${k}${s}`] = [[FJ[s][f][k], FJ[s][f][k + 1]]];
-  const allBones = Object.keys(SEG);
-  const weigh = createWeigher(THREE, SEG, BI, J.shoulderL);
-
-  // Decode each part and weight it to the bones it can follow.
-  const groups = {}, p = V();
-  for (const m of man.meshes) {
-    const idx = m.i32 ? new Uint32Array(bin, m.io, m.in) : new Uint16Array(bin, m.io, m.in);
-    const pos = decode(m);
-    const si = new Uint16Array(m.vn * 4), sw = new Float32Array(m.vn * 4), td = new Uint8Array(bin, m.to, m.vn);
-    if (m.g === 'bone') { const b = BI[fingerBoneFor(m.l, m.s) || boneForBone(m.l, m.s)]; for (let i = 0; i < m.vn; i++) { si[i * 4] = b; sw[i * 4] = 1; } }
-    else if (m.g !== 'skin') {
-      const names = bonesForMuscle(m.g, m.s, allBones), limitArm = /lats|pecs|traps/.test(m.g);
-      const blend = m.g === 'forearms' ? (x => (x.distanceTo(J['wrist' + m.s]) > HAND_TIGHT_FROM_M ? FINGER_BLEND_M : undefined)) : () => undefined;
-      for (let i = 0; i < m.vn; i++) { p.fromArray(pos, i * 3); weigh(p, names, limitArm, si, sw, i * 4, blend(p)); }
-    }
-    (groups[m.g] ||= []).push({ m, pos, idx, si, sw, td });
-  }
-  transferToSkin(groups, (x, y, z, si, sw, o) => weigh(p.set(x, y, z), allBones, false, si, sw, o));
-
-  // Merge each group into one skinned mesh; keep face ranges so a tap can name the exact part.
+  // Merge each group's parts into one skinned mesh; keep face ranges so a tap can name the exact part.
+  const groups = {};
+  for (const m of man.meshes) (groups[m.g] ||= []).push(m);
   const meshes = {}, mats = {}, anchors = {}, pickables = [];
+  const shell = { pos: [], si: [], sw: [], idx: [], nv: 0 };
   for (const g in groups) {
     const list = groups[g];
     let nv = 0, ni = 0;
-    list.forEach(e => { nv += e.m.vn; ni += e.idx.length; });
+    list.forEach(m => { nv += m.vn; ni += m.in; });
     const pos = new Float32Array(nv * 3), si = new Uint16Array(nv * 4), sw = new Float32Array(nv * 4), idx = new Uint32Array(ni);
     const tdn = new Uint8Array(nv), fib = new Float32Array(nv * 3), ranges = [];
     const cen = V(), boneW = new Float32Array(bones.length);
     let vo = 0, io = 0, cn = 0;
-    for (const e of list) {
-      pos.set(e.pos, vo * 3); si.set(e.si, vo * 4); sw.set(e.sw, vo * 4); tdn.set(e.td, vo);
-      for (let i = 0; i < e.m.vn; i++) fib.set(e.m.ax, (vo + i) * 3);
-      for (let k = 0; k < e.idx.length; k++) idx[io + k] = e.idx[k] + vo;
-      ranges.push([io / 3, e.m.l]);
-      if (e.m.s !== 'R') for (let i = 0; i < e.m.vn; i++) {
-        cen.x += e.pos[i * 3]; cen.y += e.pos[i * 3 + 1]; cen.z += e.pos[i * 3 + 2]; cn++;
-        for (let k = 0; k < 4; k++) boneW[e.si[i * 4 + k]] += e.sw[i * 4 + k];
+    for (const m of list) {
+      const q = new Uint16Array(bin, m.vo, m.vn * 3), w = new Uint8Array(bin, m.wo, m.vn * 8);
+      const ix = m.i32 ? new Uint32Array(bin, m.io, m.in) : new Uint16Array(bin, m.io, m.in);
+      for (let i = 0; i < m.vn * 3; i++) pos[vo * 3 + i] = man.lo[i % 3] + q[i] * man.sc[i % 3];
+      if (m.ax) for (let i = 0; i < m.vn; i++) fib.set(m.ax, (vo + i) * 3);
+      for (let i = 0; i < m.vn; i++) for (let k = 0; k < 4; k++) { si[(vo + i) * 4 + k] = fileBone[w[i * 8 + k]]; sw[(vo + i) * 4 + k] = w[i * 8 + 4 + k] / 255; }
+      tdn.set(new Uint8Array(bin, m.to, m.vn), vo);
+      for (let k = 0; k < m.in; k++) idx[io + k] = ix[k] + vo;
+      ranges.push([io / 3, m.l]);
+      if (m.s !== 'R') for (let i = vo; i < vo + m.vn; i++) {
+        cen.x += pos[i * 3]; cen.y += pos[i * 3 + 1]; cen.z += pos[i * 3 + 2]; cn++;
+        for (let k = 0; k < 4; k++) boneW[si[i * 4 + k]] += sw[i * 4 + k];
       }
-      vo += e.m.vn; io += e.idx.length;
+      vo += m.vn; io += m.in;
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -93,25 +73,45 @@ export function buildBody(THREE, { manifest: man, bin }) {
     geo.setAttribute('tendon', new THREE.BufferAttribute(tdn, 1, true));
     geo.setAttribute('fiber', new THREE.BufferAttribute(fib, 3));
     geo.computeVertexNormals();
-    const mat = (mats[g] = g === 'bone' ? boneMaterial(THREE) : g === 'skin' ? skinMaterial(THREE) : muscleMaterial(THREE));
+    const isMuscle = g !== 'frame' && g !== 'bone';
+    const mat = (mats[g] = isMuscle ? muscleMaterial(THREE) : frameMaterial(THREE));
     const mesh = new THREE.SkinnedMesh(geo, mat);
     mesh.frustumCulled = false; mesh.userData = { g, ranges };
-    if (g === 'skin') { mesh.renderOrder = 5; mesh.visible = false; }
     mesh.bind(skeleton, new THREE.Matrix4());
-    root.add(mesh); meshes[g] = mesh;
-    if (g !== 'skin') pickables.push(mesh);
+    root.add(mesh); meshes[g] = mesh; pickables.push(mesh);
     if (cn) {
       cen.divideScalar(cn);
       const bi = boneW.indexOf(Math.max(...boneW));
       const an = new THREE.Object3D(); bones[bi].add(an); an.position.copy(bones[bi].worldToLocal(cen.clone())); anchors[g] = an;
     }
+    // The skin shell copies every surface but the skeleton, pushed out along its normal.
+    if (g === 'bone') continue;
+    const nrm = geo.attributes.normal.array, base = shell.nv;
+    for (let i = 0; i < nv * 3; i++) shell.pos.push(pos[i] + nrm[i] * SKIN_OFFSET_M);
+    for (let i = 0; i < nv * 4; i++) { shell.si.push(si[i]); shell.sw.push(sw[i]); }
+    for (let k = 0; k < ni; k++) shell.idx.push(idx[k] + base);
+    shell.nv += nv;
+  }
+  {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(shell.pos, 3));
+    geo.setIndex(new THREE.Uint32BufferAttribute(shell.idx, 1));
+    geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(shell.si, 4));
+    geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(shell.sw, 4));
+    geo.computeVertexNormals();
+    const mesh = new THREE.SkinnedMesh(geo, (mats.skin = skinMaterial(THREE)));
+    mesh.frustumCulled = false; mesh.renderOrder = 5; mesh.visible = false; mesh.userData = { g: 'skin', ranges: [] };
+    mesh.bind(skeleton, new THREE.Matrix4());
+    root.add(mesh); meshes.skin = mesh;
   }
 
   // Contact points that can be pinned to the floor (or a bench): the rest of the body hangs off them.
-  const ANCHOR_POINTS = { toes: ['footL', J.toeL], knees: ['shinL', J.kneeL], heels: ['footL', V(J.ankleL.x, 0.02, J.ankleL.z - 0.05)],
-    seat: ['pelvis', hipMid.clone().add(V(0, -0.1, -0.02))], back: ['pelvis', hipMid.clone().add(V(0, -0.02, -0.11))],
+  // Surface points come measured with the body (models/README.md).
+  const pt = k => V(...man.points[k]);
+  const ANCHOR_POINTS = { toes: ['footL', J.toeL], knees: ['shinL', J.kneeL], heels: ['footL', pt('heels')],
+    seat: ['pelvis', pt('seat')], back: ['pelvis', pt('back')],
     // The hip joints' midpoint: for moves done in place (gaits, jumps), so the body does not drift.
-    hips: ['pelvis', hipMid.clone()], front: ['pelvis', hipMid.clone().add(V(0, -0.02, 0.1))] };
+    hips: ['pelvis', hipMid.clone()], front: ['pelvis', pt('front')] };
   const anchorObj = {};
   for (const k in ANCHOR_POINTS) {
     const [bone, rest] = ANCHOR_POINTS[k], o = new THREE.Object3D();
@@ -202,5 +202,5 @@ export function buildBody(THREE, { manifest: man, bin }) {
   function reachArms(grips, poles) { for (const s of SIDES) reachArm(s, grips[s], poles[s]); }
 
   const armLen = { L: upperLen.L + foreLen.L, R: upperLen.R + foreLen.R };
-  return { root, B, bones: B, meshes, mats, anchors, pickables, joints: J, applyPose, reachArm, reachArms, anchorRest, anchorWorld, armLen, stanceX: Math.abs(J.toeL.x) };
+  return { root, B, bones: B, meshes, mats, anchors, pickables, joints: J, points: { traps: pt('traps'), horns: pt('horns'), upperChest: pt('upperChest') }, applyPose, reachArm, reachArms, anchorRest, anchorWorld, armLen, stanceX: Math.abs(J.toeL.x) };
 }

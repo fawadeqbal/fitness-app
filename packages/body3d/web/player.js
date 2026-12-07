@@ -18,12 +18,13 @@ import { createProps } from './engine/props.js';
 import { createMachines } from './engine/machines.js';
 import { LIBRARY } from './engine/library/index.js';
 
-/** Free provider: BodyParts3D / Z-Anatomy body (CC BY-SA 4.0) and its procedural clips. */
+/** Free provider: the Heatsy Body Model (CC BY-SA 4.0) and its procedural clips. */
 export const FREE_BODY = {
   id: 'free-anatomy',
-  version: 1,
-  bytes: 9_081_789,
-  credit: 'Body: BodyParts3D / Z-Anatomy, CC BY-SA 4.0',
+  version: 2,
+  bytes: 4_651_210,
+  credit:
+    'Body: Heatsy Body Model (DDDEV LTD), adapted from Z-Anatomy and BodyParts3D, CC BY-SA 4.0',
 };
 
 /**
@@ -126,7 +127,8 @@ const VIEW_CHOICES = new Set([
 ]);
 /** Which meshes each body style draws. */
 const STYLE_LAYERS = {
-  muscles: { muscles: true, bone: true, skin: false },
+  // The muscle body carries its own mannequin head, hands and feet; the skeleton shows on its own.
+  muscles: { muscles: true, bone: false, skin: false },
   skeleton: { muscles: false, bone: true, skin: false },
   xray: { muscles: false, bone: true, skin: true },
 };
@@ -162,6 +164,8 @@ export function createPlayer({
   // Playback, driven by the app's controls: play or pause, speed, and seeking within the rep.
   const playback = { playing: !reduceMotion, speed: 1 };
   let viewChoice = 'auto';
+  // The wrong-form version being shown, by mistake id; null plays the move done well.
+  let mistakeId = null;
   let look = DEFAULT_LOOK;
   let lastProgressAt = 0;
 
@@ -179,6 +183,7 @@ export function createPlayer({
     if (clip.key === key) return;
     clip.key = key;
     clip.t = 0;
+    mistakeId = null;
     clip.lib = null;
     const { viewer, kit, reach } = engine;
     reach.setMotion(null);
@@ -225,11 +230,15 @@ export function createPlayer({
     return Object.entries(roles).map(([id, r]) => ({ id, n: id, r }));
   }
 
+  /** The current move's common mistakes, each a pose change that shows the wrong form. */
+  const mistakes = () => (clip.lib ? clip.lib.mistakes : clip.ex?.mistakes) || [];
+  const mistake = () => mistakes().find((m) => m.id === mistakeId) || null;
+
   /** Poses the body for the current motion at rep time t; returns the pose. */
   function poseAt(t) {
     if (clip.lib) {
       const lib = clip.lib,
-        pose = sampleRep(lib.timeline, lib.poses, t);
+        pose = sampleRep(lib.timeline, lib.poses, t, mistake(), lib.arcs);
       const base = lib.anchor.at ?? engine.body.anchorRest(lib.anchor.point).toArray();
       const at = [
         base[0] + (pose.side ?? 0),
@@ -240,7 +249,7 @@ export function createPlayer({
       engine.reach.update(pose, t);
       return pose;
     }
-    const pose = sampleRep(clip.ex.timeline, clip.poses, t);
+    const pose = sampleRep(clip.ex.timeline, clip.poses, t, mistake(), clip.ex.arcs);
     engine.body.applyPose(pose, anchorFor(clip.ex, clip.variant), !!clip.variant.kit?.hold);
     engine.kit.update(pose.d ?? 0);
     return pose;
@@ -350,6 +359,8 @@ export function createPlayer({
   /** The person's chosen angle, else the one the scene or the move is best seen from. */
   function cameraView() {
     if (viewChoice !== 'auto') return viewChoice;
+    // A wrong form is shown from where it is easiest to see (knees caving in: from the front).
+    if (mistake()) return mistake().view;
     return scene.side === 'back' ? 'back' : clip.lib ? clip.lib.view : clip.ex ? 'three' : 'front';
   }
 
@@ -360,7 +371,7 @@ export function createPlayer({
     applyShape();
     engine.viewer.setView(cameraView());
     reportProgress(performance.now(), true);
-    onClip({ hasAngles: angleDefs().length > 0 });
+    onClip({ hasAngles: angleDefs().length > 0, mistakes: mistakes().map((m) => m.id) });
     request();
   }
 
@@ -374,7 +385,7 @@ export function createPlayer({
   /** Loads the engine and the body once; later calls return the same promise. */
   function load({ THREE, addons }) {
     if (loading) return loading;
-    onStatus({ state: 'loading', progress: 0, bytes: 0, source: null });
+    onStatus({ state: 'loading', progress: 0, bytes: 4_651_210, source: null });
     loading = (async () => {
       const data = await loadModel((progress, bytes) =>
         onStatus({ state: 'loading', progress, bytes, source: 'network' }),
@@ -410,7 +421,7 @@ export function createPlayer({
       onStatus({
         state: 'error',
         progress: 0,
-        bytes: 0,
+        bytes: 4_651_210,
         source: null,
         message: String(err?.message ?? err),
       });
@@ -446,6 +457,17 @@ export function createPlayer({
       if (typeof t === 'number') clip.t = Math.min(Math.max(t, 0), 1);
       last = 0;
       if (engine) reportProgress(performance.now(), true);
+      request();
+    },
+    /**
+     * Show the move done wrong (a mistake id the 'clip' report listed), or null for good form.
+     * Unknown ids show good form, so the app can never leave the body stuck in a bad pose.
+     */
+    setMistake(id) {
+      mistakeId = typeof id === 'string' ? id : null;
+      if (!engine) return;
+      if (!mistake()) mistakeId = null;
+      engine.viewer.setView(cameraView());
       request();
     },
     /** Look from the front, the side or the back, or 'auto' for the move's own best angle. */
