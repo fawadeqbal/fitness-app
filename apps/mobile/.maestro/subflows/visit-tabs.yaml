@@ -1,0 +1,15 @@
+# Opens each main tab and checks the crash screen never shows. Also drives the perf check.
+appId: com.fitnessapp.mobile
+---
+- tapOn: 'Train'
+- assertNotVisible: 'This screen hit a problem.*'
+- scroll
+- tapOn: 'Eat'
+- assertNotVisible: 'This screen hit a problem.*'
+- scroll
+- tapOn: 'Progress'
+- assertNotVisible: 'This screen hit a problem.*'
+- scroll
+- tapOn: 'Today'
+- assertNotVisible: 'This screen hit a problem.*'
+- scroll

@@ -1,0 +1,8 @@
+appId: com.fitnessapp.mobile
+name: Every tab opens without the crash screen
+tags: [core, smoke]
+---
+- runFlow: ../subflows/onboard.yaml
+- tapOn: 'Maybe later, show me around'
+- runFlow: ../subflows/visit-tabs.yaml
+- takeScreenshot: tabs-today
