@@ -11,6 +11,10 @@ export const formatDate = (epochMs: number, locale: Locale): string =>
     epochMs,
   );
 
+/** Money in currency units, in its own currency, e.g. PKR 499.00. */
+export const formatMoney = (amount: number, currency: string, locale: Locale): string =>
+  new Intl.NumberFormat(tag(locale), { style: 'currency', currency }).format(amount);
+
 /** A 0..1 ratio as a whole percent, e.g. 0.42 -> 42%. */
 export const formatPercent = (ratio: number, locale: Locale): string =>
   new Intl.NumberFormat(tag(locale), { style: 'percent', maximumFractionDigits: 0 }).format(ratio);

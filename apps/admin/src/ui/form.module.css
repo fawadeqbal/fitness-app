@@ -141,6 +141,10 @@
 :global([dir='rtl']) .switch[aria-checked='true'] .switchThumb {
   transform: translateX(calc(-1 * var(--space-lg)));
 }
+.switch:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
 .switch:focus-visible {
   outline: var(--size-focus-ring) solid var(--color-border-focus);
   border-radius: var(--radius-full);

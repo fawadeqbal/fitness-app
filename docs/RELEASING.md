@@ -32,6 +32,8 @@ All are optional. The build works with none of them.
 | ------------------------------- | ------------------------------------------------------ |
 | `EXPO_PUBLIC_SUPABASE_URL`      | App runs in offline demo mode (local profile, no sync) |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Same as above. Both must be set to turn the backend on |
+| `EXPO_PUBLIC_POSTHOG_KEY`       | No product analytics (retention events stay on the phone) |
+| `EXPO_PUBLIC_POSTHOG_HOST`      | Defaults to `https://us.i.posthog.com`; set `https://eu.i.posthog.com` for EU |
 | `ANDROID_KEYSTORE_BASE64`       | APK is signed with the debug key                       |
 | `ANDROID_KEYSTORE_PASSWORD`     | Needed with the keystore                               |
 | `ANDROID_KEY_ALIAS`             | Needed with the keystore                               |

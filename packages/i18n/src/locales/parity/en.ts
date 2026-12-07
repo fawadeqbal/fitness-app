@@ -257,6 +257,7 @@ export const youEn = {
   privacy: 'Privacy and data',
   export: 'Export my data',
   exportTitle: 'My fitness data',
+  exportPreparing: 'Preparing…',
   exportError: "We couldn't prepare your export. Please try again.",
   delete: 'Delete account',
   deleteTitle: 'Delete your account?',

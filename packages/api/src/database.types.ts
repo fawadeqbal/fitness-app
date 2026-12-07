@@ -34,6 +34,114 @@ export type Database = {
         };
         Relationships: [];
       };
+      billing_customers: {
+        Row: {
+          created_at: string;
+          customer_id: string;
+          provider: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          customer_id: string;
+          provider: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          customer_id?: string;
+          provider?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      billing_events: {
+        Row: {
+          amount: number | null;
+          country_code: string | null;
+          currency: string | null;
+          id: string;
+          is_applied: boolean;
+          is_test: boolean;
+          kind: string;
+          occurred_at: string;
+          plan_id: string | null;
+          provider: string;
+          provider_subscription_id: string | null;
+          received_at: string;
+          type: string;
+          user_id: string | null;
+        };
+        Insert: {
+          amount?: number | null;
+          country_code?: string | null;
+          currency?: string | null;
+          id: string;
+          is_applied?: boolean;
+          is_test?: boolean;
+          kind: string;
+          occurred_at: string;
+          plan_id?: string | null;
+          provider: string;
+          provider_subscription_id?: string | null;
+          received_at?: string;
+          type: string;
+          user_id?: string | null;
+        };
+        Update: {
+          amount?: number | null;
+          country_code?: string | null;
+          currency?: string | null;
+          id?: string;
+          is_applied?: boolean;
+          is_test?: boolean;
+          kind?: string;
+          occurred_at?: string;
+          plan_id?: string | null;
+          provider?: string;
+          provider_subscription_id?: string | null;
+          received_at?: string;
+          type?: string;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      billing_prices: {
+        Row: {
+          amount: number;
+          created_at: string;
+          currency: string;
+          id: string;
+          is_active: boolean;
+          plan_id: string;
+          provider: string;
+          provider_price_id: string;
+          updated_at: string;
+        };
+        Insert: {
+          amount: number;
+          created_at?: string;
+          currency: string;
+          id?: string;
+          is_active?: boolean;
+          plan_id: string;
+          provider: string;
+          provider_price_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          currency?: string;
+          id?: string;
+          is_active?: boolean;
+          plan_id?: string;
+          provider?: string;
+          provider_price_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       challenge_joins: {
         Row: {
           challenge_id: string;
@@ -355,6 +463,36 @@ export type Database = {
         };
         Relationships: [];
       };
+      plan_settings: {
+        Row: {
+          free_coach_replies_per_day: number;
+          free_history_days: number;
+          id: boolean;
+          paywall_enabled: boolean;
+          pro_coach_replies_per_day: number;
+          trial_days: number;
+          updated_at: string;
+        };
+        Insert: {
+          free_coach_replies_per_day?: number;
+          free_history_days?: number;
+          id?: boolean;
+          paywall_enabled?: boolean;
+          pro_coach_replies_per_day?: number;
+          trial_days?: number;
+          updated_at?: string;
+        };
+        Update: {
+          free_coach_replies_per_day?: number;
+          free_history_days?: number;
+          id?: boolean;
+          paywall_enabled?: boolean;
+          pro_coach_replies_per_day?: number;
+          trial_days?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       planned_entries: {
         Row: {
           activity: string | null;
@@ -396,6 +534,42 @@ export type Database = {
           moves?: Json;
           name?: string | null;
           updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      pro_grants: {
+        Row: {
+          created_at: string;
+          ended_by: string | null;
+          ended_early_at: string | null;
+          ends_at: string;
+          granted_by: string | null;
+          id: string;
+          reason: string;
+          starts_at: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          ended_by?: string | null;
+          ended_early_at?: string | null;
+          ends_at: string;
+          granted_by?: string | null;
+          id?: string;
+          reason: string;
+          starts_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          ended_by?: string | null;
+          ended_early_at?: string | null;
+          ends_at?: string;
+          granted_by?: string | null;
+          id?: string;
+          reason?: string;
+          starts_at?: string;
           user_id?: string;
         };
         Relationships: [];
@@ -527,6 +701,63 @@ export type Database = {
           created_by?: string | null;
           role?: string;
           user_id?: string;
+        };
+        Relationships: [];
+      };
+      subscriptions: {
+        Row: {
+          created_at: string;
+          event_at: string;
+          grace_ends_at: string | null;
+          id: string;
+          is_test: boolean;
+          next_change_at: string | null;
+          next_plan_id: string | null;
+          period_ends_at: string;
+          plan_id: string | null;
+          provider: string;
+          provider_subscription_id: string;
+          started_at: string;
+          status: string;
+          updated_at: string;
+          user_id: string;
+          will_renew: boolean;
+        };
+        Insert: {
+          created_at?: string;
+          event_at: string;
+          grace_ends_at?: string | null;
+          id?: string;
+          is_test?: boolean;
+          next_change_at?: string | null;
+          next_plan_id?: string | null;
+          period_ends_at: string;
+          plan_id?: string | null;
+          provider: string;
+          provider_subscription_id: string;
+          started_at: string;
+          status: string;
+          updated_at?: string;
+          user_id: string;
+          will_renew: boolean;
+        };
+        Update: {
+          created_at?: string;
+          event_at?: string;
+          grace_ends_at?: string | null;
+          id?: string;
+          is_test?: boolean;
+          next_change_at?: string | null;
+          next_plan_id?: string | null;
+          period_ends_at?: string;
+          plan_id?: string | null;
+          provider?: string;
+          provider_subscription_id?: string;
+          started_at?: string;
+          status?: string;
+          updated_at?: string;
+          user_id?: string;
+          will_renew?: boolean;
         };
         Relationships: [];
       };
@@ -763,6 +994,27 @@ export type Database = {
       admin_analytics: { Args: { as_of: string; weeks?: number }; Returns: Json };
       admin_dashboard_stats: { Args: { as_of: string; days?: number }; Returns: Json };
       admin_delete_user: { Args: { target_user_id: string }; Returns: undefined };
+      admin_gift_pro: {
+        Args: { days: number; reason: string; target_user_id: string };
+        Returns: string;
+      };
+      admin_list_subscribers: {
+        Args: { page_offset?: number; page_size?: number; search?: string; status_filter?: string };
+        Returns: {
+          display_name: string | null;
+          email: string;
+          gift_ends_at: string | null;
+          grace_ends_at: string | null;
+          is_pro: boolean;
+          is_test: boolean;
+          period_ends_at: string | null;
+          plan_id: string | null;
+          provider: string | null;
+          state: string | null;
+          total_count: number;
+          user_id: string;
+        }[];
+      };
       admin_list_users: {
         Args: { page_offset?: number; page_size?: number; search?: string };
         Returns: {
@@ -778,6 +1030,10 @@ export type Database = {
           workout_count: number;
         }[];
       };
+      admin_set_gift_ended: {
+        Args: { grant_id: string; is_ended: boolean };
+        Returns: undefined;
+      };
       admin_set_staff: {
         Args: { make_admin: boolean; target_user_id: string };
         Returns: undefined;
@@ -786,12 +1042,32 @@ export type Database = {
         Args: { reason?: string; suspended: boolean; target_user_id: string };
         Returns: undefined;
       };
+      admin_subscription_stats: { Args: { as_of: string }; Returns: Json };
       admin_traffic: { Args: { as_of: string; days?: number }; Returns: Json };
+      admin_user_plan: { Args: { target_user_id: string }; Returns: Json };
+      billing_subscriptions: {
+        Args: { target_user_id: string };
+        Returns: {
+          is_renewing: boolean;
+          provider: string;
+          provider_subscription_id: string;
+          state: string;
+        }[];
+      };
       delete_my_account: { Args: never; Returns: undefined };
+      export_my_account: { Args: never; Returns: Json };
       exercise_mistakes_valid: { Args: { mistakes: Json }; Returns: boolean };
+      has_pro: { Args: { target_user_id: string }; Returns: boolean };
+      has_renewing_subscription: { Args: { target_user_id: string }; Returns: boolean };
       is_admin: { Args: never; Returns: boolean };
       is_suspended: { Args: never; Returns: boolean };
+      my_plan: { Args: never; Returns: Json };
       owns_session: { Args: { target_session_id: string }; Returns: boolean };
+      plan_entitlements: { Args: { target_user_id: string }; Returns: Json };
+      record_billing_event: {
+        Args: { p_event: Json; p_subscription?: Json };
+        Returns: string;
+      };
       record_site_visit: {
         Args: {
           p_city: string;
@@ -809,6 +1085,16 @@ export type Database = {
           p_visitor_hash: string;
         };
         Returns: boolean;
+      };
+      subscription_state: {
+        Args: {
+          at: string;
+          grace_ends_at: string;
+          period_ends_at: string;
+          status: string;
+          will_renew: boolean;
+        };
+        Returns: string;
       };
       text_items_within: {
         Args: { items: string[]; max_length: number };

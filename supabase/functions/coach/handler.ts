@@ -23,6 +23,8 @@ export interface CoachStore {
   /** Most recent messages, oldest first. */
   loadHistory(userId: string, limit: number): Promise<CoachMessageRow[]>;
   countWorkoutsSince(userId: string, sinceIso: string): Promise<number>;
+  /** Replies a day the person's plan allows (plan_entitlements: Free or Pro, paywall on or off). */
+  coachRepliesPerDay(userId: string): Promise<number>;
   saveCoachReply(
     userId: string,
     reply: Omit<CoachMessageRow, 'created_at'>,
@@ -35,7 +37,8 @@ export interface CoachDeps {
   store: CoachStore;
   /** null when no AI key is configured: the rule coach answers instead. */
   model: CoachModel | null;
-  dailyReplyLimit: number;
+  /** Optional ceiling on replies a day whatever the plan allows (COACH_DAILY_LIMIT); null = none. */
+  maxDailyReplies: number | null;
   now(): number;
   newId(): string;
   /** Error reporting without personal data: a code, never the message text. */
@@ -43,6 +46,8 @@ export interface CoachDeps {
 }
 
 const HISTORY_TURNS = 12;
+/** If the plan cannot be read: the Pro allowance (plan_settings default), so nobody is cut off. */
+const FALLBACK_DAILY_REPLIES = 50;
 const MS_PER_DAY = 86_400_000;
 const WORKOUT_CONTEXT_DAYS = 7;
 
@@ -129,6 +134,17 @@ async function answer(
   }
 }
 
+/** Replies a day for this person: what their plan allows, never above the ceiling. */
+async function dailyReplyLimit(deps: CoachDeps, userId: string): Promise<number> {
+  let allowance = FALLBACK_DAILY_REPLIES;
+  try {
+    allowance = await deps.store.coachRepliesPerDay(userId);
+  } catch {
+    deps.reportError('coach_plan_failed');
+  }
+  return deps.maxDailyReplies === null ? allowance : Math.min(allowance, deps.maxDailyReplies);
+}
+
 export async function handleCoachRequest(req: Request, deps: CoachDeps): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS });
   if (req.method !== 'POST') return fail(405, 'validation', 'POST only');
@@ -139,8 +155,11 @@ export async function handleCoachRequest(req: Request, deps: CoachDeps): Promise
     if (!parsed.success) return fail(400, 'validation', 'Invalid coach request');
     const request = parsed.data;
 
-    const used = await deps.store.countCoachRepliesSince(userId, startOfUtcDay(deps.now()));
-    if (used >= deps.dailyReplyLimit) return fail(429, 'quota', 'Daily coach limit reached');
+    const [used, limit] = await Promise.all([
+      deps.store.countCoachRepliesSince(userId, startOfUtcDay(deps.now())),
+      dailyReplyLimit(deps, userId),
+    ]);
+    if (used >= limit) return fail(429, 'quota', 'Daily coach limit reached');
 
     await deps.store.saveUserMessage(userId, request);
     const flags = detectSafetyFlags(request.message);

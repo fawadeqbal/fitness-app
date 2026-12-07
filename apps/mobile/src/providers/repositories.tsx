@@ -19,10 +19,13 @@ import type {
   PlanRepository,
   TrainingProfileCollection,
 } from '@/features/plan';
+import type { ProRepository } from '@/features/pro';
 import type { WeightCollection } from '@/features/progress';
+import type { RetentionRepository } from '@/features/retention';
 import type { WorkoutLogRepository } from '@/features/workout-player';
 import type { AccountRepository } from '@/lib/account';
 import type { HealthReader } from '@/lib/health-connect';
+import type { Analytics } from '@/lib/analytics';
 import type { Notifier } from '@/lib/notifications';
 import type { SyncTarget } from '@/lib/sync-target';
 
@@ -41,6 +44,10 @@ export interface Repositories {
   plannedEntries: PlannedEntryCollection;
   /** Deletes the signed-in account and everything in it (server side). */
   account: AccountRepository;
+  /** The person's plan (Free or Pro) and links to the provider's payment pages. */
+  pro: ProRepository;
+  /** Erases this user's copy on the phone (after the account is deleted). */
+  eraseDeviceData: () => void;
   workoutLog: WorkoutLogRepository;
   meals: MealCollection;
   water: WaterCollection;
@@ -54,6 +61,10 @@ export interface Repositories {
   notifier: Notifier;
   /** Steps, sleep and weight from Health Connect: read only, on the device. */
   health: HealthReader;
+  /** Day-1/7/30 retention bookkeeping on this phone. */
+  retention: RetentionRepository;
+  /** Typed product analytics (PostHog), a no-op without a key. */
+  analytics: Analytics;
   /** Everything with an offline queue, synced together. */
   syncTargets: readonly SyncTarget[];
 }

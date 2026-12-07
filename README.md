@@ -62,6 +62,12 @@ supabase secrets set ANTHROPIC_API_KEY=sk-ant-...   # optional: COACH_MODEL, COA
 
 Function tests: `cd supabase/functions && deno test --allow-env --config coach/deno.json coach/`. See [ADR-004](docs/adr/004-ai-coach.md).
 
+### Pro plans and payments
+
+Pro (monthly or yearly) is decided by the server: Postgres keeps each subscription's state and the rules for what it gives, the app and the coach only read them. Payments go through provider adapters in Edge Functions (`billing` for checkout and managing a plan, `billing-webhook` for provider events), with Stripe first and room for Google Play, Safepay or a merchant of record later. It all ships switched off: the paywall is off and nothing is for sale until the keys, prices and switch are set. See [docs/PAYMENTS.md](docs/PAYMENTS.md) and [ADR-008](docs/adr/008-pro-plans-and-payments.md).
+
+Function tests: `cd supabase/functions && deno test --allow-env --config billing/deno.json _shared/billing/ billing/`.
+
 After a schema change, regenerate `packages/api/src/database.types.ts` with `pnpm --filter @fitness/api db:types`.
 
 ## Admin panel (`apps/admin`)

@@ -15,7 +15,7 @@
 
 ## Why
 
-- **Opus at low effort over a cheaper model:** the latest model at low effort is fast enough for chat and keeps one model and cache namespace; cost is bounded by the daily cap (`COACH_DAILY_LIMIT`, default 50 replies). Revisit with real usage data.
+- **Opus at low effort over a cheaper model:** the latest model at low effort is fast enough for chat and keeps one model and cache namespace; cost is bounded by the daily cap: the person's plan sets it (Free and Pro replies a day in `plan_settings`, 50 by default, ADR-008) and `COACH_DAILY_LIMIT` can cap every plan. Revisit with real usage data.
 - **Rules file without imports:** Supabase deploys can import files outside `supabase/functions`, but Deno needs explicit extensions; a self-contained file avoids a build step and keeps one source of truth.
 - **Canned topics rendered by the app:** fallback replies stay in English and Urdu without server-side i18n.
 

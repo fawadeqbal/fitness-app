@@ -25,6 +25,14 @@ describe('AdminShell', () => {
       'page',
     );
     expect(within(nav).getByRole('link', { name: 'Overview' })).not.toHaveAttribute('aria-current');
+    expect(within(nav).getByRole('link', { name: 'Subscriptions' })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^\/subscriptions\/?$/),
+    );
+    expect(within(nav).getByRole('link', { name: 'Plans and pricing' })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^\/plans\/?$/),
+    );
 
     await user.selectOptions(screen.getAllByLabelText('App language')[0] as HTMLElement, 'ur');
     await waitFor(() => expect(document.documentElement).toHaveAttribute('dir', 'rtl'));

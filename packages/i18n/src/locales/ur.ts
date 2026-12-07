@@ -2,12 +2,14 @@ import { libraryTermsUr } from './library-terms/ur';
 import { onboardingUr, checkInUr, todayExtrasUr, youUr, shareUr, previewUr } from './parity/ur';
 import type { TranslationShape } from '../types';
 import { coachUr } from './coach/ur';
+import { proUr } from './pro/ur';
 import { planAheadUr } from './plan-ahead/ur';
 import { gymLibraryUr } from './gym-library/ur';
 import { muscleMapUr } from './muscle-map/ur';
 import { playUr } from './play/ur';
 import { visualsUr } from './visuals/ur';
 import { safetyUr } from './safety/ur';
+import { legalUr } from './legal/ur';
 import { retentionUr } from './retention/ur';
 import { logAnytimeUr, plannerUr } from './planner/ur';
 import { healthUr } from './health/ur';
@@ -600,6 +602,7 @@ export const ur: TranslationShape = {
     goals: 'کیلوری اور پانی کے اہداف',
   },
   coach: coachUr,
+  pro: proUr,
   onboarding: onboardingUr,
   checkIn: checkInUr,
   todayExtras: todayExtrasUr,
@@ -612,6 +615,7 @@ export const ur: TranslationShape = {
   play: playUr,
   visuals: visualsUr,
   safety: safetyUr,
+  legal: legalUr,
   retention: retentionUr,
   planner: plannerUr,
   strength: strengthUr,

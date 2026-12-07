@@ -39,13 +39,25 @@ import {
   createPlannedEntryCollection,
   createTrainingProfileCollection,
 } from '@/features/plan';
+import {
+  createLocalProRepository,
+  createSupabaseProRepository,
+  type ProRepository,
+} from '@/features/pro';
 import { createWeightCollection } from '@/features/progress';
+import { createRetentionRepository } from '@/features/retention';
 import {
   createMockGateway,
   createSupabaseWorkoutGateway,
   createWorkoutLogRepository,
   type RemoteWorkoutGateway,
 } from '@/features/workout-player';
+import {
+  createNoopAnalytics,
+  createPostHogAnalytics,
+  readAnalyticsConfig,
+  type Analytics,
+} from '@/lib/analytics';
 import { now } from '@/lib/clock';
 import { readBackendConfig } from '@/lib/config';
 import { newId } from '@/lib/ids';
@@ -91,11 +103,15 @@ export interface RepositoryDependencies {
   tableGateway: TableGateway;
   notifier: Notifier;
   health: HealthReader;
+  /** Analytics for this account (the id is the distinct id). */
+  createAnalytics: (userId: string) => Analytics;
   /** Edge Function coach with a backend; the on-device rule coach without one. */
   createCoach: (store: KeyValueStore) => CoachRepository;
   /** Published exercise rows; null in prototype mode (bundled library only). */
   exerciseSource: ExerciseRowSource | null;
   account: AccountRepository;
+  /** The server's plan and payment links; prototype mode is today's app with nothing for sale. */
+  pro: ProRepository;
   clock: () => number;
 }
 
@@ -107,15 +123,19 @@ export function buildRepositories({
   tableGateway,
   notifier,
   health,
+  createAnalytics,
   createCoach,
   exerciseSource,
   account,
+  pro,
   clock,
 }: RepositoryDependencies): Repositories {
   const store = createStore(`user-data-${userId}`);
+  const workoutStore = createStore(`workout-log-${userId}`);
+  const coachStore = createStore(`coach-${userId}`);
   const deps = { store, gateway: tableGateway, clock };
   const workoutLog = createWorkoutLogRepository({
-    store: createStore(`workout-log-${userId}`),
+    store: workoutStore,
     gateway: workoutGateway,
     clock,
   });
@@ -134,7 +154,7 @@ export function buildRepositories({
   });
   return {
     userId,
-    coach: createCoach(createStore(`coach-${userId}`)),
+    coach: createCoach(coachStore),
     plans: createGeneratedPlanRepository({
       profiles: trainingProfiles,
       checkIns,
@@ -146,6 +166,9 @@ export function buildRepositories({
     checkIns,
     plannedEntries,
     account,
+    pro,
+    // The shared exercise library cache holds nobody's data, so it stays.
+    eraseDeviceData: () => [store, workoutStore, coachStore].forEach((each) => each.clear()),
     workoutLog,
     meals,
     water,
@@ -158,6 +181,8 @@ export function buildRepositories({
     reminders: createReminderRepository(store),
     notifier,
     health,
+    retention: createRetentionRepository(store),
+    analytics: createAnalytics(userId),
     syncTargets: [
       workoutLog,
       meals,
@@ -185,6 +210,8 @@ export function createServices(): Services {
   const client = config ? createSupabaseClient(config) : null;
   const notifier = createDeviceNotifier();
   const health = createDeviceHealthReader();
+  // Analytics need the backend too: prototype mode has one shared local user.
+  const analyticsConfig = config ? readAnalyticsConfig() : null;
   const modelUrl = bodyModelUrl(
     config?.supabaseUrl ?? null,
     process.env.EXPO_PUBLIC_BODY_MODEL_URL,
@@ -205,12 +232,22 @@ export function createServices(): Services {
         tableGateway: client ? createSupabaseTableGateway(client) : createMockTableGateway(),
         notifier,
         health,
+        createAnalytics: (userId) =>
+          analyticsConfig
+            ? createPostHogAnalytics({
+                config: analyticsConfig,
+                distinctId: userId,
+                clock: now,
+                fetch: (url, init) => globalThis.fetch(url, init),
+              })
+            : createNoopAnalytics(),
         createCoach: (store) =>
           client
             ? createSupabaseCoachRepository(client)
             : createLocalCoachRepository({ store, clock: now, newId }),
         exerciseSource: client ? createSupabaseExerciseSource(client) : null,
         account: client ? createSupabaseAccountRepository(client) : createLocalAccountRepository(),
+        pro: client ? createSupabaseProRepository(client) : createLocalProRepository(),
         clock: now,
       }),
   };

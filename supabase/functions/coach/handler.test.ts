@@ -8,7 +8,7 @@ const USER = '00000000-0000-4000-8000-00000000000a';
 const NOW = Date.parse('2026-12-03T07:00:00Z');
 let idCounter = 0;
 
-function fakeStore(replies = 0) {
+function fakeStore(replies = 0, allowance = 50) {
   const rows: CoachMessageRow[] = [];
   const store: CoachStore = {
     saveUserMessage: async (_userId, request) => {
@@ -28,6 +28,7 @@ function fakeStore(replies = 0) {
     countCoachRepliesSince: async () => replies,
     loadHistory: async () => [...rows],
     countWorkoutsSince: async () => 2,
+    coachRepliesPerDay: async () => allowance,
     saveCoachReply: async (_userId, reply) => {
       const saved = { ...reply, created_at: new Date(NOW).toISOString() };
       rows.push(saved);
@@ -53,7 +54,7 @@ const deps = (overrides: Partial<CoachDeps> = {}): CoachDeps => ({
   authenticate: async (header) => (header === 'Bearer good' ? USER : null),
   store: fakeStore().store,
   model: null,
-  dailyReplyLimit: 50,
+  maxDailyReplies: null,
   now: () => NOW,
   newId: () => `00000000-0000-4000-8000-${String(++idCounter).padStart(12, '0')}`,
   reportError: () => {},
@@ -88,6 +89,34 @@ Deno.test('enforces the daily quota', async () => {
   const response = await handleCoachRequest(send('hi'), deps({ store: fakeStore(50).store }));
   assertEquals(response.status, 429);
   assertEquals((await response.json()).error.code, 'quota');
+});
+
+Deno.test('the daily quota comes from the person’s plan', async () => {
+  const free = fakeStore(5, 5).store;
+  assertEquals((await handleCoachRequest(send('hi'), deps({ store: free }))).status, 429);
+  const pro = fakeStore(5, 50).store;
+  assertEquals((await handleCoachRequest(send('hi'), deps({ store: pro }))).status, 200);
+});
+
+Deno.test('the ceiling caps any plan', async () => {
+  const pro = fakeStore(20, 50).store;
+  const capped = deps({ store: pro, maxDailyReplies: 20 });
+  assertEquals((await handleCoachRequest(send('hi'), capped)).status, 429);
+});
+
+Deno.test('if the plan cannot be read the Pro allowance applies and it is reported', async () => {
+  let reported = '';
+  const { store } = fakeStore(10);
+  const broken = {
+    ...store,
+    coachRepliesPerDay: () => Promise.reject(new Error('rpc missing')),
+  };
+  const response = await handleCoachRequest(
+    send('hi'),
+    deps({ store: broken, reportError: (code) => (reported = code) }),
+  );
+  assertEquals(response.status, 200);
+  assertEquals(reported, 'coach_plan_failed');
 });
 
 Deno.test('without an AI key the rule coach answers and proposes a change', async () => {

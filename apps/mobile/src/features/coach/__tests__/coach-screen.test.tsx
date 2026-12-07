@@ -1,14 +1,17 @@
+import { appError } from '@fitness/core';
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import { TodayScreen } from '@/features/today';
 import { createMemoryStore } from '@/lib/key-value-store';
+import { createFakePro, proPlanWith } from '@/test-utils/fake-pro';
 import { createTestRepositories, renderWithApp } from '@/test-utils/render';
 
 import { createLocalCoachRepository } from '../api/local-coach-repository';
 import type { CoachRepository } from '../api/coach-repository';
 import { CoachScreen } from '../screens/coach-screen';
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 
 const localCoach = () =>
   createLocalCoachRepository({
@@ -59,6 +62,32 @@ describe('Coach', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'I only have 15 minutes' }));
     expect(await screen.findByText(/Your message didn't send/)).toBeOnTheScreen();
     expect(screen.queryByLabelText('You: I only have 15 minutes')).toBeNull();
+  });
+
+  it('points Free people to Pro when the daily replies run out', async () => {
+    const coach: CoachRepository = {
+      ...localCoach(),
+      send: jest.fn(async () => Promise.reject(appError('quota'))),
+    };
+    await renderWithApp(<CoachScreen />, createTestRepositories({ coach, pro: createFakePro() }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'I only have 15 minutes' }));
+    expect(await screen.findByText(/That's today's 5 free replies/)).toBeOnTheScreen();
+    expect(screen.queryByText(/You've reached today's limit/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'That was too hard' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'See Pro' }));
+    expect(mockPush).toHaveBeenCalledWith('/pro');
+  });
+
+  it('tells Pro people the limit resets tomorrow, with nothing to buy', async () => {
+    const coach: CoachRepository = {
+      ...localCoach(),
+      send: jest.fn(async () => Promise.reject(appError('quota'))),
+    };
+    const pro = createFakePro({ plan: proPlanWith() });
+    await renderWithApp(<CoachScreen />, createTestRepositories({ coach, pro }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'I only have 15 minutes' }));
+    expect(await screen.findByText(/You've reached today's limit/)).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'See Pro' })).toBeNull();
   });
 
   it('shows an error with retry when the chat cannot load', async () => {

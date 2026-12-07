@@ -169,11 +169,14 @@ export function Switch({
   hint,
   isOn,
   onChange,
+  isDisabled = false,
 }: {
   label: string;
   hint?: string;
   isOn: boolean;
   onChange: (isOn: boolean) => void;
+  /** While a change is saving, so a second tap cannot race it. */
+  isDisabled?: boolean;
 }) {
   const id = useId();
   return (
@@ -190,12 +193,53 @@ export function Switch({
         aria-checked={isOn}
         aria-labelledby={id}
         className={styles.switch}
+        disabled={isDisabled}
         onClick={() => onChange(!isOn)}
       >
         <span className={styles.switchTrack} aria-hidden />
         <span className={styles.switchThumb} aria-hidden />
       </button>
     </div>
+  );
+}
+
+interface RadioChipsProps<T extends string> {
+  legend: string;
+  /** For a filter row whose purpose is plain from its place, e.g. above a table. */
+  isLegendHidden?: boolean;
+  options: ReadonlyArray<{ value: T; label: string }>;
+  value: T;
+  onChange: (value: T) => void;
+}
+
+/** One choice as chips: real radio buttons, so arrow keys and screen readers just work. */
+export function RadioChips<T extends string>({
+  legend,
+  isLegendHidden = false,
+  options,
+  value,
+  onChange,
+}: RadioChipsProps<T>) {
+  const name = useId();
+  return (
+    <fieldset className={styles.fieldset}>
+      <legend className={isLegendHidden ? 'sr-only' : styles.label}>{legend}</legend>
+      <div className={styles.chips}>
+        {options.map((option) => (
+          <label key={option.value} className={styles.chip}>
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              className={styles.chipInput}
+              checked={value === option.value}
+              onChange={() => onChange(option.value)}
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 
