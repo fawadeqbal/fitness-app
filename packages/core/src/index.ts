@@ -43,3 +43,5 @@ export * from './schedule/planned-entry';
 export * from './schedule/agenda';
 export * from './workout/free-log';
 export * from './site/site-settings';
+export * from './billing/plans';
+export * from './billing/plan-view';

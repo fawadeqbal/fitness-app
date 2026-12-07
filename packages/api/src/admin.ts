@@ -1,14 +1,6 @@
 import { z } from 'zod';
 
-const count = z.coerce.number().int().min(0);
-const timestamp = z.string().transform((value, ctx) => {
-  const ms = Date.parse(value);
-  if (Number.isNaN(ms)) {
-    ctx.addIssue({ code: 'custom', message: 'timestamp' });
-    return z.NEVER;
-  }
-  return ms;
-});
+import { count, timestamp } from './zod-fields';
 
 /** Result of `admin_dashboard_stats(as_of, days)`. */
 export const dashboardStatsSchema = z.object({
