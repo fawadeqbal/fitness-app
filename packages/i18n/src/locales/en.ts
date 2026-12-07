@@ -7,6 +7,7 @@ import { muscleMapEn } from './muscle-map/en';
 import { playEn } from './play/en';
 import { visualsEn } from './visuals/en';
 import { safetyEn } from './safety/en';
+import { legalEn } from './legal/en';
 import { retentionEn } from './retention/en';
 import { logAnytimeEn, plannerEn } from './planner/en';
 import { strengthEn } from './strength/en';
@@ -610,6 +611,7 @@ export const en = {
   play: playEn,
   visuals: visualsEn,
   safety: safetyEn,
+  legal: legalEn,
   retention: retentionEn,
   planner: plannerEn,
   strength: strengthEn,

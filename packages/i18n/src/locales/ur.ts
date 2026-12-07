@@ -8,6 +8,7 @@ import { muscleMapUr } from './muscle-map/ur';
 import { playUr } from './play/ur';
 import { visualsUr } from './visuals/ur';
 import { safetyUr } from './safety/ur';
+import { legalUr } from './legal/ur';
 import { retentionUr } from './retention/ur';
 import { logAnytimeUr, plannerUr } from './planner/ur';
 import { strengthUr } from './strength/ur';
@@ -611,6 +612,7 @@ export const ur: TranslationShape = {
   play: playUr,
   visuals: visualsUr,
   safety: safetyUr,
+  legal: legalUr,
   retention: retentionUr,
   planner: plannerUr,
   strength: strengthUr,
