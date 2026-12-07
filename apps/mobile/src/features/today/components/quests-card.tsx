@@ -1,5 +1,5 @@
 import type { Quest, QuestId } from '@fitness/core';
-import { QuestRow, SectionHeader, Stack } from '@fitness/ui';
+import { QuestRow, Section, Stack } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
 interface QuestsCardProps {
@@ -11,8 +11,13 @@ interface QuestsCardProps {
 export function QuestsCard({ quests, onOpen }: QuestsCardProps) {
   const { t } = useTranslation();
   return (
-    <Stack gap="xs">
-      <SectionHeader title={t('todayExtras.quests.title')} />
+    <Section
+      title={t('todayExtras.quests.title')}
+      meta={t('layout.today.questsMeta', {
+        done: quests.filter((quest) => quest.isDone).length,
+        total: quests.length,
+      })}
+    >
       <Stack gap="sm">
         {quests.map((quest) => (
           <QuestRow
@@ -28,6 +33,6 @@ export function QuestsCard({ quests, onOpen }: QuestsCardProps) {
           />
         ))}
       </Stack>
-    </Stack>
+    </Section>
   );
 }

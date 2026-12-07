@@ -13,6 +13,7 @@ import { legalUr } from './legal/ur';
 import { retentionUr } from './retention/ur';
 import { logAnytimeUr, plannerUr } from './planner/ur';
 import { healthUr } from './health/ur';
+import { layoutUr } from './layout/ur';
 import { strengthUr } from './strength/ur';
 
 /** Urdu copy (right to left). Numbers stay as Western digits, rendered in Inter. */
@@ -621,6 +622,7 @@ export const ur: TranslationShape = {
   strength: strengthUr,
   logAnytime: logAnytimeUr,
   health: healthUr,
+  layout: layoutUr,
   errors: {
     network: 'ابھی کنکشن نہیں ہے۔ ہم نے آپ کا کام محفوظ کر لیا ہے اور دوبارہ کوشش کریں گے۔',
     auth: 'جاری رکھنے کے لیے دوبارہ سائن ان کریں۔',

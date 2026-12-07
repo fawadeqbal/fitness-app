@@ -1,5 +1,5 @@
 import type { DayTotal } from '@fitness/core';
-import { BarChart, Card, Stack, Text } from '@fitness/ui';
+import { BarChart, ChartCard } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
 import { now } from '@/lib/clock';
@@ -17,18 +17,19 @@ export function WeekActivityCard({ minutesByDay, goalMin }: WeekActivityCardProp
   const dayName = (dayStart: number) =>
     new Date(dayStart).toLocaleDateString(i18n.language, { weekday: 'short' });
   const total = minutesByDay.reduce((sum, day) => sum + day.total, 0);
+  if (total === 0) {
+    return (
+      <ChartCard
+        title={t('progress.activity.title')}
+        emptyMessage={t('play.activity.emptyTitle')}
+      />
+    );
+  }
   return (
-    <Card>
-      <Stack direction="row" justify="between" align="center" gap="sm" wrap>
-        <Text variant="bodyStrong" accessibilityRole="header">
-          {t('progress.activity.title')}
-        </Text>
-        {total > 0 ? (
-          <Text variant="label" tone="tertiary">
-            {t('progress.activity.summary', { total, goal: goalMin })}
-          </Text>
-        ) : null}
-      </Stack>
+    <ChartCard
+      title={t('progress.activity.title')}
+      caption={t('progress.activity.summary', { total, goal: goalMin })}
+    >
       <BarChart
         tone="move"
         goal={goalMin}
@@ -41,14 +42,6 @@ export function WeekActivityCard({ minutesByDay, goalMin }: WeekActivityCardProp
           days: minutesByDay.map((day) => `${dayName(day.dayStart)} ${day.total}`).join(', '),
         })}
       />
-      {total === 0 ? (
-        <Stack gap="xxs">
-          <Text variant="bodyStrong">{t('play.activity.emptyTitle')}</Text>
-          <Text variant="callout" tone="tertiary">
-            {t('play.activity.emptyBody')}
-          </Text>
-        </Stack>
-      ) : null}
-    </Card>
+    </ChartCard>
   );
 }

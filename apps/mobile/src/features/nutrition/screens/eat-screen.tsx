@@ -6,9 +6,8 @@ import {
   ListRow,
   Screen,
   ScreenHeader,
-  SectionHeader,
+  Section,
   Skeleton,
-  Stack,
   Toast,
 } from '@fitness/ui';
 import { useRouter } from 'expo-router';
@@ -111,8 +110,12 @@ export function EatScreen() {
                 : undefined
             }
           />
-          <Stack gap="xs">
-            <SectionHeader title={t('eat.dayTitle')} />
+          <Section
+            title={t('eat.dayTitle')}
+            {...(meals.data.length > 0
+              ? { meta: t('layout.eat.mealsMeta', { count: meals.data.length }) }
+              : {})}
+          >
             {meals.data.length === 0 ? (
               <EmptyState
                 icon="eat"
@@ -123,7 +126,7 @@ export function EatScreen() {
             ) : (
               <MealList entries={meals.data} onRemove={removeEntry} />
             )}
-          </Stack>
+          </Section>
           <ListRow
             icon="goal"
             title={t('eat.goalsLink')}
