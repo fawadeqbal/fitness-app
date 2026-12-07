@@ -15,8 +15,20 @@ const KNOWN_ACTIONS = [
   'unsuspend',
   'grant_admin',
   'revoke_admin',
+  'gift_pro',
+  'end_gift',
+  'restore_gift',
+  'paywall_on',
+  'paywall_off',
 ] as const;
-const KNOWN_TARGETS = ['exercises', 'challenges', 'user', 'site_settings'] as const;
+const KNOWN_TARGETS = [
+  'exercises',
+  'challenges',
+  'user',
+  'site_settings',
+  'plan_settings',
+  'billing_prices',
+] as const;
 type Action = (typeof KNOWN_ACTIONS)[number];
 type Target = (typeof KNOWN_TARGETS)[number];
 

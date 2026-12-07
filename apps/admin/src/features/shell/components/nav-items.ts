@@ -3,8 +3,16 @@ import type { Route } from 'next';
 import type { IconName } from '@/ui';
 
 export type NavLabel =
-  'overview' | 'analytics' | 'traffic' | 'users' | 'exercises' | 'challenges' | 'site';
-export type NavGroup = 'insights' | 'people' | 'content' | 'website';
+  | 'overview'
+  | 'analytics'
+  | 'traffic'
+  | 'users'
+  | 'subscriptions'
+  | 'plans'
+  | 'exercises'
+  | 'challenges'
+  | 'site';
+export type NavGroup = 'insights' | 'people' | 'finance' | 'content' | 'website';
 
 export interface NavItem {
   href: Route;
@@ -22,6 +30,13 @@ export const NAV: ReadonlyArray<{ group: NavGroup; items: readonly NavItem[] }> 
     ],
   },
   { group: 'people', items: [{ href: '/users/', label: 'users', icon: 'group' }] },
+  {
+    group: 'finance',
+    items: [
+      { href: '/subscriptions/', label: 'subscriptions', icon: 'premium' },
+      { href: '/plans/', label: 'plans', icon: 'tune' },
+    ],
+  },
   {
     group: 'content',
     items: [

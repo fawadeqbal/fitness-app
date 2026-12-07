@@ -3,6 +3,12 @@ import { createContext, use, type ReactNode } from 'react';
 import { createSupabaseAnalyticsRepository, type AnalyticsRepository } from '@/features/analytics';
 import { createSupabaseAuthRepository, type AuthRepository } from '@/features/auth';
 import {
+  createSupabasePlansRepository,
+  createSupabaseSubscriptionsRepository,
+  type PlansRepository,
+  type SubscriptionsRepository,
+} from '@/features/billing';
+import {
   createSupabaseChallengesRepository,
   type ChallengesRepository,
 } from '@/features/challenges';
@@ -25,6 +31,8 @@ export interface Services {
   analytics: AnalyticsRepository;
   traffic: TrafficRepository;
   users: UsersRepository;
+  subscriptions: SubscriptionsRepository;
+  plans: PlansRepository;
   exercises: ExercisesRepository;
   challenges: ChallengesRepository;
   siteSettings: SiteSettingsRepository;
@@ -40,6 +48,8 @@ export function createServices(config: BackendConfig): Services {
     analytics: createSupabaseAnalyticsRepository(client),
     traffic: createSupabaseTrafficRepository(client),
     users: createSupabaseUsersRepository(client),
+    subscriptions: createSupabaseSubscriptionsRepository(client),
+    plans: createSupabasePlansRepository(client),
     exercises: createSupabaseExercisesRepository(client),
     challenges: createSupabaseChallengesRepository(client),
     siteSettings: createSupabaseSiteSettingsRepository(client),

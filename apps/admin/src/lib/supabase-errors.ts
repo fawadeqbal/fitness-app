@@ -16,6 +16,9 @@ const SQLSTATE = {
   insufficientPrivilege: '42501',
   uniqueViolation: '23505',
   noRows: 'PGRST116',
+  noDataFound: 'P0002',
+  // Raised only when deleting an account whose Pro plan still renews (cancel it first).
+  renewingPlan: '55000',
   jwtExpired: 'PGRST301',
 } as const;
 
@@ -31,7 +34,9 @@ export function toAppError(error: BackendErrorLike): AppError {
   if (error.status === HTTP_TOO_MANY) return appError('quota', error, 'errors.unknown');
   if (error.code === SQLSTATE.uniqueViolation)
     return appError('validation', error, 'errors.conflict');
-  if (error.code === SQLSTATE.noRows) return appError('not_found', error, 'errors.notFound');
+  if (error.code === SQLSTATE.noRows || error.code === SQLSTATE.noDataFound)
+    return appError('not_found', error, 'errors.notFound');
+  if (error.code === SQLSTATE.renewingPlan) return appError('validation', error, 'errors.renewing');
   if (error.code && VALIDATION_SQLSTATES.has(error.code))
     return appError('validation', error, 'errors.validation');
   return appError('unknown', error, 'errors.unknown');

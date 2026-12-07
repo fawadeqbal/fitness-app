@@ -6,6 +6,7 @@ export {
   ChipGroup,
   FormRow,
   FormStack,
+  RadioChips,
   SearchBox,
   SelectField,
   Switch,
