@@ -10,6 +10,7 @@ import {
 } from '@/features/auth';
 import { createLocalCoachRepository } from '@/features/coach';
 import { createMockPlanRepository, FULL_BODY_B } from '@/features/plan';
+import { createLocalProRepository } from '@/features/pro';
 import { createMockGateway, type RemoteWorkoutGateway } from '@/features/workout-player';
 import { createLocalAccountRepository } from '@/lib/account';
 import { createMemoryStore } from '@/lib/key-value-store';
@@ -40,6 +41,7 @@ export function createTestRepositories(
       }),
     exerciseSource: null,
     account: createLocalAccountRepository(),
+    pro: createLocalProRepository(),
     clock: Date.now,
   });
   const merged = { ...base, plans: createMockPlanRepository([FULL_BODY_B]), ...rest };

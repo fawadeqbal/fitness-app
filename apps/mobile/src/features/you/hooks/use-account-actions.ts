@@ -1,3 +1,4 @@
+import { appError } from '@fitness/core';
 import { useMutation } from '@tanstack/react-query';
 
 import { useSignOut } from '@/features/auth';
@@ -44,14 +45,24 @@ export function useExportData() {
   });
 }
 
-/** Deletes the account on the server, then signs out on this device. */
+/** Deleted and signed out, or stopped: a plan bought in an app store must be cancelled there. */
+export type DeleteAccountOutcome = 'deleted' | 'cancel_in_store';
+
+/**
+ * Deletes the account on the server, then signs out on this device. A paid plan that still
+ * renews is stopped first, so it never charges an account that no longer exists.
+ */
 export function useDeleteAccount() {
-  const { account } = useRepositories();
+  const { account, pro } = useRepositories();
   const signOut = useSignOut();
   return useMutation({
-    mutationFn: async () => {
-      await account.deleteAccount();
+    mutationFn: async (): Promise<DeleteAccountOutcome> => {
+      if ((await account.deleteAccount()) === 'plan_renews') {
+        if ((await pro.cancelForDeletion()) === 'cancel_in_store') return 'cancel_in_store';
+        if ((await account.deleteAccount()) === 'plan_renews') throw appError('unknown');
+      }
       await signOut.mutateAsync();
+      return 'deleted';
     },
   });
 }

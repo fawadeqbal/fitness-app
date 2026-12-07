@@ -39,6 +39,11 @@ import {
   createPlannedEntryCollection,
   createTrainingProfileCollection,
 } from '@/features/plan';
+import {
+  createLocalProRepository,
+  createSupabaseProRepository,
+  type ProRepository,
+} from '@/features/pro';
 import { createWeightCollection } from '@/features/progress';
 import {
   createMockGateway,
@@ -93,6 +98,8 @@ export interface RepositoryDependencies {
   /** Published exercise rows; null in prototype mode (bundled library only). */
   exerciseSource: ExerciseRowSource | null;
   account: AccountRepository;
+  /** The server's plan and payment links; prototype mode is today's app with nothing for sale. */
+  pro: ProRepository;
   clock: () => number;
 }
 
@@ -106,6 +113,7 @@ export function buildRepositories({
   createCoach,
   exerciseSource,
   account,
+  pro,
   clock,
 }: RepositoryDependencies): Repositories {
   const store = createStore(`user-data-${userId}`);
@@ -142,6 +150,7 @@ export function buildRepositories({
     checkIns,
     plannedEntries,
     account,
+    pro,
     workoutLog,
     meals,
     water,
@@ -204,6 +213,7 @@ export function createServices(): Services {
             : createLocalCoachRepository({ store, clock: now, newId }),
         exerciseSource: client ? createSupabaseExerciseSource(client) : null,
         account: client ? createSupabaseAccountRepository(client) : createLocalAccountRepository(),
+        pro: client ? createSupabaseProRepository(client) : createLocalProRepository(),
         clock: now,
       }),
   };

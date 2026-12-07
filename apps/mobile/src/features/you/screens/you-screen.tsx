@@ -1,4 +1,4 @@
-import { COACH_STYLES, type CoachStyle } from '@fitness/core';
+import { COACH_STYLES, isPlanRenewing, type CoachStyle } from '@fitness/core';
 import { SUPPORTED_LOCALES, type Locale } from '@fitness/i18n';
 import {
   Dialog,
@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useAuthRepository, useSession } from '@/features/auth';
 import { useSaveTrainingProfile, useTrainingProfile } from '@/features/plan';
+import { PlanRow, useEntitlements } from '@/features/pro';
 import { useActivitySummary } from '@/features/progress';
 import { saveLocale } from '@/lib/locale-preference';
 
@@ -37,6 +38,7 @@ export function YouScreen() {
   const saveProfile = useSaveTrainingProfile();
   const exportData = useExportData();
   const deleteAccount = useDeleteAccount();
+  const plan = useEntitlements();
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const email = session.status === 'signed_in' ? session.user.email : null;
   const isGuest = session.status === 'signed_in' && session.user.isGuest === true;
@@ -70,6 +72,7 @@ export function YouScreen() {
         </>
       ) : null}
       <ListGroup>
+        <PlanRow />
         <ListRow
           isFlat
           icon="challenge"
@@ -166,12 +169,17 @@ export function YouScreen() {
             {t('you.deleteError')}
           </Text>
         ) : null}
+        {deleteAccount.data === 'cancel_in_store' ? (
+          <Text variant="label" tone="danger" accessibilityRole="alert">
+            {t('pro.delete.inStore')}
+          </Text>
+        ) : null}
       </Stack>
       <AccountSection email={email} isGuest={isGuest} />
       <Dialog
         isOpen={isConfirmingDelete}
         title={t('you.deleteTitle')}
-        body={t('you.deleteBody')}
+        body={t(isPlanRenewing(plan) ? 'pro.delete.bodyWithPlan' : 'you.deleteBody')}
         cancel={{ label: t('you.deleteKeep'), onPress: () => setIsConfirmingDelete(false) }}
         confirm={{
           label: t('you.deleteConfirm'),

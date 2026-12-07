@@ -1,5 +1,7 @@
 import { PRO_STATES, type PlanState, type ProPlanId } from './plans';
 
+const MS_PER_DAY = 86_400_000;
+
 /** What Free and Pro get, and the paywall switch (plan_settings). Staff edit it. */
 export interface PlanSettings {
   readonly paywallEnabled: boolean;
@@ -96,6 +98,26 @@ export function primaryPlanAction(plan: MyPlan): 'subscribe' | 'manage' | 'none'
 
 export const hasProState = (state: PlanState): boolean => PRO_STATES.includes(state);
 
+/**
+ * Whether the app shows plans at all. With the paywall off and no plan or gift to look at,
+ * Pro stays out of sight and the app is today's app.
+ */
+export const isPlanShown = (plan: MyPlan): boolean =>
+  plan.isPaywallOn || planView(plan).kind !== 'free';
+
+/** Whether a plan would charge again; deleting the account stops it first. */
+export const isPlanRenewing = (plan: MyPlan): boolean =>
+  plan.subscription !== null &&
+  plan.subscription.willRenew &&
+  plan.subscription.state !== 'expired';
+
+/** Whether checkout starts with a free trial: one is on offer and the person never subscribed. */
+export const hasTrialOffer = (plan: MyPlan): boolean => plan.isTrialEligible && plan.trialDays > 0;
+
+/** When a trial that starts now would end, which is when the first payment is taken. */
+export const trialEndFor = (startMs: number, trialDays: number): number =>
+  startMs + trialDays * MS_PER_DAY;
+
 /** Whether a chart range reaches further back than the plan allows. */
 export const isHistoryLocked = (rangeDays: number, plan: MyPlan): boolean =>
   plan.historyDays !== null && rangeDays > plan.historyDays;
@@ -112,6 +134,9 @@ export function yearlySavingsPercent(monthlyAmount: number, yearlyAmount: number
   if (twelveMonths <= 0 || yearlyAmount >= twelveMonths) return 0;
   return Math.floor((1 - yearlyAmount / twelveMonths) * PERCENT);
 }
+
+/** What the yearly plan comes to each month, to compare with the monthly plan. */
+export const perMonth = (yearlyAmount: number): number => yearlyAmount / MONTHS_PER_YEAR;
 
 /** The price on sale for a plan with a provider, if staff have set one. */
 export const priceFor = (

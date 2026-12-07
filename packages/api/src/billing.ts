@@ -25,6 +25,10 @@ export const billingLinkSchema = z.object({ url: z.url({ protocol: /^https$/ }) 
 /** cancel_for_deletion: how many plans were stopped. */
 export const billingCancelSchema = z.object({ cancelled: z.number().int().min(0) });
 
+/** What the function answers with a 2xx status: the result under `data`. */
+export const billingLinkResponseSchema = z.object({ data: billingLinkSchema });
+export const billingCancelResponseSchema = z.object({ data: billingCancelSchema });
+
 /**
  * Why the function said no. unavailable: payments are not set up (no keys or no price);
  * conflict: the person already has a plan (manage it instead); manage_in_store: the plan was

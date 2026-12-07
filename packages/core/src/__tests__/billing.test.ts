@@ -1,11 +1,16 @@
 import {
   coachRepliesLeft,
   hasProState,
+  hasTrialOffer,
   isHistoryLocked,
+  isPlanRenewing,
+  isPlanShown,
   OPEN_PLAN,
+  perMonth,
   planView,
   primaryPlanAction,
   priceFor,
+  trialEndFor,
   yearlySavingsPercent,
   type MyPlan,
   type PlanPrice,
@@ -133,6 +138,29 @@ describe('entitlement helpers', () => {
     expect(coachRepliesLeft(plan(), 3)).toBe(2);
     expect(coachRepliesLeft(plan(), 9)).toBe(0);
   });
+
+  it('keeps plans out of sight with the paywall off, unless there is a plan or gift to see', () => {
+    expect(isPlanShown(OPEN_PLAN)).toBe(false);
+    expect(isPlanShown(plan())).toBe(true);
+    expect(isPlanShown({ ...OPEN_PLAN, giftEndsAt: NOW + DAY })).toBe(true);
+    expect(isPlanShown({ ...OPEN_PLAN, subscription: subscription({ state: 'expired' }) })).toBe(
+      true,
+    );
+  });
+
+  it('knows when a plan would charge again', () => {
+    expect(isPlanRenewing(plan({ subscription: subscription() }))).toBe(true);
+    expect(isPlanRenewing(plan({ subscription: subscription({ willRenew: false }) }))).toBe(false);
+    expect(isPlanRenewing(plan({ subscription: subscription({ state: 'expired' }) }))).toBe(false);
+    expect(isPlanRenewing(OPEN_PLAN)).toBe(false);
+  });
+
+  it('offers a trial only to people who never subscribed, and dates its end', () => {
+    expect(hasTrialOffer(plan({ isTrialEligible: true, trialDays: 7 }))).toBe(true);
+    expect(hasTrialOffer(plan({ isTrialEligible: false, trialDays: 7 }))).toBe(false);
+    expect(hasTrialOffer(plan({ isTrialEligible: true, trialDays: 0 }))).toBe(false);
+    expect(trialEndFor(NOW, 7)).toBe(NOW + 7 * DAY);
+  });
 });
 
 describe('prices', () => {
@@ -148,6 +176,7 @@ describe('prices', () => {
   });
 
   it('works out the yearly saving', () => {
+    expect(perMonth(3999)).toBeCloseTo(333.25);
     expect(yearlySavingsPercent(499, 3999)).toBe(33);
     expect(yearlySavingsPercent(499, 6000)).toBe(0);
     expect(yearlySavingsPercent(0, 100)).toBe(0);
