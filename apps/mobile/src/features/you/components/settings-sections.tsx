@@ -1,11 +1,9 @@
-import { ListGroup, ListRow, SectionHeader, Stack, Text } from '@fitness/ui';
+import { ListGroup, ListRow, SectionHeader, Stack } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { HealthSettingsRow } from '@/features/health';
 import { useTrainingProfile } from '@/features/plan';
-
-import { useExportData } from '../hooks/use-account-actions';
 
 /** Training: everything that changes your workouts and meals. */
 export function TrainingSection() {
@@ -87,10 +85,9 @@ export function RemindersHealthSection() {
 }
 
 /** Privacy and data: what we keep, a copy of it, and the licences. */
-export function PrivacySection({ isOnline }: { isOnline: boolean }) {
+export function PrivacySection() {
   const { t } = useTranslation();
   const router = useRouter();
-  const exportData = useExportData();
   return (
     <Stack gap="xs">
       <SectionHeader title={t('you.privacy')} />
@@ -107,11 +104,8 @@ export function PrivacySection({ isOnline }: { isOnline: boolean }) {
           icon="download"
           iconBadge="neutral"
           title={t('you.export')}
-          subtitle={isOnline ? t('you.exportSubtitle') : t('you.needsInternet')}
-          {...(exportData.isPending ? { value: t('you.exportPreparing') } : {})}
-          {...(isOnline
-            ? { onPress: () => !exportData.isPending && exportData.mutate(t('you.exportTitle')) }
-            : {})}
+          subtitle={t('you.exportSubtitle')}
+          onPress={() => router.push('/export')}
         />
         <ListRow
           isFlat
@@ -121,11 +115,6 @@ export function PrivacySection({ isOnline }: { isOnline: boolean }) {
           onPress={() => router.push('/licences')}
         />
       </ListGroup>
-      {exportData.isError ? (
-        <Text variant="label" tone="danger" accessibilityRole="alert">
-          {t('you.exportError')}
-        </Text>
-      ) : null}
     </Stack>
   );
 }

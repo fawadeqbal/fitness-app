@@ -280,6 +280,10 @@ export const youEn = {
   export: 'Download my data',
   exportSubtitle: 'A copy of everything you logged',
   needsInternet: 'Needs internet. Try again when you are back online.',
+  exportBody:
+    'One file with everything you logged: workouts, meals, weigh-ins, coach chats and settings. You choose where to save or send it.',
+  exportPrepare: 'Prepare my file',
+  exportDone: 'Your file is ready. Choose where to save or send it.',
   exportTitle: 'My fitness data',
   exportPreparing: 'Preparing…',
   exportError: "We couldn't prepare your export. Please try again.",

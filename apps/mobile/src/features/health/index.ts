@@ -15,3 +15,4 @@ export {
   useManageHealth,
 } from './hooks/use-health';
 export { useHealthConnectFlow, type HealthConnectFlow } from './hooks/use-health-connect-flow';
+export { HealthSettingsScreen } from './screens/health-settings-screen';

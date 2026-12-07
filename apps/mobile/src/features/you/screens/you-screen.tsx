@@ -41,7 +41,7 @@ export function YouScreen() {
   const email = session.status === 'signed_in' ? session.user.email : null;
   const isGuest = session.status === 'signed_in' && session.user.isGuest === true;
   const name = profile.data?.displayName ?? email ?? t('account.deviceOnly');
-  // Only server work (export of the server copy, sign out, delete) waits for signal.
+  // Only server work (sign out, delete) waits for signal.
   const hasServer = isOnline || !requiresSignIn;
 
   return (
@@ -70,7 +70,7 @@ export function YouScreen() {
       <TrainingSection />
       <RemindersHealthSection />
       <AppSection />
-      <PrivacySection isOnline={hasServer} />
+      <PrivacySection />
       <AccountSection
         email={email}
         isGuest={isGuest}

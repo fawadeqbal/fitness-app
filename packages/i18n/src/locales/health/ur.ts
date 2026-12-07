@@ -70,5 +70,7 @@ export const healthUr: TranslationShape['health'] = {
     connectedRow: '{{total}} میں سے {{shared}} شیئر',
     manage: 'ترتیب دیں',
     manageA11y: 'ہیلتھ کنیکٹ ترتیب دیں',
+    whatWeRead: 'ہم کیا پڑھتے ہیں',
+    changeAccess: 'بدلیں کہ ہم کیا پڑھ سکتے ہیں',
   },
 };
