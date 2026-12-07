@@ -25,6 +25,7 @@ appId: com.fitnessapp.mobile
             - tapOn: 'Skip'
       - runFlow:
           when:
+            visible: 'Continue'
             notVisible: 'Skip'
           commands:
             - tapOn: 'Continue'
