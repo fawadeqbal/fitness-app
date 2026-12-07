@@ -71,6 +71,19 @@ describe('ListRow', () => {
     expect(screen.getByLabelText('Plank')).toBeOnTheScreen();
     expect(screen.queryByRole('button')).toBeNull();
   });
+
+  it('shows its icon in a tinted badge for settings lists, still one labelled button', async () => {
+    await render(
+      <ListRow
+        title="Coach style"
+        value="Calm"
+        icon="coach"
+        iconBadge="brand"
+        onPress={jest.fn()}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Coach style, Calm' })).toBeOnTheScreen();
+  });
 });
 
 describe('progress and headers', () => {

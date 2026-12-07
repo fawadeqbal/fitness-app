@@ -62,6 +62,7 @@ export {
 } from './patterns/set-chips';
 export { SpotlightCard, type SpotlightCardProps } from './patterns/spotlight-card';
 export { useNavigationColors } from './navigation-colors';
+export { APPEARANCES, applyAppearance, isAppearance, type Appearance } from './appearance';
 export { TextField, type TextFieldProps } from './components/text-field';
 export {
   Chip,

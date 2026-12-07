@@ -68,5 +68,7 @@ export const healthEn = {
     connectedRow: '{{shared}} of {{total}} shared',
     manage: 'Manage',
     manageA11y: 'Manage Health Connect',
+    whatWeRead: 'What we read',
+    changeAccess: 'Change what we can read',
   },
 } as const;

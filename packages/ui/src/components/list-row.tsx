@@ -4,6 +4,7 @@ import { StyleSheet } from 'react-native-unistyles';
 
 import { Icon, type IconName, type IconTone } from '../primitives/icon';
 import { Text } from '../primitives/text';
+import { IconBadge, type IconBadgeTone } from './icon-badge';
 
 export interface ListRowProps {
   title: string;
@@ -13,6 +14,8 @@ export interface ListRowProps {
   icon?: IconName;
   iconTone?: IconTone;
   isIconFilled?: boolean;
+  /** Shows the icon in a soft-tinted circle of this tone (settings lists) instead of bare. */
+  iconBadge?: IconBadgeTone;
   /** Makes the row a button with a chevron. */
   onPress?: () => void;
   /** Extra control at the end, such as a delete button. */
@@ -33,6 +36,7 @@ export function ListRow({
   icon,
   iconTone = 'secondary',
   isIconFilled = false,
+  iconBadge,
   onPress,
   trailing,
   isFlat = false,
@@ -43,7 +47,13 @@ export function ListRow({
   const label = [title, subtitle, value].filter(Boolean).join(', ');
   const content = (
     <>
-      {icon ? (
+      {icon && iconBadge ? (
+        <IconBadge
+          icon={icon}
+          tone={isDestructive ? 'danger' : iconBadge}
+          isFilled={isIconFilled}
+        />
+      ) : icon ? (
         <Icon name={icon} tone={isDestructive ? 'danger' : iconTone} isFilled={isIconFilled} />
       ) : null}
       <View style={styles.text}>
