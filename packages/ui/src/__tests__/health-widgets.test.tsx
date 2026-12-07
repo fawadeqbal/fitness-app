@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { Sparkline } from '../charts/sparkline';
 import { ListRow } from '../components/list-row';
+import { NumberBadge } from '../components/number-badge';
 import { ActivityRings } from '../components/progress-ring';
 import { CardHeader } from '../data/card-header';
 import { MetricTile } from '../data/metric-tile';
@@ -74,5 +75,18 @@ describe('ListRow in a grouped list', () => {
       <ListRow isFlat icon="heart" iconBadge="danger" title="Health Connect" value="Connected" />,
     );
     expect(screen.getByLabelText('Health Connect, Connected')).toBeOnTheScreen();
+  });
+
+  it('shows a step number at the start without reading it twice', async () => {
+    await render(
+      <ListRow
+        isFlat
+        leading={<NumberBadge value={2} />}
+        title="Overhead press"
+        onPress={() => {}}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Overhead press' })).toBeOnTheScreen();
+    expect(screen.getByText('2', { includeHiddenElements: true })).toBeOnTheScreen();
   });
 });

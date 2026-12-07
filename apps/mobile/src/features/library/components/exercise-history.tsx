@@ -3,12 +3,15 @@ import {
   Card,
   ErrorState,
   LineChart,
+  ListGroup,
   ListRow,
+  MetricGrid,
+  MetricTile,
   SectionHeader,
   Skeleton,
   Stack,
-  StatTile,
   Text,
+  type IconName,
 } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
@@ -16,9 +19,6 @@ import { useExerciseHistory } from '../hooks/use-exercise-history';
 
 const RECENT_SHOWN = 5;
 const MIN_CHART_POINTS = 2;
-/** Record tiles sit two to a row. */
-const pairs = <T,>(items: readonly T[]): T[][] =>
-  items.flatMap((item, index) => (index % 2 === 0 ? [items.slice(index, index + 2)] : []));
 const ONE_DECIMAL = { maximumFractionDigits: 1 } as const;
 
 /** Personal records, a progress chart and recent sessions for one exercise. */
@@ -67,17 +67,21 @@ export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
   const tiles = [
     records.bestSet && {
       label: t('strength.history.records.bestSet'),
+      icon: 'trophy' as IconName,
       value: describe(records.bestSet.value),
     },
     records.oneRepMaxKg && {
       label: t('strength.history.records.oneRepMax'),
+      icon: 'streak' as IconName,
       value: kg(records.oneRepMaxKg.value),
     },
     records.volumeKg && {
       label: t('strength.history.records.volume'),
+      icon: 'train' as IconName,
       value: kg(records.volumeKg.value),
     },
     records.topValue && {
+      icon: 'timer' as IconName,
       label: t(
         isTimed ? 'strength.history.records.topSeconds' : 'strength.history.records.topReps',
       ),
@@ -94,13 +98,17 @@ export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
         </Text>
       ) : (
         <>
-          {pairs(tiles).map((row) => (
-            <Stack key={row[0]?.label} direction="row" gap="sm">
-              {row.map((tile) => (
-                <StatTile key={tile.label} value={tile.value} label={tile.label} />
-              ))}
-            </Stack>
-          ))}
+          <MetricGrid>
+            {tiles.map((tile) => (
+              <MetricTile
+                key={tile.label}
+                icon={tile.icon}
+                tone="move"
+                label={tile.label}
+                value={tile.value}
+              />
+            ))}
+          </MetricGrid>
           <Card>
             <Text variant="label" tone="tertiary">
               {t(`strength.history.chart.${metric}`)}
@@ -131,15 +139,17 @@ export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
             ) : null}
           </Card>
           <SectionHeader title={t('strength.history.recent')} />
-          {recent.map((session: ExerciseSession) => (
-            <ListRow
-              key={session.sessionId}
-              icon="calendar"
-              title={date(session.at)}
-              subtitle={t('strength.history.sets', { count: session.sets.length })}
-              value={describe(session.best)}
-            />
-          ))}
+          <ListGroup>
+            {recent.map((session: ExerciseSession) => (
+              <ListRow
+                key={session.sessionId}
+                isFlat
+                title={date(session.at)}
+                subtitle={t('strength.history.sets', { count: session.sets.length })}
+                value={describe(session.best)}
+              />
+            ))}
+          </ListGroup>
         </>
       )}
     </Stack>
