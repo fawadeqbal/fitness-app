@@ -69,6 +69,7 @@ export const proEn = {
   },
   nudge: {
     seePro: 'See Pro',
+    you: 'Try Pro for more coach replies and all your history. The core app stays free.',
     coachLimit_one:
       "That's today's {{count}} free reply. Your coach is back tomorrow, and everything you logged is saved.",
     coachLimit_other:

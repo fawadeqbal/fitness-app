@@ -71,6 +71,7 @@ export const proUr: TranslationShape['pro'] = {
   },
   nudge: {
     seePro: 'پرو دیکھیں',
+    you: 'زیادہ کوچ جوابات اور اپنی پوری تاریخ کے لیے پرو آزمائیں۔ بنیادی ایپ مفت ہی رہے گی۔',
     coachLimit_one:
       'آج کا {{count}} مفت جواب پورا ہو گیا۔ آپ کا کوچ کل واپس آئے گا، اور آپ کا لاگ کیا ہوا سب کچھ محفوظ ہے۔',
     coachLimit_other:

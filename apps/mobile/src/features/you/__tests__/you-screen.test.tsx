@@ -1,4 +1,5 @@
 import { appError } from '@fitness/core';
+import { onlineManager } from '@tanstack/react-query';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { useSession, useSessionStore, type AuthRepository, type AuthUser } from '@/features/auth';
@@ -45,19 +46,21 @@ beforeEach(() => {
 describe('You', () => {
   it('shows level, streak weeks and settings in prototype mode, with no sign-out or delete', async () => {
     await renderWithApp(<YouScreen />);
-    expect(await screen.findByRole('header', { name: /Level 1/ })).toBeOnTheScreen();
+    expect(await screen.findByText(/^Level 1 · /)).toBeOnTheScreen();
     expect(screen.getByText('0-week streak')).toBeOnTheScreen();
     expect(screen.getByLabelText(/This week: 0 of 3 sessions, not kept/)).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Delete account' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Delete account/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Your plan/ })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: /Edit your plan/ }));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/onboarding', params: { mode: 'edit' } });
   });
 
-  it('shows the plan once the paywall is on, and opens it', async () => {
+  it('points a Free person to Pro once the paywall is on', async () => {
     await renderWithApp(<YouScreen />, createTestRepositories({ pro: createFakePro() }));
-    await fireEvent.press(await screen.findByRole('button', { name: 'Your plan, Free' }));
+    // Free gets a kind pointer to Pro instead of a plan row.
+    expect(await screen.findByText(/The core app stays free/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'See Pro' }));
     expect(mockPush).toHaveBeenCalledWith('/pro');
   });
 
@@ -65,7 +68,7 @@ describe('You', () => {
     const repositories = createTestRepositories();
     await repositories.weights.save({ id: testUuid(1), measuredAt: Date.now(), weightKg: 72.5 });
     await renderWithApp(<YouScreen />, repositories);
-    await fireEvent.press(await screen.findByRole('button', { name: 'Export my data' }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Download my data/ }));
     await waitFor(() => expect(mockShare).toHaveBeenCalledTimes(1));
     const [title, message] = mockShare.mock.calls[0] ?? [];
     expect(title).toBe('My fitness data');
@@ -94,7 +97,7 @@ describe('You', () => {
       },
     });
     await renderWithApp(<YouScreen />, repositories);
-    await fireEvent.press(await screen.findByRole('button', { name: 'Export my data' }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Download my data/ }));
     await waitFor(() => expect(mockShare).toHaveBeenCalledTimes(1));
     expect(JSON.parse(mockShare.mock.calls[0]?.[1] ?? '{}')).toMatchObject({
       account: { display_name: 'Sara' },
@@ -113,11 +116,11 @@ describe('You', () => {
       eraseDeviceData,
     });
     await renderWithApp(<SignedInYou />, repositories, { auth });
-    await fireEvent.press(await screen.findByRole('button', { name: 'Delete account' }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Delete account/ }));
     expect(screen.getByText('Delete your account?')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Keep my account' }));
     expect(deleteAccount).not.toHaveBeenCalled();
-    await fireEvent.press(screen.getByRole('button', { name: 'Delete account' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Delete account/ }));
     await fireEvent.press(screen.getByRole('button', { name: 'Delete everything' }));
     await waitFor(() => expect(auth.signOut).toHaveBeenCalled());
     expect(deleteAccount).toHaveBeenCalledTimes(1);
@@ -133,7 +136,7 @@ describe('You', () => {
       },
     });
     await renderWithApp(<SignedInYou />, repositories, { auth });
-    await fireEvent.press(await screen.findByRole('button', { name: 'Delete account' }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Delete account/ }));
     await fireEvent.press(screen.getByRole('button', { name: 'Delete everything' }));
     expect(
       await screen.findByText(
@@ -160,7 +163,8 @@ describe('deleting with a Pro plan', () => {
     });
     await renderWithApp(<SignedInYou />, repositories, { auth });
     await screen.findByRole('button', { name: 'Your plan, Active' });
-    await fireEvent.press(screen.getByRole('button', { name: 'Delete account' }));
+    expect(screen.getByText('Pro')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: /^Delete account/ }));
     expect(screen.getByText(/stops your Pro plan so it never charges you again/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Delete everything' }));
     await waitFor(() => expect(auth.signOut).toHaveBeenCalled());
@@ -186,7 +190,7 @@ describe('deleting with a Pro plan', () => {
       }),
       { auth },
     );
-    await fireEvent.press(await screen.findByRole('button', { name: 'Delete account' }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Delete account/ }));
     await fireEvent.press(screen.getByRole('button', { name: 'Delete everything' }));
     expect(await screen.findByText(/can only be cancelled there/)).toBeOnTheScreen();
     expect(deleteAccount).toHaveBeenCalledTimes(1);
@@ -205,9 +209,13 @@ describe('account section', () => {
         return () => undefined;
       }),
     });
-    await renderWithApp(<AccountSection email="sara@example.com" isGuest={false} />, undefined, {
-      auth,
-    });
+    await renderWithApp(
+      <AccountSection email="sara@example.com" isGuest={false} isOnline onDelete={jest.fn()} />,
+      undefined,
+      {
+        auth,
+      },
+    );
     expect(await screen.findByText('sara@example.com')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Sign out' }));
     await waitFor(() =>
@@ -220,9 +228,27 @@ describe('account section', () => {
 
   it('never offers a guest a sign-out that would lose their progress', async () => {
     const auth = fakeAuth();
-    await renderWithApp(<AccountSection email={null} isGuest />, undefined, { auth });
+    await renderWithApp(
+      <AccountSection email={null} isGuest isOnline onDelete={jest.fn()} />,
+      undefined,
+      { auth },
+    );
     expect(await screen.findByText('Guest (no email yet)')).toBeOnTheScreen();
     expect(screen.getByText(/add an email later/)).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
+  });
+});
+
+describe('offline', () => {
+  afterEach(() => onlineManager.setOnline(true));
+
+  it('keeps sign out, delete and download visible but disabled, saying why', async () => {
+    onlineManager.setOnline(false);
+    const auth = fakeAuth();
+    await renderWithApp(<SignedInYou />, createTestRepositories(), { auth });
+    expect(await screen.findByRole('button', { name: 'Sign out needs internet' })).toBeDisabled();
+    expect(screen.getByLabelText(/^Delete account, Needs internet/)).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^Delete account/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Download my data/ })).toBeNull();
   });
 });

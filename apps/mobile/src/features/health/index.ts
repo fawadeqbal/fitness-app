@@ -4,6 +4,7 @@ export {
   HealthUpdateCard,
 } from './components/connect/health-connect-card';
 export { HealthConnectSheet } from './components/connect/health-connect-sheet';
+export { HealthSettingsRow } from './components/connect/health-settings-row';
 export { HealthCard } from './components/health-card';
 export { HealthHistorySection } from './components/history/health-history-section';
 export {

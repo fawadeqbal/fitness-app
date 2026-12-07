@@ -607,6 +607,7 @@ export const en = {
     guestNote:
       'Your progress is saved to this account. You can add an email later to use it on another phone.',
     signOut: 'Sign out',
+    signOutOffline: 'Sign out needs internet',
     signOutNote: 'Your workouts are saved to your account and come back when you sign in again.',
     reminders: 'Reminders',
     goals: 'Calorie and water goals',
