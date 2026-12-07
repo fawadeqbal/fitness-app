@@ -188,7 +188,7 @@ export function SystemMap({ openApp, openAdmin }: { openApp: (state: Partial<App
               ]}
             />
             {s.bodyModel === 'free'
-              ? `Free anatomy (BodyParts3D / Z-Anatomy, CC BY-SA, credited in the app). Clips: ${FREE_CLIPS.join(', ')}.`
+              ? `Free anatomy (Heatsy Body Model from Z-Anatomy / BodyParts3D, CC BY-SA, credited in the app). Clips: ${FREE_CLIPS.join(', ')}.`
               : 'Pro rigged muscle body (one-off purchase) with its own clip for each move. Same screens, same player: only the provider changes.'}
           </Box>
           <Arrow />

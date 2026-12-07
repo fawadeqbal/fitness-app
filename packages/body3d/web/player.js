@@ -18,12 +18,13 @@ import { createProps } from './engine/props.js';
 import { createMachines } from './engine/machines.js';
 import { LIBRARY } from './engine/library/index.js';
 
-/** Free provider: BodyParts3D / Z-Anatomy body (CC BY-SA 4.0) and its procedural clips. */
+/** Free provider: the Heatsy Body Model (CC BY-SA 4.0) and its procedural clips. */
 export const FREE_BODY = {
   id: 'free-anatomy',
-  version: 1,
-  bytes: 9_081_789,
-  credit: 'Body: BodyParts3D / Z-Anatomy, CC BY-SA 4.0',
+  version: 2,
+  bytes: 4_651_210,
+  credit:
+    'Body: Heatsy Body Model (DDDEV LTD), adapted from Z-Anatomy and BodyParts3D, CC BY-SA 4.0',
 };
 
 /**
@@ -126,7 +127,8 @@ const VIEW_CHOICES = new Set([
 ]);
 /** Which meshes each body style draws. */
 const STYLE_LAYERS = {
-  muscles: { muscles: true, bone: true, skin: false },
+  // The muscle body carries its own mannequin head, hands and feet; the skeleton shows on its own.
+  muscles: { muscles: true, bone: false, skin: false },
   skeleton: { muscles: false, bone: true, skin: false },
   xray: { muscles: false, bone: true, skin: true },
 };
@@ -383,7 +385,7 @@ export function createPlayer({
   /** Loads the engine and the body once; later calls return the same promise. */
   function load({ THREE, addons }) {
     if (loading) return loading;
-    onStatus({ state: 'loading', progress: 0, bytes: 0, source: null });
+    onStatus({ state: 'loading', progress: 0, bytes: 4_651_210, source: null });
     loading = (async () => {
       const data = await loadModel((progress, bytes) =>
         onStatus({ state: 'loading', progress, bytes, source: 'network' }),
@@ -419,7 +421,7 @@ export function createPlayer({
       onStatus({
         state: 'error',
         progress: 0,
-        bytes: 0,
+        bytes: 4_651_210,
         source: null,
         message: String(err?.message ?? err),
       });

@@ -444,7 +444,8 @@ export const en = {
       breathReps: 'Down 3s, breathe in · Up 1s, breathe out',
       breathTimed: 'Hold and breathe slowly',
       proNote: 'The 3D body shows the muscles; the Pro body adds the movement for this move.',
-      credit: 'Body: BodyParts3D / Z-Anatomy, CC BY-SA 4.0',
+      credit:
+        'Body: Heatsy Body Model (DDDEV LTD), adapted from Z-Anatomy and BodyParts3D, CC BY-SA 4.0',
       meta: '{{equipment}} · {{level}}',
     },
   },
