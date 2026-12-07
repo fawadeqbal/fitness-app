@@ -17,31 +17,29 @@ interface MainTabBarProps {
   navigateToTab: (routeKey: string) => void;
 }
 
-/** The floating glass tab bar, with the running workout docked above it when there is one. */
+/** The floating tab bar card, with the running workout as a row on top when there is one. */
 export function MainTabBar({ state, navigateToTab }: MainTabBarProps) {
   const { t } = useTranslation();
   return (
-    <>
-      <ActiveWorkoutDock />
-      <TabBar
-        accessibilityLabel={t('tabs.label')}
-        items={state.routes.flatMap((route, index) => {
-          const tab = MAIN_TABS.find((candidate) => candidate.name === route.name) ?? MAIN_TABS[0];
-          if (!isTabShown(route.name)) return [];
-          const onPress = () => navigateToTab(route.key);
-          const isActive = state.index === index;
-          return [
-            {
-              key: route.key,
-              label: t(tab.label),
-              icon: tab.icon,
-              isActive,
-              onPress,
-              testID: `tab-${tab.name}`,
-            },
-          ];
-        })}
-      />
-    </>
+    <TabBar
+      accessibilityLabel={t('tabs.label')}
+      accessory={<ActiveWorkoutDock />}
+      items={state.routes.flatMap((route, index) => {
+        const tab = MAIN_TABS.find((candidate) => candidate.name === route.name) ?? MAIN_TABS[0];
+        if (!isTabShown(route.name)) return [];
+        const onPress = () => navigateToTab(route.key);
+        const isActive = state.index === index;
+        return [
+          {
+            key: route.key,
+            label: t(tab.label),
+            icon: tab.icon,
+            isActive,
+            onPress,
+            testID: `tab-${tab.name}`,
+          },
+        ];
+      })}
+    />
   );
 }

@@ -1,0 +1,136 @@
+import type { ReactNode } from 'react';
+import { Pressable, View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
+
+import { IconBadge, type IconBadgeTone } from '../components/icon-badge';
+import { ProgressBar } from '../components/progress-bar';
+import type { RingTone } from '../components/progress-ring';
+import type { IconName } from '../primitives/icon';
+import { Text } from '../primitives/text';
+import { TrendDelta, type TrendDeltaValue } from './trend-delta';
+
+export type MetricTone = Extract<
+  IconBadgeTone,
+  'brand' | 'move' | 'eat' | 'drink' | 'xp' | 'neutral'
+>;
+
+export interface MetricTileProps {
+  icon: IconName;
+  tone?: MetricTone;
+  /** What the number is: "Steps", "Distance". */
+  label: string;
+  /** The number, already formatted for the locale: "8,214". "–" when there is none. */
+  value: string;
+  /** Shown smaller after the value: "km", "kg". */
+  unit?: string;
+  delta?: TrendDeltaValue;
+  /** One quiet line under the value: "Goal 8,000", "Last night". */
+  caption?: string;
+  /** 0 to 1 toward a goal; drawn as a thin bar under the value, with `caption` saying the goal. */
+  progress?: number;
+  onPress?: () => void;
+  testID?: string;
+}
+
+const BAR_TONE: Readonly<Record<MetricTone, RingTone>> = {
+  brand: 'brand',
+  move: 'move',
+  eat: 'eat',
+  drink: 'drink',
+  xp: 'xp',
+  neutral: 'brand',
+};
+
+/**
+ * One metric as a tile: tinted icon, label, a big tabular number with its unit, and an optional
+ * change or caption. Same size and rhythm everywhere, so a grid of them lines up.
+ */
+export function MetricTile({
+  icon,
+  tone = 'brand',
+  label,
+  value,
+  unit,
+  delta,
+  caption,
+  progress,
+  onPress,
+  testID,
+}: MetricTileProps) {
+  const spoken = [label, unit ? `${value} ${unit}` : value, delta?.label, caption]
+    .filter(Boolean)
+    .join(', ');
+  const body: ReactNode = (
+    <>
+      <View style={styles.head}>
+        <IconBadge icon={icon} tone={tone} size="sm" />
+        <View style={styles.label}>
+          <Text variant="label" tone="secondary" numberOfLines={1}>
+            {label}
+          </Text>
+        </View>
+      </View>
+      <Text variant="numericM" numberOfLines={1}>
+        {value}
+        {unit ? (
+          <Text variant="labelStrong" tone="tertiary">
+            {` ${unit}`}
+          </Text>
+        ) : null}
+      </Text>
+      {progress !== undefined ? (
+        <ProgressBar
+          progress={progress}
+          tone={BAR_TONE[tone]}
+          thickness="sm"
+          accessibilityLabel={spoken}
+        />
+      ) : null}
+      {delta ? <TrendDelta {...delta} /> : null}
+      {caption ? (
+        <Text variant="caption" tone="tertiary" numberOfLines={2}>
+          {caption}
+        </Text>
+      ) : null}
+    </>
+  );
+  if (onPress) {
+    return (
+      <Pressable
+        testID={testID}
+        accessibilityRole="button"
+        accessibilityLabel={spoken}
+        onPress={onPress}
+        style={({ pressed }) => styles.tile(pressed)}
+      >
+        {body}
+      </Pressable>
+    );
+  }
+  return (
+    <View testID={testID} style={styles.tile(false)} accessible accessibilityLabel={spoken}>
+      {body}
+    </View>
+  );
+}
+
+/** Two tiles per row, equal widths; an odd last tile keeps half width so the grid stays even. */
+export function MetricGrid({ children }: { children: ReactNode }) {
+  return <View style={styles.grid}>{children}</View>;
+}
+
+const styles = StyleSheet.create((theme) => ({
+  tile: (isPressed: boolean) => ({
+    flexGrow: 1,
+    flexBasis: '40%',
+    gap: theme.space.xs,
+    padding: theme.space.md,
+    borderRadius: theme.radius.row,
+    borderCurve: 'continuous',
+    backgroundColor: isPressed ? theme.color.bg.tintPressed : theme.color.bg.sunken,
+    transform: [{ scale: isPressed ? theme.motion.pressScale : 1 }],
+  }),
+  head: { flexDirection: 'row', alignItems: 'center', gap: theme.space.sm },
+  label: { flex: 1, minWidth: 0 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.space.sm },
+}));
