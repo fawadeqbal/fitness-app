@@ -25,8 +25,8 @@ export const playEn = {
   level: {
     title: 'Level {{level}}',
     xp: '{{xp}} XP to level {{next}}',
-    streak_one: '{{count}} week streak',
-    streak_other: '{{count}} week streak',
+    streak_one: '{{count}}-week streak',
+    streak_other: '{{count}}-week streak',
     workouts_one: '{{count}} workout',
     workouts_other: '{{count}} workouts',
   },
@@ -45,6 +45,7 @@ export const playEn = {
   fresh: {
     title: 'Train what is fresh',
     body: 'Your {{area}} rested the most this week. A quick session keeps things balanced.',
+    startBody: 'Nothing trained yet this week. Any quick session is a good start.',
   },
   activity: {
     emptyTitle: 'No active minutes yet this week',

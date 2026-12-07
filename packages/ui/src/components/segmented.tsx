@@ -40,7 +40,12 @@ export function Segmented<T extends string>({
             hitSlop={SEGMENT_HIT_SLOP}
             style={styles.segment(isOn, isCompact)}
           >
-            <Text variant="labelStrong" tone={isOn ? 'primary' : 'tertiary'} numberOfLines={1}>
+            <Text
+              variant="labelStrong"
+              tone={isOn ? 'primary' : 'tertiary'}
+              align="center"
+              numberOfLines={MAX_LABEL_LINES}
+            >
               {option.label}
             </Text>
           </Pressable>
@@ -49,6 +54,9 @@ export function Segmented<T extends string>({
     </View>
   );
 }
+
+/** Large text wraps a label to a second line rather than cutting it to "Mo…". */
+const MAX_LABEL_LINES = 2;
 
 /** The 4 dp track padding brings a 40 dp segment to the 48 dp target. */
 const SEGMENT_HIT_SLOP = 4;
@@ -66,7 +74,8 @@ const styles = StyleSheet.create((theme) => ({
     flexShrink: 1,
     flexBasis: isCompact ? 'auto' : 0,
     minWidth: isCompact ? theme.size.touchMin : 0,
-    height: theme.size.control.sm,
+    minHeight: theme.size.control.sm,
+    paddingVertical: theme.space.xxs,
     paddingHorizontal: isCompact ? theme.space.lg : theme.space.sm + theme.space.xxs,
     alignItems: 'center',
     justifyContent: 'center',

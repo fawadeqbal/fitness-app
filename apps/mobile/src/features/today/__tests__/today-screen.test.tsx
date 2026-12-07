@@ -1,4 +1,5 @@
 import type { WorkoutPlan } from '@fitness/core';
+import { onlineManager } from '@tanstack/react-query';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import { createMockPlanRepository, FULL_BODY_B, type PlanRepository } from '@/features/plan';
@@ -73,10 +74,15 @@ describe('Today', () => {
     });
     await renderWithApp(<TodayScreen />, createTestRepositories({ health }));
     expect(await screen.findByText('42 / 30 min')).toBeOnTheScreen();
-    // Move and Steps fill from Health Connect; Move is not shared here, so it says how to fill it.
+    // Move and Steps fill from Health Connect; Move is not shared here, so it says to share it
+    // (not to connect: it is connected).
     expect(screen.getByLabelText(/steps 11,387 of 8,000/)).toBeOnTheScreen();
-    expect(screen.getByTestId('activity-connect-hint')).toBeOnTheScreen();
-    expect(await screen.findByLabelText(/^Steps today, 11,387, Goal 8,000/)).toBeOnTheScreen();
+    expect(screen.getByTestId('activity-connect-hint')).toHaveTextContent(
+      'To fill Move and Steps, share calories and steps in Health Connect.',
+    );
+    // Steps show once, on the rings: the body card below does not repeat them.
+    expect(await screen.findByTestId('health-stats')).toBeOnTheScreen();
+    expect(screen.queryByLabelText(/^Steps today/)).toBeNull();
   });
 
   it('fills Move from active calories and shows Eat and Drink as bars', async () => {
@@ -173,14 +179,47 @@ describe('Today', () => {
     expect(screen.getByText('Readiness: take it steady')).toBeOnTheScreen();
   });
 
+  it('shows one clear offline notice instead of the small sync pill', async () => {
+    await renderWithApp(<TodayScreen />);
+    await screen.findByRole('header', { name: 'Full body B' });
+    await act(async () => onlineManager.setOnline(false));
+    expect(await screen.findByTestId('offline-notice')).toHaveTextContent(
+      'No signal. Your logs are saved and will sync later.',
+    );
+    expect(screen.getAllByText('No signal. Your logs are saved and will sync later.')).toHaveLength(
+      1,
+    );
+    await act(async () => onlineManager.setOnline(true));
+  });
+
+  it('greets a new person without a 0-week streak', async () => {
+    await renderWithApp(<TodayScreen />);
+    expect(await screen.findByText('Level 1')).toBeOnTheScreen();
+    expect(screen.queryByText(/week streak/)).toBeNull();
+  });
+
+  it('shows the plan error in a card, with the rest of the day still there', async () => {
+    const plans: PlanRepository = {
+      ...createMockPlanRepository([]),
+      getToday: async () => {
+        throw new Error('disk');
+      },
+    };
+    await renderWithApp(<TodayScreen />, createTestRepositories({ plans }));
+    expect(
+      await screen.findByText("We couldn't load today's plan.", {}, { timeout: 4000 }),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Activity' })).toBeOnTheScreen();
+  });
+
   it('moves the workout to tomorrow, and can undo it', async () => {
     await renderWithApp(<TodayScreen />);
     await screen.findByRole('header', { name: 'Full body B' });
     await fireEvent.press(screen.getByRole('button', { name: 'Tomorrow' }));
-    expect(await screen.findByText('Moved to tomorrow. Your streak is safe.')).toBeOnTheScreen();
     expect(await screen.findByText('Rest day today')).toBeOnTheScreen();
-    const [undo] = screen.getAllByRole('button', { name: 'Undo' });
-    if (undo) await fireEvent.press(undo);
+    // One Undo, on the card that replaced the workout: no toast repeating it.
+    expect(screen.queryByText('Moved to tomorrow. Your streak is safe.')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
     expect(await screen.findByRole('header', { name: 'Full body B' })).toBeOnTheScreen();
   });
 });

@@ -29,21 +29,22 @@ export function CalendarHeat({ weeks, dayLabels, accessibilityLabel }: CalendarH
       accessible
       accessibilityRole="image"
       accessibilityLabel={accessibilityLabel}
-      style={styles.row}
+      style={styles.grid}
     >
-      <View style={styles.column} importantForAccessibility="no-hide-descendants">
-        {dayLabels.map((label, index) => (
-          <View key={`${label}-${index}`} style={styles.labelCell}>
+      {/* One row per weekday, so each label sits on its own row of squares at any width or text size. */}
+      {dayLabels.map((label, dayIndex) => (
+        <View
+          key={`${label}-${dayIndex}`}
+          style={styles.row}
+          importantForAccessibility="no-hide-descendants"
+        >
+          <View style={styles.labelCell}>
             <Text variant="caption" tone="tertiary">
               {label}
             </Text>
           </View>
-        ))}
-      </View>
-      {weeks.map((week, weekIndex) => (
-        <View key={weekIndex} style={[styles.column, styles.week]}>
-          {week.map((level, dayIndex) => (
-            <View key={dayIndex} style={styles.cell(level)} />
+          {weeks.map((week, weekIndex) => (
+            <View key={weekIndex} style={styles.cell(week[dayIndex] ?? null)} />
           ))}
         </View>
       ))}
@@ -52,11 +53,12 @@ export function CalendarHeat({ weeks, dayLabels, accessibilityLabel }: CalendarH
 }
 
 const styles = StyleSheet.create((theme) => ({
-  row: { flexDirection: 'row', gap: theme.space.xs },
-  column: { gap: theme.space.xs },
-  week: { flex: 1 },
-  labelCell: { flex: 1, justifyContent: 'center', paddingEnd: theme.space.xs },
+  grid: { gap: theme.space.xs },
+  row: { flexDirection: 'row', alignItems: 'center', gap: theme.space.xs },
+  // A fixed width, so every row's squares start at the same place whatever the letter.
+  labelCell: { width: theme.space.xl },
   cell: (level: CalendarLevel) => ({
+    flex: 1,
     aspectRatio: CELL_ASPECT,
     borderRadius: theme.radius.sm / 2,
     backgroundColor:

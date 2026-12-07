@@ -12,10 +12,11 @@ export const layoutEn = {
     questsMeta: '{{done}} of {{total}} done',
   },
   progress: {
-    rangeLabel: 'Time range for Progress',
+    rangeLabel: 'Time range for health history',
     ranges: { week: 'Week', month: 'Month', quarter: '3 months' },
     training: 'Training',
     trainingSub: 'This week compared with last week',
+    trainingNewWeek: 'A new week has started. Last week is under each number.',
     body: 'Body',
     muscles: 'Muscles',
     bests: 'Personal bests',

@@ -1,5 +1,5 @@
 import type { MealEntry } from '@fitness/core';
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { createMemoryHealthReader } from '@/lib/health-connect';
 import { createTestRepositories, renderWithApp } from '@/test-utils/render';
@@ -75,7 +75,10 @@ describe('Eat', () => {
     });
     await renderWithApp(<EatScreen />, createTestRepositories({ health }));
     expect(await screen.findByText('Burned (Health Connect)')).toBeOnTheScreen();
-    expect(screen.getByTestId('calories-card')).toHaveTextContent(/Burned \(Health Connect\)699/);
+    // The label shows before Health Connect's read lands: wait for the number, not just the label.
+    await waitFor(() =>
+      expect(screen.getByTestId('calories-card')).toHaveTextContent(/Burned \(Health Connect\)699/),
+    );
     expect(screen.getByLabelText('2,000 kcal left')).toBeOnTheScreen();
   });
 

@@ -46,9 +46,10 @@ describe('HealthCard', () => {
     expect(screen.queryByRole('button', { name: 'Share more' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
     expect(screen.queryByTestId('health-connect-sheet')).toBeNull();
-    expect(await screen.findByLabelText(/^Steps today, 8,123, Goal 8,000/)).toBeOnTheScreen();
-    expect(screen.getByLabelText('Sleep last night, 7 h 32 min')).toBeOnTheScreen();
+    expect(await screen.findByLabelText('Sleep last night, 7 h 32 min')).toBeOnTheScreen();
     expect(screen.getByLabelText('Latest weight, 72.5 kg')).toBeOnTheScreen();
+    // Steps are on the Activity rings above; the body card does not repeat them.
+    expect(screen.queryByLabelText(/^Steps today/)).toBeNull();
   });
 
   it('shows what was shared by category and offers to share more', async () => {
@@ -98,14 +99,13 @@ describe('HealthCard', () => {
 
   it('reads only what was shared and labels the rest', async () => {
     await renderCard(createMemoryHealthReader({ granted: ['steps'], day: DAY, history: HISTORY }));
-    expect(await screen.findByLabelText(/^Steps today, 8,123, Goal 8,000/)).toBeOnTheScreen();
-    expect(screen.getByLabelText('Sleep last night, Not shared')).toBeOnTheScreen();
+    expect(await screen.findByLabelText('Sleep last night, Not shared')).toBeOnTheScreen();
     expect(screen.getByLabelText('Latest weight, Not shared')).toBeOnTheScreen();
   });
 
   it('shows an empty note when nothing has synced yet', async () => {
     await renderCard(createMemoryHealthReader({ granted: ['steps', 'sleep', 'weight'] }));
-    expect(await screen.findByLabelText('Steps today, No data yet')).toBeOnTheScreen();
+    expect(await screen.findByLabelText('Sleep last night, No data yet')).toBeOnTheScreen();
     expect(screen.getByText(/Nothing yet today/)).toBeOnTheScreen();
   });
 
@@ -121,17 +121,22 @@ describe('HealthCard', () => {
     expect(screen.getByTestId('health-connect-card')).toBeOnTheScreen();
   });
 
-  it('shows an error with retry when reading fails', async () => {
-    await renderCard(
-      createMemoryHealthReader({
-        granted: ['steps'],
-        day: DAY,
-        history: HISTORY,
-        readError: new Error('boom'),
-      }),
-    );
-    await fireEvent.press(await screen.findByRole('button', { name: 'Try again' }));
-    expect(await screen.findByLabelText(/^Steps today, 8,123, Goal 8,000/)).toBeOnTheScreen();
+  it('shows an error with retry when reading keeps failing', async () => {
+    const reader = createMemoryHealthReader({ granted: ['sleep'], day: DAY, history: HISTORY });
+    let isBroken = true;
+    const broken = {
+      ...reader,
+      readDay: async (...args: Parameters<typeof reader.readDay>) => {
+        if (isBroken) throw new Error('boom');
+        return reader.readDay(...args);
+      },
+    };
+    await renderCard(broken);
+    // One quick retry, then the error (Health Connect is on the phone; waiting rarely helps).
+    const retry = await screen.findByRole('button', { name: 'Try again' }, { timeout: 3000 });
+    isBroken = false;
+    await fireEvent.press(retry);
+    expect(await screen.findByTestId('health-sleep')).toBeOnTheScreen();
   });
 
   it('points to the Play Store when Health Connect is out of date', async () => {

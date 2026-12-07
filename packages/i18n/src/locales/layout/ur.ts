@@ -14,10 +14,11 @@ export const layoutUr: TranslationShape['layout'] = {
     questsMeta: '{{total}} میں سے {{done}} مکمل',
   },
   progress: {
-    rangeLabel: 'پیش رفت کے لیے مدت',
+    rangeLabel: 'صحت کی تاریخ کے لیے مدت',
     ranges: { week: 'ہفتہ', month: 'مہینہ', quarter: '3 مہینے' },
     training: 'ورزش',
     trainingSub: 'یہ ہفتہ پچھلے ہفتے کے مقابلے میں',
+    trainingNewWeek: 'نیا ہفتہ شروع ہو گیا ہے۔ پچھلا ہفتہ ہر عدد کے نیچے ہے۔',
     body: 'جسم',
     muscles: 'پٹھے',
     bests: 'ذاتی ریکارڈ',

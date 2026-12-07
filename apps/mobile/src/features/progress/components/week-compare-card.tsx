@@ -22,6 +22,10 @@ const isEmpty = (totals: PeriodTotals) => Object.values(totals).every((value) =>
 /** This week so far next to last week: four tiles, each with the change in words. */
 export const isFirstWeek = (week: WeekComparison): boolean => isEmpty(week.lastWeek);
 
+/** Nothing yet this week after a week with training: the zeros are a fresh start, not a drop. */
+export const isNewWeek = (week: WeekComparison): boolean =>
+  isEmpty(week.thisWeek) && !isEmpty(week.lastWeek);
+
 export function WeekCompareCard({ week }: { week: WeekComparison }) {
   const { t, i18n } = useTranslation();
   const format = (metric: Metric, value: number) => {

@@ -115,7 +115,8 @@ export function TodayWorkoutCard({
           onPress={() => onStart(plan.id)}
           testID="start-workout"
         />
-        <Stack direction="row" gap="sm">
+        {/* Wraps to one button per row when both labels don't fit (narrow phone, large text). */}
+        <Stack direction="row" gap="sm" wrap>
           <Stack grow>
             <Button
               label={t('todayExtras.preview')}

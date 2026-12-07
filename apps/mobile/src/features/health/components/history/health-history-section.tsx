@@ -6,15 +6,14 @@ import {
   type HistoryRange,
 } from '@fitness/core';
 import { ErrorState, Section, Skeleton, Text } from '@fitness/ui';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useHealthAccess, useHealthHistory, useManageHealth } from '../../hooks/use-health';
 import { useHealthConnectFlow } from '../../hooks/use-health-connect-flow';
 import { HealthConnectCard, HealthUpdateCard } from '../connect/health-connect-card';
 import { HealthConnectSheet } from '../connect/health-connect-sheet';
-import { BodyCard } from './body-card';
 import { HealthShareMore } from './health-prompts';
-import { HealthSummaryGrid } from './health-summary-grid';
 import { HeartCard } from './heart-card';
 import { HighlightCard } from './highlight-card';
 import { HistoryBarsCard } from './history-bars-card';
@@ -29,13 +28,14 @@ const MOVEMENT: readonly HealthMetric[] = [
 ];
 const FUEL: readonly HealthMetric[] = ['nutrition', 'hydration'];
 const HEART = metricsInCategory('heart', HEALTH_METRICS);
-const BODY = metricsInCategory('body', HEALTH_METRICS);
-/** The charts in order; one with nothing for the range folds into a single "No data yet" line. */
+/**
+ * The charts in order; one with nothing for the range folds into a single "No data yet" line.
+ * Weight and body fat are not here: Progress shows them once, in Body, merged with the log.
+ */
 const CARDS = [
   ['movement', MOVEMENT],
   ['sleep', ['sleep']],
   ['heart', HEART],
-  ['body', BODY],
   ['fuel', FUEL],
 ] as const satisfies readonly (readonly [string, readonly HealthMetric[]])[];
 type CardId = (typeof CARDS)[number][0];
@@ -90,7 +90,6 @@ function HistoryBody({
   return (
     <>
       <HighlightCard steps={data.steps} />
-      <HealthSummaryGrid history={data} granted={granted} range={range} />
       {shows.has('movement') ? (
         <HistoryBarsCard
           title={t('healthHistory.cards.movement')}
@@ -113,7 +112,6 @@ function HistoryBody({
         />
       ) : null}
       {shows.has('heart') ? <HeartCard history={data} granted={granted} range={range} /> : null}
-      {shows.has('body') ? <BodyCard history={data} granted={granted} range={range} /> : null}
       {shows.has('fuel') ? (
         <HistoryBarsCard
           title={t('healthHistory.cards.fuel')}
@@ -136,10 +134,17 @@ function HistoryBody({
 
 /**
  * Progress → Health: everything shared from Health Connect for the range, grouped as people think
- * about it (summary, movement, sleep, heart, body, food and water). Nothing where Health Connect
+ * about it (today's highlight, movement, sleep, heart, food and water). Nothing where Health Connect
  * is missing, so other phones see no dead end.
  */
-export function HealthHistorySection({ range }: { range: HistoryRange }) {
+export function HealthHistorySection({
+  range,
+  rangePicker,
+}: {
+  range: HistoryRange;
+  /** The range control, shown only once there is history for it to change. */
+  rangePicker?: ReactNode;
+}) {
   const { t } = useTranslation();
   const access = useHealthAccess();
   const manage = useManageHealth();
@@ -158,7 +163,10 @@ export function HealthHistorySection({ range }: { range: HistoryRange }) {
       ) : granted.length === 0 ? (
         <HealthConnectCard onConnect={flow.open} isAsking={flow.isAsking} />
       ) : (
-        <HistoryBody range={range} granted={granted} onShareMore={flow.open} />
+        <>
+          {rangePicker}
+          <HistoryBody range={range} granted={granted} onShareMore={flow.open} />
+        </>
       )}
       <HealthConnectSheet flow={flow} />
     </Section>
