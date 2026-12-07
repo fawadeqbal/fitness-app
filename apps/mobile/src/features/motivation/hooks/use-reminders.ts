@@ -1,7 +1,18 @@
-import { remindersToSchedule, type ReminderKind, type ReminderSetting } from '@fitness/core';
+import {
+  HABIT_LOOKBACK_DAYS,
+  MS_PER_DAY,
+  remindersToSchedule,
+  usualTrainingTime,
+  type ReminderKind,
+  type ReminderSetting,
+  type TimeOfDay,
+} from '@fitness/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
+import { useSessionsSince } from '@/features/workout-player';
+import { now } from '@/lib/clock';
+import { startOfLocalDay } from '@/lib/day';
 import type { DailyNotification } from '@/lib/notifications';
 import { reportError } from '@/lib/report-error';
 import { useRepositories } from '@/providers/repositories';
@@ -17,6 +28,22 @@ export function useReminderSettings() {
   });
 }
 
+const MINUTES_PER_HOUR = 60;
+
+/** The person's usual workout start, learned from the last four weeks; null until it is a habit. */
+export function useUsualTrainingTime(): TimeOfDay | null {
+  // Keyed by local midnight, so the query stays the same all day.
+  const since = startOfLocalDay(now()) - HABIT_LOOKBACK_DAYS * MS_PER_DAY;
+  const sessions = useSessionsSince(since);
+  const starts = (sessions.data ?? [])
+    .filter((session) => session.finishedAt !== null)
+    .map((session) => {
+      const date = new Date(session.startedAt);
+      return date.getHours() * MINUTES_PER_HOUR + date.getMinutes();
+    });
+  return usualTrainingTime(starts);
+}
+
 const COPY: Readonly<Record<ReminderKind, { title: string; body: string }>> = {
   workout: { title: 'workoutTitle', body: 'workoutBody' },
   water: { title: 'waterTitle', body: 'waterBody' },
@@ -28,6 +55,7 @@ export function useSaveReminders() {
   const { reminders, notifier } = useRepositories();
   const queryClient = useQueryClient();
   const { t } = useTranslation();
+  const usual = useUsualTrainingTime();
   const copy = (kind: ReminderKind, part: 'title' | 'body') =>
     t(
       `motivation.reminders.notifications.${COPY[kind][part]}` as 'motivation.reminders.notifications.waterTitle',
@@ -37,7 +65,7 @@ export function useSaveReminders() {
     scope: { id: 'reminders' },
     mutationFn: async (settings: readonly ReminderSetting[]) => {
       await reminders.save(settings);
-      const daily: DailyNotification[] = remindersToSchedule(settings).map((setting) => ({
+      const daily: DailyNotification[] = remindersToSchedule(settings, usual).map((setting) => ({
         id: `reminder-${setting.kind}`,
         title: copy(setting.kind, 'title'),
         body: copy(setting.kind, 'body'),
