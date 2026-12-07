@@ -4,7 +4,7 @@ import { Text } from 'react-native';
 import { Section } from '../components/section-header';
 import { TabBar } from '../components/tab-bar';
 import { ChartCard } from '../data/chart-card';
-import { MetricGrid, MetricTile } from '../data/metric-tile';
+import { METRIC_EMPTY, MetricGrid, MetricTile } from '../data/metric-tile';
 import { TrendDelta } from '../data/trend-delta';
 import { MiniPlayer } from '../patterns/mini-player';
 
@@ -61,6 +61,23 @@ describe('MetricTile', () => {
     );
     await fireEvent.press(screen.getByRole('button', { name: 'Steps, 2,427, Goal 8,000' }));
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('shrinks to label and caption when there is no number yet', async () => {
+    await render(
+      <MetricTile
+        icon="heart"
+        label="Resting heart"
+        value={METRIC_EMPTY}
+        unit="bpm"
+        progress={0.5}
+        delta={{ direction: 'up', label: 'up 2 bpm' }}
+        caption="No data yet"
+      />,
+    );
+    expect(screen.getByLabelText('Resting heart, No data yet')).toBeOnTheScreen();
+    expect(screen.queryByText(METRIC_EMPTY)).toBeNull();
+    expect(screen.queryByText('up 2 bpm')).toBeNull();
   });
 });
 

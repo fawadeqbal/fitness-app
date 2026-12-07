@@ -30,6 +30,10 @@ export const layoutUr: TranslationShape['layout'] = {
     mealsMeta_one: '{{count}} چیز',
     mealsMeta_other: '{{count}} چیزیں',
   },
+  charts: {
+    goal: 'ہدف {{value}}',
+  },
+  noDataFor: 'ابھی کوئی ڈیٹا نہیں: {{list}}',
   health: {
     steps: 'قدم',
     sleep: 'نیند',

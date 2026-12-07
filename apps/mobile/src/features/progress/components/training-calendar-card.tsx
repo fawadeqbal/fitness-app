@@ -35,16 +35,18 @@ export function TrainingCalendarCard({ days, goalMin, weeks }: TrainingCalendarC
           {t('visuals.calendar.summary', { count, weeks })}
         </Text>
       </Stack>
-      <CalendarHeat
-        weeks={calendarWeeks(days, goalMin, now())}
-        dayLabels={dayLabels}
-        accessibilityLabel={t('visuals.calendar.a11y', { count, weeks })}
-      />
       {count === 0 ? (
-        <Text variant="callout" tone="tertiary">
+        // An empty grid is a big blank: say what will fill it instead.
+        <Text variant="label" tone="tertiary">
           {t('visuals.calendar.empty')}
         </Text>
-      ) : null}
+      ) : (
+        <CalendarHeat
+          weeks={calendarWeeks(days, goalMin, now())}
+          dayLabels={dayLabels}
+          accessibilityLabel={t('visuals.calendar.a11y', { count, weeks })}
+        />
+      )}
     </Card>
   );
 }

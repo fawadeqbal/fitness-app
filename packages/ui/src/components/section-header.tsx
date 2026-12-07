@@ -16,7 +16,7 @@ export interface SectionHeaderProps {
 
 export function SectionHeader({ title, meta, subtitle, action }: SectionHeaderProps) {
   return (
-    <View style={styles.row}>
+    <View style={styles.row(action !== undefined)}>
       <View style={styles.title}>
         <Text variant="title" accessibilityRole="header">
           {title}
@@ -63,12 +63,13 @@ export function Section({ children, testID, ...header }: SectionProps) {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  row: {
+  // Only as tall as a touch target when there is an action to tap; otherwise just the text.
+  row: (hasAction: boolean) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.space.md,
-    minHeight: theme.size.touchMin,
-  },
+    ...(hasAction ? { minHeight: theme.size.touchMin } : {}),
+  }),
   title: { flex: 1 },
   section: { gap: theme.space.md, marginTop: theme.space.sm },
 }));

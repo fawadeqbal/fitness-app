@@ -18,13 +18,11 @@ export function MuscleHeatCard({ heat }: { heat: Partial<Record<MuscleId, HeatLe
   const list = trained(side);
   return (
     <Card>
-      <Stack direction="row" justify="between" align="start" gap="md">
-        <Stack grow gap="xxs">
+      <Stack direction="row" justify="between" align="center" gap="md">
+        {/* The worded legend below says what the colours mean, so no hint line here. */}
+        <Stack grow>
           <Text variant="bodyStrong" accessibilityRole="header">
             {t('progress.muscles.title')}
-          </Text>
-          <Text variant="label" tone="tertiary">
-            {t('muscleMap.today.heatHint')}
           </Text>
         </Stack>
         <Segmented
@@ -37,7 +35,7 @@ export function MuscleHeatCard({ heat }: { heat: Partial<Record<MuscleId, HeatLe
       </Stack>
       <Body3D
         side={side}
-        size="lg"
+        size="md"
         scene={{ kind: 'heat', levels: heat }}
         accessibilityLabel={t('progress.muscles.a11y', {
           side: t(`progress.muscles.${side}`),

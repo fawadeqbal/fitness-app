@@ -9,7 +9,7 @@ import {
   Button,
   ChartCard,
   ChartLegend,
-  Illustration,
+  IconBadge,
   LineChart,
   METRIC_EMPTY,
   Segmented,
@@ -127,14 +127,15 @@ export function WeightCard({ entries, onLog }: WeightCardProps) {
           />
         </>
       ) : (
-        <Stack gap="xxs">
-          <Stack align="center">
-            <Illustration name="scale" />
+        // Few weigh-ins: two short lines, not a big drawing, so the card stays compact.
+        <Stack direction="row" gap="md" align="center">
+          <IconBadge icon="scale" tone="brand" />
+          <Stack grow gap="xxs">
+            <Text variant="bodyStrong">{t('play.weight.fewTitle')}</Text>
+            <Text variant="label" tone="tertiary">
+              {entries.length === 0 ? t('progress.weight.emptyBody') : t('play.weight.fewBody')}
+            </Text>
           </Stack>
-          <Text variant="bodyStrong">{t('play.weight.fewTitle')}</Text>
-          <Text variant="callout" tone="tertiary">
-            {entries.length === 0 ? t('progress.weight.emptyBody') : t('play.weight.fewBody')}
-          </Text>
         </Stack>
       )}
     </ChartCard>

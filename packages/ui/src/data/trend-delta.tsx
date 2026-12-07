@@ -20,11 +20,14 @@ const ICON: Readonly<Record<TrendDirection, IconName>> = {
   flat: 'remove',
 };
 
-/** A small change marker: arrow plus words, tinted green only when the change is good. */
+/**
+ * A change, as a small pill: arrow plus words, green only when the change is good (never red, so
+ * a quiet week never feels like a failure).
+ */
 export function TrendDelta({ direction, label, isGood = false }: TrendDeltaValue) {
-  const tone: TextTone & IconTone = isGood ? 'success' : 'tertiary';
+  const tone: TextTone & IconTone = isGood ? 'success' : 'secondary';
   return (
-    <View style={styles.row}>
+    <View style={styles.pill(isGood)}>
       <Icon name={ICON[direction]} size="sm" tone={tone} />
       <Text variant="captionStrong" tone={tone} numberOfLines={1}>
         {label}
@@ -34,5 +37,15 @@ export function TrendDelta({ direction, label, isGood = false }: TrendDeltaValue
 }
 
 const styles = StyleSheet.create((theme) => ({
-  row: { flexDirection: 'row', alignItems: 'center', gap: theme.space.xs, flexShrink: 1 },
+  pill: (isGood: boolean) => ({
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    flexShrink: 1,
+    gap: theme.space.xs,
+    paddingVertical: theme.space.xxs,
+    paddingHorizontal: theme.space.sm,
+    borderRadius: theme.radius.full,
+    backgroundColor: isGood ? theme.color.status.successSoft : theme.color.bg.tintStrong,
+  }),
 }));
