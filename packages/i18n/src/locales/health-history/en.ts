@@ -59,9 +59,12 @@ export const healthHistoryEn = {
   perNight: 'a night',
   tiles: {
     stepsCaption: 'a day on average',
-    distanceCaption: 'in total',
+    distanceCaption: 'a day on average',
     activeCaloriesCaption: 'a day on average',
     sleepCaption: 'a night on average',
+    todayCaption: 'today',
+    lastNightCaption: 'last night',
+    onDayCaption: 'on {{day}}',
     restingHeartRateLabel: 'Resting pulse',
     restingHeartRateCaption: 'average',
     weightCaption: 'latest',

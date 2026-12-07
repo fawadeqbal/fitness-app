@@ -12,6 +12,8 @@ export {
   useConnectHealth,
   useHealthAccess,
   useHealthHistory,
+  useHealthToday,
+  useHealthTotalsToday,
   useManageHealth,
 } from './hooks/use-health';
 export { useHealthConnectFlow, type HealthConnectFlow } from './hooks/use-health-connect-flow';

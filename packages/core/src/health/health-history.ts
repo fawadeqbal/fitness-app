@@ -243,3 +243,43 @@ export const HEALTH_GOALS: Readonly<Partial<Record<HealthMetric, number>>> = {
   sleep: SLEEP_GOAL_MIN,
   hydration: DEFAULT_DAILY_GOALS.drinkMl / ML_PER_LITRE,
 };
+
+/**
+ * Daily totals that grow while the person moves. Today's value for each is read once, live,
+ * and every screen (Today, Progress, the rings) shows that same reading.
+ */
+export const LIVE_TODAY_METRICS = [
+  'steps',
+  'distance',
+  'activeCalories',
+  'totalCalories',
+  'exercise',
+  'floors',
+] as const satisfies readonly HealthMetric[];
+
+/**
+ * Pure: the history with today's readings swapped for the live ones, so a history read a few
+ * minutes ago can never disagree with today's tile. Metrics not in `live` are left as they are.
+ */
+export const withLiveToday = (
+  history: RawHealthHistory,
+  live: RawHealthHistory,
+  todayStartMs: number,
+): RawHealthHistory => {
+  const merged: RawHealthHistory = { ...history };
+  for (const [metric, samples] of Object.entries(live) as [HealthMetric, HealthSample[]][]) {
+    const before = (history[metric] ?? []).filter((sample) => sample.at < todayStartMs);
+    merged[metric] = [...before, ...samples.filter((sample) => sample.at >= todayStartMs)];
+  }
+  return merged;
+};
+
+/** Pure: today's total per live metric; zero and nonsense readings count as no data. */
+export const liveTotals = (live: RawHealthHistory): Partial<Record<HealthMetric, number>> => {
+  const totals: Partial<Record<HealthMetric, number>> = {};
+  for (const [metric, samples] of Object.entries(live) as [HealthMetric, HealthSample[]][]) {
+    const sum = samples.filter(isUsable).reduce((total, sample) => total + sample.value, 0);
+    if (sum > 0) totals[metric] = sum;
+  }
+  return totals;
+};

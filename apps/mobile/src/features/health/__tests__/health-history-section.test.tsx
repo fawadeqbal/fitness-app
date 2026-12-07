@@ -84,7 +84,9 @@ describe('HealthHistorySection', () => {
     expect(
       await screen.findByLabelText('Steps, 8,000, +100% vs last week, a day on average'),
     ).toBeOnTheScreen();
-    expect(screen.getByLabelText('Distance, 11.0 km, in total')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Distance, 5.5 km, a day on average')).toBeOnTheScreen();
+    // One day of data is that day, not "a day on average".
+    expect(screen.getByLabelText('Active calories, 420 kcal, today')).toBeOnTheScreen();
     expect(screen.getByLabelText('Sleep, 7 h 0 min, a night on average')).toBeOnTheScreen();
     expect(
       screen.getByLabelText('Resting pulse, 59 bpm, −3 bpm vs last week, average'),
@@ -123,13 +125,20 @@ describe('HealthHistorySection', () => {
   });
 
   it('shows an error with retry when reading fails', async () => {
-    await renderSection(
-      createMemoryHealthReader({
-        granted: ['steps'],
-        history: HISTORY,
-        readError: new Error('quota'),
-      }),
-    );
+    const reader = createMemoryHealthReader({ granted: ['steps'], history: HISTORY });
+    let hasFailed = false;
+    // Only the history read fails (a quota hit); today's live read still works.
+    const flaky: HealthReader = {
+      ...reader,
+      readHistory: async (window, metrics) => {
+        if (!hasFailed && window.endMs - window.startMs > DAY) {
+          hasFailed = true;
+          throw new Error('quota');
+        }
+        return reader.readHistory(window, metrics);
+      },
+    };
+    await renderSection(flaky);
     await fireEvent.press(await screen.findByRole('button', { name: 'Try again' }));
     expect(await screen.findByTestId('health-tile-steps')).toBeOnTheScreen();
   });

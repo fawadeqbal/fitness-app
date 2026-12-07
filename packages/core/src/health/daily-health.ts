@@ -99,6 +99,23 @@ export const splitMinutes = (totalMin: number): { hours: number; minutes: number
   return { hours: Math.floor(safe / MINUTES_PER_HOUR), minutes: safe % MINUTES_PER_HOUR };
 };
 
+/**
+ * Today in one read: steps and the other running totals (one live read shared by every screen),
+ * last night's sleep and the latest weigh-in. `totals` is keyed by metric, in its unit.
+ */
+export interface HealthToday extends HealthDay {
+  readonly totals: Partial<Record<HealthMetric, number>>;
+}
+
+/** Pure: `totals` from liveTotals and `day` from the adapter's day read. */
+export const toHealthToday = (
+  totals: Partial<Record<HealthMetric, number>>,
+  day: RawHealthDay,
+): HealthToday => ({
+  ...toHealthDay({ ...day, steps: totals.steps ?? null }),
+  totals,
+});
+
 export const hasAnyHealthData = (day: HealthDay): boolean =>
   day.steps !== null || day.sleepMin !== null || day.weightKg !== null;
 

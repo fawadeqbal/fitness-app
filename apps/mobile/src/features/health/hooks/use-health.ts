@@ -1,14 +1,20 @@
 import {
   HEALTH_METRICS,
+  LIVE_TODAY_METRICS,
   MS_PER_DAY,
   historyDaysToRead,
   healthWindows,
-  toHealthDay,
+  liveTotals,
   toHealthHistory,
+  toHealthToday,
+  withLiveToday,
   type HealthMetric,
+  type HealthToday,
   type HistoryRange,
+  type RawHealthHistory,
 } from '@fitness/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
 import { AppState } from 'react-native';
 
 import { now } from '@/lib/clock';
@@ -19,8 +25,8 @@ import { useRepositories } from '@/providers/repositories';
 export const healthKeys = {
   all: ['health'] as const,
   access: () => [...healthKeys.all, 'access'] as const,
-  day: (dayStart: number, metrics: readonly HealthMetric[]) =>
-    [...healthKeys.all, 'day', dayStart, metrics.join(',')] as const,
+  today: (dayStart: number, metrics: readonly HealthMetric[]) =>
+    [...healthKeys.all, 'today', dayStart, metrics.join(',')] as const,
   history: (range: HistoryRange, dayStart: number, metrics: readonly HealthMetric[]) =>
     [...healthKeys.all, 'history', range, dayStart, metrics.join(',')] as const,
 };
@@ -50,13 +56,37 @@ export function useHealthAccess() {
   });
 }
 
-/** Today's steps, last night's sleep and the latest weigh-in, for the metrics shared. */
-export function useHealthDay(granted: readonly HealthMetric[]) {
+/** The metrics read by the day read (the rest of today comes from the shared live read). */
+const DAY_READ_METRICS: readonly HealthMetric[] = ['sleep', 'weight'];
+
+interface TodayRead {
+  /** Today's live readings, in the same shape as history, to merge into it. */
+  live: RawHealthHistory;
+  today: HealthToday;
+}
+
+/**
+ * The one source for today: steps, distance, calories and exercise minutes (one live read,
+ * the same Health Connect aggregate the history uses), last night's sleep and the latest
+ * weigh-in. Today's tiles, the rings and Progress all read this query, so they always agree.
+ */
+export function useHealthToday(granted: readonly HealthMetric[]) {
   const { health } = useRepositories();
   const dayStart = startOfLocalDay(now());
   return useQuery({
-    queryKey: healthKeys.day(dayStart, granted),
-    queryFn: async () => toHealthDay(await health.readDay(healthWindows(dayStart, now()), granted)),
+    queryKey: healthKeys.today(dayStart, granted),
+    queryFn: async (): Promise<TodayRead> => {
+      const at = now();
+      const liveMetrics = LIVE_TODAY_METRICS.filter((metric) => granted.includes(metric));
+      const dayMetrics = DAY_READ_METRICS.filter((metric) => granted.includes(metric));
+      const [live, day] = await Promise.all([
+        liveMetrics.length > 0
+          ? health.readHistory({ startMs: dayStart, endMs: at }, liveMetrics)
+          : ({} satisfies RawHealthHistory),
+        health.readDay(healthWindows(dayStart, at), dayMetrics),
+      ]);
+      return { live, today: toHealthToday(liveTotals(live), day) };
+    },
     enabled: granted.length > 0,
     staleTime: DAY_STALE_MS,
     refetchInterval: DAY_REFRESH_MS,
@@ -64,25 +94,54 @@ export function useHealthDay(granted: readonly HealthMetric[]) {
   });
 }
 
+const NO_TOTALS: HealthToday['totals'] = {};
+
+/** Today's running totals from Health Connect for other features (the Move ring); {} if none. */
+export function useHealthTotalsToday(): HealthToday['totals'] {
+  const access = useHealthAccess();
+  const granted = access.data?.availability === 'available' ? access.data.granted : [];
+  return useHealthToday(granted).data?.today.totals ?? NO_TOTALS;
+}
+
+interface HistoryRead {
+  raw: RawHealthHistory;
+  dayStarts: number[];
+  todayStart: number;
+  endOfToday: number;
+}
+
 /**
  * Day-by-day history of every shared metric for the range, with the range before it for
- * comparison. Read on the phone only.
+ * comparison. Read on the phone only. Today's running totals come from useHealthToday, so a
+ * history read a few minutes ago never shows a different number from the Today screen.
  */
 export function useHealthHistory(range: HistoryRange, granted: readonly HealthMetric[]) {
   const { health } = useRepositories();
-  const at = now();
-  const dayStart = startOfLocalDay(at);
+  const dayStart = startOfLocalDay(now());
+  const live = useHealthToday(granted).data?.live;
+  const select = useCallback(
+    ({ raw, dayStarts, todayStart, endOfToday }: HistoryRead) =>
+      toHealthHistory(
+        live ? withLiveToday(raw, live, todayStart) : raw,
+        dayStarts,
+        endOfToday,
+        range,
+      ),
+    [live, range],
+  );
   return useQuery({
     queryKey: healthKeys.history(range, dayStart, granted),
-    queryFn: async () => {
+    queryFn: async (): Promise<HistoryRead> => {
       const readAt = now();
+      const todayStart = startOfLocalDay(readAt);
       const dayStarts = lastDayStarts(historyDaysToRead(range), readAt);
-      const window = { startMs: dayStarts[0] ?? dayStart, endMs: readAt };
+      const window = { startMs: dayStarts[0] ?? todayStart, endMs: readAt };
       // Today's daily reading sits at midday, which may still be ahead: close the range at midnight.
-      const endOfToday = startOfLocalDay(startOfLocalDay(readAt) + MS_PER_DAY + MS_PER_HOUR);
+      const endOfToday = startOfLocalDay(todayStart + MS_PER_DAY + MS_PER_HOUR);
       const raw = await health.readHistory(window, granted);
-      return toHealthHistory(raw, dayStarts, endOfToday, range);
+      return { raw, dayStarts, todayStart, endOfToday };
     },
+    select,
     enabled: granted.length > 0,
     staleTime: HISTORY_STALE_MS,
     refetchInterval: HISTORY_STALE_MS,

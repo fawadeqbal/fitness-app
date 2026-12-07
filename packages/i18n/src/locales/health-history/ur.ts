@@ -61,9 +61,12 @@ export const healthHistoryUr: TranslationShape['healthHistory'] = {
   perNight: 'فی رات',
   tiles: {
     stepsCaption: 'روزانہ اوسط',
-    distanceCaption: 'کل',
+    distanceCaption: 'روزانہ اوسط',
     activeCaloriesCaption: 'روزانہ اوسط',
     sleepCaption: 'فی رات اوسط',
+    todayCaption: 'آج',
+    lastNightCaption: 'گزشتہ رات',
+    onDayCaption: '{{day}} کو',
     restingHeartRateLabel: 'آرام کی نبض',
     restingHeartRateCaption: 'اوسط',
     weightCaption: 'تازہ ترین',

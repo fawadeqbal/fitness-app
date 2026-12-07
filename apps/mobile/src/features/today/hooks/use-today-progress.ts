@@ -1,12 +1,17 @@
 import { activeMinutes, DEFAULT_DAILY_GOALS } from '@fitness/core';
 
+import { useHealthTotalsToday } from '@/features/health';
 import { useDayIntake, useNutritionGoals } from '@/features/nutrition';
 import { usePlannedEntries } from '@/features/plan';
 import { useSessionsSince, useSetsSince } from '@/features/workout-player';
 import { now } from '@/lib/clock';
 import { localIsoDate, startOfLocalDay } from '@/lib/day';
 
-/** Today's rings (workouts plus activities ticked off) and whether today's plan is done. Derived. */
+/**
+ * Today's rings and whether today's plan is done. Derived. The Move ring counts workouts and
+ * activities ticked off here, or the exercise minutes in Health Connect (a watch, Fit, Samsung
+ * Health) when those are more, never both, so one walk is not counted twice.
+ */
 export function useTodayProgress(planId: string | undefined) {
   const at = now();
   const today = startOfLocalDay(at);
@@ -16,6 +21,7 @@ export function useTodayProgress(planId: string | undefined) {
   const nutrition = useNutritionGoals();
   const goals = nutrition.data?.goals;
   const { data: entries = [] } = usePlannedEntries();
+  const healthTotals = useHealthTotalsToday();
   // Walks, runs and matches ticked off today count towards the Move ring too.
   const day = localIsoDate(at);
   const activityMin = entries.reduce(
@@ -26,7 +32,10 @@ export function useTodayProgress(planId: string | undefined) {
     0,
   );
   return {
-    moveMin: activeMinutes(sessions, sets, at) + activityMin,
+    moveMin: Math.max(
+      activeMinutes(sessions, sets, at) + activityMin,
+      Math.round(healthTotals.exercise ?? 0),
+    ),
     eatKcal: intake.eatKcal,
     drinkMl: intake.drinkMl,
     goals: {

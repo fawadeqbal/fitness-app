@@ -12,7 +12,8 @@ import {
 } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
-import { useHealthAccess, useHealthDay, useManageHealth } from '../hooks/use-health';
+import { useHealthAccess, useHealthToday, useManageHealth } from '../hooks/use-health';
+import { useHealthFormat } from '../hooks/use-health-format';
 import { useHealthConnectFlow } from '../hooks/use-health-connect-flow';
 import { HealthConnectCard, HealthUpdateCard } from './connect/health-connect-card';
 import { HealthConnectSheet } from './connect/health-connect-sheet';
@@ -22,8 +23,9 @@ const DAILY_STEPS_GOAL = 8000;
 
 function StatsTiles({ granted }: { granted: readonly HealthMetric[] }) {
   const { t, i18n } = useTranslation();
-  const day = useHealthDay(granted);
+  const day = useHealthToday(granted);
   const manage = useManageHealth();
+  const health = useHealthFormat();
   if (day.isPending) return <Skeleton accessibilityLabel={t('common.loading')} lines={3} />;
   if (day.isError) {
     return (
@@ -34,7 +36,7 @@ function StatsTiles({ granted }: { granted: readonly HealthMetric[] }) {
       />
     );
   }
-  const { steps, sleepMin, weightKg } = day.data;
+  const { steps, sleepMin, weightKg } = day.data.today;
   const format = (value: number) => value.toLocaleString(i18n.language);
   const missing = (metric: HealthMetric) =>
     t(granted.includes(metric) ? 'health.noData' : 'health.notShared');
@@ -72,16 +74,12 @@ function StatsTiles({ granted }: { granted: readonly HealthMetric[] }) {
           icon="scale"
           tone="drink"
           label={t('health.metrics.weight')}
-          value={
-            weightKg === null
-              ? METRIC_EMPTY
-              : weightKg.toLocaleString(i18n.language, { maximumFractionDigits: 1 })
-          }
+          value={weightKg === null ? METRIC_EMPTY : health.value('weight', weightKg)}
           {...(weightKg === null ? { caption: missing('weight') } : { unit: t('units.kg') })}
           testID="health-weight"
         />
       </MetricGrid>
-      {hasAnyHealthData(day.data) ? null : (
+      {hasAnyHealthData(day.data.today) ? null : (
         <Text variant="label" tone="tertiary">
           {t('health.emptyBody')}
         </Text>

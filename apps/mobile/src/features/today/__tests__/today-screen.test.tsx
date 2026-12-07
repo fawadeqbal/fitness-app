@@ -2,6 +2,7 @@ import type { WorkoutPlan } from '@fitness/core';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import { createMockPlanRepository, FULL_BODY_B, type PlanRepository } from '@/features/plan';
+import { createMemoryHealthReader } from '@/lib/health-connect';
 import { createTestRepositories, renderWithApp } from '@/test-utils/render';
 import { testUuid } from '@/test-utils/test-ids';
 
@@ -59,6 +60,20 @@ describe('Today', () => {
     });
     await renderWithApp(<TodayScreen />, repositories);
     expect(await screen.findByLabelText(/25 of 30/)).toBeOnTheScreen();
+  });
+
+  it('counts exercise minutes from Health Connect in the Move ring, without double counting', async () => {
+    const dayStart = new Date(mockNowMs).setHours(0, 0, 0, 0);
+    const health = createMemoryHealthReader({
+      granted: ['steps', 'exercise'],
+      history: {
+        steps: [{ at: dayStart + 12 * 3_600_000, value: 11_387 }],
+        exercise: [{ at: dayStart + 12 * 3_600_000, value: 42 }],
+      },
+    });
+    await renderWithApp(<TodayScreen />, createTestRepositories({ health }));
+    expect(await screen.findByText('42 / 30 min')).toBeOnTheScreen();
+    expect(await screen.findByLabelText('Steps today, 11,387, Goal 8,000')).toBeOnTheScreen();
   });
 
   it('marks the workout done and counts the minutes once a session is finished today', async () => {

@@ -8,7 +8,7 @@ import { METRIC_ICON, toneFor } from './metric-style';
 /** The six numbers people check first, and which summary figure each one shows. */
 const TILES = [
   { metric: 'steps', pick: 'average', caption: 'stepsCaption' },
-  { metric: 'distance', pick: 'total', caption: 'distanceCaption' },
+  { metric: 'distance', pick: 'average', caption: 'distanceCaption' },
   { metric: 'activeCalories', pick: 'average', caption: 'activeCaloriesCaption' },
   { metric: 'sleep', pick: 'average', caption: 'sleepCaption' },
   { metric: 'restingHeartRate', pick: 'average', caption: 'restingHeartRateCaption' },
@@ -28,7 +28,10 @@ interface HealthSummaryGridProps {
   range: HistoryRange;
 }
 
-/** Steps, distance, active calories, sleep, resting heart rate and weight, with their change. */
+/**
+ * Steps, distance, active calories, sleep, resting heart rate and weight, with their change.
+ * Running totals are daily averages; with one day of data the tile names that day instead.
+ */
 export function HealthSummaryGrid({ history, granted, range }: HealthSummaryGridProps) {
   const { t } = useTranslation();
   const format = useHealthFormat();
@@ -59,7 +62,10 @@ export function HealthSummaryGrid({ history, granted, range }: HealthSummaryGrid
                 tone={toneFor(metric)}
                 label={labelOf(metric)}
                 value={format.value(metric, amount)}
-                caption={t(`healthHistory.tiles.${caption}`)}
+                caption={
+                  (pick === 'average' && summary ? format.singleDay(metric, summary) : undefined) ??
+                  t(`healthHistory.tiles.${caption}`)
+                }
                 testID={`health-tile-${metric}`}
                 {...(unit && amount !== null ? { unit } : {})}
                 {...(delta ? { delta } : {})}

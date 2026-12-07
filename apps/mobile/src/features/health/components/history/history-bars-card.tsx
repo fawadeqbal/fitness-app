@@ -53,10 +53,13 @@ export function HistoryBarsCard({
   const bars = format.bars(days, range);
   const goal = HEALTH_GOALS[metric];
   const name = t(`healthHistory.metrics.${metric}`);
-  const per = t(metric === 'sleep' ? 'healthHistory.perNight' : 'healthHistory.perDay');
+  const oneDay = format.singleDay(metric, summary);
+  const per = oneDay ?? t(metric === 'sleep' ? 'healthHistory.perNight' : 'healthHistory.perDay');
   const unit = format.unit(metric);
-  const caption =
-    metric === 'sleep' && summary.lowest && summary.best
+  // A "best day" or "shortest night" needs at least two days to compare.
+  const caption = oneDay
+    ? undefined
+    : metric === 'sleep' && summary.lowest && summary.best
       ? t('healthHistory.range', {
           low: format.value('sleep', summary.lowest.value),
           high: format.value('sleep', summary.best.value),
