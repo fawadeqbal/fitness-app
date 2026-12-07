@@ -194,7 +194,6 @@ export const todayExtrasEn = {
   fasting: 'Fasting mode',
   preview: 'Preview',
   tomorrow: 'Tomorrow',
-  movedToast: 'Moved to tomorrow. Your streak is safe.',
   movedTitle: 'Rest day today',
   movedBody: 'Your workout moved to tomorrow.',
   quests: {
@@ -211,7 +210,7 @@ export const todayExtrasEn = {
   tips: {
     from: 'Max says',
     streak: "You've kept your streak going. Consistency beats intensity, every time.",
-    water: "You're under half your water so far. A glass now will help this afternoon.",
+    water: "You're under half your water goal so far. A glass now is an easy win.",
     protein: 'A protein-rich dinner gets you close to your target. Daal, eggs or chicken all work.',
     firstMeal: 'Log your first meal today. Even a rough guess helps me guide you.',
     rest: 'Rest day. A 20-minute walk keeps you moving without tiring you out.',

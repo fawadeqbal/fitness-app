@@ -38,10 +38,17 @@ export function useActivityRings(exerciseMinToday: number, minutesByDay = NO_MIN
   return {
     today,
     week,
-    /** Health Connect is on this phone but Move or Steps is not shared: say how to fill them. */
-    needsHealth:
-      availability !== undefined &&
-      availability !== 'unavailable' &&
-      (!canRead('activeCalories') || !canRead('steps')),
+    /**
+     * Health Connect is on this phone but Move or Steps is not shared: `connect` before anything
+     * is shared, `share` when it is connected without them (so it never says "connect" twice).
+     */
+    healthHint:
+      availability === undefined ||
+      availability === 'unavailable' ||
+      (canRead('activeCalories') && canRead('steps'))
+        ? null
+        : granted.length === 0
+          ? ('connect' as const)
+          : ('share' as const),
   };
 }

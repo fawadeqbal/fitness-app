@@ -1,5 +1,6 @@
-import { freshestArea, type QuestId } from '@fitness/core';
+import { freshAreaToSuggest, type QuestId } from '@fitness/core';
 import {
+  Card,
   ErrorState,
   IconButton,
   ListGroup,
@@ -10,12 +11,12 @@ import {
   Section,
   Skeleton,
   Stack,
-  Toast,
 } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { HealthCard } from '@/features/health';
+import { OfflineNotice } from '@/features/offline';
 import {
   QuickStartRail,
   useSetMood,
@@ -24,11 +25,12 @@ import {
   useTrainingProfile,
   useUpdateCheckIn,
 } from '@/features/plan';
+import { useLatestBodyWeight } from '@/features/progress';
 import { SyncBadge } from '@/features/workout-player';
-import { useUndoable } from '@/hooks/use-undoable';
 import { now } from '@/lib/clock';
 import { localHour } from '@/lib/day';
 import { FEATURES } from '@/lib/feature-flags';
+import { useIsOnline } from '@/lib/query-network';
 
 import { CheckInCard } from '../components/check-in-card';
 import { CoachTipCard } from '../components/coach-tip-card';
@@ -61,7 +63,8 @@ export function TodayScreen() {
   const checkIn = useTodayCheckIn();
   const updateCheckIn = useUpdateCheckIn();
   const { setMood } = useSetMood();
-  const { toast, run } = useUndoable();
+  const isOnline = useIsOnline();
+  const latestWeight = useLatestBodyWeight();
   const progress = useTodayProgress(plan.data?.id);
   const isMoved = checkIn.data?.movedWorkout ?? false;
   const extras = useTodayExtras({
@@ -86,12 +89,9 @@ export function TodayScreen() {
     : t('today.greetingAnonymous');
   const { summary } = extras;
 
-  const moveToTomorrow = () =>
-    run(
-      t('todayExtras.movedToast'),
-      () => updateCheckIn.mutate({ movedWorkout: true }),
-      () => updateCheckIn.mutate({ movedWorkout: false }),
-    );
+  // The card that replaces the workout has Undo, so no toast repeats it.
+  const moveToTomorrow = () => updateCheckIn.mutate({ movedWorkout: true });
+  const fresh = summary.isPending || summary.isError ? null : freshAreaToSuggest(summary.heat);
   const openQuest = (quest: QuestId) => {
     if (quest === 'workout' && plan.data) {
       router.push({ pathname: '/workout/[planId]', params: { planId: plan.data.id } });
@@ -117,24 +117,17 @@ export function TodayScreen() {
           }
         />
       }
-      {...(toast
-        ? {
-            toast: (
-              <Toast
-                message={toast.message}
-                icon="event"
-                action={{ label: t('common.undo'), onPress: toast.onUndo }}
-              />
-            ),
-          }
-        : {})}
     >
+      <OfflineNotice message={t('sync.offline')} />
       <Stack direction="row" gap="sm" wrap>
         {!summary.isPending && !summary.isError ? (
           <>
-            <Pill tone="move" icon="streak">
-              {t('today.streak', { count: summary.streak })}
-            </Pill>
+            {/* A streak shows once there is one: no "0-week streak" on day one. */}
+            {summary.streak > 0 ? (
+              <Pill tone="move" icon="streak">
+                {t('today.streak', { count: summary.streak })}
+              </Pill>
+            ) : null}
             <Pill tone="brand" icon="star">
               {t('today.level', { level: summary.level.level })}
             </Pill>
@@ -145,15 +138,18 @@ export function TodayScreen() {
             {t('todayExtras.fasting')}
           </Pill>
         ) : null}
-        <SyncBadge />
+        {/* Offline, the notice above says it; the badge would repeat it. */}
+        {isOnline ? <SyncBadge /> : null}
       </Stack>
       {plan.isPending ? <Skeleton accessibilityLabel={t('common.loading')} lines={4} /> : null}
       {plan.isError ? (
-        <ErrorState
-          message={t('today.loadError')}
-          retryLabel={t('common.retry')}
-          onRetry={() => void plan.refetch()}
-        />
+        <Card>
+          <ErrorState
+            message={t('today.loadError')}
+            retryLabel={t('common.retry')}
+            onRetry={() => void plan.refetch()}
+          />
+        </Card>
       ) : null}
       {plan.isSuccess ? (
         <TodayWorkoutCard
@@ -172,19 +168,20 @@ export function TodayScreen() {
         <QuickStartRail
           title={t(progress.isPlanDone ? 'play.quick.doneTitle' : 'play.quick.restTitle')}
           hint={t(progress.isPlanDone ? 'play.quick.doneHint' : 'play.quick.restHint')}
-          {...(summary.isPending || summary.isError
-            ? {}
-            : { suggested: freshestArea(summary.heat) })}
+          {...(fresh ? { suggested: fresh } : {})}
         />
       ) : null}
       <Section title={t('today.rings.activity')}>
         <ActivityRingsCard
           today={activity.today}
           week={activity.week}
-          needsHealth={activity.needsHealth}
+          healthHint={activity.healthHint}
         />
       </Section>
-      <HealthCard onSeeHistory={() => router.push('/(tabs)/progress')} />
+      <HealthCard
+        latestWeight={latestWeight}
+        onSeeHistory={() => router.push('/(tabs)/progress')}
+      />
       <Section title={t('today.rings.fuel')}>
         <FuelCard
           eatKcal={progress.eatKcal}
