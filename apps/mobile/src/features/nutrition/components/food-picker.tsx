@@ -1,5 +1,5 @@
 import type { Food, Locale } from '@fitness/core';
-import { ErrorState, ListRow, Skeleton, Stack, Text, TextField } from '@fitness/ui';
+import { ErrorState, ListGroup, ListRow, SearchField, Skeleton, Stack, Text } from '@fitness/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -18,13 +18,11 @@ export function FoodPicker({ locale, onPick }: FoodPickerProps) {
   const format = (value: number) => Math.round(value).toLocaleString(i18n.language);
   return (
     <Stack gap="sm">
-      <TextField
+      <SearchField
         label={t('eat.log.search')}
+        placeholder={t('eat.log.searchHelper')}
         value={query}
         onChangeText={setQuery}
-        helper={t('eat.log.searchHelper')}
-        autoCapitalize="none"
-        returnKeyType="search"
       />
       {results.isPending ? <Skeleton accessibilityLabel={t('common.loading')} lines={3} /> : null}
       {results.data?.length === 0 ? (
@@ -32,19 +30,25 @@ export function FoodPicker({ locale, onPick }: FoodPickerProps) {
           {t('eat.log.noResults', { query })}
         </Text>
       ) : null}
-      {results.data?.map((food) => (
-        <ListRow
-          key={food.id}
-          title={food.name[locale]}
-          subtitle={t('eat.log.perServing', {
-            kcal: format((food.per100g.kcal * food.servingG) / 100),
-            grams: format(food.servingG),
-          })}
-          icon="eat"
-          iconTone="eat"
-          onPress={() => onPick(food)}
-        />
-      ))}
+      {results.data && results.data.length > 0 ? (
+        <ListGroup>
+          {results.data.map((food) => (
+            <ListRow
+              key={food.id}
+              isFlat
+              title={food.name[locale]}
+              subtitle={t('eat.log.perServing', {
+                kcal: format((food.per100g.kcal * food.servingG) / 100),
+                grams: format(food.servingG),
+              })}
+              icon="eat"
+              iconBadge="eat"
+              isIconFilled
+              onPress={() => onPick(food)}
+            />
+          ))}
+        </ListGroup>
+      ) : null}
       {results.isError ? (
         <ErrorState
           message={t('errors.unknown')}
