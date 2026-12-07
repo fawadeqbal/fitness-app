@@ -13,7 +13,11 @@ export default {
   framing: [0, 0.85, 0],
   angles: [{ key: 'knee', at: ['hip', 'knee', 'ankle'] }, { key: 'hip', at: ['shoulder', 'hip', 'knee'] }],
   reads: ['knee', 'hip', 'lean', 'depth'],
-  poses: { start: { d: 0, uarm: -8, farm: -8 }, end: bottom(38) },
+  // Bodyweight bottom: torso about parallel to the shins (the deep-squat standard UI-PRMD scores
+  // against), thighs just below parallel. Loaded variations set their own lean below.
+  poses: { start: { d: 0, uarm: -8, farm: -8 }, end: bottom(33) },
+  // Out of the bottom the hips rise a little ahead of the chest, then the torso catches up.
+  arcs: [{ from: 0.62, delta: { pelvis: 5, spine: 6, chest: 6, head: 3 } }],
   mistakes: [
     { id: 'valgus', view: 'front', delta: { valgus: 13 } },
     { id: 'heels', view: 'side', delta: { shin: 10, foot: 16 } },

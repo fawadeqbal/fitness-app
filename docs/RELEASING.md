@@ -80,8 +80,9 @@ It needs three repository secrets:
 | `SUPABASE_PROJECT_REF`  | Project settings → General → Reference ID                  |
 | `SUPABASE_DB_PASSWORD`  | The database password (Project settings → Database)        |
 
-The 3D body model is not in the repository (9 MB). Upload it once to the public
-`body-models` bucket as `free-anatomy@1.json` (Storage → body-models → Upload).
+The 3D body models are in `packages/body3d/models`. The deploy workflow uploads any version
+missing from the public `body-models` bucket (for example `free-anatomy@2.json`); a published
+version is never replaced.
 
 ## Sign-in emails
 

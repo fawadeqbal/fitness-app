@@ -57,7 +57,13 @@ export function ProgressScreen() {
             hint={t('play.fresh.body', { area: t(`play.quick.names.${fresh}`) })}
             suggested={fresh}
           />
-          <RecordsList records={summary.records} nameOf={summary.exerciseName} />
+          <RecordsList
+            records={summary.records}
+            nameOf={summary.exerciseName}
+            onOpen={(exerciseId) =>
+              router.push({ pathname: '/exercise/[exerciseId]', params: { exerciseId } })
+            }
+          />
           <BadgesSection stats={summary.badgeStats} />
         </>
       ) : null}

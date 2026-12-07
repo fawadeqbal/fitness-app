@@ -8,7 +8,9 @@ import { useTranslation } from 'react-i18next';
 import { PlayerWebView, type PlayerController } from '@/lib/body3d/player-web-view';
 
 import { useBodyPlayer } from '../hooks/use-body-player';
+import { useFormChoice } from '../hooks/use-form-choice';
 import { BodyPlayerBar, SPEED_RATE, type BodySpeed } from './body-player-bar';
+import { FormStrip } from './form-strip';
 
 export type Body3DSize = 'sm' | 'md' | 'lg';
 
@@ -20,7 +22,8 @@ export interface Body3DProps {
   onTap?: (muscle: MuscleId) => void;
   /** What the body shows, e.g. "Main muscles: quads, glutes". */
   accessibilityLabel: string;
-  /** Player controls under a moving body: play, pause, scrub, speed and angle. */
+  /** Player controls under a moving body: play, pause, scrub, speed, angle, and good form
+   *  against each common mistake. */
   hasControls?: boolean;
   /** A control pinned to the stage's top end corner (turn the body around). */
   action?: ReactNode;
@@ -63,7 +66,9 @@ export function Body3D({
   const [progress, setProgress] = useState<BodyProgress | null>(null);
   const [speed, setSpeed] = useState<BodySpeed>('full');
   const [view, setView] = useState<BodyView>('auto');
-  const isMoving = scene.kind === 'exercise' && scene.motionId !== null;
+  const motionId = scene.kind === 'exercise' ? scene.motionId : null;
+  const isMoving = motionId !== null;
+  const form = useFormChoice(motionId);
   const bar =
     hasControls && isMoving && isDrawn && progress ? (
       <BodyPlayerBar
@@ -74,6 +79,10 @@ export function Body3D({
         view={view}
         onView={setView}
       />
+    ) : null;
+  const formStrip =
+    bar && form.mistakes.length > 0 ? (
+      <FormStrip mistakes={form.mistakes} value={form.mistake} onChange={form.choose} />
     ) : null;
 
   const note =
@@ -130,12 +139,15 @@ export function Body3D({
               view={view}
               speed={SPEED_RATE[speed]}
               onProgress={setProgress}
+              onClip={form.onClip}
+              mistake={form.mistake}
               controllerRef={controller}
             />
           ) : null
         }
       />
       {bar}
+      {formStrip}
     </>
   );
 }

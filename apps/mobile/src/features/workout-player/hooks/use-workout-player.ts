@@ -4,6 +4,7 @@ import {
   type LoggedSet,
   type PlayerEvent,
   type PlayerState,
+  type SetDraft,
   type WorkoutPlan,
 } from '@fitness/core';
 import { useCallback, useEffect, useState } from 'react';
@@ -127,6 +128,7 @@ export function useWorkoutPlayer(savedPlan: WorkoutPlan, { onSetLogged, onFinish
     end,
     adjustValue: (delta: number) => send({ type: 'ADJUST_VALUE', delta }),
     adjustWeight: (deltaKg: number) => send({ type: 'ADJUST_WEIGHT', deltaKg }),
+    setDraft: (draft: SetDraft) => send({ type: 'SET_DRAFT', draft }),
     extendRest: (sec: number) => send({ type: 'EXTEND_REST', sec }),
     skipRest: () => send({ type: 'SKIP_REST' }),
   };
