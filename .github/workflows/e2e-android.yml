@@ -78,7 +78,5 @@ jobs:
         if: always()
         with:
           name: maestro-results
-          path: |
-            ~/.maestro/tests/**
-            maestro-report.xml
+          path: e2e-output
           retention-days: 14
