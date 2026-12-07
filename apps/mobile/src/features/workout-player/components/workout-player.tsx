@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useKeepScreenAwake } from '@/lib/keep-awake';
 
+import { OverloadCard } from './overload-card';
 import { PlayerFooter } from './player-footer';
 import { PlayerHeader } from './player-header';
 import { ReadyPanel } from './ready-panel';
@@ -23,6 +24,7 @@ import { RestPanel } from './rest-panel';
 import { SetPanel } from './set-panel';
 import { SetsSheet } from './sets-sheet';
 import { SwapSheet } from './swap-sheet';
+import { useOverloadSuggestion } from '../hooks/use-overload-suggestion';
 import { useUndoToast } from '../hooks/use-undo-toast';
 import { useWorkoutPlayer } from '../hooks/use-workout-player';
 
@@ -59,6 +61,12 @@ export function WorkoutPlayer({ plan: savedPlan, onExit, onHide, onFinished }: W
   const item = currentItem(plan, state);
   const done = loggedCount(state);
   const total = totalSets(plan);
+  const isWorking = state.status === 'working';
+  const overload = useOverloadSuggestion(
+    item,
+    isWorking ? state.sessionId : null,
+    isWorking && currentExerciseLogged(state).length === 0,
+  );
 
   const requestEnd = () => (state.status === 'ready' ? onExit() : setConfirmingEnd(true));
   const pickSwap = (exercise: Exercise) => {
@@ -123,6 +131,16 @@ export function WorkoutPlayer({ plan: savedPlan, onExit, onHide, onFinished }: W
             onAdjustValue={player.adjustValue}
             onAdjustWeight={player.adjustWeight}
             onSwap={() => setSheet('swap')}
+            hint={
+              overload ? (
+                <OverloadCard
+                  suggestion={overload}
+                  kind={item.kind}
+                  draft={state.draft}
+                  onApply={player.setDraft}
+                />
+              ) : null
+            }
           />
         ) : null}
         {state.status === 'resting' && item ? (
