@@ -143,6 +143,18 @@ export function YouScreen() {
         <ListGroup>
           <ListRow
             isFlat
+            icon="shield"
+            title={t('legal.privacy.open')}
+            onPress={() => router.push('/privacy')}
+          />
+          <ListRow
+            isFlat
+            icon="info"
+            title={t('legal.licences.open')}
+            onPress={() => router.push('/licences')}
+          />
+          <ListRow
+            isFlat
             icon="download"
             title={t('you.export')}
             {...(exportData.isPending ? { value: t('you.exportPreparing') } : {})}
