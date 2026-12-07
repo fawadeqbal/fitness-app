@@ -5,6 +5,7 @@ import { I18nextProvider } from 'react-i18next';
 import { AuthRepositoryProvider, useAuthListener } from '@/features/auth';
 import { Body3DProvider } from '@/features/body3d';
 import { initI18n } from '@/lib/i18n';
+import { connectQueryNetwork } from '@/lib/query-network';
 
 import { createServices, type Services } from './create-repositories';
 import { createQueryClient } from './query-client';
@@ -22,7 +23,12 @@ export function AppProviders({
   services,
   queryClient: injectedClient,
 }: AppProvidersProps) {
-  const [queryClient] = useState(() => injectedClient ?? createQueryClient());
+  const [queryClient] = useState(() => {
+    if (injectedClient) return injectedClient;
+    // The app's client follows the phone's signal and focus; tests drive their own.
+    connectQueryNetwork();
+    return createQueryClient();
+  });
   const [resolvedServices] = useState(() => services ?? createServices());
   const [i18n] = useState(() => initI18n());
   return (

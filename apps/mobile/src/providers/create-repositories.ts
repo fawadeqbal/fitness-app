@@ -58,6 +58,7 @@ import {
   readAnalyticsConfig,
   type Analytics,
 } from '@/lib/analytics';
+import { appVersion } from '@/lib/app-version';
 import { now } from '@/lib/clock';
 import { readBackendConfig } from '@/lib/config';
 import { newId } from '@/lib/ids';
@@ -113,6 +114,8 @@ export interface RepositoryDependencies {
   /** The server's plan and payment links; prototype mode is today's app with nothing for sale. */
   pro: ProRepository;
   clock: () => number;
+  /** Set in the app: the build version that invalidates saved query caches. Tests leave it out. */
+  queryCacheBuster?: string;
 }
 
 /** Wires one user's data layer. Shared by the app and the tests, so both run the same code. */
@@ -129,8 +132,10 @@ export function buildRepositories({
   account,
   pro,
   clock,
+  queryCacheBuster,
 }: RepositoryDependencies): Repositories {
   const store = createStore(`user-data-${userId}`);
+  const queryCacheStore = createStore(`query-cache-${userId}`);
   const workoutStore = createStore(`workout-log-${userId}`);
   const coachStore = createStore(`coach-${userId}`);
   const deps = { store, gateway: tableGateway, clock };
@@ -168,7 +173,8 @@ export function buildRepositories({
     account,
     pro,
     // The shared exercise library cache holds nobody's data, so it stays.
-    eraseDeviceData: () => [store, workoutStore, coachStore].forEach((each) => each.clear()),
+    eraseDeviceData: () =>
+      [store, workoutStore, coachStore, queryCacheStore].forEach((each) => each.clear()),
     workoutLog,
     meals,
     water,
@@ -194,6 +200,8 @@ export function buildRepositories({
       checkIns,
       plannedEntries,
     ],
+    queryCache:
+      queryCacheBuster === undefined ? null : { store: queryCacheStore, buster: queryCacheBuster },
   };
 }
 
@@ -249,6 +257,7 @@ export function createServices(): Services {
         account: client ? createSupabaseAccountRepository(client) : createLocalAccountRepository(),
         pro: client ? createSupabaseProRepository(client) : createLocalProRepository(),
         clock: now,
+        queryCacheBuster: appVersion(),
       }),
   };
 }

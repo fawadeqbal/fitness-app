@@ -26,6 +26,7 @@ import type { WorkoutLogRepository } from '@/features/workout-player';
 import type { AccountRepository } from '@/lib/account';
 import type { HealthReader } from '@/lib/health-connect';
 import type { Analytics } from '@/lib/analytics';
+import type { KeyValueStore } from '@/lib/key-value-store';
 import type { Notifier } from '@/lib/notifications';
 import type { SyncTarget } from '@/lib/sync-target';
 
@@ -67,6 +68,14 @@ export interface Repositories {
   analytics: Analytics;
   /** Everything with an offline queue, synced together. */
   syncTargets: readonly SyncTarget[];
+  /** Where this user's query cache is saved for offline launches; null where it is not saved. */
+  queryCache: QueryCacheSettings | null;
+}
+
+/** The saved query cache of one user (lib/query-persistence). */
+export interface QueryCacheSettings {
+  store: KeyValueStore;
+  buster: string;
 }
 
 const RepositoriesContext = createContext<Repositories | null>(null);

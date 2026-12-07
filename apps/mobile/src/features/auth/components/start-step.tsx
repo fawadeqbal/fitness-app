@@ -1,6 +1,9 @@
 import { Button, CoachMark, Stack, Text } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
+import { OfflineNotice } from '@/features/offline';
+import { useIsOnline } from '@/lib/query-network';
+
 import { useStartAsGuest } from '../hooks/use-auth';
 
 /**
@@ -9,6 +12,7 @@ import { useStartAsGuest } from '../hooks/use-auth';
  */
 export function StartStep({ onUseEmail }: { onUseEmail: () => void }) {
   const { t } = useTranslation();
+  const isOnline = useIsOnline();
   const start = useStartAsGuest();
   return (
     <Stack gap="lg">
@@ -26,10 +30,12 @@ export function StartStep({ onUseEmail }: { onUseEmail: () => void }) {
           {t(start.error.messageKey as 'errors.unknown')}
         </Text>
       ) : null}
+      <OfflineNotice message={t('offline.signIn')} />
       <Button
         label={t('auth.start')}
         size="lg"
         isLoading={start.isPending}
+        isDisabled={!isOnline}
         onPress={() => start.mutate(undefined)}
       />
       <Button label={t('auth.useEmail')} variant="secondary" size="lg" onPress={onUseEmail} />

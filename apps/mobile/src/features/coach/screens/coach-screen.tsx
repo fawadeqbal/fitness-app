@@ -2,7 +2,9 @@ import { isAppError, primaryPlanAction } from '@fitness/core';
 import { CoachHeader, EmptyState, ErrorState, Screen, Skeleton, Stack } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
+import { OfflineNotice } from '@/features/offline';
 import { ProNudge, useEntitlements } from '@/features/pro';
+import { useIsOnline } from '@/lib/query-network';
 
 import { CoachComposer } from '../components/coach-composer';
 import { CoachMessageView } from '../components/coach-message';
@@ -21,6 +23,8 @@ export function CoachScreen() {
   const send = useSendCoachMessage();
   const decide = useDecideProposal();
   const plan = useEntitlements();
+  // Replies come from the coach service: offline, the chat stays readable and sending waits.
+  const isOnline = useIsOnline();
   const sendText = (text: string) => send.mutate(userMessage(text));
   const isAtLimit = isAppError(send.error) && send.error.code === 'quota';
   // Free with the paywall on: the limit comes with a way to more replies instead of an error.
@@ -39,13 +43,19 @@ export function CoachScreen() {
       }
       footer={
         <Stack gap="sm">
+          <OfflineNotice message={t('offline.coach')} />
           {isProOffered ? (
             <ProNudge message={t('pro.nudge.coachLimit', { count: plan.coachRepliesPerDay })} />
           ) : null}
-          {messages.isSuccess && !send.isPending && !isAtLimit ? (
+          {messages.isSuccess && isOnline && !send.isPending && !isAtLimit ? (
             <QuickReplies onPick={sendText} />
           ) : null}
-          <CoachComposer onSend={sendText} isSending={send.isPending} error={sendError} />
+          <CoachComposer
+            onSend={sendText}
+            isSending={send.isPending}
+            isOffline={!isOnline}
+            error={sendError}
+          />
         </Stack>
       }
     >
