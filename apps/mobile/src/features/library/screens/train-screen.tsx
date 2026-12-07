@@ -20,11 +20,15 @@ import { AreaSheet } from '../components/area-sheet';
 import { CommonGymList } from '../components/common-gym-list';
 import { LibraryPanel } from '../components/library-panel';
 import { MuscleMapCard } from '../components/muscle-map-card';
+import { TrainWeekTiles } from '../components/train-week-tiles';
 import { useExercises } from '../hooks/use-exercises';
 import { useWeekHeat } from '../hooks/use-week-heat';
 import { isBrowsing, useLibraryFilterStore } from '../store/library-filter-store';
 
-/** Train tab: search, quick workouts to play, this week's muscle map, and the common moves. */
+/**
+ * Train tab, Apple Fitness style: search, quick workouts to play, this week against the plan,
+ * the muscle map, and the common moves as an inset list.
+ */
 export function TrainScreen() {
   const { t } = useTranslation();
   const exercises = useExercises();
@@ -35,6 +39,9 @@ export function TrainScreen() {
       header={
         <ScreenHeader
           title={t('library.title')}
+          {...(exercises.data
+            ? { subtitle: t('layout.train.moves', { count: exercises.data.length }) }
+            : {})}
           actions={
             <>
               <IconButton
@@ -83,6 +90,7 @@ export function TrainScreen() {
 function MuscleMapHome({ exercises }: { exercises: readonly LibraryExercise[] }) {
   const { t } = useTranslation();
   const heat = useWeekHeat();
+  const router = useRouter();
   const [area, setArea] = useState<BodyArea | undefined>(undefined);
   return (
     <Stack gap="md">
@@ -91,6 +99,7 @@ function MuscleMapHome({ exercises }: { exercises: readonly LibraryExercise[] })
         hint={t('play.quick.hint')}
         suggested={freshestArea(heat)}
       />
+      <TrainWeekTiles onOpen={() => router.push('/(tabs)/progress')} />
       <Section title={t('layout.train.byMuscle')} subtitle={t('layout.train.byMuscleSub')}>
         <MuscleMapCard heat={heat} onSelect={setArea} />
         <ChipGroup

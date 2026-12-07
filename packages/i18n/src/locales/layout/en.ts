@@ -21,6 +21,13 @@ export const layoutEn = {
     bests: 'Personal bests',
   },
   train: {
+    thisWeek: 'This week',
+    workoutsOf: '{{done}} of {{planned}}',
+    toGo_one: '{{count}} to go this week',
+    toGo_other: '{{count}} to go this week',
+    allDone: 'Week done. Nicely done!',
+    moves_one: '{{count}} move',
+    moves_other: '{{count}} moves',
     byMuscle: 'Train by muscle',
     byMuscleSub: 'Tap a muscle or pick an area',
   },

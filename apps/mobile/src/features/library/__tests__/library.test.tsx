@@ -1,6 +1,7 @@
 import { filterExercises } from '@fitness/core';
 import { fireEvent, screen, within } from '@testing-library/react-native';
 
+import { FULL_BODY_B } from '@/features/plan';
 import { createTestRepositories, renderWithApp } from '@/test-utils/render';
 
 import { EXERCISE_CATALOGUE } from '../api/exercise-catalogue';
@@ -169,5 +170,25 @@ describe('Exercise guide', () => {
     );
     await fireEvent.press(await screen.findByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('header', { name: 'Plank' })).toBeOnTheScreen();
+  });
+});
+
+describe('Train: this week', () => {
+  it('shows workouts against the plan and opens Progress', async () => {
+    const repositories = createTestRepositories();
+    const at = Date.now();
+    await repositories.workoutLog.saveSession({
+      id: '00000000-0000-4000-8000-000000000901',
+      planId: FULL_BODY_B.id,
+      startedAt: at - 30 * 60_000,
+      finishedAt: at - 60_000,
+    });
+    await renderWithApp(<TrainScreen />, repositories);
+    await screen.findByRole('header', { name: 'Your body map' });
+    const workouts = await screen.findByTestId('train-week-workouts');
+    expect(workouts).toHaveTextContent(/Workouts.*1 of \d/);
+    expect(screen.getByText(/\d+ moves/)).toBeOnTheScreen();
+    await fireEvent.press(workouts);
+    expect(mockPush).toHaveBeenCalledWith('/(tabs)/progress');
   });
 });
