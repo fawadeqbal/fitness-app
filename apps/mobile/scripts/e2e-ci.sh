@@ -16,7 +16,10 @@ for flow in "$HERE"/../.maestro/flows/*.yaml; do
     status=1
     adb exec-out screencap -p > "$OUT/$name-failed.png" || true
     echo "::group::$name failed: text on screen"
-    maestro hierarchy 2>/dev/null | grep -oE '"(text|accessibilityText)" *: *"[^"]+"' | sort -u | head -60 || true
+    adb shell wm size || true
+    maestro hierarchy 2>/dev/null | jq -r '.. | objects | select(.attributes?) | .attributes
+      | select((.text // "") != "" or (.accessibilityText // "") != "")
+      | "\(.bounds) \(.text // "") | \(.accessibilityText // "")"' | head -80 || true
     echo "::endgroup::"
     echo "::group::$name failed: crash log"
     adb logcat -d -b crash | tail -60 || true

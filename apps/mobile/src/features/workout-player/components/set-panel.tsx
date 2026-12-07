@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Body3D } from '@/features/body3d';
 
+import { useIsShortScreen } from '../hooks/use-is-short-screen';
 import { useSetChips } from '../hooks/use-set-chips';
 
 interface SetPanelProps {
@@ -48,6 +49,7 @@ export function SetPanel({
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const chips = useSetChips(item, setNumber, logged);
+  const isShortScreen = useIsShortScreen();
   const names = (muscles: readonly MuscleId[]) =>
     muscles.map((muscle) => t(`library.muscles.${muscle}`)).join(', ');
   const { primaryMuscles, secondaryMuscles } = item.exercise;
@@ -68,20 +70,22 @@ export function SetPanel({
   return (
     <Stack gap="lg">
       <Card padding="md">
-        <Body3D
-          side={side}
-          size="sm"
-          scene={{
-            kind: 'exercise',
-            motionId: motionFor(item.exercise),
-            primary: primaryMuscles,
-            secondary: secondaryMuscles,
-          }}
-          accessibilityLabel={t('library.detail.bodyA11y', {
-            primary: names(primaryMuscles),
-            secondary: names(secondaryMuscles) || t('library.noMuscle'),
-          })}
-        />
+        {isShortScreen ? null : (
+          <Body3D
+            side={side}
+            size="sm"
+            scene={{
+              kind: 'exercise',
+              motionId: motionFor(item.exercise),
+              primary: primaryMuscles,
+              secondary: secondaryMuscles,
+            }}
+            accessibilityLabel={t('library.detail.bodyA11y', {
+              primary: names(primaryMuscles),
+              secondary: names(secondaryMuscles) || t('library.noMuscle'),
+            })}
+          />
+        )}
         <Stack direction="row" gap="sm" align="center">
           <Text variant="labelStrong" tone="move">
             {t('player.setOf', { current: setNumber, total: item.sets })}

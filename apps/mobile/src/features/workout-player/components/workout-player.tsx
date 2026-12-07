@@ -105,6 +105,8 @@ export function WorkoutPlayer({ plan: savedPlan, onExit, onHide, onFinished }: W
       toast={toast}
       onStart={player.start}
       onLogSet={player.logSet}
+      onExtendRest={player.extendRest}
+      onSkipRest={player.skipRest}
     />
   );
 
@@ -177,8 +179,6 @@ export function WorkoutPlayer({ plan: savedPlan, onExit, onHide, onFinished }: W
                   }
                 : null
             }
-            onExtend={player.extendRest}
-            onSkip={player.skipRest}
           />
         ) : null}
         {isActive && item ? (
