@@ -15,10 +15,13 @@ Gradle build (`expo prebuild` + `./gradlew assembleRelease`), so no EAS account 
 
 ## Health Connect
 
-The app reads steps, sleep and weight from Health Connect (read only, on the device, after the
-person taps Connect on Today). Sideloaded APKs work as they are. Before publishing on Google
-Play, declare the three read permissions (`READ_STEPS`, `READ_SLEEP`, `READ_WEIGHT`) in Play
-Console → App content → Health apps, with a link to the privacy policy. Approval takes up to a
+The app reads activity (steps, distance, active and total calories, exercise, floors), sleep,
+vitals (heart rate, resting heart rate, blood oxygen, breathing rate, blood pressure), body
+(weight, body fat) and nutrition (food energy, hydration) from Health Connect: read only, on
+the device, after the person taps Connect on Today. Sideloaded APKs work as they are. Before
+publishing on Google Play, declare every `READ_*` health permission listed in
+`apps/mobile/app.json` in Play Console → App content → Health apps, with a link to the privacy
+policy and a reason for each. Approval takes up to a
 week. The app needs Android 8.0 (API 26) or newer, which Health Connect requires.
 
 Every build sets `versionCode` to the workflow run number, so a newer APK installs over

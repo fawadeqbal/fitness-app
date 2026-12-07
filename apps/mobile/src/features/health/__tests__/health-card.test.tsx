@@ -1,3 +1,4 @@
+import { HEALTH_METRICS } from '@fitness/core';
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import {
@@ -28,7 +29,7 @@ describe('HealthCard', () => {
     expect(await screen.findByText(/stay on this phone/)).toBeOnTheScreen();
     expect(health.requests).toHaveLength(0);
     await fireEvent.press(screen.getByRole('button', { name: 'Connect Health Connect' }));
-    expect(health.requests).toEqual([['steps', 'sleep', 'weight']]);
+    expect(health.requests).toEqual([HEALTH_METRICS]);
     expect(await screen.findByLabelText('Steps today, 8,123, Goal 8,000')).toBeOnTheScreen();
     expect(screen.getByLabelText('Sleep last night, 7 h 32 min')).toBeOnTheScreen();
     expect(screen.getByLabelText('Latest weight, 72.5 kg')).toBeOnTheScreen();

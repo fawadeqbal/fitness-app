@@ -1,11 +1,32 @@
 import { MS_PER_DAY } from '../progress/daily';
 
 /**
- * Steps, sleep and weight read from the phone's health hub (Health Connect on Android).
- * Read only, shown on the device, never synced or logged.
+ * Everything the app may read from the phone's health hub (Health Connect on Android), in the
+ * order it is asked for and shown. Read only, shown on the device, never synced or logged.
  */
-export const HEALTH_METRICS = ['steps', 'sleep', 'weight'] as const;
+export const HEALTH_METRICS = [
+  'steps',
+  'sleep',
+  'weight',
+  'distance',
+  'activeCalories',
+  'totalCalories',
+  'exercise',
+  'floors',
+  'bodyFat',
+  'heartRate',
+  'restingHeartRate',
+  'oxygenSaturation',
+  'respiratoryRate',
+  'bloodPressure',
+  'nutrition',
+  'hydration',
+] as const;
 export type HealthMetric = (typeof HEALTH_METRICS)[number];
+
+/** The three metrics the Today summary shows for one day. */
+export const DAY_METRICS = ['steps', 'sleep', 'weight'] as const satisfies readonly HealthMetric[];
+export type DayMetric = (typeof DAY_METRICS)[number];
 
 /** A span of time in epoch ms, start inclusive. */
 export interface TimeWindow {

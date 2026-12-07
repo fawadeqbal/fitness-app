@@ -12,6 +12,7 @@ import { legalEn } from './legal/en';
 import { retentionEn } from './retention/en';
 import { logAnytimeEn, plannerEn } from './planner/en';
 import { healthEn } from './health/en';
+import { healthHistoryEn } from './health-history/en';
 import { layoutEn } from './layout/en';
 import { strengthEn } from './strength/en';
 /**
@@ -621,6 +622,7 @@ export const en = {
   strength: strengthEn,
   logAnytime: logAnytimeEn,
   health: healthEn,
+  healthHistory: healthHistoryEn,
   layout: layoutEn,
   errors: {
     network: 'No connection right now. We saved your work and will retry.',

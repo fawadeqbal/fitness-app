@@ -15,6 +15,7 @@ import {
 import { Linking } from 'react-native';
 
 import type { HealthAvailability, HealthReader } from './health-connect';
+import { readHealthHistory } from './health-connect-history';
 import { reportError } from './report-error';
 
 const UPDATE_URL = 'market://details?id=com.google.android.apps.healthdata';
@@ -23,6 +24,19 @@ const RECORD_TYPE = {
   steps: 'Steps',
   sleep: 'SleepSession',
   weight: 'Weight',
+  distance: 'Distance',
+  activeCalories: 'ActiveCaloriesBurned',
+  totalCalories: 'TotalCaloriesBurned',
+  exercise: 'ExerciseSession',
+  floors: 'FloorsClimbed',
+  bodyFat: 'BodyFat',
+  heartRate: 'HeartRate',
+  restingHeartRate: 'RestingHeartRate',
+  oxygenSaturation: 'OxygenSaturation',
+  respiratoryRate: 'RespiratoryRate',
+  bloodPressure: 'BloodPressure',
+  nutrition: 'Nutrition',
+  hydration: 'Hydration',
 } as const satisfies Record<HealthMetric, RecordType>;
 
 const METRIC_BY_RECORD: Readonly<Record<string, HealthMetric>> = Object.fromEntries(
@@ -103,6 +117,10 @@ export function createDeviceHealthReader(): HealthReader {
         metrics.includes('weight') ? readLatestWeightKg(windows.weight) : null,
       ]);
       return { steps, sleepSeconds, weightKg };
+    },
+    async readHistory(window, metrics) {
+      await ensureReady();
+      return readHealthHistory(window, metrics, reportError);
     },
     openSettings() {
       // An outdated Health Connect is updated from its Play Store page, not its settings.

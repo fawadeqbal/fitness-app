@@ -1,9 +1,18 @@
-import { HEALTH_METRICS, healthWindows, toHealthDay, type HealthMetric } from '@fitness/core';
+import {
+  HEALTH_METRICS,
+  MS_PER_DAY,
+  historyDaysToRead,
+  healthWindows,
+  toHealthDay,
+  toHealthHistory,
+  type HealthMetric,
+  type HistoryRange,
+} from '@fitness/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppState } from 'react-native';
 
 import { now } from '@/lib/clock';
-import { startOfLocalDay } from '@/lib/day';
+import { lastDayStarts, startOfLocalDay } from '@/lib/day';
 import { reportError } from '@/lib/report-error';
 import { useRepositories } from '@/providers/repositories';
 
@@ -12,7 +21,13 @@ export const healthKeys = {
   access: () => [...healthKeys.all, 'access'] as const,
   day: (dayStart: number, metrics: readonly HealthMetric[]) =>
     [...healthKeys.all, 'day', dayStart, metrics.join(',')] as const,
+  history: (range: HistoryRange, dayStart: number, metrics: readonly HealthMetric[]) =>
+    [...healthKeys.all, 'history', range, dayStart, metrics.join(',')] as const,
 };
+
+/** History changes slowly; re-read at most every few minutes (Health Connect has read quotas). */
+const MS_PER_HOUR = 3_600_000;
+const HISTORY_STALE_MS = 5 * 60_000;
 
 /** Is Health Connect on this phone, and what has the person shared? Asks nothing. */
 export function useHealthAccess() {
@@ -37,6 +52,31 @@ export function useHealthDay(granted: readonly HealthMetric[]) {
     queryKey: healthKeys.day(dayStart, granted),
     queryFn: async () => toHealthDay(await health.readDay(healthWindows(dayStart, now()), granted)),
     enabled: granted.length > 0,
+    networkMode: 'always',
+  });
+}
+
+/**
+ * Day-by-day history of every shared metric for the range, with the range before it for
+ * comparison. Read on the phone only.
+ */
+export function useHealthHistory(range: HistoryRange, granted: readonly HealthMetric[]) {
+  const { health } = useRepositories();
+  const at = now();
+  const dayStart = startOfLocalDay(at);
+  return useQuery({
+    queryKey: healthKeys.history(range, dayStart, granted),
+    queryFn: async () => {
+      const readAt = now();
+      const dayStarts = lastDayStarts(historyDaysToRead(range), readAt);
+      const window = { startMs: dayStarts[0] ?? dayStart, endMs: readAt };
+      // Today's daily reading sits at midday, which may still be ahead: close the range at midnight.
+      const endOfToday = startOfLocalDay(startOfLocalDay(readAt) + MS_PER_DAY + MS_PER_HOUR);
+      const raw = await health.readHistory(window, granted);
+      return toHealthHistory(raw, dayStarts, endOfToday, range);
+    },
+    enabled: granted.length > 0,
+    staleTime: HISTORY_STALE_MS,
     networkMode: 'always',
   });
 }

@@ -1,0 +1,128 @@
+import {
+  HEALTH_METRICS,
+  type HealthMetric,
+  type HealthSample,
+  type HistoryRange,
+} from '@fitness/core';
+import { fireEvent, screen } from '@testing-library/react-native';
+
+import { startOfLocalDay } from '@/lib/day';
+import {
+  createMemoryHealthReader,
+  createUnavailableHealthReader,
+  type HealthReader,
+} from '@/lib/health-connect';
+import { createTestRepositories, renderWithApp } from '@/test-utils/render';
+
+import { HealthHistorySection } from '../components/history/health-history-section';
+
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+const today = startOfLocalDay(Date.now());
+/** One reading at midday `daysAgo` days back. */
+const on = (daysAgo: number, value: number, secondary?: number): HealthSample => ({
+  at: today - daysAgo * DAY + 12 * HOUR,
+  value,
+  ...(secondary === undefined ? {} : { secondary }),
+});
+
+const HISTORY = {
+  steps: [on(0, 9000), on(1, 7000), on(8, 4000)],
+  distance: [on(0, 6.4), on(1, 4.6)],
+  activeCalories: [on(0, 420)],
+  sleep: [on(0, 450), on(1, 390)],
+  restingHeartRate: [on(0, 58), on(1, 60), on(9, 62)],
+  heartRate: [on(0, 72), on(1, 75)],
+  oxygenSaturation: [on(0, 97)],
+  bloodPressure: [on(1, 130, 85), on(0, 121, 79)],
+  weight: [on(3, 81.4), on(0, 80.9)],
+  bodyFat: [on(0, 22)],
+  nutrition: [on(0, 2100)],
+  hydration: [on(0, 1.8)],
+};
+
+const renderSection = async <T extends HealthReader>(health: T, range: HistoryRange = 'week') => {
+  await renderWithApp(<HealthHistorySection range={range} />, createTestRepositories({ health }));
+  return health;
+};
+
+describe('HealthHistorySection', () => {
+  it('shows nothing where Health Connect is missing', async () => {
+    await renderSection(createUnavailableHealthReader());
+    expect(screen.queryByTestId('health-history')).toBeNull();
+  });
+
+  it('asks to connect first, and only after a tap', async () => {
+    const health = await renderSection(createMemoryHealthReader({ history: HISTORY }));
+    expect(await screen.findByTestId('health-history-connect')).toBeOnTheScreen();
+    expect(health.requests).toHaveLength(0);
+    await fireEvent.press(screen.getByRole('button', { name: 'Connect Health Connect' }));
+    expect(health.requests).toEqual([HEALTH_METRICS]);
+    expect(await screen.findByTestId('health-tile-steps')).toBeOnTheScreen();
+  });
+
+  it('summarises the week with changes on last week, in words', async () => {
+    await renderSection(
+      createMemoryHealthReader({ granted: [...HEALTH_METRICS], history: HISTORY }),
+    );
+    expect(
+      await screen.findByLabelText('Steps, 8,000, +100% vs last week, a day on average'),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText('Distance, 11.0 km, in total')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Sleep, 7 h 0 min, a night on average')).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText('Resting pulse, 59 bpm, −3 bpm vs last week, average'),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText('Weight, 80.9 kg, latest')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Blood pressure, 121/79 mmHg')).toBeOnTheScreen();
+    expect(screen.getByText('Body fat 22%')).toBeOnTheScreen();
+    expect(screen.queryByTestId('health-share-more')).toBeNull();
+  });
+
+  it('switches the movement chart between measures', async () => {
+    await renderSection(
+      createMemoryHealthReader({ granted: [...HEALTH_METRICS], history: HISTORY }),
+    );
+    expect(await screen.findByLabelText(/^Steps this week: average 8,000 steps/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Distance' }));
+    expect(
+      await screen.findByLabelText(/^Distance this week: average 5\.5 kilometres/),
+    ).toBeOnTheScreen();
+  });
+
+  it('collapses cards with no data and offers to share the rest', async () => {
+    const granted: HealthMetric[] = ['steps', 'sleep'];
+    await renderSection(createMemoryHealthReader({ granted, history: { steps: HISTORY.steps } }));
+    expect(
+      await screen.findByText('No sleep for this week. Wear your watch to bed to see it.'),
+    ).toBeOnTheScreen();
+    expect(screen.queryByTestId('health-heart')).toBeNull();
+    expect(screen.queryByTestId('health-tile-weight')).toBeNull();
+    expect(screen.getByTestId('health-share-more')).toBeOnTheScreen();
+  });
+
+  it('says so when the range has no data at all', async () => {
+    await renderSection(createMemoryHealthReader({ granted: ['steps'] }));
+    expect(await screen.findByTestId('health-history-empty')).toBeOnTheScreen();
+  });
+
+  it('shows an error with retry when reading fails', async () => {
+    await renderSection(
+      createMemoryHealthReader({
+        granted: ['steps'],
+        history: HISTORY,
+        readError: new Error('quota'),
+      }),
+    );
+    await fireEvent.press(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByTestId('health-tile-steps')).toBeOnTheScreen();
+  });
+
+  it('draws weekly bars for 3 months', async () => {
+    await renderSection(
+      createMemoryHealthReader({ granted: ['steps'], history: HISTORY }),
+      'quarter',
+    );
+    expect(await screen.findByLabelText(/Bars by week/)).toBeOnTheScreen();
+  });
+});

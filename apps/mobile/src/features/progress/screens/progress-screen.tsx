@@ -3,6 +3,7 @@ import { ErrorState, Screen, ScreenHeader, Section, Segmented, Skeleton } from '
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { HealthHistorySection } from '@/features/health';
 import { BadgesSection } from '@/features/motivation';
 import { QuickStartRail } from '@/features/plan';
 
@@ -19,7 +20,8 @@ import { PROGRESS_RANGES, useProgressRange } from '../store/progress-range-store
 
 /**
  * "How am I doing over time?" One range at the top, then sections: where you stand (level),
- * training (this week next to last, minutes, calendar), body (weight), muscles, bests, badges.
+ * training (this week next to last, minutes, calendar), health from Health Connect, body
+ * (weight), muscles, bests, badges.
  */
 export function ProgressScreen() {
   const { t } = useTranslation();
@@ -70,6 +72,7 @@ export function ProgressScreen() {
               weeks={CALENDAR_WEEKS}
             />
           </Section>
+          <HealthHistorySection range={range} />
           <Section title={t('layout.progress.body')}>
             <WeightCard
               entries={weights.data ?? []}
