@@ -16,17 +16,20 @@ function setup() {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <RepositoriesProvider value={repositories}>{children}</RepositoriesProvider>
   );
-  const open = (today: string) => renderHook(() => useRetentionTracking(today), { wrapper });
+  // Each open is its own app start: await it so renders never overlap.
+  const open = async (today: string) => {
+    await renderHook(() => useRetentionTracking(today), { wrapper });
+  };
   return { analytics, retention, open };
 }
 
 describe('retention tracking', () => {
   it('sends app_opened once a day and day 1 and 7 milestones', async () => {
     const { analytics, retention, open } = setup();
-    open('2026-12-01');
-    open('2026-12-01');
-    open('2026-12-02');
-    open('2026-12-08');
+    await open('2026-12-01');
+    await open('2026-12-01');
+    await open('2026-12-02');
+    await open('2026-12-08');
     await waitFor(() => expect(analytics.events).toHaveLength(5));
     expect(analytics.events.map((event) => event.name)).toEqual([
       'app_opened',

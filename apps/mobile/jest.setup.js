@@ -37,3 +37,16 @@ jest.mock('expo-file-system', () => ({
 }));
 // Screens under test are always in front.
 jest.mock('./src/lib/navigation-focus', () => ({ useScreenFocused: () => true }));
+// expo-crypto's native module is missing under Jest, so its randomUUID returns nothing. Every
+// client id (offline queue, coach messages) must be a real UUID, as it is on a phone.
+jest.mock('expo-crypto', () => ({
+  ...jest.requireActual('expo-crypto'),
+  randomUUID: () => globalThis.crypto.randomUUID(),
+}));
+
+// Sentry is wrapped in lib/crash-reporting and is off in tests; its ESM build does not load in Jest.
+jest.mock('@sentry/react-native', () => ({
+  init: jest.fn(),
+  captureException: jest.fn(),
+  wrap: jest.fn((root) => root),
+}));
