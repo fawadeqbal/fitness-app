@@ -19,7 +19,7 @@ export interface MetricTileProps {
   tone?: MetricTone;
   /** What the number is: "Steps", "Distance". */
   label: string;
-  /** The number, already formatted for the locale: "8,214". "–" when there is none. */
+  /** The number, already formatted for the locale: "8,214". `METRIC_EMPTY` when there is none. */
   value: string;
   /** Shown smaller after the value: "km", "kg". */
   unit?: string;
@@ -31,6 +31,9 @@ export interface MetricTileProps {
   onPress?: () => void;
   testID?: string;
 }
+
+/** Shown when there is no number yet; screen readers skip it and read the caption instead. */
+export const METRIC_EMPTY = '–';
 
 const BAR_TONE: Readonly<Record<MetricTone, RingTone>> = {
   brand: 'brand',
@@ -57,9 +60,8 @@ export function MetricTile({
   onPress,
   testID,
 }: MetricTileProps) {
-  const spoken = [label, unit ? `${value} ${unit}` : value, delta?.label, caption]
-    .filter(Boolean)
-    .join(', ');
+  const spokenValue = value === METRIC_EMPTY ? undefined : unit ? `${value} ${unit}` : value;
+  const spoken = [label, spokenValue, delta?.label, caption].filter(Boolean).join(', ');
   const body: ReactNode = (
     <>
       <View style={styles.head}>
@@ -79,12 +81,15 @@ export function MetricTile({
         ) : null}
       </Text>
       {progress !== undefined ? (
-        <ProgressBar
-          progress={progress}
-          tone={BAR_TONE[tone]}
-          thickness="sm"
-          accessibilityLabel={spoken}
-        />
+        // The tile already reads the numbers; the bar is a picture of them.
+        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          <ProgressBar
+            progress={progress}
+            tone={BAR_TONE[tone]}
+            thickness="sm"
+            accessibilityLabel={spoken}
+          />
+        </View>
       ) : null}
       {delta ? <TrendDelta {...delta} /> : null}
       {caption ? (

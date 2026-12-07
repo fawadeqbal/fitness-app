@@ -2,10 +2,12 @@ import { freshestArea, type QuestId } from '@fitness/core';
 import {
   ErrorState,
   IconButton,
+  ListGroup,
   ListRow,
   Pill,
   Screen,
   ScreenHeader,
+  Section,
   Skeleton,
   Stack,
   Toast,
@@ -14,8 +16,6 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { HealthCard } from '@/features/health';
-import { ChallengesCard } from '@/features/motivation';
-import { MuscleHeatCard } from '@/features/progress';
 import {
   QuickStartRail,
   useSetMood,
@@ -47,8 +47,9 @@ const greetingKey = (hour: number) =>
   hour < AFTERNOON_HOUR ? 'morning' : hour < EVENING_HOUR ? 'afternoon' : 'evening';
 
 /**
- * Daily dashboard: greeting, rings, one primary action (start today's workout), quick workouts
- * on rest days and after the plan is done, check-in, quests.
+ * "What should I do now?" One primary action first (today's workout, or quick workouts on rest
+ * days and after it is done), then sections in the order people think about their day: the
+ * rings, the body (Health Connect), how they feel, quests, the week, and shortcuts.
  */
 export function TodayScreen() {
   const { t, i18n } = useTranslation();
@@ -140,12 +141,6 @@ export function TodayScreen() {
         ) : null}
         <SyncBadge />
       </Stack>
-      <DayRingsCard
-        moveMin={progress.moveMin}
-        eatKcal={progress.eatKcal}
-        drinkMl={progress.drinkMl}
-        goals={progress.goals}
-      />
       {plan.isPending ? <Skeleton accessibilityLabel={t('common.loading')} lines={4} /> : null}
       {plan.isError ? (
         <ErrorState
@@ -176,43 +171,64 @@ export function TodayScreen() {
             : { suggested: freshestArea(summary.heat) })}
         />
       ) : null}
+      <Section title={t('layout.today.glance')}>
+        <DayRingsCard
+          moveMin={progress.moveMin}
+          eatKcal={progress.eatKcal}
+          drinkMl={progress.drinkMl}
+          goals={progress.goals}
+        />
+      </Section>
+      <HealthCard onSeeHistory={() => router.push('/(tabs)/progress')} />
+      <Section title={t('layout.today.feel')}>
+        <CheckInCard
+          mood={checkIn.data?.mood ?? null}
+          sessionsLast48h={extras.sessionsLast48h}
+          onMood={setMood}
+        />
+        <CoachTipCard
+          tip={extras.tip}
+          {...(FEATURES.isCoachOn ? { onPress: () => router.push('/(tabs)/coach') } : {})}
+        />
+      </Section>
+      <QuestsCard quests={extras.quests} onOpen={openQuest} />
       {!summary.isPending && !summary.isError && profile.data ? (
         <WeekCard
           minutesByDay={summary.minutesByDay}
           trainingDays={profile.data.trainingDays}
           at={at}
-        />
+        >
+          {summary.weeklySummary ? <WeeklySummaryCard summary={summary.weeklySummary} /> : null}
+        </WeekCard>
       ) : null}
-      {!summary.isPending && !summary.isError && summary.weeklySummary ? (
-        <WeeklySummaryCard summary={summary.weeklySummary} />
-      ) : null}
-      {!summary.isPending && !summary.isError ? <MuscleHeatCard heat={summary.heat} /> : null}
-      <ListRow
-        icon="calendar"
-        title={t('planner.open')}
-        subtitle={t('planner.openBody')}
-        onPress={() => router.push('/plan')}
-        testID="plan-ahead"
-      />
-      <ListRow
-        icon="add"
-        title={t('logAnytime.open')}
-        subtitle={t('logAnytime.openBody')}
-        onPress={() => router.push('/log')}
-        testID="log-anytime"
-      />
-      <CheckInCard
-        mood={checkIn.data?.mood ?? null}
-        sessionsLast48h={extras.sessionsLast48h}
-        onMood={setMood}
-      />
-      <HealthCard />
-      <QuestsCard quests={extras.quests} onOpen={openQuest} />
-      <CoachTipCard
-        tip={extras.tip}
-        {...(FEATURES.isCoachOn ? { onPress: () => router.push('/(tabs)/coach') } : {})}
-      />
-      <ChallengesCard />
+      <Section title={t('layout.today.shortcuts')}>
+        <ListGroup>
+          <ListRow
+            isFlat
+            icon="calendar"
+            title={t('planner.open')}
+            subtitle={t('planner.openBody')}
+            onPress={() => router.push('/plan')}
+            testID="plan-ahead"
+          />
+          <ListRow
+            isFlat
+            icon="add"
+            title={t('logAnytime.open')}
+            subtitle={t('logAnytime.openBody')}
+            onPress={() => router.push('/log')}
+            testID="log-anytime"
+          />
+          <ListRow
+            isFlat
+            icon="trophy"
+            title={t('motivation.challenges.title')}
+            subtitle={t('layout.today.challengesBody')}
+            onPress={() => router.push('/challenges')}
+            testID="challenges"
+          />
+        </ListGroup>
+      </Section>
     </Screen>
   );
 }

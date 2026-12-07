@@ -1,5 +1,5 @@
 import type { BestSet, LocalizedText, Locale } from '@fitness/core';
-import { ListRow, SectionHeader, Stack, Text } from '@fitness/ui';
+import { Card, ListGroup, ListRow, Section, Text } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
 const SHOWN = 5;
@@ -24,30 +24,34 @@ export function RecordsList({ records, nameOf, onOpen }: RecordsListProps) {
     });
   };
   return (
-    <Stack gap="sm">
-      <SectionHeader title={t('progress.records.title')} />
+    <Section title={t('progress.records.title')}>
       {records.length === 0 ? (
-        <Text variant="callout" tone="tertiary">
-          {t('progress.records.empty')}
-        </Text>
+        <Card>
+          <Text variant="callout" tone="tertiary">
+            {t('progress.records.empty')}
+          </Text>
+        </Card>
       ) : (
-        records.slice(0, SHOWN).map((record) => (
-          <ListRow
-            key={record.exerciseId}
-            icon="trophy"
-            iconTone="xp"
-            isIconFilled
-            title={nameOf(record.exerciseId)?.[locale] ?? record.exerciseId}
-            subtitle={new Date(record.achievedAt).toLocaleDateString(i18n.language, {
-              day: 'numeric',
-              month: 'short',
-            })}
-            value={describe(record)}
-            onPress={() => onOpen(record.exerciseId)}
-            accessibilityHint={t('strength.history.open')}
-          />
-        ))
+        <ListGroup>
+          {records.slice(0, SHOWN).map((record) => (
+            <ListRow
+              key={record.exerciseId}
+              isFlat
+              icon="trophy"
+              iconTone="xp"
+              isIconFilled
+              title={nameOf(record.exerciseId)?.[locale] ?? record.exerciseId}
+              subtitle={new Date(record.achievedAt).toLocaleDateString(i18n.language, {
+                day: 'numeric',
+                month: 'short',
+              })}
+              value={describe(record)}
+              onPress={() => onOpen(record.exerciseId)}
+              accessibilityHint={t('strength.history.open')}
+            />
+          ))}
+        </ListGroup>
       )}
-    </Stack>
+    </Section>
   );
 }
