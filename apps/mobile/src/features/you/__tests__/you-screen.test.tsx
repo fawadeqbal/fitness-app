@@ -79,7 +79,7 @@ describe('You', () => {
   it('adds the server-only profile and the whole coach chat when signed in', async () => {
     const repositories = createTestRepositories({
       account: {
-        deleteAccount: jest.fn(async () => undefined),
+        deleteAccount: jest.fn(async () => 'deleted' as const),
         exportServerCopy: async () => ({
           profile: { display_name: 'Sara' },
           coachMessages: [{ role: 'user', content: 'Hi coach' }],
