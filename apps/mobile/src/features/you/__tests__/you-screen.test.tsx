@@ -67,10 +67,34 @@ describe('You', () => {
     });
   });
 
+  it('adds the server-only profile and the whole coach chat when signed in', async () => {
+    const repositories = createTestRepositories({
+      account: {
+        deleteAccount: jest.fn(async () => undefined),
+        exportServerCopy: async () => ({
+          profile: { display_name: 'Sara' },
+          coachMessages: [{ role: 'user', content: 'Hi coach' }],
+        }),
+      },
+    });
+    await renderWithApp(<YouScreen />, repositories);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Export my data' }));
+    await waitFor(() => expect(mockShare).toHaveBeenCalledTimes(1));
+    expect(JSON.parse(mockShare.mock.calls[0]?.[1] ?? '{}')).toMatchObject({
+      account: { display_name: 'Sara' },
+      coachMessages: [{ content: 'Hi coach' }],
+      challengeJoins: [],
+    });
+  });
+
   it('deletes the account only after confirming, then signs out', async () => {
     const auth = fakeAuth();
     const deleteAccount = jest.fn(async () => undefined);
-    const repositories = createTestRepositories({ account: { deleteAccount } });
+    const eraseDeviceData = jest.fn();
+    const repositories = createTestRepositories({
+      account: { deleteAccount, exportServerCopy: async () => null },
+      eraseDeviceData,
+    });
     await renderWithApp(<SignedInYou />, repositories, { auth });
     await fireEvent.press(await screen.findByRole('button', { name: 'Delete account' }));
     expect(screen.getByText('Delete your account?')).toBeOnTheScreen();
@@ -80,12 +104,16 @@ describe('You', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Delete everything' }));
     await waitFor(() => expect(auth.signOut).toHaveBeenCalled());
     expect(deleteAccount).toHaveBeenCalledTimes(1);
+    expect(eraseDeviceData).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the person signed in and says so when deleting fails', async () => {
     const auth = fakeAuth();
     const repositories = createTestRepositories({
-      account: { deleteAccount: jest.fn(async () => Promise.reject(appError('network'))) },
+      account: {
+        deleteAccount: jest.fn(async () => Promise.reject(appError('network'))),
+        exportServerCopy: async () => null,
+      },
     });
     await renderWithApp(<SignedInYou />, repositories, { auth });
     await fireEvent.press(await screen.findByRole('button', { name: 'Delete account' }));

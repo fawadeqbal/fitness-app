@@ -788,6 +788,7 @@ export type Database = {
       };
       admin_traffic: { Args: { as_of: string; days?: number }; Returns: Json };
       delete_my_account: { Args: never; Returns: undefined };
+      export_my_account: { Args: never; Returns: Json };
       exercise_mistakes_valid: { Args: { mistakes: Json }; Returns: boolean };
       is_admin: { Args: never; Returns: boolean };
       is_suspended: { Args: never; Returns: boolean };

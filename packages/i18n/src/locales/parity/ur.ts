@@ -268,6 +268,7 @@ export const youUr: TranslationShape['you'] = {
   privacy: 'رازداری اور ڈیٹا',
   export: 'میرا ڈیٹا ایکسپورٹ کریں',
   exportTitle: 'میرا فٹنس ڈیٹا',
+  exportPreparing: 'تیار ہو رہا ہے…',
   exportError: 'ہم ایکسپورٹ تیار نہیں کر سکے۔ دوبارہ کوشش کریں۔',
   delete: 'اکاؤنٹ حذف کریں',
   deleteTitle: 'اپنا اکاؤنٹ حذف کریں؟',
