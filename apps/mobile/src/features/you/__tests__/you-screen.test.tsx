@@ -73,16 +73,23 @@ describe('You', () => {
       weights: [{ weightKg: 72.5 }],
       workouts: [],
       units: { weight: 'kg' },
+      // Nothing lives on a server in this mode, so there is no plan to export.
+      plan: null,
     });
   });
 
-  it('adds the server-only profile and the whole coach chat when signed in', async () => {
+  it('adds the server-only profile, the whole coach chat and the Pro plan when signed in', async () => {
+    const plan = {
+      subscriptions: [{ planId: 'pro_yearly', state: 'active', willRenew: true }],
+      gifts: [{ startsAt: '2026-11-01T00:00:00Z', endsAt: '2026-12-01T00:00:00Z' }],
+    };
     const repositories = createTestRepositories({
       account: {
         deleteAccount: jest.fn(async () => 'deleted' as const),
         exportServerCopy: async () => ({
           profile: { display_name: 'Sara' },
           coachMessages: [{ role: 'user', content: 'Hi coach' }],
+          plan,
         }),
       },
     });
@@ -93,6 +100,7 @@ describe('You', () => {
       account: { display_name: 'Sara' },
       coachMessages: [{ content: 'Hi coach' }],
       challengeJoins: [],
+      plan,
     });
   });
 
