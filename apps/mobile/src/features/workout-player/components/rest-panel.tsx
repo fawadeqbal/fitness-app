@@ -1,14 +1,10 @@
-import {
-  motionFor,
-  REST_ENDING_SEC,
-  REST_EXTEND_SEC,
-  toClock,
-  type PlannedExercise,
-} from '@fitness/core';
-import { Button, Card, Icon, RestRing, sideForMuscles, Stack, Text } from '@fitness/ui';
+import { motionFor, REST_ENDING_SEC, toClock, type PlannedExercise } from '@fitness/core';
+import { Card, Icon, RestRing, sideForMuscles, Stack, Text } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
 
 import { Body3D } from '@/features/body3d';
+
+import { useIsShortScreen } from '../hooks/use-is-short-screen';
 
 interface RestPanelProps {
   secondsLeft: number;
@@ -17,19 +13,11 @@ interface RestPanelProps {
   next: { name: string; setLabel: string; exercise: PlannedExercise['exercise'] };
   /** After an exercise's last set: its name and the muscles it worked. */
   finished: { name: string; muscles: string } | null;
-  onExtend: (sec: number) => void;
-  onSkip: () => void;
 }
 
-export function RestPanel({
-  secondsLeft,
-  restSec,
-  next,
-  finished,
-  onExtend,
-  onSkip,
-}: RestPanelProps) {
+export function RestPanel({ secondsLeft, restSec, next, finished }: RestPanelProps) {
   const { t } = useTranslation();
+  const isShortScreen = useIsShortScreen();
   // Blue while resting; orange in the last seconds so you know to get under the bar.
   const isEnding = secondsLeft > 0 && secondsLeft <= REST_ENDING_SEC;
   return (
@@ -78,32 +66,21 @@ export function RestPanel({
             {next.setLabel}
           </Text>
         </Stack>
-        <Body3D
-          side={sideForMuscles(next.exercise.primaryMuscles)}
-          size="sm"
-          scene={{
-            kind: 'exercise',
-            motionId: motionFor(next.exercise),
-            primary: next.exercise.primaryMuscles,
-            secondary: next.exercise.secondaryMuscles,
-          }}
-          accessibilityLabel={next.name}
-        />
+        {isShortScreen ? null : (
+          <Body3D
+            side={sideForMuscles(next.exercise.primaryMuscles)}
+            size="sm"
+            scene={{
+              kind: 'exercise',
+              motionId: motionFor(next.exercise),
+              primary: next.exercise.primaryMuscles,
+              secondary: next.exercise.secondaryMuscles,
+            }}
+            accessibilityLabel={next.name}
+          />
+        )}
         <Text variant="bodyStrong">{next.name}</Text>
       </Card>
-      <Stack direction="row" gap="md">
-        <Stack grow>
-          <Button
-            label={t('player.addRest', { seconds: REST_EXTEND_SEC })}
-            variant="secondary"
-            size="player"
-            onPress={() => onExtend(REST_EXTEND_SEC)}
-          />
-        </Stack>
-        <Stack grow>
-          <Button label={t('player.skipRest')} variant="secondary" size="player" onPress={onSkip} />
-        </Stack>
-      </Stack>
     </Stack>
   );
 }
