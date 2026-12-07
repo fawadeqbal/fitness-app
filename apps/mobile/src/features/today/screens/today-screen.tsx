@@ -13,6 +13,7 @@ import {
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { HealthCard } from '@/features/health';
 import { ChallengesCard } from '@/features/motivation';
 import { MuscleHeatCard } from '@/features/progress';
 import {
@@ -205,6 +206,7 @@ export function TodayScreen() {
         sessionsLast48h={extras.sessionsLast48h}
         onMood={setMood}
       />
+      <HealthCard />
       <QuestsCard quests={extras.quests} onOpen={openQuest} />
       <CoachTipCard
         tip={extras.tip}

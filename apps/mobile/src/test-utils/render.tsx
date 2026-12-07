@@ -15,6 +15,7 @@ import { createMockGateway, type RemoteWorkoutGateway } from '@/features/workout
 import { createLocalAccountRepository } from '@/lib/account';
 import { createNoopAnalytics } from '@/lib/analytics';
 import { createMemoryStore } from '@/lib/key-value-store';
+import { createUnavailableHealthReader } from '@/lib/health-connect';
 import { createMemoryNotifier } from '@/lib/notifications';
 import { createMockTableGateway, type TableGateway } from '@/lib/table-gateway';
 import { AppProviders } from '@/providers/app-providers';
@@ -34,6 +35,7 @@ export function createTestRepositories(
     workoutGateway: gateway ?? createMockGateway(),
     tableGateway: tableGateway ?? createMockTableGateway(),
     notifier: createMemoryNotifier(),
+    health: createUnavailableHealthReader(),
     createAnalytics: () => createNoopAnalytics(),
     createCoach: (store) =>
       createLocalCoachRepository({
