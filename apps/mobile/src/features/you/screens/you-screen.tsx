@@ -145,7 +145,8 @@ export function YouScreen() {
             isFlat
             icon="download"
             title={t('you.export')}
-            onPress={() => exportData.mutate(t('you.exportTitle'))}
+            {...(exportData.isPending ? { value: t('you.exportPreparing') } : {})}
+            onPress={() => !exportData.isPending && exportData.mutate(t('you.exportTitle'))}
           />
           {requiresSignIn ? (
             <ListRow
