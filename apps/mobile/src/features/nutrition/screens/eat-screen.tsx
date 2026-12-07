@@ -3,6 +3,7 @@ import {
   Button,
   EmptyState,
   ErrorState,
+  IconButton,
   ListRow,
   Screen,
   ScreenHeader,
@@ -13,6 +14,7 @@ import {
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { useHealthAccess, useHealthTotalsToday } from '@/features/health';
 import { useUndoable } from '@/hooks/use-undoable';
 import { now } from '@/lib/clock';
 import { startOfLocalDay } from '@/lib/day';
@@ -31,9 +33,12 @@ import {
   useWaterOn,
 } from '../hooks/use-nutrition';
 
-/** Eat tab: today's calories, water and meals. One primary action: log food. */
+/**
+ * Eat tab, Apple Health style: calories left (with what Health Connect says was burned), water
+ * cups, today's meals as grouped lists. One primary action: log food.
+ */
 export function EatScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const today = startOfLocalDay(now());
   const meals = useMealsOn(today);
@@ -44,6 +49,15 @@ export function EatScreen() {
   const saveWater = useSaveWater();
   const removeWater = useRemoveWater();
   const { toast, run } = useUndoable();
+  const access = useHealthAccess();
+  const healthTotals = useHealthTotalsToday();
+  const isBurnedShared =
+    access.data?.availability === 'available' && access.data.granted.includes('activeCalories');
+  const date = new Date(today).toLocaleDateString(i18n.language, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
 
   const dailyGoals = goals.data?.goals;
   const drinks = water.data ?? [];
@@ -66,7 +80,19 @@ export function EatScreen() {
 
   return (
     <Screen
-      header={<ScreenHeader title={t('eat.title')} />}
+      header={
+        <ScreenHeader
+          title={t('eat.title')}
+          subtitle={date}
+          actions={
+            <IconButton
+              icon="add"
+              accessibilityLabel={t('eat.addFood')}
+              onPress={() => router.push('/eat/log')}
+            />
+          }
+        />
+      }
       toast={
         toast ? (
           <Toast
@@ -89,11 +115,10 @@ export function EatScreen() {
       ) : null}
       {meals.isSuccess && dailyGoals ? (
         <>
-          <CaloriesCard eaten={totalForEntries(meals.data)} goals={dailyGoals} />
-          <Button
-            label={t('eat.logFood')}
-            leadingIcon="add"
-            onPress={() => router.push('/eat/log')}
+          <CaloriesCard
+            eaten={totalForEntries(meals.data)}
+            goals={dailyGoals}
+            burnedKcal={isBurnedShared ? Math.round(healthTotals.activeCalories ?? 0) : null}
           />
           <WaterCard
             drunkMl={totalWaterMl(drinks)}
@@ -127,6 +152,11 @@ export function EatScreen() {
               <MealList entries={meals.data} onRemove={removeEntry} />
             )}
           </Section>
+          <Button
+            label={t('eat.logFood')}
+            leadingIcon="add"
+            onPress={() => router.push('/eat/log')}
+          />
           <ListRow
             icon="goal"
             title={t('eat.goalsLink')}

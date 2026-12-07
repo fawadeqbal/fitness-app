@@ -86,6 +86,8 @@ export { BadgeTile, type BadgeTileProps } from './patterns/badge-tile';
 export { LineChart, type LineChartProps, type LinePoint } from './charts/line-chart';
 export { BarChart, type Bar, type BarChartProps } from './charts/bar-chart';
 export { Sparkline, type SparklineProps } from './charts/sparkline';
+export { CardHeader, type CardHeaderProps, type CardHeaderTone } from './data/card-header';
+export { WaterCups, type WaterCupsProps } from './data/water-cups';
 export { ChartLegend, type ChartLegendItem } from './charts/chart-legend';
 export {
   BodyMap,

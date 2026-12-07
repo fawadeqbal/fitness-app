@@ -133,16 +133,25 @@ export interface MiniRingProps {
   accessibilityLabel: string;
   /** The number inside the ring. */
   children?: ReactNode;
+  /** `macro` (64 dp) under the calories ring, or `calories` (120 dp) for calories left on Eat. */
+  size?: 'macro' | 'calories';
 }
 
-/** One small ring at the `macroRing` token size, e.g. a macro under the calories gauge. */
-export function MiniRing({ progress, tone, accessibilityLabel, children }: MiniRingProps) {
+/** One ring at a token size, e.g. a macro, or the calories left on Eat. */
+export function MiniRing({
+  progress,
+  tone,
+  accessibilityLabel,
+  children,
+  size = 'macro',
+}: MiniRingProps) {
   const { theme } = useUnistyles();
+  const token = size === 'calories' ? theme.size.caloriesRing : theme.size.macroRing;
   return (
     <ProgressRing
       rings={[{ progress, tone }]}
-      diameter={theme.size.macroRing.diameter}
-      strokeWidth={theme.size.macroRing.stroke}
+      diameter={token.diameter}
+      strokeWidth={token.stroke}
       accessibilityLabel={accessibilityLabel}
     >
       {children}

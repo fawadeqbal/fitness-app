@@ -158,6 +158,14 @@ export const en = {
     kcalUnit: 'kcal',
     eatenShort: '{{value}} eaten',
     goalShort: 'goal {{value}}',
+    addFood: 'Add food',
+    calories: 'Calories',
+    today: 'Today',
+    goalRow: 'Goal',
+    eatenRow: 'Eaten',
+    burnedRow: 'Burned (Health Connect)',
+    kcalLeft: 'kcal left',
+    kcalOver: 'kcal over',
     macros: {
       protein: 'Protein',
       carbs: 'Carbs',
@@ -184,6 +192,7 @@ export const en = {
     goalsLink: 'Calorie and water goals',
     water: {
       title: 'Water',
+      addMl: '{{ml}} ml',
       value: '{{value}} / {{goal}} ml',
       a11y: '{{value}} of {{goal}} millilitres of water',
       addGlass: 'Add a glass ({{ml}} ml)',

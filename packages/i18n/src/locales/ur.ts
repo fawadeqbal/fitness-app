@@ -157,6 +157,14 @@ export const ur: TranslationShape = {
     kcalUnit: 'کیلوریز',
     eatenShort: '{{value}} کھائیں',
     goalShort: 'ہدف {{value}}',
+    addFood: 'کھانا شامل کریں',
+    calories: 'کیلوریز',
+    today: 'آج',
+    goalRow: 'ہدف',
+    eatenRow: 'کھائیں',
+    burnedRow: 'جلائیں (Health Connect)',
+    kcalLeft: 'کیلوریز باقی',
+    kcalOver: 'کیلوریز زیادہ',
     macros: {
       protein: 'پروٹین',
       carbs: 'کاربز',
@@ -183,6 +191,7 @@ export const ur: TranslationShape = {
     goalsLink: 'کیلوری اور پانی کے اہداف',
     water: {
       title: 'پانی',
+      addMl: '{{ml}} ملی لیٹر',
       value: '{{value}} / {{goal}} ملی لیٹر',
       a11y: '{{goal}} میں سے {{value}} ملی لیٹر پانی',
       addGlass: 'ایک گلاس شامل کریں ({{ml}} ملی لیٹر)',

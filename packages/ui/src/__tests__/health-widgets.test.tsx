@@ -2,7 +2,9 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { Sparkline } from '../charts/sparkline';
 import { ActivityRings } from '../components/progress-ring';
+import { CardHeader } from '../data/card-header';
 import { MetricTile } from '../data/metric-tile';
+import { WaterCups } from '../data/water-cups';
 
 describe('Sparkline', () => {
   it('draws bars or a line, hidden from screen readers', async () => {
@@ -49,5 +51,18 @@ describe('MetricTile', () => {
       screen.getByRole('button', { name: 'Steps, 11,387, Goal 8,000, 7:39 PM' }),
     );
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('CardHeader and WaterCups', () => {
+  it('reads the label as a heading with its stamp beside it', async () => {
+    await render(
+      <>
+        <CardHeader icon="drink" tone="drink" label="Water" stamp="750 / 2,750 ml" hasChevron />
+        <WaterCups filled={3} total={11} />
+      </>,
+    );
+    expect(screen.getByRole('header', { name: 'Water' })).toBeOnTheScreen();
+    expect(screen.getByText('750 / 2,750 ml')).toBeOnTheScreen();
   });
 });

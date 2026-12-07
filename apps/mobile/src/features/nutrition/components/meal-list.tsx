@@ -1,10 +1,9 @@
 import { groupByMeal, type MealEntry, type MealType } from '@fitness/core';
 import {
-  Card,
-  IconBadge,
   IconButton,
+  ListGroup,
+  ListRow,
   Stack,
-  Text,
   type IconBadgeTone,
   type IconName,
 } from '@fitness/ui';
@@ -23,38 +22,34 @@ interface MealListProps {
   onRemove: (entry: MealEntry) => void;
 }
 
-/** Today's food, one card per meal, each line removable (with undo in the host screen). */
+/**
+ * Today's food as inset grouped lists, iOS style: one group per meal with its total, then each
+ * food with its grams and a remove button (with undo in the host screen).
+ */
 export function MealList({ entries, onRemove }: MealListProps) {
   const { t, i18n } = useTranslation();
   const format = (value: number) => Math.round(value).toLocaleString(i18n.language);
   return (
     <Stack gap="sm">
       {groupByMeal(entries).map((group) => (
-        <Card key={group.mealType}>
-          <Stack direction="row" gap="md" align="center">
-            <IconBadge
-              icon={MEAL_BADGE[group.mealType].icon}
-              tone={MEAL_BADGE[group.mealType].tone}
-              isFilled
-            />
-            <Stack grow>
-              <Text variant="bodyStrong" accessibilityRole="header">
-                {t(`eat.meals.${group.mealType}`)}
-              </Text>
-            </Stack>
-            <Text variant="numericS">{t('eat.mealTotal', { kcal: format(group.total.kcal) })}</Text>
-          </Stack>
-          <Stack gap="xxs">
-            {group.entries.map((entry) => (
-              <Stack key={entry.id} direction="row" gap="sm" align="center">
-                <Stack grow>
-                  <Text variant="label" tone="secondary" numberOfLines={1}>
-                    {entry.name}
-                  </Text>
-                </Stack>
-                <Text variant="label" tone="tertiary">
-                  {t('eat.entryDetail', { grams: format(entry.grams) })}
-                </Text>
+        <ListGroup key={group.mealType}>
+          <ListRow
+            isFlat
+            icon={MEAL_BADGE[group.mealType].icon}
+            iconBadge={MEAL_BADGE[group.mealType].tone}
+            isIconFilled
+            title={t(`eat.meals.${group.mealType}`)}
+            value={t('eat.mealTotal', { kcal: format(group.total.kcal) })}
+            testID={`meal-${group.mealType}`}
+          />
+          {group.entries.map((entry) => (
+            <ListRow
+              key={entry.id}
+              isFlat
+              title={entry.name}
+              subtitle={t('eat.entryDetail', { grams: format(entry.grams) })}
+              value={t('eat.mealTotal', { kcal: format(entry.nutrients.kcal) })}
+              trailing={
                 <IconButton
                   icon="delete"
                   size="sm"
@@ -63,10 +58,10 @@ export function MealList({ entries, onRemove }: MealListProps) {
                   accessibilityLabel={t('eat.deleteEntry', { name: entry.name })}
                   onPress={() => onRemove(entry)}
                 />
-              </Stack>
-            ))}
-          </Stack>
-        </Card>
+              }
+            />
+          ))}
+        </ListGroup>
       ))}
     </Stack>
   );
