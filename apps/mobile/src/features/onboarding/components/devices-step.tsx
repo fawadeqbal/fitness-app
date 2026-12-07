@@ -30,7 +30,11 @@ function ComingLater() {
             key={name}
             title={name}
             isFlat
-            trailing={<Pill>{t('onboarding.devices.comingLater')}</Pill>}
+            trailing={
+              <Stack padding="sm">
+                <Pill>{t('onboarding.devices.comingLater')}</Pill>
+              </Stack>
+            }
           />
         ))}
       </ListGroup>
