@@ -27,6 +27,7 @@ export * from './progress/levels';
 export * from './progress/muscle-load';
 export * from './progress/records';
 export * from './progress/weight';
+export * from './health/daily-health';
 export * from './progress/week-days';
 export * from './progress/week-compare';
 export * from './coach/apply-plan-change';

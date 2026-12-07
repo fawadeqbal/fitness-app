@@ -22,6 +22,7 @@ import type {
 import type { WeightCollection } from '@/features/progress';
 import type { WorkoutLogRepository } from '@/features/workout-player';
 import type { AccountRepository } from '@/lib/account';
+import type { HealthReader } from '@/lib/health-connect';
 import type { Notifier } from '@/lib/notifications';
 import type { SyncTarget } from '@/lib/sync-target';
 
@@ -51,6 +52,8 @@ export interface Repositories {
   challengeJoins: ChallengeJoinCollection;
   reminders: ReminderRepository;
   notifier: Notifier;
+  /** Steps, sleep and weight from Health Connect: read only, on the device. */
+  health: HealthReader;
   /** Everything with an offline queue, synced together. */
   syncTargets: readonly SyncTarget[];
 }

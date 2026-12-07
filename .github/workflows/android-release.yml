@@ -17,6 +17,9 @@ on:
   pull_request:
     paths:
       - .github/workflows/android-release.yml
+      # Native config and dependencies: check the APK still builds before they merge.
+      - apps/mobile/app.json
+      - apps/mobile/package.json
 
 permissions:
   contents: write
