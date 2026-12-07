@@ -1,6 +1,12 @@
 import type { AppSupabaseClient } from './supabase';
 import { toAppError } from './supabase-errors';
 
+/** SQLSTATE delete_my_account raises while a paid plan would still charge the account. */
+const PLAN_STILL_RENEWS = '55000';
+
+/** Deleted, or refused because a paid plan still renews (stop it first, then try again). */
+export type DeleteAccountResult = 'deleted' | 'plan_renews';
+
 /** What only the server holds for an account: the profile row and the whole coach chat. */
 export interface ServerAccountCopy {
   profile: unknown;
@@ -9,8 +15,11 @@ export interface ServerAccountCopy {
 
 /** Account-level actions that only the server can do. */
 export interface AccountRepository {
-  /** Deletes the signed-in account; every table cascades from it. Throws an AppError. */
-  deleteAccount(): Promise<void>;
+  /**
+   * Deletes the signed-in account; every table cascades from it. Refused with `plan_renews` while
+   * a paid plan still renews; anything else unexpected throws an AppError.
+   */
+  deleteAccount(): Promise<DeleteAccountResult>;
   /** The server-only part of "Export my data"; null when nothing lives on a server. */
   exportServerCopy(): Promise<ServerAccountCopy | null>;
 }
@@ -22,7 +31,9 @@ export function createSupabaseAccountRepository(client: AppSupabaseClient): Acco
   return {
     async deleteAccount() {
       const { error } = await client.rpc('delete_my_account');
-      if (error) throw toAppError(error);
+      if (!error) return 'deleted';
+      if (error.code === PLAN_STILL_RENEWS) return 'plan_renews';
+      throw toAppError(error);
     },
     async exportServerCopy() {
       const { data, error } = await client.rpc('export_my_account');
@@ -38,5 +49,5 @@ export function createSupabaseAccountRepository(client: AppSupabaseClient): Acco
 
 /** Device-only mode: nothing lives on a server, so there is nothing to delete or fetch there. */
 export function createLocalAccountRepository(): AccountRepository {
-  return { deleteAccount: async () => undefined, exportServerCopy: async () => null };
+  return { deleteAccount: async () => 'deleted', exportServerCopy: async () => null };
 }

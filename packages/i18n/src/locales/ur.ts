@@ -2,6 +2,7 @@ import { libraryTermsUr } from './library-terms/ur';
 import { onboardingUr, checkInUr, todayExtrasUr, youUr, shareUr, previewUr } from './parity/ur';
 import type { TranslationShape } from '../types';
 import { coachUr } from './coach/ur';
+import { proUr } from './pro/ur';
 import { planAheadUr } from './plan-ahead/ur';
 import { gymLibraryUr } from './gym-library/ur';
 import { muscleMapUr } from './muscle-map/ur';
@@ -600,6 +601,7 @@ export const ur: TranslationShape = {
     goals: 'کیلوری اور پانی کے اہداف',
   },
   coach: coachUr,
+  pro: proUr,
   onboarding: onboardingUr,
   checkIn: checkInUr,
   todayExtras: todayExtrasUr,

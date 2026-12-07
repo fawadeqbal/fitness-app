@@ -2,6 +2,8 @@ import { appError } from '@fitness/core';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { useSession, useSessionStore, type AuthRepository, type AuthUser } from '@/features/auth';
+import type { DeleteAccountResult } from '@/lib/account';
+import { createFakePro, proPlanWith } from '@/test-utils/fake-pro';
 import { createTestRepositories, renderWithApp } from '@/test-utils/render';
 import { testUuid } from '@/test-utils/test-ids';
 
@@ -48,8 +50,15 @@ describe('You', () => {
     expect(screen.getByLabelText(/This week: 0 of 3 sessions, not kept/)).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Delete account' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Your plan/ })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: /Edit your plan/ }));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/onboarding', params: { mode: 'edit' } });
+  });
+
+  it('shows the plan once the paywall is on, and opens it', async () => {
+    await renderWithApp(<YouScreen />, createTestRepositories({ pro: createFakePro() }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Your plan, Free' }));
+    expect(mockPush).toHaveBeenCalledWith('/pro');
   });
 
   it('exports everything logged as one JSON document', async () => {
@@ -70,7 +79,7 @@ describe('You', () => {
   it('adds the server-only profile and the whole coach chat when signed in', async () => {
     const repositories = createTestRepositories({
       account: {
-        deleteAccount: jest.fn(async () => undefined),
+        deleteAccount: jest.fn(async () => 'deleted' as const),
         exportServerCopy: async () => ({
           profile: { display_name: 'Sara' },
           coachMessages: [{ role: 'user', content: 'Hi coach' }],
@@ -89,7 +98,7 @@ describe('You', () => {
 
   it('deletes the account only after confirming, then signs out', async () => {
     const auth = fakeAuth();
-    const deleteAccount = jest.fn(async () => undefined);
+    const deleteAccount = jest.fn(async () => 'deleted' as const);
     const eraseDeviceData = jest.fn();
     const repositories = createTestRepositories({
       account: { deleteAccount, exportServerCopy: async () => null },
@@ -124,6 +133,58 @@ describe('You', () => {
       ),
     ).toBeOnTheScreen();
     expect(auth.signOut).not.toHaveBeenCalled();
+  });
+});
+
+describe('deleting with a Pro plan', () => {
+  it('says the plan stops, stops it, then deletes', async () => {
+    const auth = fakeAuth();
+    const deleteAccount = jest
+      .fn<Promise<DeleteAccountResult>, []>()
+      .mockResolvedValueOnce('plan_renews')
+      .mockResolvedValueOnce('deleted');
+    const pro = createFakePro({ plan: proPlanWith() });
+    const eraseDeviceData = jest.fn();
+    const repositories = createTestRepositories({
+      account: { deleteAccount, exportServerCopy: async () => null },
+      pro,
+      eraseDeviceData,
+    });
+    await renderWithApp(<SignedInYou />, repositories, { auth });
+    await screen.findByRole('button', { name: 'Your plan, Active' });
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete account' }));
+    expect(screen.getByText(/stops your Pro plan so it never charges you again/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete everything' }));
+    await waitFor(() => expect(auth.signOut).toHaveBeenCalled());
+    expect(pro.cancelForDeletion).toHaveBeenCalledTimes(1);
+    expect(deleteAccount).toHaveBeenCalledTimes(2);
+    expect(eraseDeviceData).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the account when the plan can only be cancelled in a store, and says where', async () => {
+    const auth = fakeAuth();
+    const deleteAccount = jest.fn(async (): Promise<DeleteAccountResult> => 'plan_renews');
+    const pro = createFakePro({
+      plan: proPlanWith({ provider: 'google_play' }),
+      cancelForDeletion: jest.fn(async () => 'cancel_in_store' as const),
+    });
+    const eraseDeviceData = jest.fn();
+    await renderWithApp(
+      <SignedInYou />,
+      createTestRepositories({
+        account: { deleteAccount, exportServerCopy: async () => null },
+        pro,
+        eraseDeviceData,
+      }),
+      { auth },
+    );
+    await fireEvent.press(await screen.findByRole('button', { name: 'Delete account' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete everything' }));
+    expect(await screen.findByText(/can only be cancelled there/)).toBeOnTheScreen();
+    expect(deleteAccount).toHaveBeenCalledTimes(1);
+    expect(auth.signOut).not.toHaveBeenCalled();
+    // The account is still there, so so is this phone's copy of it.
+    expect(eraseDeviceData).not.toHaveBeenCalled();
   });
 });
 

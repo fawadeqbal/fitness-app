@@ -1,6 +1,8 @@
-import { isAppError } from '@fitness/core';
+import { isAppError, primaryPlanAction } from '@fitness/core';
 import { CoachHeader, EmptyState, ErrorState, Screen, Skeleton, Stack } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
+
+import { ProNudge, useEntitlements } from '@/features/pro';
 
 import { CoachComposer } from '../components/coach-composer';
 import { CoachMessageView } from '../components/coach-message';
@@ -18,12 +20,13 @@ export function CoachScreen() {
   const messages = useCoachMessages();
   const send = useSendCoachMessage();
   const decide = useDecideProposal();
+  const plan = useEntitlements();
   const sendText = (text: string) => send.mutate(userMessage(text));
-  const sendError = send.error
-    ? isAppError(send.error) && send.error.code === 'quota'
-      ? t('errors.quota')
-      : t('coach.sendError')
-    : undefined;
+  const isAtLimit = isAppError(send.error) && send.error.code === 'quota';
+  // Free with the paywall on: the limit comes with a way to more replies instead of an error.
+  const isProOffered = isAtLimit && primaryPlanAction(plan) === 'subscribe';
+  const sendError =
+    !send.error || isProOffered ? undefined : t(isAtLimit ? 'errors.quota' : 'coach.sendError');
 
   return (
     <Screen
@@ -36,7 +39,12 @@ export function CoachScreen() {
       }
       footer={
         <Stack gap="sm">
-          {messages.isSuccess && !send.isPending ? <QuickReplies onPick={sendText} /> : null}
+          {isProOffered ? (
+            <ProNudge message={t('pro.nudge.coachLimit', { count: plan.coachRepliesPerDay })} />
+          ) : null}
+          {messages.isSuccess && !send.isPending && !isAtLimit ? (
+            <QuickReplies onPick={sendText} />
+          ) : null}
           <CoachComposer onSend={sendText} isSending={send.isPending} error={sendError} />
         </Stack>
       }

@@ -78,8 +78,12 @@ describe('seo', () => {
     expect(meta.openGraph).toMatchObject({ locale: 'ur_PK', url: `${SITE}/ur/` });
   });
 
-  it('keeps the download redirect page out of search results', () => {
+  it('keeps the download and payment return pages out of search results', () => {
     expect(pageMetadata('en', 'download', SITE).robots).toEqual({ index: false, follow: true });
+    const back = pageMetadata('ur', 'proReturn', SITE);
+    expect(back.robots).toEqual({ index: false, follow: true });
+    expect(back.alternates?.canonical).toBe(`${SITE}/ur/pro/done/`);
+    expect(back.title).toBe('Pulse Peak پر واپس جائیں');
   });
 
   it('describes the app, the organisation and every FAQ answer', () => {

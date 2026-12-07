@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import { FULL_BODY_B } from '@/features/plan';
+import { createFakePro } from '@/test-utils/fake-pro';
 import { createTestRepositories, renderWithApp } from '@/test-utils/render';
 import { testUuid } from '@/test-utils/test-ids';
 
@@ -22,8 +23,8 @@ const mockNowMs = new Date().setHours(12, 0, 0, 0);
 jest.mock('@/lib/clock', () => ({ MS_PER_SEC: 1000, now: () => mockNowMs }));
 const NOW = mockNowMs;
 
-async function withHistory() {
-  const repositories = createTestRepositories();
+async function withHistory(overrides: Parameters<typeof createTestRepositories>[0] = {}) {
+  const repositories = createTestRepositories(overrides);
   const session = testUuid(1);
   await repositories.workoutLog.saveSession({
     id: session,
@@ -85,6 +86,18 @@ describe('Progress', () => {
     expect(screen.getByText(/over 30 days/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Log weight' }));
     expect(mockPush).toHaveBeenCalledWith('/progress/weight');
+  });
+
+  it('keeps the weight chart to the Free history and points to Pro for the rest', async () => {
+    await renderWithApp(<ProgressScreen />, await withHistory({ pro: createFakePro() }));
+    expect(await screen.findByText(/-0.3 kg over 3 months/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('radio', { name: '1Y · Pro' }));
+    expect(
+      screen.getByText('Free shows the last 90 days of your weight. See all of it with Pro.'),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(/over 1 year/)).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'See Pro' }));
+    expect(mockPush).toHaveBeenCalledWith('/pro');
   });
 
   it('is kind and useful with no history', async () => {

@@ -64,7 +64,7 @@ supabase secrets set STRIPE_SECRET_KEY=sk_test_... STRIPE_WEBHOOK_SECRET=whsec_.
   BILLING_RETURN_URL=https://<your-site>/pro/done/
 ```
 
-`BILLING_RETURN_URL` is the page people land on after paying or managing their plan; it sends them back to the app. Redeploy the coach once so its daily replies follow the plan: `supabase functions deploy coach`.
+`BILLING_RETURN_URL` is the page people land on after paying or managing their plan; it sends them back to the app. The site serves it at `/pro/done/` and moves people who paid in Urdu to `/ur/pro/done/`. Redeploy the coach once so its daily replies follow the plan: `supabase functions deploy coach`.
 
 ## 6. In the admin
 

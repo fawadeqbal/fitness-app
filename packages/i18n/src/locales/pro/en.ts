@@ -1,0 +1,92 @@
+/** Pro plan copy (English). Plain and kind: what Pro gives, what it costs, nothing hidden. */
+export const proEn = {
+  title: 'Your plan',
+  row: 'Your plan',
+  loadError: "We couldn't load your plan.",
+  status: {
+    free: 'Free',
+    gift: 'Gift',
+    trial: 'Free trial',
+    active: 'Active',
+    cancelled: "Won't renew",
+    grace: 'Payment issue',
+    on_hold: 'On hold',
+    paused: 'Paused',
+    pending: 'Payment pending',
+    expired: 'Ended',
+  },
+  plans: { pro_monthly: 'Pro · Monthly', pro_yearly: 'Pro · Yearly', unknown: 'Pro' },
+  lines: {
+    gift: 'A gift of Pro until {{date}}.',
+    trial: 'Free until {{date}}, then your plan starts.',
+    active: 'Renews on {{date}}.',
+    cancelled: "Pro until {{date}}. It won't renew.",
+    grace:
+      "Your last payment didn't go through. Pro stays on until {{date}} while you sort it out.",
+    on_hold: 'Pro is on hold until the payment works. Everything you logged is safe.',
+    paused: 'Paused. Pro comes back when you resume it.',
+    pending: 'Waiting for your payment to finish.',
+    expired: 'Ended on {{date}}.',
+    nextPlan: 'Switches to {{plan}} on {{date}}.',
+  },
+  offer: {
+    title: 'Get Pro',
+    trialTitle_one: 'Try Pro free for {{count}} day',
+    trialTitle_other: 'Try Pro free for {{count}} days',
+    body: 'The core app stays free either way.',
+    coach_one: 'Your coach, up to {{count}} reply a day',
+    coach_other: 'Your coach, up to {{count}} replies a day',
+    history_one: 'All your progress history (Free shows the last {{count}} day)',
+    history_other: 'All your progress history (Free shows the last {{count}} days)',
+    choose: 'Choose a plan',
+    choices: { pro_yearly: 'Yearly', pro_monthly: 'Monthly' },
+    price: { pro_yearly: '{{price}} a year', pro_monthly: '{{price}} a month' },
+    bestValue: 'Best value',
+    yearlySaving: '{{price}} a month, save {{percent}}%',
+    yearlyPerMonth: '{{price}} a month',
+    monthlyNote: 'Cancel any month',
+    startTrial_one: 'Start {{count}}-day free trial',
+    startTrial_other: 'Start {{count}}-day free trial',
+    continue: 'Continue to payment',
+    opensBrowser: 'Opens a secure payment page in your browser',
+    trialTerms:
+      'Free until {{date}}, then {{price}} until you cancel. Cancel before then and you pay nothing.',
+    terms: '{{price}}, renewing until you cancel. Cancel any time.',
+    secure: 'You pay on a secure page in your browser, so your card never passes through the app.',
+    returned: 'Finished paying? Your plan shows here in a moment.',
+    checkAgain: 'Check again',
+    notOnSale: "Pro isn't on sale just yet. Check back soon.",
+    loadError: "We couldn't load the prices.",
+  },
+  manage: {
+    action: 'Manage plan',
+    fixPayment: 'Update payment',
+    note: 'Change your plan, update your card or cancel on a secure page in your browser. Nothing you logged is deleted when Pro ends.',
+  },
+  allFree: {
+    title: 'Everything is free right now',
+    body: 'Every part of the app is open to you, with nothing to buy.',
+  },
+  nudge: {
+    seePro: 'See Pro',
+    coachLimit_one:
+      "That's today's {{count}} free reply. Your coach is back tomorrow, and everything you logged is saved.",
+    coachLimit_other:
+      "That's today's {{count}} free replies. Your coach is back tomorrow, and everything you logged is saved.",
+    history_one: 'Free shows the last {{count}} day of your weight. See all of it with Pro.',
+    history_other: 'Free shows the last {{count}} days of your weight. See all of it with Pro.',
+  },
+  lockedRange: '{{range}} · Pro',
+  delete: {
+    bodyWithPlan:
+      "This removes your workouts, meals, weigh-ins and coach history, and stops your Pro plan so it never charges you again. You can export your data first. This can't be undone.",
+    inStore:
+      'Your Pro plan was bought in an app store, so it can only be cancelled there. Cancel it in the store, then delete your account.',
+  },
+  errors: {
+    unavailable: "Payments aren't available right now. Please try again later.",
+    noPlan: "We couldn't find a plan to manage.",
+    conflict: 'You already have a plan. Manage it here instead.',
+    manageInStore: 'This plan was bought in an app store. Manage it there.',
+  },
+} as const;

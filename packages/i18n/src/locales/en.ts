@@ -1,6 +1,7 @@
 import { libraryTermsEn } from './library-terms/en';
 import { onboardingEn, checkInEn, todayExtrasEn, youEn, shareEn, previewEn } from './parity/en';
 import { coachEn } from './coach/en';
+import { proEn } from './pro/en';
 import { planAheadEn } from './plan-ahead/en';
 import { gymLibraryEn } from './gym-library/en';
 import { muscleMapEn } from './muscle-map/en';
@@ -599,6 +600,7 @@ export const en = {
     goals: 'Calorie and water goals',
   },
   coach: coachEn,
+  pro: proEn,
   onboarding: onboardingEn,
   checkIn: checkInEn,
   todayExtras: todayExtrasEn,

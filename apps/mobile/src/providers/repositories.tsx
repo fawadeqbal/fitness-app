@@ -19,6 +19,7 @@ import type {
   PlanRepository,
   TrainingProfileCollection,
 } from '@/features/plan';
+import type { ProRepository } from '@/features/pro';
 import type { WeightCollection } from '@/features/progress';
 import type { WorkoutLogRepository } from '@/features/workout-player';
 import type { AccountRepository } from '@/lib/account';
@@ -40,6 +41,8 @@ export interface Repositories {
   plannedEntries: PlannedEntryCollection;
   /** Deletes the signed-in account and everything in it (server side). */
   account: AccountRepository;
+  /** The person's plan (Free or Pro) and links to the provider's payment pages. */
+  pro: ProRepository;
   /** Erases this user's copy on the phone (after the account is deleted). */
   eraseDeviceData: () => void;
   workoutLog: WorkoutLogRepository;
