@@ -5,7 +5,14 @@ import {
   parseSubscriptionStats,
   SUBSCRIBER_FILTERS,
 } from '../admin-billing';
-import { billingCancelSchema, billingLinkSchema, billingRequestSchema } from '../billing';
+import {
+  billingCancelResponseSchema,
+  billingCancelSchema,
+  billingErrorSchema,
+  billingLinkResponseSchema,
+  billingLinkSchema,
+  billingRequestSchema,
+} from '../billing';
 import type { Database } from '../database.types';
 import {
   parseBillingPrice,
@@ -226,6 +233,21 @@ describe('billing function contract', () => {
     expect(billingLinkSchema.safeParse({ url: 'http://checkout.example/pay' }).success).toBe(false);
     expect(billingLinkSchema.safeParse({ url: 'javascript:alert(1)' }).success).toBe(false);
     expect(billingCancelSchema.parse({ cancelled: 1 })).toEqual({ cancelled: 1 });
+  });
+
+  it('reads answers and the typed errors', () => {
+    const url = 'https://billing.stripe.com/p/session/1';
+    expect(billingLinkResponseSchema.parse({ data: { url } }).data.url).toBe(url);
+    expect(billingCancelResponseSchema.parse({ data: { cancelled: 0 } }).data.cancelled).toBe(0);
+    expect(billingLinkResponseSchema.safeParse({ url }).success).toBe(false);
+    expect(
+      billingErrorSchema.parse({
+        error: { code: 'manage_in_store', message: 'Cancel in the store' },
+      }).error.code,
+    ).toBe('manage_in_store');
+    expect(billingErrorSchema.safeParse({ error: { code: 'teapot', message: '' } }).success).toBe(
+      false,
+    );
   });
 });
 

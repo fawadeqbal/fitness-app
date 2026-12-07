@@ -43,9 +43,11 @@ const NOT_SET_UP = () => fail(503, 'unavailable', 'Payments are not set up yet')
 const hasPlan = (subscription: SubscriptionSummary) =>
   subscription.state !== 'expired' && subscription.state !== 'pending';
 
-const returnLink = (base: string, result: 'success' | 'cancelled' | 'manage') => {
+/** The site's return page, told what happened and the language to show it in. */
+const returnLink = (base: string, result: 'success' | 'cancelled' | 'manage', locale: string) => {
   const url = new URL(base);
   url.searchParams.set('result', result);
+  url.searchParams.set('lang', locale);
   return url.toString();
 };
 
@@ -78,8 +80,8 @@ async function checkout(
     providerPriceId: priceId,
     trialDays: subscriptions.length === 0 ? await deps.store.trialDays() : 0,
     locale: request.locale,
-    successUrl: returnLink(deps.returnUrl, 'success'),
-    cancelUrl: returnLink(deps.returnUrl, 'cancelled'),
+    successUrl: returnLink(deps.returnUrl, 'success', request.locale),
+    cancelUrl: returnLink(deps.returnUrl, 'cancelled', request.locale),
   });
   return ok({ url });
 }
@@ -97,7 +99,7 @@ async function manage(
   if (!customerId) return fail(404, 'not_found', 'There is no plan to manage');
   const url = await provider.createManageLink({
     customerId,
-    returnUrl: returnLink(deps.returnUrl, 'manage'),
+    returnUrl: returnLink(deps.returnUrl, 'manage', request.locale),
     locale: request.locale,
   });
   return ok({ url });

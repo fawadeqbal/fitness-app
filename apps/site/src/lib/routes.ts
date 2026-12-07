@@ -2,11 +2,12 @@ import type { Locale } from '@fitness/i18n';
 
 import { siteConfig } from './config';
 
-export type SitePage = 'home' | 'download';
+/** proReturn: where payment pages send people back (BILLING_RETURN_URL). */
+export type SitePage = 'home' | 'download' | 'proReturn';
 
 const PATHS: Record<Locale, Record<SitePage, string>> = {
-  en: { home: '/', download: '/download/' },
-  ur: { home: '/ur/', download: '/ur/download/' },
+  en: { home: '/', download: '/download/', proReturn: '/pro/done/' },
+  ur: { home: '/ur/', download: '/ur/download/', proReturn: '/ur/pro/done/' },
 };
 
 /** A file in public/ or a page path, under the base path the site is served from. */

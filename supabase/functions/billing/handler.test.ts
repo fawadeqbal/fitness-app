@@ -127,8 +127,8 @@ Deno.test('checkout makes a customer once and offers the trial to newcomers', as
     providerPriceId: 'price_monthly',
     trialDays: 7,
     locale: 'en',
-    successUrl: `${RETURN_URL}?result=success`,
-    cancelUrl: `${RETURN_URL}?result=cancelled`,
+    successUrl: `${RETURN_URL}?result=success&lang=en`,
+    cancelUrl: `${RETURN_URL}?result=cancelled&lang=en`,
   });
 });
 
@@ -182,7 +182,7 @@ Deno.test('manage opens the provider page for the plan that matters most', async
   assertEquals((await response.json()).data.url, 'https://billing.stripe.com/p/session/1');
   assertEquals(stripe.manages[0], {
     customerId: 'cus_1',
-    returnUrl: `${RETURN_URL}?result=manage`,
+    returnUrl: `${RETURN_URL}?result=manage&lang=ur`,
     locale: 'ur',
   });
   const none = await handleBillingRequest(send({ action: 'manage', locale: 'en' }), deps());

@@ -1,4 +1,10 @@
-import { pointsSince, trendChangeKg, weightTrend, type WeightEntry } from '@fitness/core';
+import {
+  isHistoryLocked,
+  pointsSince,
+  trendChangeKg,
+  weightTrend,
+  type WeightEntry,
+} from '@fitness/core';
 import {
   Button,
   Card,
@@ -13,12 +19,14 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ProNudge, useEntitlements } from '@/features/pro';
 import { now } from '@/lib/clock';
 import { daysAgo } from '@/lib/day';
 
 type Range = 'month' | 'quarter' | 'year';
 const RANGE_DAYS: Readonly<Record<Range, number>> = { month: 30, quarter: 90, year: 365 };
 const RANGES: readonly Range[] = ['month', 'quarter', 'year'];
+const DEFAULT_RANGE: Range = 'quarter';
 /** Fewer weigh-ins than this draw a lonely dot, not a trend: show what to do instead. */
 const MIN_TREND_POINTS = 3;
 const ONE_DECIMAL = { maximumFractionDigits: 1, minimumFractionDigits: 1 } as const;
@@ -31,7 +39,11 @@ interface WeightCardProps {
 /** Weight with a smoothed trend (daily noise fades) over a chosen range. */
 export function WeightCard({ entries, onLog }: WeightCardProps) {
   const { t, i18n } = useTranslation();
-  const [range, setRange] = useState<Range>('quarter');
+  const plan = useEntitlements();
+  const [picked, setPicked] = useState<Range | null>(null);
+  const isLocked = (value: Range) => isHistoryLocked(RANGE_DAYS[value], plan);
+  // Free starts on a range it can see; a range the person picks wins.
+  const range = picked ?? (isLocked(DEFAULT_RANGE) ? 'month' : DEFAULT_RANGE);
   const kg = (value: number) => value.toLocaleString(i18n.language, ONE_DECIMAL);
   const points = pointsSince(weightTrend(entries), daysAgo(RANGE_DAYS[range], now()));
   const latest = points.at(-1);
@@ -39,6 +51,7 @@ export function WeightCard({ entries, onLog }: WeightCardProps) {
   const unit = t('units.kg');
   const rangeName = t(`progress.weight.rangeNames.${range}`);
   const hasTrend = entries.length >= MIN_TREND_POINTS;
+  const isRangeLocked = isLocked(range);
 
   return (
     <Card>
@@ -55,7 +68,7 @@ export function WeightCard({ entries, onLog }: WeightCardProps) {
               </Text>
             ) : null}
           </Text>
-          {hasTrend ? (
+          {hasTrend && !isRangeLocked ? (
             <Stack direction="row" gap="xs" align="center">
               {change !== null ? (
                 <Icon
@@ -85,14 +98,18 @@ export function WeightCard({ entries, onLog }: WeightCardProps) {
             isCompact
             options={RANGES.map((value) => ({
               value,
-              label: t(`progress.weight.ranges.${value}`),
+              label: isLocked(value)
+                ? t('pro.lockedRange', { range: t(`progress.weight.ranges.${value}`) })
+                : t(`progress.weight.ranges.${value}`),
             }))}
             value={range}
-            onChange={setRange}
+            onChange={setPicked}
           />
         ) : null}
       </Stack>
-      {hasTrend && points.length > 0 ? (
+      {hasTrend && isRangeLocked ? (
+        <ProNudge message={t('pro.nudge.history', { count: plan.historyDays ?? 0 })} />
+      ) : hasTrend && points.length > 0 ? (
         <>
           <LineChart
             points={points.map((p) => ({ x: p.at, y: p.weightKg }))}
