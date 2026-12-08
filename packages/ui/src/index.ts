@@ -31,6 +31,9 @@ export { IconBadge, type IconBadgeProps, type IconBadgeTone } from './components
 export { NumberBadge } from './components/number-badge';
 export { HeroCard, type HeroCardProps } from './patterns/hero-card';
 export { ExerciseRow, type ExerciseRowProps } from './patterns/exercise-row';
+export { PictureCard, type PictureCardProps } from './patterns/picture-card';
+export { PosterCard, type PosterCardProps } from './patterns/poster-card';
+export { Tag, TagRow, type TagProps, type TagRowProps } from './components/tag';
 export { BrowseCard, type BrowseCardProps } from './patterns/browse-card';
 export { PlayTile, type PlayTileProps, type PlayTileTone } from './patterns/play-tile';
 export { RestRing, type RestRingProps } from './patterns/rest-ring';

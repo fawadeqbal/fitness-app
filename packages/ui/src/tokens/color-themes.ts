@@ -73,7 +73,7 @@ export interface ColorTokens {
    */
   gradient: { brand: string; move: string; xp: string; moveWash: string };
   /**
-   * The deep violet card behind today's workout. Same in both themes so white text always
+   * The dark stage card behind today's rest and done states (the image-led look). Same in both themes so white text always
    * passes; `solid` is the flat fallback and the colour contrast is checked against.
    */
   spotlight: { gradient: string; solid: string; text: string; textSoft: string; tint: string };
@@ -129,15 +129,15 @@ export const lightColors: ColorTokens = {
     inverse: p.slate[50],
     onBrand: p.slate[0],
     onAccent: p.slate[0],
-    link: p.violet[700],
+    link: p.coral[700],
     disabled: p.slate[400],
   },
-  border: { soft: p.slate[100], subtle: p.slate[200], strong: p.slate[500], focus: p.violet[600] },
+  border: { soft: p.slate[100], subtle: p.slate[200], strong: p.slate[500], focus: p.coral[600] },
   brand: {
-    solid: p.violet[700],
-    solidPressed: p.violet[800],
-    soft: p.violet[100],
-    onSoft: p.violet[800],
+    solid: p.coral[600],
+    solidPressed: p.coral[700],
+    soft: p.coral[100],
+    onSoft: p.coral[800],
   },
   accent: {
     move: p.coral[500],
@@ -171,20 +171,20 @@ export const lightColors: ColorTokens = {
   },
   heat: [p.slate[200], p.coral[100], p.coral[300], p.coral[500], p.coral[700]],
   gradient: {
-    brand: `linear-gradient(135deg, ${p.violet[500]}, ${p.violet[700]})`,
+    brand: `linear-gradient(135deg, ${p.coral[500]}, ${p.coral[600]})`,
     move: `linear-gradient(135deg, ${p.coral[400]}, ${p.coral[600]})`,
     xp: `linear-gradient(135deg, ${p.amber[200]}, ${p.amber[300]})`,
     moveWash: `linear-gradient(160deg, ${p.coral[100]}, transparent 70%)`,
   },
   spotlight: {
-    gradient: `linear-gradient(160deg, ${p.violet[700]}, ${p.violet[900]})`,
-    solid: p.violet[800],
+    gradient: `linear-gradient(160deg, ${p.slate[900]}, ${p.slate[1000]})`,
+    solid: p.slate[950],
     text: p.slate[0],
-    textSoft: p.violet[100],
-    tint: 'rgba(255, 255, 255, 0.18)',
+    textSoft: p.slate[200],
+    tint: 'rgba(255, 255, 255, 0.14)',
   },
   glow: {
-    brand: '0px 10px 32px -6px rgba(89, 62, 199, 0.45)',
+    brand: '0px 10px 32px -6px rgba(203, 56, 13, 0.4)',
     move: '0px 10px 28px -8px rgba(232, 84, 47, 0.45)',
   },
   brandMark,
@@ -210,15 +210,15 @@ export const darkColors: ColorTokens = {
     inverse: p.slate[950],
     onBrand: p.slate[1000],
     onAccent: p.slate[0],
-    link: p.violet[300],
+    link: p.coral[300],
     disabled: p.slate[600],
   },
-  border: { soft: p.slate[925], subtle: p.slate[900], strong: p.slate[600], focus: p.violet[400] },
+  border: { soft: p.slate[925], subtle: p.slate[900], strong: p.slate[600], focus: p.coral[400] },
   brand: {
-    solid: p.violet[400],
-    solidPressed: p.violet[300],
-    soft: p.violet[900],
-    onSoft: p.violet[200],
+    solid: p.coral[400],
+    solidPressed: p.coral[300],
+    soft: p.coral[950],
+    onSoft: p.coral[300],
   },
   accent: {
     move: p.coral[400],
@@ -252,20 +252,20 @@ export const darkColors: ColorTokens = {
   },
   heat: [p.slate[750], p.coral[900], p.coral[700], p.coral[500], p.coral[300]],
   gradient: {
-    brand: `linear-gradient(135deg, ${p.violet[300]}, ${p.violet[500]})`,
+    brand: `linear-gradient(135deg, ${p.coral[300]}, ${p.coral[400]})`,
     move: `linear-gradient(135deg, ${p.coral[400]}, ${p.coral[600]})`,
     xp: `linear-gradient(135deg, ${p.amber[200]}, ${p.amber[300]})`,
     moveWash: `linear-gradient(160deg, ${p.coral[900]}, transparent 70%)`,
   },
   spotlight: {
-    gradient: `linear-gradient(160deg, ${p.violet[700]}, ${p.violet[900]})`,
-    solid: p.violet[800],
+    gradient: `linear-gradient(160deg, ${p.slate[900]}, ${p.slate[1000]})`,
+    solid: p.slate[950],
     text: p.slate[0],
-    textSoft: p.violet[100],
-    tint: 'rgba(255, 255, 255, 0.18)',
+    textSoft: p.slate[200],
+    tint: 'rgba(255, 255, 255, 0.14)',
   },
   glow: {
-    brand: '0px 10px 32px -6px rgba(156, 149, 255, 0.35)',
+    brand: '0px 10px 32px -6px rgba(255, 116, 82, 0.35)',
     move: '0px 10px 28px -8px rgba(232, 84, 47, 0.45)',
   },
   brandMark,

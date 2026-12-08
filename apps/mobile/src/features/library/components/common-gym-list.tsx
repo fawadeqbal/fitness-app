@@ -11,6 +11,7 @@ import { LibraryExerciseRow } from './library-exercise-row';
 /**
  * The library's front page: the ~40 moves most people do, by body area, most common first,
  * only those the person's gym has the kit for. Everything else is under "More exercises".
+ * The gym's kit is set in Your day and You, not here, so the list stays clean.
  */
 export function CommonGymList({ exercises }: { exercises: readonly LibraryExercise[] }) {
   const { t } = useTranslation();
@@ -19,33 +20,12 @@ export function CommonGymList({ exercises }: { exercises: readonly LibraryExerci
   const gymKit = useGymKit();
   const { filter, setShowingAll } = useLibraryFilterStore();
   const here = filterExercises(exercises, { place: filter.place }, locale);
-  const { groups, hiddenCount } = splitCommonLibrary(here, gymKit);
-  const note =
-    gymKit === null
-      ? t('gymLibrary.allKitNote')
-      : hiddenCount > 0
-        ? t('gymLibrary.hiddenNote', { count: hiddenCount })
-        : t('gymLibrary.kitNote');
+  const { groups } = splitCommonLibrary(here, gymKit);
   return (
     <Stack gap="md">
-      <Stack gap="xs">
-        <Text variant="title" accessibilityRole="header">
-          {t('gymLibrary.title')}
-        </Text>
-        <Text variant="callout" tone="tertiary">
-          {t('gymLibrary.intro')}
-        </Text>
-        <Text variant="label" tone="secondary" accessibilityLiveRegion="polite">
-          {note}
-        </Text>
-        <Button
-          label={gymKit === null ? t('gymLibrary.pickKit') : t('gymLibrary.editKit')}
-          variant="ghost"
-          size="sm"
-          leadingIcon="gym"
-          onPress={() => router.push('/gym-kit')}
-        />
-      </Stack>
+      <Text variant="title" accessibilityRole="header">
+        {t('gymLibrary.title')}
+      </Text>
       {groups.length === 0 ? (
         <EmptyState
           icon="gym"
@@ -56,14 +36,9 @@ export function CommonGymList({ exercises }: { exercises: readonly LibraryExerci
       ) : (
         groups.map((group) => (
           <Stack key={group.area} gap="sm">
-            <Stack direction="row" justify="between" align="center">
-              <Text variant="calloutStrong" accessibilityRole="header">
-                {t(`gymLibrary.areas.${group.area}`)}
-              </Text>
-              <Text variant="label" tone="tertiary">
-                {group.rows.length}
-              </Text>
-            </Stack>
+            <Text variant="calloutStrong" tone="secondary" accessibilityRole="header">
+              {t(`gymLibrary.areas.${group.area}`)}
+            </Text>
             {group.rows.map(({ exercise, isTop }) => (
               <LibraryExerciseRow key={exercise.id} exercise={exercise} isTop={isTop} />
             ))}

@@ -1,7 +1,8 @@
-import { Pressable, View } from 'react-native';
+import { Image, Pressable, View, type ImageSourcePropType } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
 import { BodyMap } from '../body/body-map';
+import { TagRow } from '../components/tag';
 import { MUSCLE_SIDE, type BodyMuscle } from '../body/body-shapes';
 import { Icon } from '../primitives/icon';
 import { Text } from '../primitives/text';
@@ -16,6 +17,10 @@ export interface ExerciseRowProps {
   accessibilityHint?: string;
   /** A short tag after the name, e.g. "3D" when the move has a 3D guide. Read out with the name. */
   badge?: string;
+  /** The move's picture: the image-led row, with a large thumbnail and tags in place of the subtitle. */
+  picture?: ImageSourcePropType;
+  /** What it is and what it works, e.g. ["Isolation", "Chest"]; shown with a picture. */
+  tags?: readonly string[];
 }
 
 /** Long names and kit lists wrap to a second line rather than being cut off mid-word. */
@@ -30,7 +35,34 @@ export function ExerciseRow({
   onPress,
   accessibilityHint,
   badge,
+  picture,
+  tags = [],
 }: ExerciseRowProps) {
+  if (picture) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={[title, badge, ...tags].filter(Boolean).join(', ')}
+        accessibilityHint={accessibilityHint}
+        onPress={onPress}
+        style={({ pressed }) => styles.pictureRow(pressed)}
+      >
+        <Image
+          source={picture}
+          style={styles.picture}
+          resizeMode="cover"
+          importantForAccessibility="no"
+          accessibilityIgnoresInvertColors
+        />
+        <View style={styles.text}>
+          <Text variant="bodyStrong" numberOfLines={EXERCISE_ROW_MAX_LINES}>
+            {title}
+          </Text>
+          <TagRow labels={badge ? [...tags, badge] : tags} />
+        </View>
+      </Pressable>
+    );
+  }
   const side = primary.some((muscle) => MUSCLE_SIDE[muscle] === 'back') ? 'back' : 'front';
   return (
     <Pressable
@@ -90,6 +122,19 @@ const styles = StyleSheet.create((theme, rt) => ({
     boxShadow: theme.elevation[1],
     transform: [{ scale: isPressed ? theme.motion.pressScale : 1 }],
   }),
+  pictureRow: (isPressed: boolean) => ({
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.space.md + theme.space.xxs,
+    paddingVertical: theme.space.xs,
+    transform: [{ scale: isPressed ? theme.motion.pressScale : 1 }],
+  }),
+  picture: {
+    width: theme.size.pictureThumb.width,
+    height: theme.size.pictureThumb.height,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.color.spotlight.solid,
+  },
   thumb: {
     width: theme.size.thumb.width,
     height: theme.size.thumb.height,

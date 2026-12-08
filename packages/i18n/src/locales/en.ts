@@ -14,6 +14,7 @@ import { logAnytimeEn, plannerEn } from './planner/en';
 import { healthEn } from './health/en';
 import { healthHistoryEn } from './health-history/en';
 import { layoutEn } from './layout/en';
+import { lookEn } from './look/en';
 import { strengthEn } from './strength/en';
 /**
  * English copy. Tone: a friendly coach. Kind, never shaming (rulebook, UI/UX).
@@ -38,6 +39,7 @@ export const en = {
     eat: 'Eat',
     progress: 'Progress',
     coach: 'Coach',
+    body: 'Body',
     label: 'Main',
   },
   today: {
@@ -661,6 +663,7 @@ export const en = {
   health: healthEn,
   healthHistory: healthHistoryEn,
   layout: layoutEn,
+  look: lookEn,
   errors: {
     network: 'No connection right now. We saved your work and will retry.',
     auth: 'Please sign in again to continue.',

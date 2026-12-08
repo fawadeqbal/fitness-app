@@ -94,7 +94,15 @@ describe('Train: common gym exercises', () => {
       expect(screen.getByRole('header', { name: area })).toBeOnTheScreen();
     }
     expect(screen.getByRole('button', { name: /^Barbell bench press, Popular/ })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: /^Lat pulldown, Popular · 3D,/ })).toBeOnTheScreen();
+    // Rows lead with the move's 3D picture and read their tags: kind of exercise and main muscle.
+    expect(
+      screen.getByRole('button', { name: 'Lat pulldown, Popular, Strength, Lats' }),
+    ).toBeOnTheScreen();
+    // The most popular moves also show as big picture cards above the list.
+    expect(screen.getByRole('header', { name: 'Most popular' })).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Barbell bench press, Strength, Chest' }),
+    ).toBeOnTheScreen();
     // Less common moves are not deleted, only one tap away.
     expect(screen.queryByRole('button', { name: /^Cobra,/ })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'More exercises' }));
@@ -103,24 +111,21 @@ describe('Train: common gym exercises', () => {
     expect(screen.getByRole('header', { name: 'Common gym exercises' })).toBeOnTheScreen();
   });
 
-  it('asks what the gym has until the person says', async () => {
+  it('keeps gym details and counts off Train (they live in Your day and You)', async () => {
     await renderWithApp(<TrainScreen />);
     await openLibrary();
-    await fireEvent.press(screen.getByRole('button', { name: 'Pick my gym equipment' }));
-    expect(mockPush).toHaveBeenCalledWith('/gym-kit');
+    expect(screen.queryByRole('button', { name: 'Pick my gym equipment' })).toBeNull();
+    expect(screen.queryByText(/moves$/)).toBeNull();
+    expect(screen.getByPlaceholderText('Search exercises')).toBeOnTheScreen();
   });
 
-  it("only shows moves the person's gym has the kit for, and says how many it hides", async () => {
+  it("only shows moves the person's gym has the kit for", async () => {
     await renderWithApp(<TrainScreen />, await withProfile(['dumbbell', 'bench']));
     await openLibrary();
-    expect(
-      await screen.findByText(/common moves need equipment your gym does not have/),
-    ).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: /^Dumbbell bench press,/ })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: /^Dumbbell bench press,/ })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: /^Plank, Popular/ })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: /^Lat pulldown,/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Barbell bench press,/ })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Edit my gym equipment' })).toBeOnTheScreen();
   });
 });
 

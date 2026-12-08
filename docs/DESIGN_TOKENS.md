@@ -6,7 +6,7 @@ Source of truth: [`packages/ui/src/tokens`](../packages/ui/src/tokens). This doc
 
 The app should feel like a friendly coach, not a spreadsheet or a drill sergeant. Four ideas drive every token:
 
-- **Warm and encouraging.** A violet brand ("Pulse") that reads as calm energy and is distinct from the three activity colours. Red is kept for danger and destructive actions only, never for a missed goal.
+- **Image-led, dark first.** The brand accent is coral (the Move colour family): primary actions, focus, links and tags. Cards lead with the move's 3D picture on a dark stage (`apps/mobile/assets/exercises`, rendered by `packages/body3d/scripts/render-thumbnails.mjs`). The violet stays in the logo only. Red is kept for danger and destructive actions only, never for a missed goal.
 - **Colour means a pillar.** Coral is Move, green is Eat, sky blue is Drink, amber is XP and streaks. The same hue is used for a pillar everywhere: ring, chip, chart and icon.
 - **Big, glanceable numbers.** Tabular figures in large sizes so timers and reps can be read mid-set at arm's length.
 - **Soft, round shapes.** Pill buttons and chips, 16 dp card corners, generous spacing. Nothing sharp or crowded.
@@ -61,13 +61,13 @@ Seven ramps generated in OKLCH so each step has the same perceived lightness acr
 | Group | Tokens | Light | Dark |
 | --- | --- | --- | --- |
 | `bg` | `canvas`, `surface`, `raised`, `sunken`, `inverse`, `scrim` | slate 50, white, white + shadow, slate 100 | slate 1000, 950, 900 (depth by lightness) |
-| `text` | `primary`, `secondary`, `tertiary`, `inverse`, `onBrand`, `link`, `disabled` | slate 950 / 800 / 700, violet 700 link | slate 50 / 300 / 400, violet 300 link |
-| `border` | `subtle`, `strong`, `focus` | slate 200, slate 500, violet 600 | slate 800, slate 600, violet 400 |
-| `brand` | `solid`, `solidPressed`, `soft`, `onSoft` | violet 700 with white text | violet 400 with near-black text |
+| `text` | `primary`, `secondary`, `tertiary`, `inverse`, `onBrand`, `link`, `disabled` | slate 950 / 800 / 700, coral 700 link | slate 50 / 300 / 400, coral 300 link |
+| `border` | `subtle`, `strong`, `focus` | slate 200, slate 500, coral 600 | slate 800, slate 600, coral 400 |
+| `brand` | `solid`, `solidPressed`, `soft`, `onSoft` | coral 600 with white text | coral 400 with near-black text; soft is coral 950 with coral 300 text (tags) |
 | `accent` | `move`, `eat`, `drink`, `xp` and each `…Soft` / `on…Soft` | coral 500, green 600, sky 600, amber 300 | coral 400, green 400, sky 400, amber 300 |
 | `status` | `success`, `warning`, `danger`, `info`, each with `…Soft` / `on…Soft`; `onDanger` | 700 steps on white | 200 to 300 steps on dark |
 | `heat` | 5 steps, 0 = not trained this week | slate 200, then coral 100 → 700 | slate 800, then coral 900 → 300 |
-| `spotlight` | `gradient`, `solid`, `text`, `textSoft`, `tint` | violet 700 → 900, white text, violet 100 soft text, 18% white tint | the same: the card stays deep violet in both themes |
+| `spotlight` | `gradient`, `solid`, `text`, `textSoft`, `tint` | slate 900 → 1000, white text, slate 200 soft text, 14% white tint | the same: the dark stage in both themes |
 
 Dark mode is not inverted light mode: surfaces get lighter as they rise, and accents move up the ramp so they stay vivid without glowing.
 
@@ -162,7 +162,7 @@ Every pressable surface (buttons, chips, list rows, exercise rows) scales to `mo
 | `border` | hairline 1, thick 2, focusRing 3 | Focus ring uses `border.focus` with a 2 dp offset |
 | `scrubThumb` | 20 | The handle on a scrubber; the whole 48 dp row takes the touch |
 | `bodyMap` | xs 52, card 132, sm 200, md 300, lg 340 | Heights of the 2D muscle map: xs in rows and the player, card in the guide and Today, md on the Train tab |
-| `tabBar` | height 68, item 56, indicator 56 × 30 | The floating tab bar: one card 12 dp from the sides, the current tab with a soft violet pill behind a filled icon and a bold label. Labels always show. A running workout joins the same card as a row on top |
+| `tabBar` | height 68, item 56, indicator 56 × 30 | The floating tab bar: one card 12 dp from the sides, the current tab with a soft brand pill behind a filled icon and a bold label. Labels always show. A running workout joins the same card as a row on top |
 | `playTile` | width 156, art 112 | A quick-workout tile in a `Rail`: the body well on top, name, length and a round play mark |
 | `dayDot` | 40 | One day in the `WeekStrip`, at most; shrinks to fit seven on narrow phones |
 | `metricTileMin` | 148 | Narrowest `MetricTile`; below it `MetricGrid` shows one tile per row |

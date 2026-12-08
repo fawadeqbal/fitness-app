@@ -2,7 +2,7 @@ import type { HeatLevel } from '../progress/muscle-load';
 import type { MuscleId } from '../workout/types';
 import { BODY_AREAS, COMMON_EXERCISES, hasGymKitFor, type BodyArea } from './common';
 import type { LibraryExercise } from './exercises';
-import type { KitItem } from './taxonomy';
+import type { ExerciseCategory, KitItem } from './taxonomy';
 
 /** The body areas you can tap on the muscle map. Cardio has no muscles: it is a chip only. */
 export type MapArea = Exclude<BodyArea, 'cardio'>;
@@ -102,3 +102,24 @@ export const freshestArea = (heat: Partial<Record<MuscleId, HeatLevel>>): MapAre
  */
 export const freshAreaToSuggest = (heat: Partial<Record<MuscleId, HeatLevel>>): MapArea | null =>
   isHeatEmpty(heat) ? null : freshestArea(heat);
+
+/** The kinds of exercise that loosen rather than load: the Stretch side of a muscle's moves. */
+export const STRETCH_CATEGORIES: readonly ExerciseCategory[] = ['stretching', 'mobility', 'yoga'];
+
+export const isStretch = (exercise: Pick<LibraryExercise, 'category'>): boolean =>
+  STRETCH_CATEGORIES.includes(exercise.category);
+
+/** Stretches and mobility moves that reach an area's muscles, those that target it first. */
+export const stretchesFor = <T extends LibraryExercise>(
+  library: readonly T[],
+  area: MapArea,
+): T[] => {
+  const muscles = AREA_MUSCLES[area];
+  const targets = (exercise: T) => exercise.primaryMuscles.some((m) => muscles.includes(m));
+  const reaches = (exercise: T) => exercise.secondaryMuscles.some((m) => muscles.includes(m));
+  const stretches = library.filter(isStretch);
+  return [
+    ...stretches.filter(targets),
+    ...stretches.filter((exercise) => !targets(exercise) && reaches(exercise)),
+  ];
+};

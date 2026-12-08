@@ -19,3 +19,4 @@ export {
 export { EatScreen } from './screens/eat-screen';
 export { LogFoodScreen } from './screens/log-food-screen';
 export { GoalsScreen } from './screens/goals-screen';
+export { NutritionTotals, type NutritionTotalsProps } from './components/nutrition-totals';

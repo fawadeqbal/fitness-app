@@ -1,33 +1,29 @@
-import { BODY_AREAS, freshestArea, type BodyArea, type LibraryExercise } from '@fitness/core';
+import { freshestArea, type LibraryExercise } from '@fitness/core';
 import {
-  ChipGroup,
   ErrorState,
   IconButton,
   Screen,
   ScreenHeader,
   SearchField,
-  Section,
   Skeleton,
   Stack,
 } from '@fitness/ui';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { QuickStartRail } from '@/features/plan';
 
-import { AreaSheet } from '../components/area-sheet';
 import { CommonGymList } from '../components/common-gym-list';
 import { LibraryPanel } from '../components/library-panel';
-import { MuscleMapCard } from '../components/muscle-map-card';
-import { TrainWeekTiles } from '../components/train-week-tiles';
+import { PopularRail } from '../components/popular-rail';
 import { useExercises } from '../hooks/use-exercises';
 import { useWeekHeat } from '../hooks/use-week-heat';
 import { isBrowsing, useLibraryFilterStore } from '../store/library-filter-store';
 
 /**
- * Train tab, Apple Fitness style: search, quick workouts to play, this week against the plan,
- * the muscle map, and the common moves as an inset list.
+ * Train tab, image-led: search, quick workouts and the most popular moves as picture cards,
+ * then the common moves with their pictures and tags. The body map lives on the Body tab; the
+ * week's counts on Progress.
  */
 export function TrainScreen() {
   const { t } = useTranslation();
@@ -39,9 +35,6 @@ export function TrainScreen() {
       header={
         <ScreenHeader
           title={t('library.title')}
-          {...(exercises.data
-            ? { subtitle: t('layout.train.moves', { count: exercises.data.length }) }
-            : {})}
           actions={
             <>
               <IconButton
@@ -63,7 +56,7 @@ export function TrainScreen() {
     >
       <SearchField
         label={t('library.search')}
-        placeholder={t('library.searchMoves', { count: exercises.data?.length ?? 0 })}
+        placeholder={t('look.train.search')}
         value={filter.query ?? ''}
         onChangeText={(query) => patch({ query })}
       />
@@ -77,7 +70,7 @@ export function TrainScreen() {
       ) : null}
       {exercises.isSuccess ? (
         isBrowsing(filter) && !isShowingAll ? (
-          <MuscleMapHome exercises={exercises.data} />
+          <TrainHome exercises={exercises.data} />
         ) : (
           <LibraryPanel exercises={exercises.data} />
         )
@@ -86,32 +79,15 @@ export function TrainScreen() {
   );
 }
 
-/** Quick workouts, the map, the area chips (its screen-reader path) and the common list, with the area sheet. */
-function MuscleMapHome({ exercises }: { exercises: readonly LibraryExercise[] }) {
+/** Quick workouts, the most popular moves and the common list. */
+function TrainHome({ exercises }: { exercises: readonly LibraryExercise[] }) {
   const { t } = useTranslation();
   const heat = useWeekHeat();
-  const router = useRouter();
-  const [area, setArea] = useState<BodyArea | undefined>(undefined);
   return (
-    <Stack gap="md">
-      <QuickStartRail
-        title={t('play.quick.title')}
-        hint={t('play.quick.hint')}
-        suggested={freshestArea(heat)}
-      />
-      <TrainWeekTiles onOpen={() => router.push('/(tabs)/progress')} />
-      <Section title={t('layout.train.byMuscle')} subtitle={t('layout.train.byMuscleSub')}>
-        <MuscleMapCard heat={heat} onSelect={setArea} />
-        <ChipGroup
-          label={t('muscleMap.library.areas')}
-          options={BODY_AREAS.map((value) => ({ value, label: t(`gymLibrary.areas.${value}`) }))}
-          value={area}
-          onChange={(value) => setArea(value ?? undefined)}
-          isScrollable
-        />
-      </Section>
+    <Stack gap="xl">
+      <QuickStartRail title={t('play.quick.title')} suggested={freshestArea(heat)} />
+      <PopularRail exercises={exercises} title={t('look.train.popular')} />
       <CommonGymList exercises={exercises} />
-      <AreaSheet area={area} exercises={exercises} onClose={() => setArea(undefined)} />
     </Stack>
   );
 }

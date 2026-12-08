@@ -6,12 +6,15 @@ import {
   Card,
   DarkScope,
   IconBadge,
+  PictureCard,
   sideForMuscles,
   SpotlightCard,
   Stack,
   Text,
 } from '@fitness/ui';
 import { useTranslation } from 'react-i18next';
+
+import { pictureFor } from '@/lib/exercise-picture';
 
 const MAX_MUSCLE_TAGS = 5;
 
@@ -33,7 +36,10 @@ interface TodayWorkoutCardProps {
   onUndoMove: () => void;
 }
 
-/** The screen's one primary action: start today's workout. Done, moved and rest-day variants. */
+/**
+ * The screen's one primary action: start today's workout, as a picture card led by the first
+ * move's 3D picture. Done, moved and rest-day variants keep the dark spotlight card.
+ */
 export function TodayWorkoutCard({
   plan,
   isDone,
@@ -82,11 +88,62 @@ export function TodayWorkoutCard({
     );
   }
   const muscles = mainMuscles(plan);
-  const names = muscles.map((muscle) => t(`library.muscles.${muscle}`)).join(', ');
+  const names = muscles.map((muscle) => t(`library.muscles.${muscle}`));
+  const meta = t('today.workout.meta', {
+    minutes: plan.estimatedMinutes,
+    count: plan.items.length,
+  });
+  const [first] = plan.items;
+  const picture = first ? pictureFor(first.exercise) : undefined;
+  const actions = (
+    <Stack gap="sm">
+      <Button
+        label={t('today.workout.start')}
+        leadingIcon="play"
+        size="lg"
+        onPress={() => onStart(plan.id)}
+        testID="start-workout"
+      />
+      {/* Wraps to one button per row when both labels don't fit (narrow phone, large text). */}
+      <Stack direction="row" gap="sm" wrap>
+        <Stack grow>
+          <Button
+            label={t('todayExtras.preview')}
+            variant="secondary"
+            leadingIcon="visibility"
+            onPress={() => onPreview(plan.id)}
+          />
+        </Stack>
+        <Stack grow>
+          <Button
+            label={t('todayExtras.tomorrow')}
+            variant="secondary"
+            leadingIcon="event"
+            onPress={onMoveToTomorrow}
+          />
+        </Stack>
+      </Stack>
+    </Stack>
+  );
+  if (picture) {
+    return (
+      <PictureCard
+        size="hero"
+        picture={picture}
+        badge={t('look.today.workoutBadge')}
+        title={plan.name[locale]}
+        meta={meta}
+        tags={names}
+        testID="today-workout"
+      >
+        {actions}
+      </PictureCard>
+    );
+  }
   return (
     <SpotlightCard
       title={plan.name[locale]}
-      meta={t('today.workout.meta', { minutes: plan.estimatedMinutes, count: plan.items.length })}
+      meta={meta}
       scene="glow"
       art={
         <DarkScope>
@@ -94,40 +151,13 @@ export function TodayWorkoutCard({
             side={sideForMuscles(muscles)}
             size="card"
             mode={{ kind: 'highlight', primary: muscles, secondary: [] }}
-            accessibilityLabel={t('muscleMap.today.targets', { list: names })}
+            accessibilityLabel={t('muscleMap.today.targets', { list: names.join(', ') })}
           />
         </DarkScope>
       }
       testID="today-workout"
     >
-      <Stack gap="sm">
-        <Button
-          label={t('today.workout.start')}
-          leadingIcon="play"
-          variant="spotlight"
-          onPress={() => onStart(plan.id)}
-          testID="start-workout"
-        />
-        {/* Wraps to one button per row when both labels don't fit (narrow phone, large text). */}
-        <Stack direction="row" gap="sm" wrap>
-          <Stack grow>
-            <Button
-              label={t('todayExtras.preview')}
-              variant="spotlightTint"
-              leadingIcon="visibility"
-              onPress={() => onPreview(plan.id)}
-            />
-          </Stack>
-          <Stack grow>
-            <Button
-              label={t('todayExtras.tomorrow')}
-              variant="spotlightTint"
-              leadingIcon="event"
-              onPress={onMoveToTomorrow}
-            />
-          </Stack>
-        </Stack>
-      </Stack>
+      {actions}
     </SpotlightCard>
   );
 }

@@ -3,7 +3,6 @@ import { onlineManager } from '@tanstack/react-query';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import { createMockPlanRepository, FULL_BODY_B, type PlanRepository } from '@/features/plan';
-import { createMemoryHealthReader } from '@/lib/health-connect';
 import { createTestRepositories, renderWithApp } from '@/test-utils/render';
 import { testUuid } from '@/test-utils/test-ids';
 
@@ -28,9 +27,11 @@ describe('Today', () => {
     // Clean: no eyebrow, no muscle list, no "Everything saved" while nothing waits to sync.
     expect(screen.queryByText(/^Works /)).toBeNull();
     expect(screen.queryByText(/WEEK \d/)).toBeNull();
-    expect(await screen.findByRole('header', { name: 'Activity' })).toBeOnTheScreen();
-    expect(screen.getByRole('header', { name: 'Shortcuts' })).toBeOnTheScreen();
-    expect(screen.getByLabelText(/exercise 0 of 30 minutes/)).toBeOnTheScreen();
+    // Image-led and clean: the picture card, its tags, and no rings, totals or shortcuts.
+    expect(screen.getByText("Today's workout")).toBeOnTheScreen();
+    expect(screen.queryByRole('header', { name: 'Activity' })).toBeNull();
+    expect(screen.queryByRole('header', { name: 'Shortcuts' })).toBeNull();
+    expect(screen.queryByLabelText(/exercise 0 of 30 minutes/)).toBeNull();
     expect(screen.queryByLabelText('Everything saved')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Start workout' }));
     expect(mockPush).toHaveBeenCalledWith({
@@ -39,69 +40,24 @@ describe('Today', () => {
     });
   });
 
-  it('opens the weekly planner, and logging any exercise', async () => {
+  it('opens Your day for the small numbers, and the Body tab by muscle', async () => {
     await renderWithApp(<TodayScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: /Plan your week/ }));
-    expect(mockPush).toHaveBeenCalledWith('/plan');
-    await fireEvent.press(screen.getByRole('button', { name: /Log an exercise/ }));
-    expect(mockPush).toHaveBeenCalledWith('/log');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Your day' }));
+    expect(mockPush).toHaveBeenCalledWith('/your-day');
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Train by muscle, Tap a muscle to see its moves' }),
+    );
+    expect(mockPush).toHaveBeenCalledWith('/(tabs)/body');
   });
 
-  it('counts activities ticked off today in the Move ring', async () => {
-    const repositories = createTestRepositories();
-    const now = mockNowMs;
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const date = new Date(now);
-    await repositories.plannedEntries.save({
-      id: '90000000-0000-4000-8000-000000000001',
-      day: `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`,
-      kind: 'activity',
-      name: null,
-      addedAt: now,
-      activity: 'walk',
-      durationMin: 25,
-      doneAt: now,
+  it('shows the popular moves as picture cards', async () => {
+    await renderWithApp(<TodayScreen />);
+    expect(await screen.findByRole('header', { name: 'Popular moves' })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: /^Barbell bench press, Strength/ }));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/exercise/[exerciseId]',
+      params: { exerciseId: 'barbell-bench' },
     });
-    await renderWithApp(<TodayScreen />, repositories);
-    expect(await screen.findByLabelText(/25 of 30/)).toBeOnTheScreen();
-  });
-
-  it('counts exercise minutes from Health Connect in the Move ring, without double counting', async () => {
-    const dayStart = new Date(mockNowMs).setHours(0, 0, 0, 0);
-    const health = createMemoryHealthReader({
-      granted: ['steps', 'exercise'],
-      history: {
-        steps: [{ at: dayStart + 12 * 3_600_000, value: 11_387 }],
-        exercise: [{ at: dayStart + 12 * 3_600_000, value: 42 }],
-      },
-    });
-    await renderWithApp(<TodayScreen />, createTestRepositories({ health }));
-    expect(await screen.findByText('42 / 30 min')).toBeOnTheScreen();
-    // Steps fill from Health Connect; Move is not shared, so it shows a dash and no hint line.
-    expect(screen.getByLabelText(/steps 11,387 of 8,000/)).toBeOnTheScreen();
-    expect(screen.queryByTestId('activity-connect-hint')).toBeNull();
-    // Steps show once, on the rings: the body card below does not repeat them.
-    expect(await screen.findByTestId('health-stats')).toBeOnTheScreen();
-    expect(screen.queryByLabelText(/^Steps today/)).toBeNull();
-  });
-
-  it('fills Move from active calories and shows Eat and Drink as bars', async () => {
-    const dayStart = new Date(mockNowMs).setHours(0, 0, 0, 0);
-    const health = createMemoryHealthReader({
-      granted: ['steps', 'activeCalories'],
-      history: {
-        steps: [{ at: dayStart + 12 * 3_600_000, value: 11_387 }],
-        activeCalories: [{ at: dayStart + 12 * 3_600_000, value: 699 }],
-      },
-    });
-    await renderWithApp(<TodayScreen />, createTestRepositories({ health }));
-    expect(await screen.findByLabelText(/^Move 699 of 500 kcal/)).toBeOnTheScreen();
-    expect(screen.queryByTestId('activity-connect-hint')).toBeNull();
-    expect(
-      screen.getByRole('button', { name: /^Eat 0 \/ .* kcal, Drink 0 \/ .* ml$/ }),
-    ).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId('fuel-card'));
-    expect(mockPush).toHaveBeenCalledWith('/(tabs)/eat');
   });
 
   it('marks the workout done and counts the minutes once a session is finished today', async () => {
@@ -115,7 +71,6 @@ describe('Today', () => {
     });
     await renderWithApp(<TodayScreen />, repositories);
     expect(await screen.findByText('Workout done')).toBeOnTheScreen();
-    expect(screen.getByText('20 / 30 min')).toBeOnTheScreen();
     expect(screen.getByText('DONE TODAY')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Start workout' })).toBeNull();
   });
@@ -219,7 +174,7 @@ describe('Today', () => {
     expect(
       await screen.findByText("We couldn't load today's plan.", {}, { timeout: 4000 }),
     ).toBeOnTheScreen();
-    expect(screen.getByRole('header', { name: 'Activity' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Your day' })).toBeOnTheScreen();
   });
 
   it('moves the workout to tomorrow, and can undo it', async () => {

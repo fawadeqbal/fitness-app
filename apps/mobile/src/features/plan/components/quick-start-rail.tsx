@@ -1,7 +1,18 @@
 import { AREA_MUSCLES, quickPlanId, type QuickFocus } from '@fitness/core';
-import { ErrorState, PlayTile, Rail, Skeleton, Stack, Text, type PlayTileTone } from '@fitness/ui';
+import {
+  ErrorState,
+  PictureCard,
+  PlayTile,
+  Rail,
+  Skeleton,
+  Stack,
+  Text,
+  type PlayTileTone,
+} from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+
+import { pictureFor } from '@/lib/exercise-picture';
 
 import { useQuickPlans } from '../hooks/use-quick-plans';
 
@@ -27,7 +38,10 @@ export interface QuickStartRailProps {
   suggested?: QuickFocus;
 }
 
-/** A swipeable row of quick workouts; a tap starts the player straight away. */
+/**
+ * A swipeable row of quick workouts as picture cards (the first move's picture); a tap starts the
+ * player straight away. A workout without a picture keeps the body tile.
+ */
 export function QuickStartRail({ title, hint, suggested }: QuickStartRailProps) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -61,26 +75,43 @@ export function QuickStartRail({ title, hint, suggested }: QuickStartRailProps) 
       ) : null}
       {!quick.isPending && !quick.isError ? (
         <Rail accessibilityLabel={t('play.quick.a11y')}>
-          {ordered.map(({ focus, plan }) => (
-            <PlayTile
-              key={focus}
-              testID={`quick-${focus}`}
-              title={t(`play.quick.names.${focus}`)}
-              meta={t('play.quick.meta', {
-                count: plan.items.length,
-                minutes: plan.estimatedMinutes,
-              })}
-              muscles={litFor(focus)}
-              tone={AREA_TONE[focus]}
-              {...(focus === suggested ? { badge: t('play.quick.fresh') } : {})}
-              onPress={() =>
-                router.push({
-                  pathname: '/workout/[planId]',
-                  params: { planId: quickPlanId(focus) },
-                })
-              }
-            />
-          ))}
+          {ordered.map(({ focus, plan }) => {
+            const title = t(`play.quick.names.${focus}`);
+            const meta = t('play.quick.meta', {
+              count: plan.items.length,
+              minutes: plan.estimatedMinutes,
+            });
+            const badge = focus === suggested ? t('play.quick.fresh') : undefined;
+            const start = () =>
+              router.push({
+                pathname: '/workout/[planId]',
+                params: { planId: quickPlanId(focus) },
+              });
+            const [first] = plan.items;
+            const picture = first ? pictureFor(first.exercise) : undefined;
+            return picture ? (
+              <PictureCard
+                key={focus}
+                testID={`quick-${focus}`}
+                picture={picture}
+                title={title}
+                meta={meta}
+                {...(badge ? { badge } : {})}
+                onPress={start}
+              />
+            ) : (
+              <PlayTile
+                key={focus}
+                testID={`quick-${focus}`}
+                title={title}
+                meta={meta}
+                muscles={litFor(focus)}
+                tone={AREA_TONE[focus]}
+                {...(badge ? { badge } : {})}
+                onPress={start}
+              />
+            );
+          })}
         </Rail>
       ) : null}
     </Stack>

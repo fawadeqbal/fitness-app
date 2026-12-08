@@ -7,6 +7,7 @@ import { isTabShown } from '@/lib/feature-flags';
 export const MAIN_TABS = [
   { name: 'index', icon: 'today', label: 'tabs.today' },
   { name: 'train', icon: 'train', label: 'tabs.train' },
+  { name: 'body', icon: 'body', label: 'tabs.body' },
   { name: 'eat', icon: 'eat', label: 'tabs.eat' },
   { name: 'progress', icon: 'progress', label: 'tabs.progress' },
   { name: 'coach', icon: 'coach', label: 'tabs.coach' },
