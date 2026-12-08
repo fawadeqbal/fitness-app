@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { HealthHistorySection } from '@/features/health';
 import { BadgesSection } from '@/features/motivation';
+import { DailyWinsSection } from '@/features/today';
 import { OfflineNotice } from '@/features/offline';
 import { QuickStartRail } from '@/features/plan';
 
@@ -48,6 +49,7 @@ export function ProgressScreen() {
       {isReady ? (
         <>
           <LevelCard level={summary.level} streak={summary.streak} workouts={summary.workouts} />
+          <DailyWinsSection />
           <Section
             title={t('layout.progress.training')}
             subtitle={

@@ -53,9 +53,6 @@ export function TodayWorkoutCard({
           <IconBadge icon="event" tone="neutral" size="lg" />
           <Stack grow gap="xxs">
             <Text variant="title">{t('todayExtras.movedTitle')}</Text>
-            <Text variant="label" tone="tertiary">
-              {t('todayExtras.movedBody')}
-            </Text>
           </Stack>
           <Button label={t('common.undo')} variant="ghost" size="sm" onPress={onUndoMove} />
         </Stack>
@@ -68,7 +65,6 @@ export function TodayWorkoutCard({
         eyebrow={t('muscleMap.today.restEyebrow')}
         eyebrowIcon="night"
         title={t('muscleMap.today.restTitle')}
-        body={t('muscleMap.today.restBody')}
         scene="rest"
         testID="today-rest"
       />
@@ -80,7 +76,6 @@ export function TodayWorkoutCard({
         eyebrow={t('muscleMap.today.doneEyebrow')}
         eyebrowIcon="check"
         title={t('today.workout.doneTitle')}
-        body={t('today.workout.doneBody')}
         scene="done"
         testID="today-done"
       />
@@ -90,10 +85,8 @@ export function TodayWorkoutCard({
   const names = muscles.map((muscle) => t(`library.muscles.${muscle}`)).join(', ');
   return (
     <SpotlightCard
-      eyebrow={t('today.workout.eyebrow', { week: plan.programWeek, day: plan.programDay })}
       title={plan.name[locale]}
       meta={t('today.workout.meta', { minutes: plan.estimatedMinutes, count: plan.items.length })}
-      body={t('muscleMap.today.targets', { list: names })}
       scene="glow"
       art={
         <DarkScope>

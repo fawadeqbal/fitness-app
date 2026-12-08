@@ -65,6 +65,9 @@ describe('Progress', () => {
     await renderWithApp(<ProgressScreen />, await withHistory());
     expect(await screen.findByText('1 workout')).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Level 1' })).toBeOnTheScreen();
+    // The check-in and quests moved here from Today, next to the level they feed.
+    expect(screen.getByText('Check in to see your readiness')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Daily quests' })).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Training calendar' })).toBeOnTheScreen();
     expect(screen.getByText('1 active day in 12 weeks')).toBeOnTheScreen();
     expect(

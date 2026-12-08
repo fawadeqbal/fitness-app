@@ -22,7 +22,7 @@ const litFor = (focus: QuickFocus) => (focus === 'full' ? FULL_BODY_LIT : AREA_M
 
 export interface QuickStartRailProps {
   title: string;
-  hint: string;
+  hint?: string;
   /** Shown first with a "Fresh" tag, e.g. the area worked least this week. */
   suggested?: QuickFocus;
 }
@@ -45,9 +45,11 @@ export function QuickStartRail({ title, hint, suggested }: QuickStartRailProps) 
         <Text variant="title" accessibilityRole="header">
           {title}
         </Text>
-        <Text variant="label" tone="tertiary">
-          {hint}
-        </Text>
+        {hint ? (
+          <Text variant="label" tone="tertiary">
+            {hint}
+          </Text>
+        ) : null}
       </Stack>
       {quick.isPending ? <Skeleton accessibilityLabel={t('common.loading')} lines={2} /> : null}
       {quick.isError ? (
