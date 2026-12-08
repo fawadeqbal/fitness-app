@@ -1,13 +1,14 @@
 import {
-  motionFor,
+  isStretch,
   QUICK_FOCUSES,
   quickPlanId,
   splitCommonLibrary,
+  stretchesFor,
   type BodyArea,
   type LibraryExercise,
   type QuickFocus,
 } from '@fitness/core';
-import { BottomSheet, Button, ChipGroup, Text } from '@fitness/ui';
+import { BottomSheet, Button, Segmented, Text } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,8 +19,8 @@ import { LibraryExerciseRow } from './library-exercise-row';
 const isQuickFocus = (area: BodyArea): area is BodyArea & QuickFocus =>
   (QUICK_FOCUSES as readonly string[]).includes(area);
 
-type Show = 'all' | 'popular' | 'threeD';
-const SHOWS: readonly Show[] = ['all', 'popular', 'threeD'];
+type Kind = 'strength' | 'stretch';
+const KINDS: readonly Kind[] = ['strength', 'stretch'];
 
 interface AreaSheetProps {
   area: BodyArea | undefined;
@@ -27,37 +28,45 @@ interface AreaSheetProps {
   onClose: () => void;
 }
 
-/** A body area's common gym moves the person's gym allows, in a sheet over the body map. */
+/**
+ * A body area's moves in a sheet over the body: Strength (the common gym moves the person's gym
+ * allows) or Stretch (stretches and mobility moves that reach the area). Cardio has no stretches.
+ */
 export function AreaSheet({ area, exercises, onClose }: AreaSheetProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const gymKit = useGymKit();
-  const [show, setShow] = useState<Show>('all');
-  const rows =
-    splitCommonLibrary(exercises, gymKit).groups.find((group) => group.area === area)?.rows ?? [];
-  const shown = rows.filter(
-    ({ exercise, isTop }) =>
-      show === 'all' || (show === 'popular' ? isTop : motionFor(exercise) !== null),
-  );
+  const [kind, setKind] = useState<Kind>('strength');
+  const strength = (
+    splitCommonLibrary(exercises, gymKit).groups.find((group) => group.area === area)?.rows ?? []
+  ).filter(({ exercise }) => !isStretch(exercise));
+  const stretches =
+    area && area !== 'cardio'
+      ? stretchesFor(exercises, area).map((exercise) => ({ exercise, isTop: false }))
+      : [];
+  const hasKinds = stretches.length > 0;
+  const shown = hasKinds && kind === 'stretch' ? stretches : strength;
   return (
     <BottomSheet
       isOpen={area !== undefined}
       title={area ? t(`gymLibrary.areas.${area}`) : ''}
-      subtitle={t('muscleMap.library.count', { count: rows.length })}
       closeLabel={t('muscleMap.library.close')}
       onClose={onClose}
       testID="area-sheet"
-      toolbar={
-        <ChipGroup
-          label={t('muscleMap.library.show.label')}
-          options={SHOWS.map((value) => ({ value, label: t(`muscleMap.library.show.${value}`) }))}
-          value={show}
-          onChange={(value) => setShow(value ?? 'all')}
-          isScrollable
-        />
-      }
+      {...(hasKinds
+        ? {
+            toolbar: (
+              <Segmented
+                label={t('look.body.kind')}
+                options={KINDS.map((value) => ({ value, label: t(`look.body.${value}`) }))}
+                value={kind}
+                onChange={setKind}
+              />
+            ),
+          }
+        : {})}
     >
-      {area && isQuickFocus(area) ? (
+      {area && isQuickFocus(area) && kind === 'strength' ? (
         <Button
           label={t('play.quick.start', { area: t(`gymLibrary.areas.${area}`) })}
           leadingIcon="play"
@@ -70,7 +79,7 @@ export function AreaSheet({ area, exercises, onClose }: AreaSheetProps) {
       ) : null}
       {shown.length === 0 ? (
         <Text variant="callout" tone="tertiary">
-          {t('muscleMap.library.emptyFilter')}
+          {t(kind === 'stretch' ? 'look.body.noneStretch' : 'look.body.noneStrength')}
         </Text>
       ) : (
         shown.map(({ exercise, isTop }) => (

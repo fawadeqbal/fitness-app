@@ -15,3 +15,5 @@ export { ExerciseScreen } from './screens/exercise-screen';
 export { ExerciseViewerScreen } from './screens/exercise-viewer-screen';
 export { GymKitScreen } from './screens/gym-kit-screen';
 export { TrainScreen } from './screens/train-screen';
+export { BodyScreen } from './screens/body-screen';
+export { PopularRail } from './components/popular-rail';

@@ -6,10 +6,10 @@ const KEY = 'appearance';
 let store: KeyValueStore | null = null;
 const settings = () => (store ??= createDeviceStore('app-settings'));
 
-/** Light, dark or the phone's setting, as picked in You (the phone's setting by default). */
+/** Light, dark or the phone's setting, as picked in You. Dark by default: the image-led look is dark first. */
 export const savedAppearance = (): Appearance => {
   const value = settings().getString(KEY);
-  return isAppearance(value) ? value : 'system';
+  return isAppearance(value) ? value : 'dark';
 };
 
 /** Remembers the appearance and applies it straight away. */

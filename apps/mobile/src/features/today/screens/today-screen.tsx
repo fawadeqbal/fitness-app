@@ -1,20 +1,19 @@
 import { freshAreaToSuggest } from '@fitness/core';
 import {
+  Button,
   Card,
   ErrorState,
   IconButton,
-  ListGroup,
-  ListRow,
   Pill,
+  PosterCard,
   Screen,
   ScreenHeader,
-  Section,
   Skeleton,
 } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { HealthCard } from '@/features/health';
+import { PopularRail, useExercises } from '@/features/library';
 import { OfflineNotice } from '@/features/offline';
 import {
   QuickStartRail,
@@ -23,17 +22,17 @@ import {
   useTrainingProfile,
   useUpdateCheckIn,
 } from '@/features/plan';
-import { useActivitySummary, useLatestBodyWeight } from '@/features/progress';
+import { useActivitySummary } from '@/features/progress';
 import { SyncBadge } from '@/features/workout-player';
 import { now } from '@/lib/clock';
 import { localHour } from '@/lib/day';
 import { useIsOnline } from '@/lib/query-network';
 
-import { ActivityRingsCard } from '../components/activity-rings-card';
-import { FuelCard } from '../components/fuel-card';
 import { TodayWorkoutCard } from '../components/today-workout-card';
-import { useActivityRings } from '../hooks/use-activity-rings';
 import { useTodayProgress } from '../hooks/use-today-progress';
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- Metro image asset
+const BODY_PICTURE: number = require('../../../../assets/body-front.jpg');
 
 const AFTERNOON_HOUR = 12;
 const EVENING_HOUR = 17;
@@ -42,9 +41,10 @@ const greetingKey = (hour: number) =>
   hour < AFTERNOON_HOUR ? 'morning' : hour < EVENING_HOUR ? 'afternoon' : 'evening';
 
 /**
- * "What should I do now?" Kept to one job and no extra words: today's workout (or quick workouts
- * on rest days and after it is done), the rings, sleep and weight, food and water, and three
- * shortcuts. Streak, level, check-in, quests and the week live on Progress.
+ * "What should I do now?", image-led: today's workout as a picture card (or quick workouts on rest
+ * days and after it is done), the way into the Body tab and the popular moves. The small numbers
+ * (rings, food and water, sleep and weight) are one tap away on Your day; streak, level, check-in
+ * and the week live on Progress.
  */
 export function TodayScreen() {
   const { t, i18n } = useTranslation();
@@ -55,9 +55,8 @@ export function TodayScreen() {
   const updateCheckIn = useUpdateCheckIn();
   const summary = useActivitySummary();
   const isOnline = useIsOnline();
-  const latestWeight = useLatestBodyWeight();
   const progress = useTodayProgress(plan.data?.id);
-  const activityToday = useActivityRings(progress.moveMin);
+  const exercises = useExercises();
   const isMoved = checkIn.data?.movedWorkout ?? false;
   const at = now();
   const date = new Date(at).toLocaleDateString(i18n.language, {
@@ -78,11 +77,22 @@ export function TodayScreen() {
           subtitle={date}
           title={title}
           actions={
-            <IconButton
-              icon="account"
-              accessibilityLabel={t('you.open')}
-              onPress={() => router.push('/account')}
-            />
+            <>
+              <Button
+                label={t('look.yourDay.open')}
+                accessibilityHint={t('look.yourDay.openHint')}
+                variant="secondary"
+                size="sm"
+                leadingIcon="today"
+                onPress={() => router.push('/your-day')}
+                testID="open-your-day"
+              />
+              <IconButton
+                icon="account"
+                accessibilityLabel={t('you.open')}
+                onPress={() => router.push('/account')}
+              />
+            </>
           }
         />
       }
@@ -124,46 +134,16 @@ export function TodayScreen() {
           {...(fresh ? { suggested: fresh } : {})}
         />
       ) : null}
-      <Section title={t('today.rings.activity')}>
-        <ActivityRingsCard today={activityToday} />
-      </Section>
-      <HealthCard
-        latestWeight={latestWeight}
-        onSeeHistory={() => router.push('/(tabs)/progress')}
+      <PosterCard
+        picture={BODY_PICTURE}
+        title={t('look.today.byMuscle')}
+        subtitle={t('look.today.byMuscleSub')}
+        onPress={() => router.push('/(tabs)/body')}
+        testID="today-body"
       />
-      <Section title={t('today.rings.fuel')}>
-        <FuelCard
-          eatKcal={progress.eatKcal}
-          drinkMl={progress.drinkMl}
-          goals={progress.goals}
-          onOpen={() => router.push('/(tabs)/eat')}
-        />
-      </Section>
-      <Section title={t('layout.today.shortcuts')}>
-        <ListGroup>
-          <ListRow
-            isFlat
-            icon="calendar"
-            title={t('planner.open')}
-            onPress={() => router.push('/plan')}
-            testID="plan-ahead"
-          />
-          <ListRow
-            isFlat
-            icon="add"
-            title={t('logAnytime.open')}
-            onPress={() => router.push('/log')}
-            testID="log-anytime"
-          />
-          <ListRow
-            isFlat
-            icon="trophy"
-            title={t('motivation.challenges.title')}
-            onPress={() => router.push('/challenges')}
-            testID="challenges"
-          />
-        </ListGroup>
-      </Section>
+      {exercises.isSuccess ? (
+        <PopularRail exercises={exercises.data} title={t('look.today.popular')} />
+      ) : null}
     </Screen>
   );
 }

@@ -57,10 +57,11 @@ describe('Coach style', () => {
 describe('App settings', () => {
   it('switches appearance from a sheet and remembers it', async () => {
     await renderWithApp(<AppSection />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Appearance, Match phone' }));
-    await fireEvent.press(screen.getByRole('radio', { name: /^Dark/ }));
-    expect(savedAppearance()).toBe('dark');
-    expect(screen.getByRole('button', { name: 'Appearance, Dark' })).toBeOnTheScreen();
+    // Dark by default: the image-led look is dark first.
+    await fireEvent.press(screen.getByRole('button', { name: 'Appearance, Dark' }));
+    await fireEvent.press(screen.getByRole('radio', { name: /^Light/ }));
+    expect(savedAppearance()).toBe('light');
+    expect(screen.getByRole('button', { name: 'Appearance, Light' })).toBeOnTheScreen();
   });
 
   it('switches language from a sheet', async () => {

@@ -5,7 +5,9 @@ import {
   areaOfMuscle,
   areasWorkedBy,
   isHeatEmpty,
+  isStretch,
   painFreeSwapsFor,
+  stretchesFor,
   swapsFor,
 } from '../library/body-areas';
 import { MUSCLE_IDS } from '../catalog/types';
@@ -110,5 +112,38 @@ describe('freshAreaToSuggest', () => {
 
   it('names the most rested area once something was trained', () => {
     expect(freshAreaToSuggest({ quads: 3, glutes: 3 })).not.toBe('legs');
+  });
+});
+
+describe('stretches for a body area', () => {
+  const doorway = libraryExercise('doorway-chest-stretch', {
+    category: 'stretching',
+    primaryMuscles: ['chest'],
+  });
+  const openBook = libraryExercise('open-book', {
+    category: 'mobility',
+    primaryMuscles: ['obliques'],
+    secondaryMuscles: ['chest'],
+  });
+  const bench = libraryExercise('barbell-bench', { primaryMuscles: ['chest'] });
+  const quadStretch = libraryExercise('quad-stretch', {
+    category: 'stretching',
+    primaryMuscles: ['quads'],
+  });
+
+  it('keeps only stretch, mobility and yoga moves', () => {
+    expect(isStretch(doorway)).toBe(true);
+    expect(isStretch(openBook)).toBe(true);
+    expect(isStretch(bench)).toBe(false);
+  });
+
+  it('lists moves that target the area before ones that only reach it', () => {
+    expect(stretchesFor([openBook, bench, quadStretch, doorway], 'chest').map((e) => e.id)).toEqual(
+      ['doorway-chest-stretch', 'open-book'],
+    );
+  });
+
+  it('finds nothing for an area no stretch reaches', () => {
+    expect(stretchesFor([bench, doorway], 'legs')).toEqual([]);
   });
 });

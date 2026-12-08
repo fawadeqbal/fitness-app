@@ -50,7 +50,7 @@ describe('QuickStartRail', () => {
       <QuickStartRail title="Quick workouts" hint="Pick one" suggested="legs" />,
       await setup(true),
     );
-    const legs = await screen.findByRole('button', { name: /^Legs, \d+ moves · \d+ min, Fresh$/ });
+    const legs = await screen.findByRole('button', { name: /^Fresh, Legs, \d+ moves · \d+ min$/ });
     expect(screen.getByLabelText('Quick workouts')).toBeOnTheScreen();
     expect(screen.getByTestId('quick-full')).toBeOnTheScreen();
     await fireEvent.press(legs);

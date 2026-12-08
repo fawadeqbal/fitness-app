@@ -85,6 +85,10 @@ export const size = {
   body3d: { sm: 160, md: 240, lg: 340 },
   /** The body thumbnail well in an exercise row. */
   thumb: { width: 48, height: 56 },
+  /** Image-led look: the exercise picture in a list row, rail cards, the hero and poster cards. */
+  pictureThumb: { width: 132, height: 88 },
+  pictureCard: { rail: 280, railImage: 168, heroImage: 220, poster: 200 },
+  tag: 26,
   /** A quick-workout tile in a sideways row: wide enough for "Quick shoulders". */
   playTile: { width: 156, art: 112 },
   /** Linear progress bar thickness. */

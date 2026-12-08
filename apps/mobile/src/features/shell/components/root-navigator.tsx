@@ -68,6 +68,7 @@ function AppStack({ isSignedIn, isOnboarded }: { isSignedIn: boolean; isOnboarde
         <Stack.Screen name="challenges" />
         <Stack.Screen name="reminders" />
         <Stack.Screen name="gym-kit" />
+        <Stack.Screen name="your-day" />
         <Stack.Screen name="pro" />
       </Stack.Protected>
       <Stack.Protected guard={isSignedIn} redirectTo="/sign-in">

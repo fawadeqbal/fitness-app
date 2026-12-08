@@ -3,6 +3,8 @@ import { ExerciseRow } from '@fitness/ui';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { pictureFor } from '@/lib/exercise-picture';
+
 import { useLibraryLabels } from '../hooks/use-library-labels';
 
 interface LibraryExerciseRowProps {
@@ -16,8 +18,8 @@ interface LibraryExerciseRowProps {
 }
 
 /**
- * One move in a list: body thumbnail, name, tags ("Popular", "3D" when the body can play
- * it), kit and level.
+ * One move in a list: its 3D picture, name and two tags (the kind of exercise and the main
+ * muscle), plus "Popular" for the moves almost everyone does. Kit and level are on its page.
  */
 export function LibraryExerciseRow({
   exercise,
@@ -29,12 +31,18 @@ export function LibraryExerciseRow({
   const router = useRouter();
   const { locale, rowMeta } = useLibraryLabels();
   const isHelper = highlight !== undefined && !exercise.primaryMuscles.includes(highlight);
+  const picture = pictureFor(exercise);
   const badge = [
     isTop ? t('gymLibrary.topBadge') : null,
-    motionFor(exercise) ? t('library.badge3d') : null,
+    !picture && motionFor(exercise) ? t('library.badge3d') : null,
   ]
     .filter((tag) => tag !== null)
     .join(t('gymLibrary.badgeJoin'));
+  const [mainMuscle] = exercise.primaryMuscles;
+  const tags = [
+    t(`library.terms.category.${exercise.category}`),
+    ...(mainMuscle ? [t(`library.muscles.${mainMuscle}`)] : []),
+  ];
   return (
     <ExerciseRow
       title={exercise.name[locale]}
@@ -42,6 +50,7 @@ export function LibraryExerciseRow({
       primary={exercise.primaryMuscles}
       secondary={exercise.secondaryMuscles}
       {...(badge === '' ? {} : { badge })}
+      {...(picture ? { picture, tags } : {})}
       onPress={() => {
         onOpen?.();
         router.push({ pathname: '/exercise/[exerciseId]', params: { exerciseId: exercise.id } });
